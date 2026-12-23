@@ -1,0 +1,88 @@
+import { useState, useRef } from "react";
+export function HubSearch({
+  name,
+  clubs,
+  open,
+}: {
+  name: string;
+  clubs: string[];
+  open: (item: string) => void;
+}) {
+  const [query, update] = useState("");
+  const [visible, toggle] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const items = [
+    { title: name, detail: "Player details", panel: "Player details" },
+    { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
+    ...["Training", "League", "Inbox", "Settings"].map((title) => ({
+      title,
+      detail: title === "Settings" ? "Game speed" : "Career Hub",
+      panel: title,
+    })),
+    ...clubs.map((title) => ({
+      title,
+      detail: "Club · Premier Division",
+      panel: title,
+    })),
+  ];
+  const results = items.filter((x) =>
+    (x.title + " " + x.detail)
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  function choose(panel: string) {
+    input.current?.blur();
+    toggle(false);
+    update("");
+    open(panel);
+  }
+  return (
+    <div
+      className="hubSearch"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          toggle(false);
+          input.current?.blur();
+        }
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15l6 6" />
+      </svg>
+      <input
+        type="search"
+        ref={input}
+        aria-label="Search career"
+        placeholder="Search career…"
+        value={query}
+        onFocus={() => toggle(true)}
+        onChange={(e) => {
+          update(e.target.value);
+          toggle(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && results[0]) choose(results[0].panel);
+        }}
+      />
+      {visible && (
+        <div className="hits">
+          {results.map((x) => (
+            <button
+              key={x.panel}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(x.panel)}
+            >
+              {x.title}
+              <small>{x.detail}</small>
+            </button>
+          ))}
+          {!results.length && <p>No results in this career.</p>}
+        </div>
+      )}
+    </div>
+  );
+}

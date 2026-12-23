@@ -1,3 +1,13 @@
+import {
+  fixtureDay,
+  displayDay,
+  targetDay,
+  speeds,
+  seasonLength,
+  type Speed,
+} from "./calendar.ts";
+import { HubSearch } from "./HubSearch.tsx";
+import "./hub.css";
 import { Creator, type Profile } from "./Creator.tsx";
 import { Avatar } from "./Player.tsx";
 const paths = [
@@ -74,6 +84,10 @@ function fresh(name: string, id: string, profile?: Profile) {
     ...createCareer(name),
     id,
     profile,
+    year: 2026,
+    today: fixtureDay(2026, 0) - 3,
+    until: 0,
+    pace: "Day" as Speed,
     games: 0,
     goals: 0,
     assists: 0,
@@ -89,6 +103,7 @@ type Slot = ReturnType<typeof fresh>;
 const demo = {
   ...fresh("Eren Kaya", "demo"),
   games: 12,
+  today: fixtureDay(2026, 12) - 3,
   goals: 8,
   assists: 4,
   energy: 92,
@@ -109,7 +124,22 @@ function initial() {
           Array.isArray(s.points),
       )
     )
-      return slots;
+      return slots.map((x) =>
+        x.today != null
+          ? x
+          : {
+              ...x,
+              year: 2026 + Math.floor(x.games / seasonLength),
+              games: x.games % seasonLength,
+              today:
+                fixtureDay(
+                  2026 + Math.floor(x.games / seasonLength),
+                  x.games % seasonLength,
+                ) - 3,
+              until: 0,
+              pace: "Day" as Speed,
+            },
+      );
   } catch {}
   const old = loadCareer();
   return old ? [fresh(old.playerName, "original"), demo] : [demo];
@@ -146,8 +176,7 @@ function label(s: Slot) {
     s.playerName +
     " · " +
     (s.id === "demo" ? "Demo · " : "") +
-    "MD " +
-    (s.games + 1)
+    displayDay(s.today)
   );
 }
 export function App() {
@@ -192,12 +221,121 @@ export function App() {
   const avg = s.ratings.length
     ? (s.ratings.reduce((a, b) => a + b, 0) / s.ratings.length).toFixed(1)
     : "—";
-  const date = new Date(2026, 7, 15 + s.games * 7).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
+  const [speed, changeSpeed] = useState<Speed>(() => {
+    try {
+      return (
+        speeds.find((v) => v === localStorage.getItem("xi.speed")) ?? "Day"
+      );
+    } catch {
+      return "Day";
+    }
   });
+  const ended = s.games >= seasonLength;
+  const fixture = fixtureDay(s.year, s.games);
+  const matchday = !ended && s.today === fixture;
+  const date = displayDay(s.today, true);
+  const season = s.year + " / " + String(s.year + 1).slice(-2);
+  const until =
+    speed !== "Weekly" && s.pace === speed && s.until > s.today
+      ? s.until
+      : targetDay(s.today, fixture, s.year, speed);
+  function advance() {
+    if (matchday) return;
+    if (ended) {
+      const year = s.year + 1;
+      enter({
+        ...s,
+        year,
+        today: fixtureDay(year, 0) - 3,
+        until: 0,
+        games: 0,
+        ratings: [],
+        points: clubs.map(() => 0),
+        goals: 0,
+        assists: 0,
+        energy: 100,
+        trained: false,
+        read: false,
+      });
+      return;
+    }
+    const today = Math.min(fixture, until);
+    enter({
+      ...s,
+      today,
+      pace: speed,
+      until,
+      energy: Math.min(100, s.energy + 2 * (today - s.today)),
+    });
+  }
+  function openPanel(item: string) {
+    if (item === "Inbox") enter({ ...s, read: true });
+    setPanel(item);
+  }
+  function simulate() {
+    if (!matchday) return;
+    const score = () =>
+      Math.floor(Math.random() * 3) + (Math.random() < 0.18 ? 1 : 0);
+    const home = score(),
+      away = score();
+    let goals = 0,
+      assists = 0;
+    for (let i = 0; i < home; i++) {
+      const r = Math.random();
+      const finish = Math.min(0.55, 0.18 + s.energy * 0.0015 + s.skill * 0.01);
+      if (r < finish) goals++;
+      else if (r < finish + 0.2) assists++;
+    }
+    const rating = Number(
+      Math.min(
+        10,
+        6 +
+          goals * 1.25 +
+          assists * 0.8 +
+          (home > away ? 0.6 : 0) +
+          Math.random(),
+      ).toFixed(1),
+    );
+    record(home, away, goals, assists, rating);
+  }
+  function record(
+    home: number,
+    away: number,
+    goals: number,
+    assists: number,
+    rating: number,
+  ) {
+    const pts = home === away ? 1 : home > away ? 3 : 0;
+    enter({
+      ...s,
+      games: s.games + 1,
+      goals: s.goals + goals,
+      assists: s.assists + assists,
+      ratings: [...s.ratings, rating],
+      energy: Math.max(0, s.energy - 12),
+      trained: false,
+      read: false,
+      points: s.points.map(
+        (p, i) =>
+          p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
+      ),
+    });
+    setResult(
+      "Dublin Rovers " +
+        home +
+        " – " +
+        away +
+        " " +
+        clubs[opponent] +
+        " · Goals " +
+        goals +
+        " · Assists " +
+        assists +
+        " · Rating " +
+        rating,
+    );
+    setPanel("Full time");
+  }
   const chance = (pass: boolean) =>
     Math.min(
       95,
@@ -206,33 +344,8 @@ export function App() {
   function play(pass: boolean) {
     const win = Math.random() * 100 < chance(pass);
     const rating = win ? (pass ? 8.3 : 8.9) : 6.7;
-    enter({
-      ...s,
-      games: s.games + 1,
-      goals: s.goals + Number(win && !pass),
-      assists: s.assists + Number(win && pass),
-      ratings: [...s.ratings, rating],
-      energy: Math.min(100, s.energy + 5),
-      trained: false,
-      read: false,
-      points: s.points.map(
-        (p, i) => p + (win && i === 0 ? 3 : win && i === opponent ? 0 : 1),
-      ),
-    });
-    setResult(
-      (win ? "2 – 1" : "1 – 1") +
-        " vs " +
-        clubs[opponent] +
-        " · Rating " +
-        rating +
-        ". " +
-        (win
-          ? pass
-            ? "You set up the winner!"
-            : "You score the winner!"
-          : "It ends in a draw."),
-    );
-    setPanel("Full time");
+    if (matchday)
+      record(win ? 2 : 1, 1, Number(win && !pass), Number(win && pass), rating);
   }
   const names = s.profile
     ? [s.profile.first, s.profile.last]
@@ -280,14 +393,14 @@ export function App() {
               <Icon i={10} />
               Load career
             </button>
-            <button onClick={() => setPanel("Preferences")}>
+            <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
-              Preferences
+              Settings
             </button>
           </div>
           <footer>
             <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.3   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.4   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -315,19 +428,47 @@ export function App() {
                   ),
                 )}
               </nav>
-              <div className="flex">
-                <div className="date flex">
-                  <Icon i={4} />
-                  {date}
-                </div>
-                <button onClick={home} aria-label="Return to main menu">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M3 6h18M3 12h18M3 18h18" />
-                  </svg>
-                </button>
-              </div>
+              <HubSearch name={s.playerName} clubs={clubs} open={openPanel} />
+              <button
+                className="gear"
+                onClick={() => setPanel("Settings")}
+                aria-label="Settings"
+                title="Settings"
+              >
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M10 2h4l.7 2.7 2 .9 2.5-1.2 2 3.5-2.1 2v4.2l2.1 2-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.7-2-.9-2.5 1.2-2-3.5 2.1-2V9.9l-2.1-2 2-3.5 2.5 1.2 2-.9Z" />
+                </svg>{" "}
+                Settings
+              </button>
             </div>
           </header>
+          <div className="timebar">
+            <button className="date flex" onClick={() => setPanel("Fixtures")}>
+              <Icon i={4} />
+              {date}
+            </button>
+            <span className="calendarStatus" aria-live="polite">
+              {ended
+                ? "Season complete"
+                : matchday
+                  ? "Matchday · 15:00"
+                  : "Kick-off in " +
+                    (fixture - s.today) +
+                    (fixture - s.today === 1 ? " day" : " days")}
+            </span>
+            <button className="speed" onClick={() => setPanel("Settings")}>
+              {speed}
+              {!ended && speed !== "Weekly" && until > fixture ? " · To " + displayDay(until) : ""}
+            </button>
+            <button
+              className="primary advance"
+              disabled={matchday}
+              onClick={advance}
+            >
+              {ended ? "Next season" : "Next"}
+            </button>
+          </div>
           {!saved && (
             <p role="alert">
               Browser storage unavailable. Progress lasts until reload.
@@ -343,7 +484,7 @@ export function App() {
                     <>
                       <br />
                       <small>
-                        {s.profile.nation} · Age {s.profile.age}
+                        {s.profile.nation} · Age {s.profile.age + s.year - 2026}
                       </small>
                     </>
                   )}
@@ -396,30 +537,67 @@ export function App() {
             </section>
             <section className="fixture">
               <div className="spread">
-                <h2>Next match</h2>
-                <span className="meta">Matchday {s.games + 1}</span>
+                <h2>
+                  {ended
+                    ? "Season complete"
+                    : matchday
+                      ? "Matchday"
+                      : "Next match"}
+                </h2>
+                <button className="link" onClick={() => setPanel("Fixtures")}>
+                  Fixtures
+                </button>
               </div>
-              <div className="teams">
-                <div>
-                  <Crest />
-                  <h3>Dublin Rovers</h3>
-                </div>
-                <span className="vs">VS</span>
-                <div>
-                  <Crest i={opponent} />
-                  <h3>{clubs[opponent]}</h3>
-                </div>
-              </div>
-              <div>
-                <b>Premier Division · 15:00</b>
-                <div className="venue">
-                  <Icon i={7} /> Riverside Park, Dublin
-                </div>
-              </div>
-              <button className="primary" onClick={() => setPanel("Matchday")}>
-                <Icon i={8} />
-                Play match
-              </button>
+              {ended ? (
+                <>
+                  <h2>{season}</h2>
+                  <p>
+                    {s.games} matches · {s.points[0]} points
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={() => setPanel("League")}
+                  >
+                    Final standings
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="teams">
+                    <div>
+                      <Crest />
+                      <h3>Dublin Rovers</h3>
+                    </div>
+                    <span className="vs">VS</span>
+                    <div>
+                      <Crest i={opponent} />
+                      <h3>{clubs[opponent]}</h3>
+                    </div>
+                  </div>
+                  <div>
+                    <b>{displayDay(fixture)} · 15:00</b>
+                    <div className="venue">
+                      <Icon i={7} /> Riverside Park, Dublin
+                    </div>
+                  </div>
+                  <button
+                    className="primary"
+                    disabled={!matchday}
+                    onClick={simulate}
+                  >
+                    <Icon i={8} />
+                    Simulate match
+                  </button>
+                  {matchday && (
+                    <button
+                      className="link moment"
+                      onClick={() => setPanel("Matchday")}
+                    >
+                      Play key moment
+                    </button>
+                  )}
+                </>
+              )}
             </section>
             <section>
               <div className="spread">
@@ -457,7 +635,7 @@ export function App() {
             <section>
               <div className="spread">
                 <h2>Season goals</h2>
-                <span className="meta">2026 / 27</span>
+                <span className="meta">{season}</span>
               </div>
               {targets.map(([title, n, t]) => (
                 <div key={title}>
@@ -500,8 +678,56 @@ export function App() {
                 </div>
               </button>
             ))}
-          {panel === "Preferences" && (
+          {panel === "Fixtures" && (
             <>
+              <p>{season} · Premier Division</p>
+              {ended ? (
+                <p>All fixtures played.</p>
+              ) : (
+                Array.from({ length: seasonLength - s.games }, (_, i) => (
+                  <div className="line" key={i}>
+                    <span>{clubs[1 + ((s.games + i + 3) % 5)]}</span>
+                    <small>{displayDay(fixtureDay(s.year, s.games + i))}</small>
+                  </div>
+                ))
+              )}
+            </>
+          )}
+          {clubs.includes(panel) && (
+            <>
+              <p>Premier Division · {s.points[clubs.indexOf(panel)]} points</p>
+              <button className="option" onClick={() => setPanel("League")}>
+                View league table
+              </button>
+              <button className="option" onClick={() => setPanel("Fixtures")}>
+                View fixtures
+              </button>
+            </>
+          )}
+          {panel === "Settings" && (
+            <>
+              <label className="line">
+                Game speed
+                <select
+                  className="speedSelect"
+                  value={speed}
+                  onChange={(e) => {
+                    const pace = e.target.value as Speed;
+                    changeSpeed(pace);
+                    try {
+                      localStorage.setItem("xi.speed", pace);
+                    } catch {}
+                  }}
+                >
+                  {speeds.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Next advances the calendar and stops at every match. After full
+                time, press Next to continue.
+              </p>
               {(["motion", "odds"] as const).map((k) => (
                 <label key={k} className="line">
                   {k === "motion" ? "Menu animations" : "Show scoring chances"}
@@ -572,7 +798,10 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
-          {panel === "Inbox" && (
+          {ended && panel === "Inbox" && (
+            <p>The season has ended. See you in pre-season!</p>
+          )}
+          {!ended && panel === "Inbox" && (
             <>
               <p className="lime">Head coach · Matchday {s.games + 1}</p>
               <h3>You’re starting up front</h3>
@@ -619,7 +848,7 @@ export function App() {
             <>
               <p>{result}</p>
               <button className="primary" onClick={close}>
-                Next week
+                Back to hub
               </button>
             </>
           )}
