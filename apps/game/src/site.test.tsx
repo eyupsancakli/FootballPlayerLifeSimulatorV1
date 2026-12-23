@@ -1,4 +1,4 @@
-import { parsePublic, localized, locales } from "./sitePaths.ts";
+import { parsePublic, localized, locales, isArticle } from "./sitePaths.ts";
 import { describe, it, expect, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Site, publicPage, routes, pages } from "./Site.tsx";
@@ -10,7 +10,7 @@ describe("Public FPS27 pages", () => {
     const html = renderToStaticMarkup(<Site />);
     for (const page of pages) {
       expect(html).toContain('href="' + routes[page] + '"');
-      expect(publicPage(routes[page] + "/")).toBe(page);
+      expect(publicPage(routes[page].replace(/\/?$/, "/"))).toBe(page);
     }
     expect(html).toContain('href="/report"');
     expect(publicPage("/play")).toBeUndefined();
@@ -30,7 +30,10 @@ describe("Public FPS27 pages", () => {
         expect(html).toContain(
           "<h1>" + siteText(page).replaceAll("&", "&amp;") + "</h1>",
         );
-        expect(html).toContain('aria-current="page"');
+        if (isArticle(page)) {
+          expect(html).toContain('class="guideStep"');
+          expect(html).toContain(localized(routes.guides));
+        } else expect(html).toContain('aria-current="page"');
         expect(html).not.toContain("undefined");
         if (["contact", "policy", "terms"].includes(page)) {
           expect(html).toContain("mailto:play@footballplayersimulator.com");
@@ -69,4 +72,22 @@ it("keeps all public pages and Home links in their own language", () => {
     "/tr/missing",
   ])
     expect(parsePublic(privateURL)).toBeUndefined();
+});
+
+it("renders every guide and release without requiring a session", () => {
+  const index = renderToStaticMarkup(<Site page="guides" />);
+  expect(index.match(/<strong>/g)?.length).toBeGreaterThanOrEqual(7);
+  expect(index).toContain('type="search"');
+  for (const page of pages.filter(isArticle)) {
+    const article = renderToStaticMarkup(<Site page={page} />);
+    expect(article.match(/class="guideStep"/g)!.length).toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(article.includes('type="range"')).toBe(
+      ["skillsGuide", "awardsGuide"].includes(page),
+    );
+  }
+  const updates = renderToStaticMarkup(<Site page="news" />);
+  for (const version of ["0.24", "0.25", "0.26", "0.27", "0.28"])
+    expect(updates).toContain("FPS27 / " + version);
 });

@@ -1,3 +1,4 @@
+import { Reading, Shelf } from "./Guides.tsx";
 import { Admin, Feedback, ReviewLink } from "./Feedback.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
@@ -9,7 +10,8 @@ import "./site.css";
 
 import {
   localized,
-  pages,
+  menuPages,
+  isArticle,
   routes,
   pageTitle,
   type Guide,
@@ -208,7 +210,15 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
     </article>
   );
 }
-export function GuideBody({ page }: { page: Guide }) {
+export function GuideBody({
+  page,
+  move,
+}: {
+  page: Guide;
+  move?: (key: Guide | "report") => void;
+}) {
+  if (isArticle(page) || page === "guides" || page === "news")
+    return <Reading key={page} page={page} move={move} />;
   if (page === "policy" || page === "terms" || page === "contact")
     return <Notice page={page} />;
   if (page === "faq") return <FAQ />;
@@ -231,8 +241,10 @@ export function GuideBody({ page }: { page: Guide }) {
     <div className="pitchAbout">
       <p>{t("aboutText")}</p>
       <p>{t("aboutMore")}</p>
-      <h2>{t("updates")}</h2>
-      <p>{t("release")}</p>
+      <h2>
+        <a href={localized(routes.news)}>{t("updates")} ↗</a>
+      </h2>
+      <p>{t("guideRelease")}</p>
     </div>
   );
 }
@@ -258,7 +270,7 @@ export function Site({
   const play = page ? "/play" : children ? "#play" : "/play";
   const links = (
     <>
-      {pages.map((k) => (
+      {menuPages.map((k) => (
         <a
           key={k}
           aria-current={page === k ? "page" : undefined}
@@ -267,7 +279,7 @@ export function Site({
           {t(k)}
         </a>
       ))}
-      <a href={localized("/#updates")}>{t("updates")}</a>
+
       <a href="/report">{t("report")}</a>
     </>
   );
@@ -318,7 +330,7 @@ export function Site({
           </span>
         </a>
         <nav className="pitchWide">
-          {pages.slice(0, 4).map((k) => (
+          {(["how", "features", "guides", "news", "faq"] as const).map((k) => (
             <a
               key={k}
               href={localized(routes[k])}
@@ -364,7 +376,12 @@ export function Site({
         ) : page ? (
           <>
             <div className="pitchHeading">
-              <a href={localized("/")}>FPS27</a> / {t(page)}
+              <a href={localized("/")}>FPS27</a> /{" "}
+              {isArticle(page) ? (
+                <a href={localized(routes.guides)}>{t("guides")}</a>
+              ) : (
+                t(page)
+              )}
               <h1>{t(page)}</h1>
             </div>
             <div className="pitchInner">
@@ -404,6 +421,7 @@ export function Site({
                   <a href={localized(routes.how)}>{t("how")} ↗</a>
                 </div>
               </div>
+              <Shelf compact />
               <div className="pitchBlock">
                 <h2>{t("faq")}</h2>
                 <FAQ />
@@ -422,10 +440,12 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.27</small>
-          <h2>{t("updates")}</h2>
+          <small>FPS27 / 0.28</small>
+          <h2>
+            <a href={localized(routes.news)}>{t("updates")} ↗</a>
+          </h2>
         </div>
-        <p>{t("release")}</p>
+        <p>{t("guideRelease")}</p>
       </div>
       <footer>
         <a dir="ltr" href={localized("/")}>
@@ -510,7 +530,13 @@ export function GameMenu({
                 <Feedback screen={screen} />
               ) : (
                 <>
-                  <GuideBody page={page} />
+                  <GuideBody
+                    page={page}
+                    move={(key) => {
+                      show(key);
+                      ref.current?.scrollTo(0, 0);
+                    }}
+                  />
                   <a
                     href={localized(routes[page])}
                     target="_blank"
@@ -543,7 +569,7 @@ export function GameMenu({
               >
                 {t("report")} <span>›</span>
               </button>
-              {pages.map((k) => (
+              {menuPages.map((k) => (
                 <button
                   key={k}
                   onClick={() => {
@@ -554,13 +580,7 @@ export function GameMenu({
                   {t(k)} <span>›</span>
                 </button>
               ))}
-              <a
-                href={localized("/#updates")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("updates")} ↗
-              </a>
+
               <a
                 href={localized("/")}
                 target="_blank"

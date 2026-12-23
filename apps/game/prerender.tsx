@@ -1,3 +1,5 @@
+import { guides } from "./src/Guides.tsx";
+import { isArticle } from "./src/sitePaths.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { Site } from "./src/Site.tsx";
@@ -29,6 +31,8 @@ const escape = (s: string) =>
 const image = origin + "/fps27-share.jpg";
 if (!existsSync(out + "/fps27-share.jpg")) throw Error("Missing social image");
 const descriptions = {
+  guides: "guideRelease",
+  news: "urlRelease",
   policy: "seoPrivacy",
   terms: "termsPlay",
   features: "seoFeatures",
@@ -47,11 +51,13 @@ for (const lang of locales) {
     urls.push(url);
     const title = pageTitle(page);
     const description =
-      page === "faq"
-        ? [t("q1"), t("q2"), t("q3"), t("q4")].join(" ")
-        : page
-          ? t(descriptions[page])
-          : t("intro");
+      page && isArticle(page)
+        ? t(guides[page][0])
+        : page === "faq"
+          ? [t("q1"), t("q2"), t("q3"), t("q4")].join(" ")
+          : page
+            ? t(descriptions[page])
+            : t("intro");
     const alternates = [...locales, "x-default"]
       .map(
         (code) =>
@@ -64,7 +70,7 @@ for (const lang of locales) {
       )
       .join("\n");
     const og = {
-      "og:type": "website",
+      "og:type": page && isArticle(page) ? "article" : "website",
       "og:title": title,
       "og:description": description,
       "og:site_name": "FPS27",
@@ -89,13 +95,25 @@ for (const lang of locales) {
     };
     const schema = {
       "@context": "https://schema.org",
-      "@type": page
-        ? page === "contact"
-          ? "ContactPage"
-          : page === "about"
-            ? "AboutPage"
-            : "WebPage"
-        : "VideoGame",
+      ...(page && isArticle(page)
+        ? {
+            headline: t(page),
+            author: { "@type": "Organization", name: "FPS27 team" },
+            mainEntityOfPage: url,
+          }
+        : {}),
+      "@type":
+        page && isArticle(page)
+          ? "Article"
+          : page === "guides" || page === "news"
+            ? "CollectionPage"
+            : page
+              ? page === "contact"
+                ? "ContactPage"
+                : page === "about"
+                  ? "AboutPage"
+                  : "WebPage"
+              : "VideoGame",
       name: page ? title : "FPS27 – Football Player Simulator 27",
       url,
       description,
@@ -154,7 +172,11 @@ for (const lang of locales) {
         '<div id="root"></div>',
         () => '<div id="root">' + body + "</div>",
       );
-    if (lang !== "en") html = html.replace(/(src|href)="\.\//g, '$1="../');
+    const folder = local.slice(0, local.lastIndexOf("/") + 1);
+    mkdirSync(out + folder, { recursive: true });
+    const depth = folder.split("/").filter(Boolean).length;
+    if (depth)
+      html = html.replace(/(src|href)="\.\//g, '$1="' + "../".repeat(depth));
     if (live)
       html = html.replace(
         "noindex, nofollow",
@@ -162,7 +184,10 @@ for (const lang of locales) {
       );
     if (!html.includes("<h1") || !html.includes('rel="canonical"'))
       throw Error(local);
-    writeFileSync(out + local + (page ? "" : "index") + ".html", html);
+    writeFileSync(
+      out + local + (local.endsWith("/") ? "index" : "") + ".html",
+      html,
+    );
   }
 }
 for (const [route, title] of Object.entries({
