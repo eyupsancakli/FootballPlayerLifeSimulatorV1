@@ -1,3 +1,5 @@
+import { validLife } from "./life.ts";
+import { ageOf } from "./training.ts";
 import { condition, validMedical } from "./medical.ts";
 import { agents, goals, requests, type Deal } from "./market.ts";
 import { validSheet } from "./manager.ts";
@@ -245,6 +247,10 @@ function validate(s: Slot) {
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||
+    (s.retired !== undefined &&
+      (typeof s.retired !== "boolean" ||
+        (s.retired && (!s.career || ageOf(s) < 30 || !seasonOver(s))))) ||
+    (s.life !== undefined && !validLife(s)) ||
     (s.medical !== undefined && !validMedical(s)) ||
     (s.sheet &&
       ((condition(s) === "Injured") !== (s.sheet.status === "Injured") ||

@@ -1,4 +1,12 @@
 import {
+  personalWeek,
+  lifeOf,
+  decide,
+  presets,
+  type Life,
+  type LifeCommand,
+} from "./life.ts";
+import {
   canChoose,
   condition,
   dates,
@@ -28,7 +36,7 @@ import {
 import {
   develop,
   perform,
-  trainingWeek,
+  ageOf,
   trainingOf,
   routines,
   disciplines,
@@ -224,6 +232,8 @@ export function fresh(
     balance: 0,
     market: undefined as Market | undefined,
     medical: undefined as Injury[] | undefined,
+    retired: false,
+    life: undefined as Life | undefined,
     weeklyWage: 0,
     weeklyCost: 0,
     revision: 0,
@@ -267,6 +277,8 @@ export const demo = {
 };
 
 export type Command =
+  | LifeCommand
+  | { kind: "retire" }
   | { kind: "rehab"; plan: Protocol }
   | MarketCommand
   | { kind: "respond"; yes: boolean }
@@ -309,9 +321,11 @@ function calendarTo(s: Slot, today: number, active = true) {
     if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
     if (day === weekEnd) {
       if (active) {
+        s = personalWeek({ ...s, balance }, day);
+        balance = s.balance;
+        if (s.medical?.[0]?.day === day) today = day;
         if (condition(s, day) !== "Fit") s = { ...s, trained: false };
         else {
-          s = trainingWeek(s);
           if (trainingIncident(s, day)) {
             s = { ...s, medical: diagnose(s, day, "Training"), read: false };
             today = day; // Stop fast-forward so the player can choose a recovery plan.
@@ -326,7 +340,7 @@ function calendarTo(s: Slot, today: number, active = true) {
   return { ...s, today, weeks, weekEnd, balance };
 }
 export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
-  if (expectedRevision !== s.revision) return s;
+  if (s.retired || expectedRevision !== s.revision) return s;
   const fixture = matchDate(s),
     ended = seasonOver(s),
     matchday = !ended && fixture === s.today;
@@ -342,6 +356,12 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     if (!canChoose(s) || !Object.hasOwn(protocols, cmd.plan)) return s;
     const [record, ...history] = s.medical!;
     return commit({ medical: [{ ...record!, plan: cmd.plan }, ...history] });
+  }
+  if (cmd.kind === "retire")
+    return ended && s.career && ageOf(s) >= 30 ? commit({ retired: true }) : s;
+  if (cmd.kind === "life") {
+    const changed = decide(s, cmd);
+    return changed ? commit(changed) : s;
   }
   if (cmd.kind === "market") {
     const dice = stream(rng);
@@ -367,8 +387,18 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     )
       return s;
     const t = trainingOf(s);
-    if (t.plan === cmd.plan && t.focus === cmd.focus) return s;
-    return commit({ training: { ...t, plan: cmd.plan, focus: cmd.focus } });
+    const l = lifeOf(s);
+    const reset = t.plan !== cmd.plan || t.focus === cmd.focus;
+    if (
+      reset &&
+      t.plan === cmd.plan &&
+      l.time.every((v, i) => v === presets[cmd.plan]![i])
+    )
+      return s;
+    return commit({
+      life: reset ? { ...l, time: [...presets[cmd.plan]!] } : l,
+      training: { ...t, plan: cmd.plan, focus: cmd.focus },
+    });
   }
   if (cmd.kind === "session") {
     if (
@@ -515,7 +545,8 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     const prime =
       bio.mode === "Prime time" &&
       s.year === 2026 &&
-      s.games === 9 &&
+      duration > 0 &&
+      (s.apps ?? s.ratings.length) === 9 &&
       [...s.ratings, rating].filter(Boolean).reduce((a, v) => a + v, 0) <
         6.5 * (s.ratings.length + Number(!!duration));
     career = {
@@ -570,7 +601,13 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
             (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
         ),
   });
-  return syncTable(played);
+  const synced = syncTable(played);
+  if (synced.career && seasonOver(synced)) {
+    const dice = stream(synced.rng);
+    const reviewed = reviewDeadline(synced, dice.random);
+    return { ...reviewed, rng: dice.state };
+  }
+  return synced;
 }
 function syncTable(s: Slot) {
   if (!s.top) return s;

@@ -1,3 +1,4 @@
+import { planName, lifeOf, timeUsed, presets } from "@fpls/simulator";
 import { condition } from "@fpls/simulator";
 import { useState } from "react";
 import {
@@ -138,7 +139,7 @@ export function TrainingPanel({
           ) : (
             <>
               <div className="trainingLine">
-                <h3>Weekly plan</h3>
+                <h3>Weekly plan · {planName(s)}</h3>
                 <small>Next update · {displayDay(s.weekEnd)}</small>
               </div>
               <div className="trainingPlans">
@@ -146,12 +147,14 @@ export function TrainingPanel({
                   <button
                     key={p}
                     disabled={busy}
-                    aria-pressed={t.plan === p}
+                    aria-pressed={planName(s) === p}
                     onClick={() => plan(p, focus)}
                   >
                     <b>{p}</b>
                     <span>
-                      {routines[p].extra} training · {routines[p].rest} rest
+                      {timeUsed({ ...lifeOf(s), time: presets[p]! })[1]}{" "}
+                      training ·{" "}
+                      {timeUsed({ ...lifeOf(s), time: presets[p]! })[0]} rest
                     </span>
                     <small>{hints[i]}</small>
                   </button>
@@ -173,8 +176,10 @@ export function TrainingPanel({
                 </select>
               </label>
               <p>
-                Your plan repeats each week. Points stay with the skill you
-                trained and add a bonus at season end.
+                Your Personal life plan provides {timeUsed(lifeOf(s))[1]}{" "}
+                training points per active week. Choosing a preset here replaces
+                it. Points stay with the skill you trained and add a bonus at
+                season end.
               </p>
               <div className="trainingLine">
                 <h3>Optional session</h3>

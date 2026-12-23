@@ -1,3 +1,5 @@
+import { Life, CareerEnd } from "./Life.tsx";
+import { planName, ageOf } from "@fpls/simulator";
 import { Medical } from "./Medical.tsx";
 import { condition, dates } from "@fpls/simulator";
 import { Transfers } from "./Transfers.tsx";
@@ -259,7 +261,13 @@ export function App() {
     }
     setEntries([entry, ...entries.filter((x) => x.slot.id !== next.id)]);
     setHub(true);
-    setPanel(next.pending ? "Matchday" : destination);
+    setPanel(
+      next.pending
+        ? "Matchday"
+        : next.retired && !destination
+          ? "Career review"
+          : destination,
+    );
     window.scrollTo(0, 0);
   }
   function dispatch(cmd: Command, destination = "") {
@@ -317,9 +325,11 @@ export function App() {
   const season = s.year + " / " + String(s.year + 1).slice(-2);
   const until = deadline(s, speed);
   const advance = () =>
-    ended && mustSign(s)
-      ? openPanel("Transfers")
-      : dispatch({ kind: "advance", speed });
+    s.retired
+      ? openPanel("Career review")
+      : ended && mustSign(s)
+        ? openPanel("Transfers")
+        : dispatch({ kind: "advance", speed });
   const simulate = () => dispatch({ kind: "simulate" }, "Match centre");
   const play = (pass: boolean) =>
     dispatch({ kind: "play", pass }, "Match report");
@@ -395,7 +405,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.13   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.14   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -479,7 +489,13 @@ export function App() {
               disabled={matchday || busy}
               onClick={advance}
             >
-              {ended ? (mustSign(s) ? "Contract" : "Next season") : "Next"}
+              {s.retired
+                ? "Review"
+                : ended
+                  ? mustSign(s)
+                    ? "Contract"
+                    : "Next season"
+                  : "Next"}
             </button>
           </div>
           {notice && (
@@ -573,8 +589,28 @@ export function App() {
                 · Medical ›
               </button>
             )}
+            {career && ended && ageOf(s) >= 30 && (
+              <button
+                className="signedBar"
+                onClick={() => openPanel("Career review")}
+              >
+                {s.retired
+                  ? "Retired · View career summary"
+                  : "Season complete · Continue playing or retire"}
+                <b>Career review ›</b>
+              </button>
+            )}
             <div className="subnav">
               <b>Overview</b>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Personal life")}
+                >
+                  Personal life
+                  {s.life?.pending !== undefined && !s.retired ? " •" : ""}
+                </button>
+              )}
               <button className="worldLink" onClick={() => explore()}>
                 World
               </button>
@@ -931,7 +967,7 @@ export function App() {
                     onClick={() => openPanel("Training")}
                   >
                     <em>
-                      {trainingOf(s).plan} · {trainingOf(s).focus}
+                      {planName(s)} · {trainingOf(s).focus}
                     </em>
                     <b>
                       {ended
@@ -1191,7 +1227,7 @@ export function App() {
           {panel === "Training" && career && (
             <TrainingPanel
               s={s}
-              busy={busy}
+              busy={busy || s.retired}
               send={(cmd) => dispatch(cmd, "Training")}
             />
           )}
@@ -1246,10 +1282,47 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Personal life" && career && (
+            <Life
+              s={s}
+              busy={busy || s.retired}
+              send={(cmd) => dispatch(cmd, "Personal life")}
+            />
+          )}
+          {panel === "Career review" && career && (
+            <CareerEnd
+              s={s}
+              busy={busy || s.retired}
+              send={() => dispatch({ kind: "retire" }, "Career review")}
+            />
+          )}
+          {panel === "Career stats" && career && ended && ageOf(s) >= 30 && (
+            <button
+              className="option"
+              onClick={() => openPanel("Career review")}
+            >
+              Career review ›
+            </button>
+          )}
+          {(panel === "Inbox" ||
+            panel === "Training" ||
+            panel === "Player details") &&
+            career && (
+              <button
+                className="option"
+                onClick={() => openPanel("Personal life")}
+              >
+                Personal life ·{" "}
+                {s.life?.pending !== undefined
+                  ? "Question waiting"
+                  : "Weekly plan"}{" "}
+                ›
+              </button>
+            )}
           {panel === "Medical" && career && (
             <Medical
               s={s}
-              busy={busy}
+              busy={busy || s.retired}
               choose={(plan) => dispatch({ kind: "rehab", plan }, "Medical")}
             />
           )}
@@ -1264,7 +1337,7 @@ export function App() {
           {panel === "Transfers" && career && (
             <Transfers
               s={s}
-              busy={busy}
+              busy={busy || s.retired}
               send={(cmd) => dispatch(cmd, "Transfers")}
             />
           )}
@@ -1280,7 +1353,7 @@ export function App() {
               sheet={selection?.sheet}
               world={world}
               send={(yes) => dispatch({ kind: "respond", yes }, "Manager")}
-              busy={busy}
+              busy={busy || s.retired}
               review={review}
               train={() => openPanel("Training")}
             />

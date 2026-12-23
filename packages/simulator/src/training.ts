@@ -96,7 +96,10 @@ export function sessionEffect(s: Slot, session: Session, focus: Skill) {
   const energy = session === "Rest" ? 12 : session === "Practice" ? -6 : -10;
   const gain = Math.min(
     20 - b.attributes[skill]!,
-    session === "Rest" ? 0 : session === "Practice" ? 0.05 : 0.2,
+    session === "Rest"
+      ? 0
+      : (session === "Practice" ? 0.05 : 0.2) *
+          (ageOf(s) < 30 ? 1 : Math.max(0.1, b.legs / 100)),
   );
   return { day: s.today, session, skill, energy, gain };
 }
@@ -146,16 +149,23 @@ export function perform(s: Slot, session: Session, focus: Skill) {
 }
 // Apply the training and rest portion of personal_week once per payroll boundary.
 // Keep the points already earned on each skill when a player changes focus.
-export function trainingWeek(s: Slot) {
+export function trainingWeek(
+  s: Slot,
+  custom?: { rest: number; extra: number; penalty: number; fit: boolean },
+) {
   if (!s.career) return s;
   const t = trainingOf(s),
     b = s.career.bio,
-    { rest, extra } = routines[t.plan];
+    { rest, extra } = custom ?? routines[t.plan];
   const load = Math.max(0, extra - 2);
-  const target = 90 - 14 * Math.max(0, 3 - rest) - 9 * load;
+  const target = clamp(
+    90 - 14 * Math.max(0, 3 - rest) - 9 * load - (custom?.penalty ?? 0),
+  );
   const balance = t.balance + (target - t.balance) * 0.08;
   const energy = Math.round(clamp(s.energy + rest - 3 - load * 1.2) * 10) / 10;
-  const points = { ...t.points, [t.focus]: (t.points[t.focus] ?? 0) + extra };
+  const points = !extra
+    ? t.points
+    : { ...t.points, [t.focus]: (t.points[t.focus] ?? 0) + extra };
   const bio = {
     ...b,
     injury: clamp(b.injury + Math.max(0, extra - 3) * 0.6),
@@ -165,11 +175,16 @@ export function trainingWeek(s: Slot) {
     ...s,
     energy,
     trained: false,
-    training: { ...t, balance, points, weeks: t.weeks + 1 },
+    training: {
+      ...t,
+      balance,
+      points,
+      weeks: t.weeks + Number(custom?.fit ?? true),
+    },
     career: { ...s.career, bio },
   };
 }
-const ageing: Record<Skill, number> = {
+export const ageing: Record<Skill, number> = {
   pace: 1.7,
   stamina: 1.4,
   dribbling: 1.1,
@@ -185,6 +200,18 @@ const ageing: Record<Skill, number> = {
 };
 export const growthRate = (age: number) =>
   age <= 20 ? 0.2 : age <= 23 ? 0.17 : age <= 26 ? 0.11 : age <= 29 ? 0.04 : 0;
+export function declineAge(b: Bio) {
+  const body = BODY[b.build];
+  return clamp(
+    31 +
+      ((b.care - 50) / 50) * 3 +
+      body.decline +
+      ((b.durability - 10) / 10) * 1.2 +
+      (b.mode === "Late bloomer" ? 2 : 0),
+    27,
+    37,
+  );
+}
 export function develop(s: Slot, roll: number) {
   const career = s.career!,
     b = career.bio,
@@ -204,15 +231,7 @@ export function develop(s: Slot, roll: number) {
     (0.85 + b.care / 333) *
     (0.8 + 0.4 * roll) *
     academy;
-  const threshold = clamp(
-    31 +
-      ((b.care - 50) / 50) * 3 +
-      body.decline +
-      ((b.durability - 10) / 10) * 1.2 +
-      (b.mode === "Late bloomer" ? 2 : 0),
-    27,
-    37,
-  );
+  const threshold = declineAge(b);
   const late = Math.max(0, age - threshold);
   const legs =
     age < 30
@@ -294,7 +313,7 @@ export function validTraining(t: Training) {
         skills.includes(k as Skill) &&
         Number.isInteger(n) &&
         n >= 0 &&
-        n <= 324,
+        n <= 540,
     ) &&
     Array.isArray(t.log) &&
     t.log.length <= 55 &&

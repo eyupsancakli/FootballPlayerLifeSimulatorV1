@@ -1,3 +1,4 @@
+import { timeUsed, lifeOf } from "./life.ts";
 import type { Slot } from "./engine.ts";
 export const protocols = {
   Standard: { delay: 0, limited: 7, risk: 1.6 },
@@ -6,6 +7,7 @@ export const protocols = {
 } as const;
 export type Protocol = keyof typeof protocols;
 const injuries = {
+  Burnout: 28,
   "Thigh bruise": 5,
   "Calf strain": 12,
   "Ankle sprain": 21,
@@ -81,7 +83,7 @@ export function diagnose(
 export function trainingIncident(s: Slot, day: number) {
   return (
     s.career &&
-    s.training?.plan === "Football first" &&
+    timeUsed(lifeOf(s))[1]! > 3 &&
     condition(s, day) === "Fit" &&
     roll(s, day, 42) < risk(s, day) * 0.18
   );

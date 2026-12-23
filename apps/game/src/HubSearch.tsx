@@ -20,6 +20,11 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "Personal life",
+            detail: "Family · Education · Friends · Experts · Questions",
+            panel: "Personal life",
+          },
+          {
             title: "Medical",
             detail: "Injuries · Fitness · Recovery",
             panel: "Medical",

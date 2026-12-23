@@ -173,6 +173,8 @@ export function blocked(s: Slot, type: RequestType) {
     return "A loan needs a contract covering next season.";
   if (m.calls[type] === s.weeks && m.offers.some((x) => x.type === type))
     return "Review your existing offers first.";
+  if (type === "Transfer" && yearsLeft(s) <= 1)
+    return "Use Free transfer in your final season.";
   if (type === "Free transfer" && yearsLeft(s) > 1)
     return "Available in your final season.";
   if (m.calls[type] === s.weeks && !(type === "Renewal" && yearsLeft(s) <= 1))
@@ -472,7 +474,10 @@ export function rollover(s: Slot, career: StartInfo) {
       id: deal.id,
       years: deal.years,
       wage: deal.wage,
-      kind: deal.type,
+      kind:
+        deal.type === "Renewal" && employer(s).active.kind === "Player-coach"
+          ? "Player-coach"
+          : deal.type,
       join: ageOf(s) + 1,
       note: "Signed for " + year,
       chance: deal.play,
