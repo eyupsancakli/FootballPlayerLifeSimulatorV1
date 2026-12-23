@@ -1,6 +1,8 @@
 import { validStart, clubFor, divisionOf } from "./start.ts";
 import {
   leagueOf,
+  matchDate,
+  seasonOver,
   databaseVersion,
   engineVersion,
   fresh,
@@ -8,6 +10,8 @@ import {
   type Season,
   type Report,
 } from "./engine.ts";
+import { initialTop, seasonEnd, schedule } from "./competitions.ts";
+import { catalogue, countries } from "./world.ts";
 import { fixtureDay, seasonLength, speeds } from "./calendar.ts";
 
 // Detect damaged files. This is not an authenticity check.
@@ -25,8 +29,16 @@ function list<T>(xs: T[], ok: (x: T) => boolean) {
 }
 function season(s: Season) {
   return (
+    (!s.outcome ||
+      (!!clubFor(s.outcome.club) &&
+        !!clubFor(s.outcome.champion) &&
+        !!clubFor(s.outcome.cupWinner) &&
+        int(s.outcome.tier, 2) &&
+        int(s.outcome.rank, 36, 1) &&
+        int(s.outcome.points) &&
+        typeof s.outcome.status === "string")) &&
     int(s.year, 9998, 2026) &&
-    int(s.games, seasonLength) &&
+    int(s.games, 77) &&
     (s.apps === undefined || int(s.apps, s.games)) &&
     int(s.goals) &&
     int(s.assists) &&
@@ -60,6 +72,20 @@ function validDetail(d: NonNullable<Report["detail"]>) {
 function report(r: Report, size: number) {
   return (
     (r.detail === undefined || validDetail(r.detail)) &&
+    (!r.fixture ||
+      (!!r.clubId &&
+        !!clubFor(r.fixture.rival) &&
+        typeof r.fixture.cup === "boolean" &&
+        typeof r.fixture.travel === "boolean" &&
+        typeof r.fixture.round === "string" &&
+        int(r.fixture.tier, 2) &&
+        (!r.fixture.pens ||
+          (Array.isArray(r.fixture.pens) &&
+            r.fixture.pens.length === 2 &&
+            r.fixture.pens.every((n) => int(n)) &&
+            r.fixture.pens[0] !== r.fixture.pens[1] &&
+            r.fixture.cup &&
+            r.home === r.away)))) &&
     int(r.day) &&
     int(r.opponent, size - 1, 1) &&
     int(r.home) &&
@@ -110,6 +136,18 @@ function validate(s: Slot) {
   )
     throw Error("Invalid player");
   if (
+    (s.top !== undefined &&
+      (!s.career ||
+        !list(s.top, (id) => int(id, catalogue.length, 1)) ||
+        new Set(s.top).size !== initialTop().length ||
+        s.top.length !== initialTop().length ||
+        countries.some(
+          (country) =>
+            s.top!.filter((id) => clubFor(id)?.country === country).length !==
+            catalogue.filter((c) => c.country === country && c.division === 1)
+              .length,
+        ))) ||
+    (!s.top && s.games > seasonLength) ||
     s.version !== 1 ||
     (s.career !== undefined &&
       (!s.profile ||
@@ -126,7 +164,8 @@ function validate(s: Slot) {
     !list(s.reports, (r) =>
       r.clubId === undefined
         ? report(r, leagueOf(s).length)
-        : !!clubFor(r.clubId) && report(r, divisionOf(r.clubId).length),
+        : !!clubFor(r.clubId) &&
+          report(r, r.fixture ? 78 : divisionOf(r.clubId).length),
     ) ||
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
@@ -138,9 +177,13 @@ function validate(s: Slot) {
     !int(s.weeklyWage) ||
     !int(s.weeklyCost) ||
     s.weekEnd !== fixtureDay(2026, 0) + 4 + s.weeks * 7 ||
-    !int(s.today, fixtureDay(s.year, s.games), fixtureDay(s.year, 0) - 3) ||
+    !int(
+      s.today,
+      s.top ? seasonEnd(s.year) : fixtureDay(s.year, s.games),
+      fixtureDay(s.year, 0) - 3,
+    ) ||
     !int(s.weekEnd, s.today + 7, s.today + 1) ||
-    !int(s.until, fixtureDay(s.year, seasonLength) + 40) ||
+    !int(s.until, seasonEnd(s.year) + 40) ||
     !speeds.includes(s.pace) ||
     !list(s.points, (x) => int(x)) ||
     s.points.length !== leagueOf(s).length ||
@@ -148,12 +191,30 @@ function validate(s: Slot) {
     typeof s.trained !== "boolean" ||
     !(
       s.pending === null ||
-      (s.pending === "moment" &&
-        s.games < seasonLength &&
-        s.today === fixtureDay(s.year, s.games))
+      (s.pending === "moment" && !seasonOver(s) && s.today === matchDate(s))
     )
   )
     throw Error("Invalid career");
+  if (s.top) {
+    const board = schedule(s),
+      played = board.fixtures.filter((f) => f.score).reverse();
+    if (
+      s.today > matchDate(s) ||
+      played.length !== s.games ||
+      played.some((f, i) => {
+        const r = s.reports[i];
+        return (
+          !r?.fixture ||
+          r.clubId !== board.club.id ||
+          r.day !== f.day ||
+          r.fixture.rival !== (f.home === board.club.id ? f.away : f.home) ||
+          r.fixture.cup !== f.cup ||
+          r.fixture.travel !== (f.away === board.club.id)
+        );
+      })
+    )
+      throw Error("Invalid season schedule");
+  }
   return s;
 }
 export function encode(s: Slot) {

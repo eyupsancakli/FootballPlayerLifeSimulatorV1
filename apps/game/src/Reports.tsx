@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { displayDay } from "./calendar.ts";
 import {
   divisionOf,
+  clubFor,
   leagueLabel,
   type Season,
   type Report,
@@ -62,12 +63,21 @@ export function ResultRow({
       <small>{displayDay(r.day)}</small>
       <Crest i={r.opponent} />
       <span>
-        {r.clubId ? divisionOf(r.clubId)[r.opponent]?.name : clubs[r.opponent]}
+        {r.fixture
+          ? (r.fixture.travel ? "A · " : "H · ") +
+            (r.fixture.cup ? "Cup · " : "") +
+            clubFor(r.fixture.rival)?.name
+          : r.clubId
+            ? divisionOf(r.clubId)[r.opponent]?.name
+            : clubs[r.opponent]}
       </span>
       <b
         style={{
-          color:
-            r.home === r.away
+          color: r.fixture?.pens
+            ? r.fixture.pens[0] > r.fixture.pens[1]
+              ? "var(--lime)"
+              : "#ff868f"
+            : r.home === r.away
               ? "#ffcd76"
               : r.home > r.away
                 ? "var(--lime)"
@@ -75,6 +85,11 @@ export function ResultRow({
         }}
       >
         {r.home} – {r.away}
+        {r.fixture?.pens && (
+          <small style={{ display: "block" }}>
+            pens {r.fixture.pens.join("–")}
+          </small>
+        )}
       </b>
       <strong>{r.rating ? r.rating.toFixed(1) : "—"}</strong> ›
     </button>
@@ -175,6 +190,7 @@ export function Review({
   close: () => void;
 }) {
   if (r.clubId) clubs = divisionOf(r.clubId).map((c) => c.name);
+  if (r.fixture) clubs[r.opponent] = clubFor(r.fixture.rival)!.name;
   const [minute, tick] = useState(live ? 0 : 90),
     [paused, pause] = useState(false),
     [rate, speed] = useState(1);
@@ -210,7 +226,17 @@ export function Review({
   return (
     <div className="review">
       <div className="competition">
-        {leagueLabel(r.clubId)} · {displayDay(r.day, true)}
+        {r.fixture
+          ? (r.fixture.cup
+              ? "Cup"
+              : r.fixture.tier
+                ? "Division " + r.fixture.tier
+                : "Academies") +
+            " · " +
+            r.fixture.round.replace("League · ", "") +
+            (r.fixture.travel ? " · Away" : " · Home")
+          : leagueLabel(r.clubId)}{" "}
+        · {displayDay(r.day, true)}
       </div>
       <div className="duel">
         <div>
@@ -226,6 +252,14 @@ export function Review({
           {clubs[r.opponent]}
         </div>
       </div>
+      {done && r.fixture?.pens && (
+        <div className="competition">
+          <b>
+            {r.fixture.pens[0] > r.fixture.pens[1] ? "Won" : "Lost"}{" "}
+            {r.fixture.pens.join(" – ")} on penalties
+          </b>
+        </div>
+      )}
       <div className="rail">
         <i style={{ width: (minute / 90) * 100 + "%" }} />
       </div>

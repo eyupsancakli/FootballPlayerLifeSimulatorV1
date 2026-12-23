@@ -1,7 +1,18 @@
+import {
+  initialTop,
+  members,
+  schedule,
+  seasonEnd,
+  nextTop,
+  finish,
+  tagReport,
+  other,
+} from "./competitions.ts";
 import { match, stream, type Shot, type Report } from "./match.ts";
 export type { Report } from "./match.ts";
 import {
   divisionOf,
+  clubFor,
   prepare,
   signBio,
   type Origin,
@@ -40,11 +51,18 @@ export const clubs = [
   "Liffey United",
 ];
 const irishClubs = ireland.map((c) => c.name);
-export function leagueOf(s: { databaseVersion: string; career?: StartInfo }) {
+export function leagueOf(s: {
+  top?: number[];
+  databaseVersion: string;
+  career?: StartInfo;
+}) {
+  if (s.career && s.top)
+    return members(s.career.active.id, s.top).map((c) => c.name);
   if (s.career) return divisionOf(s.career.active.id).map((c) => c.name);
   return s.databaseVersion === "preview-1" ? clubs : irishClubs;
 }
 export type Season = {
+  outcome?: ReturnType<typeof finish>;
   apps?: number;
   year: number;
   games: number;
@@ -113,8 +131,30 @@ function generate(
     shots: shots.sort((a, b) => a.minute - b.minute),
   };
 }
+export const nextFixture = (s: Slot) =>
+  s.top ? schedule(s).upcoming[0] : undefined;
+export const matchDate = (s: Slot) =>
+  s.top
+    ? (nextFixture(s)?.day ?? seasonEnd(s.year))
+    : fixtureDay(s.year, s.games);
+export const seasonOver = (s: Slot) =>
+  s.top
+    ? !nextFixture(s) && s.today >= seasonEnd(s.year)
+    : s.games >= seasonLength;
+function venue(s: Slot) {
+  const f = nextFixture(s);
+  if (!f) return undefined;
+  const id = s.career!.active.id;
+  return { travel: f.away === id, rival: clubFor(other(f, id))! };
+}
 export function previewMatch(s: Slot) {
-  const { report, prompt } = match(s, opponentOf(s));
+  const { report, prompt } = match(
+    s,
+    opponentOf(s),
+    undefined,
+    undefined,
+    venue(s),
+  );
   return { prompt, starting: report.detail!.on === 0 };
 }
 export function fresh(
@@ -126,6 +166,7 @@ export function fresh(
 ) {
   return {
     ...createCareer(name),
+    top: undefined as number[] | undefined,
     id,
     seed: seed >>> 0,
     rng: seed >>> 0,
@@ -181,7 +222,8 @@ export type Command =
   | { kind: "simulate" | "moment" | "inbox" | "cancel" }
   | { kind: "play"; pass: boolean };
 export function deadline(s: Slot, speed: Speed) {
-  const fixture = fixtureDay(s.year, s.games);
+  const fixture = matchDate(s);
+  if (s.top && speed === "Season") return seasonEnd(s.year);
   return speed !== "Weekly" && s.pace === speed && s.until > s.today
     ? s.until
     : targetDay(s.today, fixture, s.year, speed);
@@ -193,6 +235,15 @@ export function chance(s: Slot, pass: boolean) {
   );
 }
 export function opponentOf(s: Slot, offset = 0) {
+  if (s.top) {
+    const f = schedule(s).upcoming[offset];
+    if (!f) return 1;
+    const rival = other(f, s.career!.active.id);
+    const index = members(s.career!.active.id, s.top).findIndex(
+      (c) => c.id === rival,
+    );
+    return index > 0 ? index : leagueOf(s).length;
+  }
   return 1 + ((s.games + offset + 3) % (leagueOf(s).length - 1));
 }
 // A monotonically increasing deadline prevents repeat payouts when changing speed.
@@ -210,8 +261,8 @@ function calendarTo(s: Slot, today: number) {
 }
 export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (expectedRevision !== s.revision) return s;
-  const fixture = fixtureDay(s.year, s.games),
-    ended = s.games >= seasonLength,
+  const fixture = matchDate(s),
+    ended = seasonOver(s),
     matchday = !ended && fixture === s.today;
   const opponent = opponentOf(s);
   let rng = s.rng;
@@ -247,18 +298,23 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
           bio: signBio(career.bio, career.future),
         };
       }
+      const top = s.top ? nextTop(s) : career ? initialTop() : undefined;
       return commit({
         ...calendarTo(s, fixtureDay(year, 0) - 3),
+        top,
         career,
         weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
-        history: [summary(s), ...s.history],
+        history: [
+          { ...summary(s), outcome: s.top ? finish(s) : undefined },
+          ...s.history,
+        ],
         year,
         today: fixtureDay(year, 0) - 3,
         until: 0,
         games: 0,
         apps: 0,
         ratings: [],
-        points: leagueOf({ ...s, career }).map(() => 0),
+        points: leagueOf({ ...s, career, top }).map(() => 0),
         goals: 0,
         assists: 0,
         energy: 100,
@@ -267,26 +323,39 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       });
     }
     const today = Math.min(fixture, until);
-    return commit({
-      ...calendarTo(s, today),
-      today,
-      pace: speed,
-      until,
-      energy: Math.min(100, s.energy + 2 * (today - s.today)),
-    });
+    return syncTable(
+      commit({
+        ...calendarTo(s, today),
+        today,
+        pace: speed,
+        until,
+        energy: Math.min(100, s.energy + 2 * (today - s.today)),
+      }),
+    );
   }
 
   if (!matchday) return s;
   if (cmd.kind === "moment") return commit({ pending: "moment" });
 
   if (cmd.kind === "play" && !s.pending) return s;
-  const result = match(s, opponent, cmd.kind === "play" ? cmd.pass : undefined);
+  const result = match(
+    s,
+    opponent,
+    cmd.kind === "play" ? cmd.pass : undefined,
+    undefined,
+    venue(s),
+  );
   rng = result.rng;
   const { report, teamChange } = result;
+  const f = nextFixture(s);
+  if (f) tagReport(s, report, f);
   const { home, away, goals, assists, rating } = report;
   const d = report.detail!,
     duration = d.off - d.on;
   const pts = home === away ? 1 : home > away ? 3 : 0;
+  const pens = report.fixture?.pens;
+  const won = pens ? pens[0] > pens[1] : pts === 3,
+    lost = pens ? pens[0] < pens[1] : pts === 0;
   let career = s.career;
   if (career) {
     const bio = career.bio;
@@ -304,10 +373,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       bio: {
         ...bio,
         morale: normal(
-          bio.morale +
-            (pts === 3 ? 3 : pts === 0 ? -3 : 0) +
-            form -
-            (prime ? 8 : 0),
+          bio.morale + (won ? 3 : lost ? -3 : 0) + form - (prime ? 8 : 0),
           60,
         ),
         trust: normal(
@@ -322,7 +388,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     };
   }
   const after = Math.max(0, s.energy - Math.round((12 * duration) / 90));
-  return commit({
+  const played = commit({
     career,
     pending: null,
     reports: [report, ...s.reports],
@@ -334,11 +400,25 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     energy: Math.round(after * 0.9 + 8),
     trained: false,
     read: false,
-    points: s.points.map(
-      (p, i) =>
-        p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
-    ),
+    points: s.top
+      ? s.points
+      : s.points.map(
+          (p, i) =>
+            p +
+            (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
+        ),
   });
+  return syncTable(played);
+}
+function syncTable(s: Slot) {
+  if (!s.top) return s;
+  const rows = schedule(s).league.rows;
+  return {
+    ...s,
+    points: members(s.career!.active.id, s.top).map(
+      (c) => rows.find((r) => r.id === c.id)!.pts,
+    ),
+  };
 }
 export function signCareer(
   name: string,
@@ -384,6 +464,7 @@ export function signCareer(
     career.trialRating = trial.reports[0]!.rating;
     slot.rng = trial.rng;
   }
+  slot.top = initialTop();
   return slot;
 }
 // Use the same preview match decision without adding the trial to league totals.

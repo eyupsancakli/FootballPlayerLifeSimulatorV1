@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import {
-  catalogue,
+  catalogue as original,
+  division as currentDivision,
   countries,
   roles,
   strength,
@@ -58,17 +59,26 @@ function PlayerRow({
 }
 export function WorldBrowser({
   world,
+  top,
   initial,
   start,
   home,
   player,
 }: {
   world: World;
+  top?: number[];
   initial: string;
   start?: number;
   home: string;
   player: string;
 }) {
+  const catalogue = useMemo(
+    () =>
+      top
+        ? original.map((c) => ({ ...c, division: currentDivision(c, top) }))
+        : original,
+    [top],
+  );
   const [club, select] = useState(catalogue.find((c) => c.id === start));
   const [person, inspect] = useState<Footballer>();
   const [people, tab] = useState(
@@ -199,9 +209,7 @@ export function WorldBrowser({
               <small>Power</small>
             </strong>
           </div>
-          {home === club.name && (
-            <p className="lime">Your club · {player}</p>
-          )}
+          {home === club.name && <p className="lime">Your club · {player}</p>}
           <div className="worldRatings">
             {Object.entries({
               Attack: rating.attack,

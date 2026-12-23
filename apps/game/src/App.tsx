@@ -1,3 +1,4 @@
+import { Competitions, competitionName } from "./Competitions.tsx";
 import { WorldBrowser } from "./WorldBrowser.tsx";
 import {
   fixtureDay,
@@ -29,6 +30,10 @@ paths.push(
 import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import {
   leagueOf,
+  schedule,
+  other,
+  matchDate,
+  seasonOver,
   createWorld,
   catalogue,
   summary,
@@ -145,13 +150,35 @@ export function App() {
     bio = career?.bio,
     position = bio?.position ?? "ST",
     number = shirts[position];
-  const competition = leagueLabel(career?.active.id);
+  const board = s.top ? schedule(s) : undefined;
+  const tie = board?.upcoming[0];
+  const competition = board?.tier
+    ? board.club.country + " · Division " + board.tier
+    : leagueLabel(career?.active.id);
+  const rival =
+    tie && board ? clubFor(other(tie, board.club.id))?.name : undefined;
+  const ranked = board
+    ? board.league.rows.map((r) => ({
+        c: clubFor(r.id)!.name,
+        i: clubs.indexOf(clubFor(r.id)!.name),
+        p: r.pts,
+        played: r.played,
+      }))
+    : clubs
+        .map((c, i) => ({ c, i, p: s.points[i] ?? 0, played: s.games }))
+        .sort((a, b) => b.p - a.p);
+  const firstRank = board
+    ? Math.min(Math.max(0, board.rank - 4), Math.max(0, ranked.length - 7))
+    : 0;
+  const targetApps = Math.min(
+    30,
+    board?.fixtures.filter((f) => !f.cup).length ?? 30,
+  );
+
   const role = positionNames[position];
   const selection = useMemo(
     () =>
-      s.games < seasonLength && s.today === fixtureDay(s.year, s.games)
-        ? previewMatch(s)
-        : undefined,
+      !seasonOver(s) && s.today === matchDate(s) ? previewMatch(s) : undefined,
     [s],
   );
   const moment = selection?.prompt;
@@ -265,8 +292,8 @@ export function App() {
       return "Day";
     }
   });
-  const ended = s.games >= seasonLength;
-  const fixture = fixtureDay(s.year, s.games);
+  const ended = seasonOver(s);
+  const fixture = matchDate(s);
   const matchday = !ended && s.today === fixture;
   const date = displayDay(s.today, true);
   const season = s.year + " / " + String(s.year + 1).slice(-2);
@@ -300,7 +327,7 @@ export function App() {
     [
       ["Score 20 goals", s.goals, 20],
       ["Provide 10 assists", s.assists, 10],
-      ["Play 30 matches", s.apps ?? s.games, 30],
+      ["Play " + targetApps + " matches", s.apps ?? s.games, targetApps],
     ] as const
   ).filter(
     (_, i) =>
@@ -345,8 +372,8 @@ export function App() {
             </div>
           )}
           <footer>
-            <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.8   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span className="season">Season {season}</span>
+            <span>{saved ? "V 0.9   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -542,11 +569,24 @@ export function App() {
                     Fixtures
                   </button>
                 </div>
-                {ended ? (
+                {board && !tie && !ended ? (
+                  <p>
+                    Your fixtures are complete. Press Next to finish the league
+                    calendar.
+                  </p>
+                ) : ended ? (
                   <>
                     <h2>{season}</h2>
                     <p>
-                      {s.games} matches · {s.points[0]} points
+                      {s.games} matches · {s.points[0]} points{" "}
+                      {board && (
+                        <>
+                          <br />#{board.rank} · {board.status}
+                          {board.cupWinner === board.club.id
+                            ? " · Cup winners"
+                            : ""}
+                        </>
+                      )}
                     </p>
                     <button
                       className="primary"
@@ -565,7 +605,7 @@ export function App() {
                       <span className="vs">VS</span>
                       <div>
                         <Crest i={opponent} />
-                        <h3>{clubs[opponent]}</h3>
+                        <h3>{rival ?? clubs[opponent]}</h3>
                       </div>
                     </div>
                     <div>
@@ -576,9 +616,14 @@ export function App() {
                       </b>
                       <div className="venue">
                         <Icon i={7} />{" "}
-                        {career
-                          ? clubs[0] + " · Home"
-                          : "Riverside Park, Dublin"}
+                        {tie
+                          ? competitionName(tie) +
+                            (tie.away === career?.active.id
+                              ? " · Away"
+                              : " · Home")
+                          : career
+                            ? clubs[0] + " · Home"
+                            : "Riverside Park, Dublin"}
                       </div>
                     </div>
                     <button
@@ -706,21 +751,20 @@ export function App() {
                   <small>Pl</small>
                   <small>Pts</small>
                 </div>
-                {clubs
-                  .map((c, i) => ({ c, i, p: s.points[i] ?? 0 }))
-                  .sort((a, b) => b.p - a.p)
-                  .map(({ c, i, p }, j) => (
+                {ranked
+                  .slice(firstRank, board ? firstRank + 7 : undefined)
+                  .map(({ c, i, p, played }, j) => (
                     <button
                       onClick={() => openPanel(c)}
                       key={c}
                       className={"rank " + (!i ? "ours" : "")}
                     >
-                      <span>{j + 1}</span>
+                      <span>{j + firstRank + 1}</span>
                       <span>
                         <Crest i={i} />
                         {c}
                       </span>
-                      <span>{s.games}</span>
+                      <span>{played}</span>
                       <b>{p}</b>
                     </button>
                   ))}
@@ -737,6 +781,29 @@ export function App() {
                 </div>
                 {ended ? (
                   <p>All fixtures played.</p>
+                ) : board ? (
+                  board.upcoming.length ? (
+                    board.upcoming.slice(0, 4).map((f) => {
+                      const id = other(f, board.club.id);
+                      return (
+                        <button
+                          key={f.day}
+                          className="upcoming"
+                          onClick={() => openPanel("Fixtures")}
+                        >
+                          <small>{displayDay(f.day)}</small>
+                          <Crest i={Math.abs(id)} />
+                          {clubFor(id)?.name ?? "To be decided"}
+                          <small>
+                            {f.cup ? "Cup" : "League"} ·{" "}
+                            {f.home === board.club.id ? "H" : "A"}
+                          </small>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p>Fixtures complete. Advance to the end of the season.</p>
+                  )
                 ) : (
                   Array.from(
                     { length: Math.min(4, seasonLength - s.games) },
@@ -817,6 +884,7 @@ export function App() {
           {panel === "Football world" && (
             <WorldBrowser
               world={world}
+              top={s.top}
               initial={worldQuery}
               start={startClub}
               home={clubs[0]!}
@@ -922,7 +990,15 @@ export function App() {
                 </div>
               </button>
             ))}
-          {panel === "Fixtures" && (
+          {board && (panel === "Fixtures" || panel === "League") && (
+            <Competitions
+              slot={s}
+              calendar={panel === "Fixtures"}
+              review={review}
+              explore={(id) => explore("", id)}
+            />
+          )}
+          {!board && panel === "Fixtures" && (
             <>
               <p>
                 {season} · {competition}
@@ -1055,7 +1131,15 @@ export function App() {
                 ))}
               </>
             ))}
-          {panel === "League" &&
+          {!board && (panel === "League" || panel === "Fixtures") && (
+            <p>
+              {s.career
+                ? "This preview season keeps its original results. The new league and cup begin next season."
+                : "Start a new career to play the full league and domestic cup."}
+            </p>
+          )}
+          {!board &&
+            panel === "League" &&
             clubs
               .map((c, i) => ({ c, p: s.points[i] ?? 0 }))
               .sort((a, b) => b.p - a.p)
@@ -1076,7 +1160,7 @@ export function App() {
               <p className="lime">Head coach · Matchday {s.games + 1}</p>
               <h3>{message}</h3>
               <p>
-                {clubs[opponent]} are up next.{" "}
+                {rival ?? clubs[opponent]} are up next.{" "}
                 {position === "GK"
                   ? "Stay alert for crosses and organise your defence."
                   : "Keep communicating with your teammates and watch for space."}

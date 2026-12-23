@@ -58,6 +58,14 @@ export type Detail = {
   decision?: string;
 };
 export type Report = {
+  fixture?: {
+    rival: number;
+    travel: boolean;
+    round: string;
+    cup: boolean;
+    tier: number;
+    pens?: [number, number];
+  };
   day: number;
   opponent: number;
   home: number;
@@ -77,6 +85,7 @@ export function match(
   opponent: number,
   pass?: boolean,
   world = createWorld(s.seed, s.year),
+  fixture?: { rival: Club; travel: boolean },
 ) {
   const roll = stream(s.rng),
     random = roll.random;
@@ -89,7 +98,7 @@ export function match(
     return strength(world.roster(c));
   }
   const a = lines(clubs[0]!),
-    b = lines(clubs[opponent]!);
+    b = lines(fixture?.rival ?? clubs[opponent]!);
   const bio = s.career?.bio,
     position = bio?.position ?? "ST",
     gk = position === "GK",
@@ -215,7 +224,7 @@ export function match(
       ? back || gk
       : random() >
         actionChance(
-          0.524,
+          fixture?.travel ? 0.476 : 0.524,
           a.midfield / 5,
           b.midfield / 5,
           red && minute > off ? -0.28 : 0,
@@ -329,7 +338,7 @@ export function match(
       if (
         random() >
         actionChance(
-          visitor ? 0.265 : 0.29,
+          visitor !== !!fixture?.travel ? 0.265 : 0.29,
           attack.attack / 5,
           defence.defence / 5,
         )

@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   signCareer,
+  seasonOver,
   prepare,
   pathsByNation,
   leagueOf,
@@ -83,7 +84,7 @@ function next(s: Slot) {
   return step(s, { kind: "advance", speed: "Season" }, s.revision);
 }
 function season(s: Slot) {
-  while (s.games < 30) {
+  while (!seasonOver(s)) {
     s = next(s);
     s = step(s, { kind: "simulate" }, s.revision);
   }
@@ -111,7 +112,7 @@ it("joins a home academy first, then moves at 18 without losing reports", () => 
     const second = season(first);
     expect(second.career?.active.id).toBe(future.id);
     expect(second.weeklyWage).toBe(future.wage * 100);
-    expect(second.reports).toHaveLength(60);
+    expect(second.reports.length).toBeGreaterThan(60);
     expect(second.reports[0]?.clubId).toBe(local.id);
     expect(second.career?.future).toBeUndefined();
     return;
