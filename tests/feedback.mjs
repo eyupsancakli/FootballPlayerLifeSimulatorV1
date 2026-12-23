@@ -25,6 +25,9 @@ await b(
 );
 const { nonce } = await a("session");
 await a("google", 200, fixtureToken(nonce, "admin", { email }));
+assert.equal((await a("reviewer")).admin, true);
+assert.equal((await b("reviewer")).admin, false);
+assert.equal((await guest("reviewer")).admin, false);
 const list = await a("reports", 200, "{}");
 assert.equal(list.items.length, 2);
 assert.equal(list.items[0].description, undefined);

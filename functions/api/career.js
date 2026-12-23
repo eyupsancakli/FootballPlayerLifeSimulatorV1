@@ -167,7 +167,7 @@ export async function onRequest({ request, env }) {
         ).first()
       : null;
     const owner = session?.owner;
-    if (["report", "reports", "ticket", "review"].includes(op)) {
+    if (["reviewer", "report", "reports", "ticket", "review"].includes(op)) {
       const admin =
         op !== "report" &&
         owner &&
@@ -177,6 +177,7 @@ export async function onRequest({ request, env }) {
           sid,
           reviewer,
         ).first());
+      if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
       return await feedback({
         op,

@@ -1,4 +1,4 @@
-import { Admin, Feedback } from "./Feedback.tsx";
+import { Admin, Feedback, ReviewLink } from "./Feedback.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
 import { tx } from "./language.ts";
@@ -419,6 +419,7 @@ export function GameMenu({
                 </button>
               )}
               <LanguageMenu settings />
+              <ReviewLink />
               <button
                 onClick={() => {
                   show("report");
