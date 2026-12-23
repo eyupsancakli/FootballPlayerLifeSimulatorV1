@@ -40,7 +40,7 @@ import {
   demo,
   step,
   deadline,
-  chance,
+  previewMatch,
   opponentOf,
   encode,
   decode,
@@ -147,7 +147,17 @@ export function App() {
     number = shirts[position];
   const competition = leagueLabel(career?.active.id);
   const role = positionNames[position];
-  const message = career ? "Selected · " + role : "You’re starting up front";
+  const selection = useMemo(
+    () =>
+      s.games < seasonLength && s.today === fixtureDay(s.year, s.games)
+        ? previewMatch(s)
+        : undefined,
+    [s],
+  );
+  const moment = selection?.prompt;
+  const message = selection
+    ? (selection.starting ? "Starting XI" : "On the bench") + " · " + role
+    : "Team news on matchday · " + role;
 
   const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
   const [worldQuery, setWorldQuery] = useState("");
@@ -290,7 +300,7 @@ export function App() {
     [
       ["Score 20 goals", s.goals, 20],
       ["Provide 10 assists", s.assists, 10],
-      ["Play 30 matches", s.games, 30],
+      ["Play 30 matches", s.apps ?? s.games, 30],
     ] as const
   ).filter(
     (_, i) =>
@@ -336,7 +346,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.7   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.8   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -476,7 +486,7 @@ export function App() {
                               Math.floor(s.skill / 3),
                           ),
                           s.energy + "%",
-                          s.games,
+                          s.apps ?? s.games,
                           s.goals,
                           s.assists,
                           average(s.ratings),
@@ -559,7 +569,11 @@ export function App() {
                       </div>
                     </div>
                     <div>
-                      <b>{displayDay(fixture)} · 15:00</b>
+                      <b>
+                        {displayDay(fixture)} · 15:00{" "}
+                        {selection &&
+                          (selection.starting ? "· Starting XI" : "· Bench")}
+                      </b>
                       <div className="venue">
                         <Icon i={7} />{" "}
                         {career
@@ -575,7 +589,7 @@ export function App() {
                       <Icon i={8} />
                       Simulate match
                     </button>
-                    {matchday && (
+                    {matchday && moment && (
                       <button
                         className="link moment"
                         onClick={() => dispatch({ kind: "moment" })}
@@ -816,7 +830,8 @@ export function App() {
                 <>
                   <div className="saveInfo">
                     <h3>{s.playerName}</h3>
-                    {displayDay(s.today, true)} · {s.games} matches
+                    {displayDay(s.today, true)} · {s.apps ?? s.games}{" "}
+                    appearances
                     <br />
                     Seed {s.seed} · Engine {s.engineVersion} · Save v2
                     <br />
@@ -857,7 +872,8 @@ export function App() {
                         >
                           {label}
                           <small>
-                            {displayDay(slot.today, true)} · {slot.games} apps
+                            {displayDay(slot.today, true)} ·{" "}
+                            {slot.apps ?? slot.games} apps
                           </small>
                         </button>
                       ),
@@ -900,8 +916,8 @@ export function App() {
                 <div>
                   {label(x)}
                   <small>
-                    {leagueOf(x)[0]} · {x.year} season · {x.games} apps ·{" "}
-                    {x.goals} goals · Seed {x.seed} · {x.id.slice(0, 6)}
+                    {leagueOf(x)[0]} · {x.year} season · {x.apps ?? x.games}{" "}
+                    apps · {x.goals} goals · Seed {x.seed} · {x.id.slice(0, 6)}
                   </small>
                 </div>
               </button>
@@ -989,7 +1005,7 @@ export function App() {
               </p>
               {(["motion", "odds"] as const).map((k) => (
                 <label key={k} className="line">
-                  {k === "motion" ? "Menu animations" : "Show scoring chances"}
+                  {k === "motion" ? "Menu animations" : "Show key moment odds"}
                   <input
                     type="checkbox"
                     checked={prefs[k]}
@@ -1131,17 +1147,41 @@ export function App() {
           )}
           {panel === "Matchday" && (
             <>
-              <div className="score">87′ · 1 – 1</div>
-              <p>
-                You turn past the last defender. The keeper rushes out and your
-                winger is free at the far post.
-              </p>
-              {["Chip the keeper", "Square it for a tap-in"].map((t, i) => (
-                <button key={t} className="option" onClick={() => play(!!i)}>
-                  {t}
-                  {prefs.odds && <em>{chance(s, !!i)}% goal</em>}
-                </button>
-              ))}
+              {moment ? (
+                <>
+                  <div className="score">
+                    {moment.minute}′ · {moment.score}
+                  </div>
+                  <p>{moment.text}</p>
+                  {moment.options.map((t, i) => (
+                    <button
+                      key={t}
+                      className="option"
+                      disabled={busy}
+                      onClick={() => play(!!i)}
+                    >
+                      {t}
+                      {prefs.odds && (
+                        <em>
+                          {Math.round(moment.odds[i]! * 100)}%{" "}
+                          {position === "GK"
+                            ? "stop"
+                            : ["CB", "LB", "RB", "DM"].includes(position)
+                              ? "win duel"
+                              : "goal"}
+                        </em>
+                      )}
+                    </button>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <p>The manager has kept you on the bench.</p>
+                  <button className="primary" onClick={() => play(false)}>
+                    View result
+                  </button>
+                </>
+              )}
             </>
           )}
 
@@ -1151,6 +1191,7 @@ export function App() {
                 competition={competition}
                 clubs={clubs}
                 seasons={[summary(s), ...s.history]}
+                reports={s.reports}
               />
               <button className="option" onClick={() => openPanel("Results")}>
                 Match history ›

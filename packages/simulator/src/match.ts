@@ -1,0 +1,447 @@
+import type { Slot } from "./engine.ts";
+import { divisionOf } from "./start.ts";
+import { createWorld, ireland, strength, type Club } from "./world.ts";
+
+const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
+const cap = (x: number) => Math.max(-0.6, Math.min(0.6, x));
+export function actionChance(
+  base: number,
+  skill: number,
+  opponent: number,
+  state = 0,
+  bias = 0,
+) {
+  return sigmoid(
+    Math.log(base / (1 - base)) +
+      (skill - opponent) * 0.07 +
+      cap(state) +
+      cap(bias),
+  );
+}
+export function stream(seed: number) {
+  let rng = seed;
+  return {
+    get state() {
+      return rng;
+    },
+    random() {
+      rng = (rng + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(rng ^ (rng >>> 15), 1 | rng);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    },
+  };
+}
+export type Shot = {
+  minute: number;
+  away: boolean;
+  goal: boolean;
+  target: boolean;
+  role: string;
+};
+export type Incident = { minute: number; away: boolean; label: string };
+export type Detail = {
+  position: string;
+  on: number;
+  off: number;
+  passes: number;
+  completed: number;
+  tackles: number;
+  saves: number;
+  chances: number;
+  attempts: number;
+  injury: boolean;
+  red: boolean;
+  reason: string;
+  events: Incident[];
+  ball: string;
+  decision?: string;
+};
+export type Report = {
+  day: number;
+  opponent: number;
+  home: number;
+  away: number;
+  goals: number;
+  assists: number;
+  rating: number;
+  possession: number;
+  shots: Shot[];
+  clubId?: number;
+  detail?: Detail;
+};
+
+// Each preview uses a private copy of the saved stream. Only step commits its final state.
+export function match(
+  s: Slot,
+  opponent: number,
+  pass?: boolean,
+  world = createWorld(s.seed, s.year),
+) {
+  const roll = stream(s.rng),
+    random = roll.random;
+  const clubs = s.career ? divisionOf(s.career.active.id) : ireland;
+  function lines(c: Club) {
+    if (c.id < 0 || s.databaseVersion === "preview-1") {
+      const power = c.id < 0 ? c.level * 5 : 60;
+      return { power, attack: power, defence: power, midfield: power };
+    }
+    return strength(world.roster(c));
+  }
+  const a = lines(clubs[0]!),
+    b = lines(clubs[opponent]!);
+  const bio = s.career?.bio,
+    position = bio?.position ?? "ST",
+    gk = position === "GK",
+    back = ["LB", "CB", "RB", "DM"].includes(position),
+    mid = ["CM", "AM"].includes(position);
+  const trained = Math.floor(s.skill / 3) / 5;
+  const level = a.power / 5,
+    opp = b.power / 5,
+    ability = Math.min(20, (bio?.rating ?? level) + trained);
+  const day = (random() - 0.5) * 0.4;
+  const start =
+    random() <
+    sigmoid(
+      0.9 +
+        (ability - level) * 0.55 +
+        ((bio?.trust ?? 50) - 50) * 0.02 +
+        (bio?.natural ? 0.15 : 0),
+    );
+  const on = start
+    ? 0
+    : random() < (gk ? 0.06 : 0.74)
+      ? 55 + Math.floor(random() * 26)
+      : 90;
+  const injury =
+    on < 90 &&
+    random() <
+      ((0.022 + Math.max(0, 60 - s.energy) * 0.001) *
+        (((bio?.injury ?? 20) / 20) * (bio?.body.injury ?? 1)) *
+        (bio && bio.legs <= 20 ? 3 : 1) *
+        (90 - on)) /
+        90;
+  const booked =
+    on < 90 && random() < ((gk ? 0.025 : back ? 0.22 : 0.095) * (90 - on)) / 90;
+  const red = booked && random() < 0.065;
+  const off =
+    injury || red
+      ? on + 1 + Math.floor(random() * (89 - on))
+      : start && !gk && random() < 0.38
+        ? 60 + Math.floor(random() * 26)
+        : 90;
+  const mins = off - on;
+  const events: Incident[] = [];
+  const event = (minute: number, label: string, away = false) =>
+    events.push({ minute, label, away });
+  if (on && mins) event(on, "You came on");
+  if (booked && !red)
+    event(on + 1 + Math.floor(random() * mins), "Yellow card · You");
+  if (off < 90)
+    event(
+      off,
+      red
+        ? "Red card · You"
+        : injury
+          ? "Knock · You came off"
+          : "You were substituted",
+    );
+  for (const visitor of [false, true]) {
+    for (let i = 0; i < 3; i++)
+      if (random() < 0.55)
+        event(1 + Math.floor(random() * 89), "Yellow card", visitor);
+    event(58 + Math.floor(random() * 25), "Substitution", visitor);
+  }
+  const detail: Detail = {
+    position,
+    on,
+    off,
+    passes: 0,
+    completed: 0,
+    tackles: 0,
+    saves: 0,
+    chances: 0,
+    attempts: 0,
+    injury: injury && !red,
+    red,
+    reason: "",
+    events,
+    ball: "",
+  };
+  const shots: Shot[] = [];
+  let home = 0,
+    away = 0,
+    goals = 0,
+    assists = 0,
+    owned = 0,
+    teamChange = 0,
+    conceded = 0;
+  const support = ((bio?.teammates ?? 50) - 50) * 0.004;
+  const involvement = Math.max(
+    0.6,
+    Math.min(1.4, 1 + support + (ability - level) * 0.04),
+  );
+  const key = on + 1 + Math.floor(random() * Math.max(1, mins));
+  let prompt:
+    | undefined
+    | {
+        minute: number;
+        score: string;
+        text: string;
+        options: string[];
+        odds: number[];
+      };
+  // One hundred possessions. The home edge applies to ball recovery and chance creation.
+  for (let i = 1; i <= 100; i++) {
+    const minute = Math.ceil(i * 0.9),
+      active = minute > on && minute <= off;
+    const state =
+      ((bio?.morale ?? 60) - 60) * 0.004 +
+      ((bio?.focus ?? 60) - 60) * 0.004 +
+      Math.min(
+        0,
+        (s.energy - (12 * Math.max(0, minute - on)) / 90 - 65) * 0.01,
+      ) +
+      day;
+    const action = (base: number, k: string) =>
+      actionChance(
+        base,
+        Math.min(20, (bio?.attributes[k] ?? level) + trained),
+        opp,
+        state,
+      );
+    const moment = active && minute === key && !prompt;
+    const visitor = moment
+      ? back || gk
+      : random() >
+        actionChance(
+          0.524,
+          a.midfield / 5,
+          b.midfield / 5,
+          red && minute > off ? -0.28 : 0,
+        );
+    detail.ball += visitor ? "0" : "1";
+    if (!visitor) owned++;
+    const attack = visitor ? b : a,
+      defence = visitor ? a : b;
+    let mine = false,
+      assist = false,
+      prob = actionChance(0.095, attack.attack / 5, defence.defence / 5);
+    if (moment) {
+      const odds = gk
+        ? [action(0.65, "goalkeeping"), action(0.77, "positioning")]
+        : back
+          ? [action(0.55, "tackling"), action(0.73, "positioning")]
+          : [action(0.26, "finishing"), action(0.38, "passing")];
+      const options = gk
+        ? ["Rush out", "Hold your line"]
+        : back
+          ? ["Slide in", "Stay on your feet"]
+          : ["Shoot", "Square it for a tap-in"];
+      prompt = {
+        minute,
+        score: home + " – " + away,
+        text: gk
+          ? "A striker breaks clear. Rush out to smother the ball or stay back and face the shot?"
+          : back
+            ? "The winger cuts inside. Win it now to launch a counter or hold him up and force him wide?"
+            : "You are through on goal. A teammate is free at the far post.",
+        options,
+        odds,
+      };
+      const automatic = random() < 0.5;
+      const safe = pass ?? automatic;
+      const success = random() < odds[Number(safe)]!;
+      detail.decision = options[Number(safe)]!;
+      event(
+        minute,
+        (pass === undefined ? "Auto · " : "Your choice · ") + detail.decision,
+      );
+      if (gk || back) {
+        if (success) {
+          if (gk && safe) {
+            detail.saves++;
+            shots.push({
+              minute,
+              away: true,
+              goal: false,
+              target: true,
+              role: "Save",
+            });
+          } else {
+            if (back) detail.tackles++;
+            event(
+              minute,
+              gk
+                ? "You smothered the ball"
+                : safe
+                  ? "You blocked the cross"
+                  : "You won the tackle",
+            );
+          }
+          if (!safe) {
+            detail.chances++;
+            const goal = random() < 0.09;
+            shots.push({
+              minute,
+              away: false,
+              goal,
+              target: goal || random() < 0.32,
+              role: goal ? "Assist" : "Created",
+            });
+            home += +goal;
+            assists += +goal;
+          }
+          continue;
+        }
+        event(
+          minute,
+          gk ? "The striker beat you" : "The winger got past you",
+          true,
+        );
+        prob = gk ? 1 : safe ? 0.13 : 0.31;
+      } else {
+        mine = !safe;
+        assist = safe;
+        prob = success ? 1 : 0;
+        teamChange = safe ? 4 : success ? 0 : -3;
+      }
+    } else {
+      if (
+        active &&
+        !visitor &&
+        random() < (gk ? 0.13 : mid ? 0.73 : 0.45) * involvement
+      ) {
+        detail.passes++;
+        if (random() < action(0.83, "passing")) detail.completed++;
+        else continue;
+      }
+      if (
+        active &&
+        visitor &&
+        !gk &&
+        random() < (back ? 0.13 : mid ? 0.07 : 0.025) &&
+        random() < action(0.62, "tackling")
+      ) {
+        detail.tackles++;
+        continue;
+      }
+      if (
+        random() >
+        actionChance(
+          visitor ? 0.265 : 0.29,
+          attack.attack / 5,
+          defence.defence / 5,
+        )
+      )
+        continue;
+      if (active && !visitor && !gk) {
+        const touch = random() / involvement;
+        mine =
+          touch < (back ? 0.045 : mid ? 0.105 : position === "ST" ? 0.3 : 0.18);
+        assist = !mine && touch < (back ? 0.12 : mid ? 0.36 : 0.41);
+        if (mine) prob = action(0.095, "finishing");
+        if (assist) prob = action(0.095, "passing");
+      }
+      if (active && visitor && gk) prob = 1 - action(0.905, "goalkeeping");
+    }
+    const goal = random() < prob,
+      target = goal || random() < 0.3;
+    if (visitor) {
+      away += +goal;
+      if (active) conceded += +goal;
+    } else home += +goal;
+    if (mine) {
+      detail.attempts++;
+      goals += +goal;
+    }
+    if (assist) {
+      detail.chances++;
+      assists += +goal;
+    }
+    const save = active && visitor && gk && target && !goal;
+    if (save) detail.saves++;
+    shots.push({
+      minute,
+      away: visitor,
+      goal,
+      target,
+      role: mine
+        ? goal
+          ? "Goal"
+          : "Shot"
+        : assist
+          ? goal
+            ? "Assist"
+            : "Created"
+          : save
+            ? "Save"
+            : "",
+    });
+  }
+  const clean = (back || gk) && mins >= 60 && !conceded;
+  const rating = mins
+    ? Math.max(
+        3,
+        Math.min(
+          10,
+          6.35 +
+            day +
+            goals * 1.1 +
+            assists * 0.72 +
+            detail.saves * 0.14 +
+            detail.tackles * 0.105 +
+            detail.chances * 0.08 +
+            (detail.completed - 0.78 * detail.passes) * 0.045 +
+            (clean ? 0.48 : 0) +
+            (home > away ? 0.26 : home < away ? -0.16 : 0) -
+            (red ? 1.8 : booked ? 0.2 : 0) -
+            (gk || back ? conceded * 0.16 : 0),
+        ),
+      )
+    : 0;
+  detail.reason = !mins
+    ? "Unused substitute. The manager kept you on the bench."
+    : red
+      ? "The dismissal left your side a player short."
+      : detail.injury
+        ? "A knock cut your match short."
+        : goals
+          ? "You finished well when the opening came."
+          : assists
+            ? "Your final pass opened up the defence."
+            : clean
+              ? "You kept the opposition out during your spell."
+              : gk
+                ? "You made " +
+                  detail.saves +
+                  " saves and conceded " +
+                  conceded +
+                  "."
+                : back
+                  ? "You won " + detail.tackles + " tackles during your spell."
+                  : detail.attempts
+                    ? "You found space but missed your chances."
+                    : detail.chances
+                      ? "You created chances but the finish was missing."
+                      : "You completed " +
+                        detail.completed +
+                        " of " +
+                        detail.passes +
+                        " passes. Look for space between the lines.";
+  events.sort((x, y) => x.minute - y.minute);
+  const report: Report = {
+    day: s.today,
+    opponent,
+    home,
+    away,
+    goals,
+    assists,
+    rating: Number(rating.toFixed(1)),
+    shots,
+    possession: owned,
+    detail,
+    clubId: s.career?.active.id,
+  };
+  return { report, prompt, rng: roll.state, teamChange };
+}

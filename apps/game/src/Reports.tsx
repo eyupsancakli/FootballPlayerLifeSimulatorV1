@@ -76,22 +76,27 @@ export function ResultRow({
       >
         {r.home} – {r.away}
       </b>
-      <strong>{r.rating.toFixed(1)}</strong> ›
+      <strong>{r.rating ? r.rating.toFixed(1) : "—"}</strong> ›
     </button>
   );
 }
 export function Stats({
   competition,
   seasons,
+  reports,
   clubs,
 }: {
   clubs: string[];
   competition: string;
   seasons: Season[];
+  reports: Report[];
 }) {
+  const logs = reports.flatMap((r) => (r.detail ? [r.detail] : []));
+  const sum = (f: (d: NonNullable<Report["detail"]>) => number) =>
+    logs.reduce((n, d) => n + f(d), 0);
   const total = seasons.reduce(
     (a, b) => ({
-      games: a.games + b.games,
+      games: a.games + (b.apps ?? b.games),
       goals: a.goals + b.goals,
       assists: a.assists + b.assists,
       ratings: a.ratings.concat(b.ratings),
@@ -118,7 +123,7 @@ export function Stats({
                 ? String(x.year) + "/" + String(Number(x.year) + 1).slice(-2)
                 : "Career"}
             </b>
-            <span>{x.games}</span>
+            <span>{seasons[i]?.apps ?? x.games}</span>
             <span>{x.goals}</span>
             <span>{x.assists}</span>
             <b>{average(x.ratings)}</b>
@@ -132,6 +137,24 @@ export function Stats({
           : "—"}{" "}
         per appearance
       </p>
+      {logs.length > 0 && (
+        <>
+          <h3>Detailed match records · {logs.length} fixtures</h3>
+          <div className="myNumbers">
+            {[
+              ["Starts", sum((d) => +(d.on === 0))],
+              ["Minutes", sum((d) => d.off - d.on)],
+              ["Tackles", sum((d) => d.tackles)],
+              ["Saves", sum((d) => d.saves)],
+            ].map(([label, n]) => (
+              <div key={label}>
+                <small>{label}</small>
+                <b>{n}</b>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       {total.games > total.ratings.length && (
         <small>
           Average based on {total.ratings.length} available ratings.
@@ -169,7 +192,21 @@ export function Review({
   const goals = sides.map((a) => a.filter((x) => x.goal).length);
   const mine = shots.filter((x) => x.role === "Goal").length,
     created = shots.filter((x) => x.role === "Assist").length;
-  const events = shots.filter((x) => x.goal || x.role || x.target).reverse();
+  const d = r.detail;
+  const minutes = d ? Math.max(0, Math.min(minute, d.off) - d.on) : minute;
+  const ball = d?.ball.slice(0, Math.floor((minute * 100) / 90));
+  const possession = ball
+    ? Math.round((100 * ball.replaceAll("0", "").length) / ball.length)
+    : minute
+      ? r.possession
+      : 50;
+  const events = [
+    ...shots.filter((x) => x.goal || x.role || x.target),
+    ...(d?.events.filter((x) => x.minute <= minute) ?? []),
+  ]
+    .reverse()
+    .sort((x, y) => y.minute - x.minute);
+
   return (
     <div className="review">
       <div className="competition">
@@ -203,12 +240,40 @@ export function Review({
           <button onClick={() => tick(90)}>Skip to result »</button>
         </div>
       )}
+      {d && (
+        <div className="matchStatus">
+          <b>{d.position}</b>{" "}
+          {d.on === 0
+            ? "Starting XI"
+            : minute <= d.on
+              ? done
+                ? "Unused substitute"
+                : "On the bench"
+              : "Came on · " + d.on + "′"}{" "}
+          {minute >= d.off &&
+            d.off < 90 &&
+            (d.red
+              ? " · Sent off "
+              : d.injury
+                ? " · Injured "
+                : " · Subbed off ") +
+              d.off +
+              "′"}
+        </div>
+      )}
       <div className="myNumbers">
         {["Minutes", "Goals", "Assists", "Rating"].map((l, i) => (
           <div key={l}>
             <small>{l}</small>
             <b>
-              {[minute, mine, created, done ? r.rating.toFixed(1) : "—"][i]}
+              {
+                [
+                  minutes,
+                  mine,
+                  created,
+                  done && r.rating ? r.rating.toFixed(1) : "—",
+                ][i]
+              }
             </b>
           </div>
         ))}
@@ -216,13 +281,39 @@ export function Review({
       {done && (
         <div className="verdict">
           <em>Manager review</em> ·{" "}
-          {mine >= 2
-            ? "Clinical finishing. Keep attacking the space behind the defence."
-            : mine
-              ? "Good movement for your goal. Keep making those runs."
-              : created
-                ? "Great vision to set up a goal. Keep linking up with the wide players."
-                : "Work on your finishing in training. Get across your marker earlier."}
+          {d?.reason ??
+            (mine >= 2
+              ? "Clinical finishing. Keep attacking the space behind the defence."
+              : mine
+                ? "Good movement for your goal. Keep making those runs."
+                : created
+                  ? "Great vision to set up a goal. Keep linking up with the wide players."
+                  : "Work on your finishing in training. Get across your marker earlier.")}
+        </div>
+      )}
+      {done && d && minutes > 0 && (
+        <div className="playerLine">
+          <span>
+            Passes{" "}
+            <b>
+              {d.completed}/{d.passes}
+            </b>
+          </span>
+          <span>
+            Chances created <b>{d.chances}</b>
+          </span>
+          <span>
+            Tackles <b>{d.tackles}</b>
+          </span>
+          {d.position === "GK" ? (
+            <span>
+              Saves <b>{d.saves}</b>
+            </span>
+          ) : (
+            <span>
+              Shots <b>{d.attempts}</b>
+            </span>
+          )}
         </div>
       )}
       <div className="reviewGrid">
@@ -231,7 +322,7 @@ export function Review({
           {["Possession", "Shots", "On target", "Saves"].map((l, i) => {
             const values =
               i === 0
-                ? [minute ? r.possession : 50, minute ? 100 - r.possession : 50]
+                ? [possession, 100 - possession]
                 : sides.map(
                     (a) =>
                       a.filter(
@@ -266,24 +357,30 @@ export function Review({
         <div>
           <h2>Match timeline</h2>
           <div className="events" tabIndex={0}>
-            {events.map((x) => (
-              <div key={x.minute} className={x.goal ? "scored" : ""}>
+            {events.map((x, i) => (
+              <div key={i} className={"goal" in x && x.goal ? "scored" : ""}>
                 <em>{x.minute}′</em>
                 <Crest i={x.away ? r.opponent : 0} />
                 <span>
-                  {x.role === "Goal"
-                    ? "You scored"
-                    : x.role === "Assist"
-                      ? "Goal · Your assist"
-                      : x.goal
-                        ? "Goal"
-                        : x.role === "Chance"
-                          ? "Chance missed"
-                          : x.role
-                            ? x.target
-                              ? "Your shot saved"
-                              : "You shot wide"
-                            : "Shot saved"}
+                  {"label" in x
+                    ? x.label
+                    : x.role === "Save"
+                      ? "Your save"
+                      : x.role === "Created"
+                        ? "You created a chance"
+                        : x.role === "Goal"
+                          ? "You scored"
+                          : x.role === "Assist"
+                            ? "Goal · Your assist"
+                            : x.goal
+                              ? "Goal"
+                              : x.role === "Chance"
+                                ? "Chance missed"
+                                : x.role
+                                  ? x.target
+                                    ? "Your shot saved"
+                                    : "You shot wide"
+                                  : "Shot saved"}
                   <small>{clubs[x.away ? r.opponent : 0]}</small>
                 </span>
               </div>

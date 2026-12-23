@@ -1,3 +1,5 @@
+import { match, stream, type Shot, type Report } from "./match.ts";
+export type { Report } from "./match.ts";
 import {
   divisionOf,
   prepare,
@@ -43,22 +45,23 @@ export function leagueOf(s: { databaseVersion: string; career?: StartInfo }) {
   return s.databaseVersion === "preview-1" ? clubs : irishClubs;
 }
 export type Season = {
+  apps?: number;
   year: number;
   games: number;
   goals: number;
   assists: number;
   ratings: number[];
 };
-export function summary({ year, games, goals, assists, ratings }: Season) {
-  return { year, games, goals, assists, ratings };
+export function summary({
+  year,
+  apps,
+  games,
+  goals,
+  assists,
+  ratings,
+}: Season) {
+  return { year, apps: apps ?? games, games, goals, assists, ratings };
 }
-type Shot = {
-  minute: number;
-  away: boolean;
-  goal: boolean;
-  target: boolean;
-  role: string;
-};
 function generate(
   random: () => number,
   day: number,
@@ -110,7 +113,10 @@ function generate(
     shots: shots.sort((a, b) => a.minute - b.minute),
   };
 }
-export type Report = ReturnType<typeof generate> & { clubId?: number };
+export function previewMatch(s: Slot) {
+  const { report, prompt } = match(s, opponentOf(s));
+  return { prompt, starting: report.detail!.on === 0 };
+}
 export function fresh(
   name: string,
   id: string,
@@ -141,6 +147,7 @@ export function fresh(
     until: 0,
     pace: "Day" as Speed,
     games: 0,
+    apps: 0,
     goals: 0,
     assists: 0,
     energy: 100,
@@ -157,6 +164,7 @@ export type Slot = ReturnType<typeof fresh>;
 export const demo = {
   ...fresh("Eren Kaya", "demo", 20261223, undefined, "preview-1"),
   games: 12,
+  apps: 12,
   weeks: 14,
   weekEnd: fixtureDay(2026, 12) + 4,
   today: fixtureDay(2026, 12) - 3,
@@ -207,13 +215,6 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     matchday = !ended && fixture === s.today;
   const opponent = opponentOf(s);
   let rng = s.rng;
-  // Mulberry32. Keep all entropy in the save, never in the rendering loop.
-  function random() {
-    rng = (rng + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(rng ^ (rng >>> 15), 1 | rng);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  }
   function commit(patch: Partial<Slot>): Slot {
     return { ...s, ...patch, rng, revision: s.revision + 1 };
   }
@@ -255,6 +256,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         today: fixtureDay(year, 0) - 3,
         until: 0,
         games: 0,
+        apps: 0,
         ratings: [],
         points: leagueOf({ ...s, career }).map(() => 0),
         goals: 0,
@@ -276,79 +278,68 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
 
   if (!matchday) return s;
   if (cmd.kind === "moment") return commit({ pending: "moment" });
-  if (cmd.kind === "play") {
-    if (s.pending !== "moment") return s;
-    const pass = cmd.pass;
-    const win = random() * 100 < chance(s, pass);
-    const rating = win ? (pass ? 8.3 : 8.9) : 6.7;
-    return record(
-      win ? 2 : 1,
-      1,
-      Number(win && !pass),
-      Number(win && pass),
-      rating,
-      true,
-    );
-  }
-  const score = () => Math.floor(random() * 3) + (random() < 0.18 ? 1 : 0);
-  const home = score(),
-    away = score();
-  let goals = 0,
-    assists = 0;
-  for (let i = 0; i < home; i++) {
-    const r = random();
-    const finish = Math.min(0.55, 0.18 + s.energy * 0.0015 + s.skill * 0.01);
-    if (r < finish) goals++;
-    else if (r < finish + 0.2) assists++;
-  }
-  const rating = Number(
-    Math.min(
-      10,
-      6 + goals * 1.25 + assists * 0.8 + (home > away ? 0.6 : 0) + random(),
-    ).toFixed(1),
-  );
-  return record(home, away, goals, assists, rating);
-  function record(
-    home: number,
-    away: number,
-    goals: number,
-    assists: number,
-    rating: number,
-    keyMoment = false,
-  ) {
-    const report = generate(
-      random,
-      s.today,
-      opponent,
-      home,
-      away,
-      goals,
-      assists,
-      rating,
-      keyMoment,
-    );
-    const pts = home === away ? 1 : home > away ? 3 : 0;
-    return commit({
-      pending: null,
-      reports: [
-        s.career ? { ...report, clubId: s.career.active.id } : report,
-        ...s.reports,
-      ],
-      games: s.games + 1,
-      goals: s.goals + goals,
-      assists: s.assists + assists,
-      ratings: [...s.ratings, rating],
-      energy: Math.max(0, s.energy - 12),
-      trained: false,
-      read: false,
-      points: s.points.map(
-        (p, i) =>
-          p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
-      ),
-    });
-  }
-}
 
+  if (cmd.kind === "play" && !s.pending) return s;
+  const result = match(s, opponent, cmd.kind === "play" ? cmd.pass : undefined);
+  rng = result.rng;
+  const { report, teamChange } = result;
+  const { home, away, goals, assists, rating } = report;
+  const d = report.detail!,
+    duration = d.off - d.on;
+  const pts = home === away ? 1 : home > away ? 3 : 0;
+  let career = s.career;
+  if (career) {
+    const bio = career.bio;
+    const bound = (v: number) => Math.max(0, Math.min(100, v));
+    const normal = (v: number, target: number) => bound(v) * 0.9 + target * 0.1;
+    const form = duration ? (rating >= 7 ? 2 : rating < 6.2 ? -2 : 0) : 0;
+    const prime =
+      bio.mode === "Prime time" &&
+      s.year === 2026 &&
+      s.games === 9 &&
+      [...s.ratings, rating].filter(Boolean).reduce((a, v) => a + v, 0) <
+        6.5 * (s.ratings.length + Number(!!duration));
+    career = {
+      ...career,
+      bio: {
+        ...bio,
+        morale: normal(
+          bio.morale +
+            (pts === 3 ? 3 : pts === 0 ? -3 : 0) +
+            form -
+            (prime ? 8 : 0),
+          60,
+        ),
+        trust: normal(
+          bio.trust + form - (d.red ? 5 : 0) - (prime ? 10 : 0),
+          50,
+        ),
+        focus: normal(bio.focus, 60),
+        teammates: normal(bio.teammates + teamChange, 50),
+        fame: bound(bio.fame + Number(rating >= 8) - Number(d.red)),
+        injury: normal(bio.injury, 20),
+      },
+    };
+  }
+  const after = Math.max(0, s.energy - Math.round((12 * duration) / 90));
+  return commit({
+    career,
+    pending: null,
+    reports: [report, ...s.reports],
+    games: s.games + 1,
+    apps: (s.apps ?? s.games) + Number(duration > 0),
+    goals: s.goals + goals,
+    assists: s.assists + assists,
+    ratings: duration ? [...s.ratings, rating] : s.ratings,
+    energy: Math.round(after * 0.9 + 8),
+    trained: false,
+    read: false,
+    points: s.points.map(
+      (p, i) =>
+        p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
+    ),
+  });
+}
 export function signCareer(
   name: string,
   id: string,
@@ -397,11 +388,20 @@ export function signCareer(
 }
 // Use the same preview match decision without adding the trial to league totals.
 function trialGame(slot: Slot, pass: boolean) {
-  return step(
-    { ...slot, today: fixtureDay(2026, 0), pending: "moment" },
-    { kind: "play", pass },
-    0,
+  const roll = stream(slot.rng);
+  const win = roll.random() * 100 < chance(slot, pass);
+  const report = generate(
+    roll.random,
+    fixtureDay(2026, 0),
+    opponentOf(slot),
+    win ? 2 : 1,
+    1,
+    Number(win && !pass),
+    Number(win && pass),
+    win ? (pass ? 8.3 : 8.9) : 6.7,
+    true,
   );
+  return { reports: [report], rng: roll.state };
 }
 export function trialResult(state: number, pass: boolean) {
   return trialGame(

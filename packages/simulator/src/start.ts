@@ -201,10 +201,10 @@ export function prepare(
     legs: m.legs - 7 * Math.max(0, age - 30),
     bloom: m.bloom,
     peakEnd: m.peak_end,
-    fame: m.fame,
-    trust: m.trust,
-    focus: m.focus,
-    morale: m.morale,
+    fame: Number(m.fame),
+    trust: Number(m.trust),
+    focus: Number(m.focus),
+    morale: Number(m.morale),
   };
   const offers: Offer[] = [];
   const routes = Object.entries(

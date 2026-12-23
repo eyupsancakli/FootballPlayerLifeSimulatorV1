@@ -27,13 +27,39 @@ function season(s: Season) {
   return (
     int(s.year, 9998, 2026) &&
     int(s.games, seasonLength) &&
+    (s.apps === undefined || int(s.apps, s.games)) &&
     int(s.goals) &&
     int(s.assists) &&
     list(s.ratings, (x) => Number.isFinite(x) && x >= 0 && x <= 10)
   );
 }
+function validDetail(d: NonNullable<Report["detail"]>) {
+  return (
+    !!d &&
+    int(d.on, 90) &&
+    int(d.off, 90, d.on) &&
+    typeof d.reason === "string" &&
+    typeof d.position === "string" &&
+    typeof d.ball === "string" &&
+    /^[01]{100}$/.test(d.ball) &&
+    (d.decision === undefined || typeof d.decision === "string") &&
+    [d.injury, d.red].every((x) => typeof x === "boolean") &&
+    [d.passes, d.completed, d.tackles, d.saves, d.chances, d.attempts].every(
+      (x) => int(x, 100),
+    ) &&
+    d.completed <= d.passes &&
+    list(
+      d.events,
+      (x) =>
+        int(x.minute, 90, 1) &&
+        typeof x.label === "string" &&
+        typeof x.away === "boolean",
+    )
+  );
+}
 function report(r: Report, size: number) {
   return (
+    (r.detail === undefined || validDetail(r.detail)) &&
     int(r.day) &&
     int(r.opponent, size - 1, 1) &&
     int(r.home) &&
@@ -161,6 +187,7 @@ export function migrate(x: Slot) {
     ...x,
     year,
     games,
+    apps: games,
     today,
     weeks,
     weekEnd: base.weekEnd + 7 * weeks,
