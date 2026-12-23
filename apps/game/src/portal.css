@@ -484,3 +484,74 @@ dialog[aria-label="Results"] {
     font-size: 12px;
   }
 }
+.saveShortcut {
+  color: #86e3cf;
+  font-size: 13px;
+  margin-left: auto;
+  gap: 6px;
+  min-height: 36px;
+}
+.saveShortcut + .speed {
+  margin-left: 0;
+}
+.saveInfo,
+.seedInput,
+.saveImport {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: #0d1722;
+  border-radius: 10px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.saveInfo small {
+  display: block;
+}
+.seedInput input,
+.saveImport input {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  padding: 9px;
+  border-radius: 7px;
+  background: #17283a;
+  color: white;
+  border: 1px solid #49607b;
+}
+.saveNotice {
+  text-align: center;
+  padding: 8px;
+  color: #ffe7a7;
+}
+#start .saveNotice {
+  background: #102234;
+  position: fixed;
+  top: 10px;
+  left: 5%;
+  right: 5%;
+  z-index: 4;
+}
+@media (max-width: 820px) {
+  .timebar .saveShortcut {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 0;
+    gap: 0;
+    min-width: 30px;
+  }
+  div.timebar {
+    grid-template-columns: 1fr auto auto;
+    gap: 2px 6px;
+  }
+  .timebar .speed {
+    grid-column: 3;
+  }
+  .timebar .advance {
+    grid-column: 3;
+  }
+  .timebar .calendarStatus {
+    grid-column: 1/3;
+  }
+}

@@ -1,0 +1,156 @@
+import {
+  encode,
+  decode,
+  migrate,
+  demo,
+  fresh,
+  type Slot,
+} from "@fpls/simulator";
+import { loadCareer } from "./save.ts";
+
+export type Entry = {
+  slot: Slot;
+  previous?: Slot;
+  manual?: Slot;
+  token?: string;
+  stamp?: number;
+};
+type Row = {
+  id: string;
+  current: string;
+  previous?: string;
+  manual?: string;
+  token: string;
+  stamp: number;
+};
+export class Conflict extends Error {}
+function legacy() {
+  const entries: Entry[] = [];
+  let warning = "";
+  try {
+    const raw = JSON.parse(localStorage.getItem("firstxi.slots.v1") || "[]");
+    for (const x of raw) {
+      try {
+        const slot = migrate(x);
+        if (!entries.some((e) => e.slot.id === slot.id)) entries.push({ slot });
+      } catch {
+        warning =
+          "Some older saves could not be read. The originals are still on this device.";
+      }
+    }
+  } catch {
+    warning =
+      "Older saves could not be read. Their original storage is unchanged.";
+  }
+  if (!entries.length) {
+    const old = loadCareer();
+    if (old) entries.push({ slot: fresh(old.playerName, "original", 1) });
+    entries.push({ slot: demo });
+  }
+  return { entries, warning };
+}
+function connect(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("firstxi-careers", 1);
+    req.onupgradeneeded = () =>
+      req.result.createObjectStore("slots", { keyPath: "id" });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = req.onblocked = () => reject(Error("Storage unavailable"));
+  });
+}
+async function transaction<T>(
+  work: (
+    store: IDBObjectStore,
+    done: (v: T) => void,
+    fail: (e: unknown) => void,
+  ) => void,
+) {
+  const db = await connect();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction("slots", "readwrite");
+      let value: T;
+      tx.oncomplete = () => resolve(value);
+      tx.onabort = () => reject(tx.error);
+      work(
+        tx.objectStore("slots"),
+        (v) => {
+          value = v;
+        },
+        (e) => {
+          reject(e);
+          tx.abort();
+        },
+      );
+    });
+  } finally {
+    db.close();
+  }
+}
+function row(entry: Entry, stamp: number): Row {
+  return {
+    id: entry.slot.id,
+    token: crypto.randomUUID(),
+    stamp,
+    current: encode(entry.slot),
+    manual: entry.manual && encode(entry.manual),
+    previous: entry.previous && encode(entry.previous),
+  };
+}
+function read(text: string | undefined, id: string) {
+  try {
+    const s = text && decode(text);
+    if (s && s.id === id) return s;
+  } catch {}
+}
+export async function boot() {
+  let warning = "";
+  try {
+    const rows = await transaction<Row[]>((store, done, fail) => {
+      const req = store.getAll();
+      req.onsuccess = () => {
+        try {
+          if (req.result.length) return done(req.result);
+          const start = legacy();
+          warning = start.warning;
+          const time = Date.now();
+          const rows = start.entries.map((e, i) => row(e, time - i));
+          rows.forEach((r) => store.add(r));
+          done(rows);
+        } catch (e) {
+          fail(e);
+        }
+      };
+    });
+    const entries: Entry[] = [];
+    for (const r of rows.sort((a, b) => b.stamp - a.stamp)) {
+      const current = read(r.current, r.id),
+        previous = read(r.previous, r.id),
+        manual = read(r.manual, r.id);
+      const slot = current ?? previous ?? manual;
+      if (!slot) {
+        warning =
+          "An unreadable save was left untouched. You can import a backup.";
+        continue;
+      }
+      if (!current) warning = "Recovered a career from its last valid backup.";
+      entries.push({ slot, previous, manual, token: r.token, stamp: r.stamp });
+    }
+    if (!entries.length)
+      entries.push({ slot: { ...demo, id: crypto.randomUUID() } });
+    return { entries, warning, online: true };
+  } catch {
+    return { ...legacy(), online: false };
+  }
+}
+export async function write(entry: Entry): Promise<Entry> {
+  const next = row(entry, Date.now());
+  return transaction<Entry>((store, done, fail) => {
+    const req = store.get(next.id);
+    req.onsuccess = () => {
+      if (req.result?.token !== entry.token) return fail(new Conflict());
+      store.put(next);
+      done({ ...entry, token: next.token, stamp: next.stamp });
+    };
+  });
+}

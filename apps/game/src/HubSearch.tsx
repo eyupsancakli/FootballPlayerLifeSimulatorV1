@@ -15,6 +15,7 @@ export function HubSearch({
     { title: name, detail: "Player details", panel: "Player details" },
     { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
     ...[
+      "Save centre",
       "Career stats",
       "Results",
       "Training",

@@ -200,10 +200,10 @@ export function Creator({
             if (
               !nation ||
               !Number.isInteger(Number(age)) ||
-              Number(age) < 15 ||
-              Number(age) > 40
+              Number(age) < 16 ||
+              Number(age) > 35
             ) {
-              warn("Choose a nationality and a starting age from 15 to 40.");
+              warn("Choose a nationality and a starting age from 16 to 35.");
               return;
             }
             if (step < 3) return change(step + 1);
@@ -270,13 +270,13 @@ export function Creator({
                   Starting age
                   <input
                     type="number"
-                    min={15}
-                    max={40}
+                    min={16}
+                    max={35}
                     required
                     value={age}
                     onChange={(e) => A(e.target.value)}
                   />
-                  <small>15 to 40 years</small>
+                  <small>16 to 35 years</small>
                 </label>
                 <label>
                   Nationality <small>(required)</small>

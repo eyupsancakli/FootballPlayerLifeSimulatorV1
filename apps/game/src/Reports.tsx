@@ -1,13 +1,6 @@
 import { useState, useEffect } from "react";
 import { displayDay } from "./calendar.ts";
-export const clubs = [
-  "Dublin Rovers",
-  "Kingston FC",
-  "Cork Athletic",
-  "Galway City",
-  "Northport",
-  "Liffey United",
-];
+import { clubs, type Season, type Report } from "@fpls/simulator";
 export function Crest({ i = 0 }: { i?: number }) {
   const color = [
     "#bcfa39",
@@ -42,77 +35,9 @@ export function Crest({ i = 0 }: { i?: number }) {
     </svg>
   );
 }
-export type Season = {
-  year: number;
-  games: number;
-  goals: number;
-  assists: number;
-  ratings: number[];
-};
-export function summary({ year, games, goals, assists, ratings }: Season) {
-  return { year, games, goals, assists, ratings };
-}
 export function average(r: number[]) {
   return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(2) : "—";
 }
-type Shot = {
-  minute: number;
-  away: boolean;
-  goal: boolean;
-  target: boolean;
-  role: string;
-};
-export function generate(
-  day: number,
-  opponent: number,
-  home: number,
-  away: number,
-  goals: number,
-  assists: number,
-  rating: number,
-  key = false,
-) {
-  const shots: Shot[] = [];
-  const minutes = Array.from({ length: key ? 85 : 89 }, (_, i) => i + 1);
-  function add(visitor: boolean, goal: boolean, role = "", late = false) {
-    const minute = late
-      ? 87
-      : minutes.splice(Math.floor(Math.random() * minutes.length), 1)[0]!;
-    shots.push({
-      minute,
-      away: visitor,
-      goal,
-      target: goal || Math.random() < 0.38,
-      role,
-    });
-  }
-  for (let i = 0; i < home; i++)
-    add(
-      false,
-      true,
-      i < goals ? "Goal" : i < goals + assists ? "Assist" : "",
-      key && i === 0 && home === 2,
-    );
-  for (let i = 0; i < away; i++) add(true, true);
-  if (key && home === 1) add(false, false, "Chance", true);
-  for (const visitor of [false, true]) {
-    const count = 5 + Math.floor(Math.random() * 8);
-    for (let i = 0; i < count; i++)
-      add(visitor, false, !visitor && i < 2 ? "Shot" : "");
-  }
-  return {
-    day,
-    opponent,
-    home,
-    away,
-    goals,
-    assists,
-    rating,
-    possession: 40 + Math.floor(Math.random() * 21),
-    shots: shots.sort((a, b) => a.minute - b.minute),
-  };
-}
-export type Report = ReturnType<typeof generate>;
 export function ResultRow({ r, open }: { r: Report; open: () => void }) {
   return (
     <button className="resultRow" onClick={open}>

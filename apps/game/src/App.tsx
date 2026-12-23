@@ -1,14 +1,13 @@
 import {
   fixtureDay,
   displayDay,
-  targetDay,
   speeds,
   seasonLength,
   type Speed,
 } from "./calendar.ts";
 import { HubSearch } from "./HubSearch.tsx";
 import "./hub.css";
-import { Creator, type Profile } from "./Creator.tsx";
+import { Creator } from "./Creator.tsx";
 import { Avatar } from "./Player.tsx";
 const paths = [
   "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -27,21 +26,23 @@ paths.push(
   "M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 4h4v4H7zM14 10h4v4h-4zM7 16h4v4H7z",
 );
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import { createCareer } from "@fpls/simulator";
-import { loadCareer, saveCareer } from "./save.ts";
-
 import {
   clubs,
-  Crest,
-  generate,
   summary,
-  average,
-  Review,
-  Stats,
-  ResultRow,
+  fresh,
+  demo,
+  step,
+  deadline,
+  chance,
+  opponentOf,
+  encode,
+  decode,
   type Report,
-  type Season,
-} from "./Reports.tsx";
+  type Slot,
+  type Command,
+} from "@fpls/simulator";
+import { boot, Conflict, write, type Entry } from "./vault.ts";
+import { Crest, average, Review, Stats, ResultRow } from "./Reports.tsx";
 import "./portal.css";
 function Icon({ i }: { i: number }) {
   return (
@@ -49,79 +50,6 @@ function Icon({ i }: { i: number }) {
       <path d={paths[i]} />
     </svg>
   );
-}
-function fresh(name: string, id: string, profile?: Profile) {
-  return {
-    ...createCareer(name),
-    id,
-    profile,
-    year: 2026,
-    today: fixtureDay(2026, 0) - 3,
-    until: 0,
-    pace: "Day" as Speed,
-    games: 0,
-    goals: 0,
-    assists: 0,
-    energy: 100,
-    history: [] as Season[],
-    reports: [] as Report[],
-    ratings: [] as number[],
-    points: clubs.map(() => 0),
-    trained: false,
-    skill: 0,
-    read: false,
-  };
-}
-type Slot = ReturnType<typeof fresh>;
-const demo = {
-  ...fresh("Eren Kaya", "demo"),
-  games: 12,
-  today: fixtureDay(2026, 12) - 3,
-  goals: 8,
-  assists: 4,
-  energy: 92,
-  ratings: [7.4, 8.2, 6.8, 7.9, 8.5],
-  points: [26, 23, 28, 18, 16, 13],
-};
-const key = "firstxi.slots.v1";
-function initial() {
-  try {
-    const slots = JSON.parse(localStorage.getItem(key) || "[]") as Slot[];
-    if (
-      Array.isArray(slots) &&
-      slots.length &&
-      slots.every(
-        (s) =>
-          typeof s?.playerName === "string" &&
-          Array.isArray(s.ratings) &&
-          Array.isArray(s.points),
-      )
-    )
-      return slots
-        .map((x) => ({
-          ...x,
-          history: x.history ?? [],
-          reports: x.reports ?? [],
-        }))
-        .map((x) =>
-          x.today != null
-            ? x
-            : {
-                ...x,
-                year: 2026 + Math.floor(x.games / seasonLength),
-                games: x.games % seasonLength,
-                today:
-                  fixtureDay(
-                    2026 + Math.floor(x.games / seasonLength),
-                    x.games % seasonLength,
-                  ) - 3,
-                until: 0,
-                pace: "Day" as Speed,
-              },
-        );
-  } catch {}
-  const old = loadCareer();
-  return old ? [fresh(old.playerName, "original"), demo] : [demo];
 }
 function Modal({
   title,
@@ -139,7 +67,14 @@ function Modal({
     return () => el.close();
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} onCancel={close}>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
       <div className="spread">
         <h2>{title}</h2>
         <button id="close" aria-label="Close" onClick={close}>
@@ -159,7 +94,25 @@ function label(s: Slot) {
   );
 }
 export function App() {
-  const [slots, setSlots] = useState(initial);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [notice, notify] = useState("");
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const [seedText, chooseSeed] = useState("");
+  useEffect(() => {
+    let active = true;
+    boot().then(({ entries, warning, online }) => {
+      if (active) {
+        setEntries(entries);
+        setSaved(online);
+        notify(warning);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [hub, setHub] = useState(false);
   const [panel, setPanel] = useState("");
   const [saved, setSaved] = useState(true);
@@ -178,28 +131,95 @@ export function App() {
       return { motion: true, odds: true };
     }
   });
-  const s = slots[0]!;
-  const close = () => setPanel("");
-  function enter(next: Slot) {
-    const list = [next, ...slots.filter((x) => x.id !== next.id)];
-    setSlots(list);
-    setHub(true);
-    close();
-    try {
-      localStorage.setItem(key, JSON.stringify(list));
-      setSaved(true);
-      if (next.id !== "demo") saveCareer(createCareer(next.playerName));
-    } catch {
-      setSaved(false);
+  const current = entries[0] ?? { slot: demo };
+  const s = current.slot;
+  function close() {
+    if (lock.current) return;
+    if (panel === "Matchday" && s.pending) {
+      dispatch({ kind: "cancel" });
+      return;
     }
+    setPanel("");
+  }
+  async function enter(next: Slot, destination = "", manual = false) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    const old = entries.find((x) => x.slot.id === next.id);
+    let entry: Entry = {
+      ...old,
+      slot: next,
+      manual: manual ? next : old?.manual,
+      previous: old && old.slot !== next ? old.slot : old?.previous,
+    };
+    try {
+      entry = await write(entry);
+      setSaved(true);
+      notify(
+        manual
+          ? "Checkpoint saved."
+          : destination === "Save centre"
+            ? "Loaded as a separate career."
+            : "",
+      );
+    } catch (e) {
+      if (e instanceof Conflict) {
+        notify(
+          "Another tab updated this career. Reload before continuing or export this copy.",
+        );
+        setSaved(false);
+        setPanel("Save centre");
+        return;
+      }
+      setSaved(false);
+      notify("Save failed. Export your career before leaving.");
+    } finally {
+      setBusy(false);
+      lock.current = false;
+    }
+    setEntries([entry, ...entries.filter((x) => x.slot.id !== next.id)]);
+    setHub(true);
+    setPanel(next.pending ? "Matchday" : destination);
     window.scrollTo(0, 0);
   }
+  function dispatch(cmd: Command, destination = "") {
+    if (lock.current) return;
+    const next = step(s, cmd, s.revision);
+    if (next === s) {
+      if (destination) setPanel(destination);
+      return;
+    }
+    if (next.reports !== s.reports) setResult(next.reports[0]);
+    void enter(next, destination);
+  }
+  function copy(slot: Slot) {
+    void enter({ ...slot, id: crypto.randomUUID() }, "Save centre");
+  }
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([encode(s)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download =
+      "FirstXI-" + s.year + "-" + s.games + "-" + s.seed + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  async function restore(file: File) {
+    try {
+      copy(decode(await file.text()));
+    } catch {
+      notify("Invalid or incompatible save. Your careers are unchanged.");
+    }
+  }
   function home() {
+    if (lock.current) return;
     setHub(false);
     close();
     window.scrollTo(0, 0);
   }
-  const opponent = 1 + ((s.games + 3) % 5);
+  const opponent = opponentOf(s);
   const form = s.ratings.slice(-5);
   const [speed, changeSpeed] = useState<Speed>(() => {
     try {
@@ -215,132 +235,31 @@ export function App() {
   const matchday = !ended && s.today === fixture;
   const date = displayDay(s.today, true);
   const season = s.year + " / " + String(s.year + 1).slice(-2);
-  const until =
-    speed !== "Weekly" && s.pace === speed && s.until > s.today
-      ? s.until
-      : targetDay(s.today, fixture, s.year, speed);
-  function advance() {
-    if (matchday) return;
-    if (ended) {
-      const year = s.year + 1;
-      enter({
-        ...s,
-        history: [summary(s), ...s.history],
-        year,
-        today: fixtureDay(year, 0) - 3,
-        until: 0,
-        games: 0,
-        ratings: [],
-        points: clubs.map(() => 0),
-        goals: 0,
-        assists: 0,
-        energy: 100,
-        trained: false,
-        read: false,
-      });
-      return;
-    }
-    const today = Math.min(fixture, until);
-    enter({
-      ...s,
-      today,
-      pace: speed,
-      until,
-      energy: Math.min(100, s.energy + 2 * (today - s.today)),
-    });
-  }
+  const until = deadline(s, speed);
+  const advance = () => dispatch({ kind: "advance", speed });
+  const simulate = () => dispatch({ kind: "simulate" }, "Match centre");
+  const play = (pass: boolean) =>
+    dispatch({ kind: "play", pass }, "Match report");
   function openPanel(item: string) {
-    if (item === "Inbox") enter({ ...s, read: true });
-    setPanel(item);
+    if (lock.current) return;
+    if (item === "Inbox") dispatch({ kind: "inbox" }, item);
+    else setPanel(item);
   }
-  function simulate() {
-    if (!matchday) return;
-    const score = () =>
-      Math.floor(Math.random() * 3) + (Math.random() < 0.18 ? 1 : 0);
-    const home = score(),
-      away = score();
-    let goals = 0,
-      assists = 0;
-    for (let i = 0; i < home; i++) {
-      const r = Math.random();
-      const finish = Math.min(0.55, 0.18 + s.energy * 0.0015 + s.skill * 0.01);
-      if (r < finish) goals++;
-      else if (r < finish + 0.2) assists++;
-    }
-    const rating = Number(
-      Math.min(
-        10,
-        6 +
-          goals * 1.25 +
-          assists * 0.8 +
-          (home > away ? 0.6 : 0) +
-          Math.random(),
-      ).toFixed(1),
-    );
-    record(home, away, goals, assists, rating);
-  }
-  function record(
-    home: number,
-    away: number,
-    goals: number,
-    assists: number,
-    rating: number,
-    keyMoment = false,
-  ) {
-    const report = generate(
-      s.today,
-      opponent,
-      home,
-      away,
-      goals,
-      assists,
-      rating,
-      keyMoment,
-    );
-    const pts = home === away ? 1 : home > away ? 3 : 0;
-    enter({
-      ...s,
-      reports: [report, ...s.reports],
-      games: s.games + 1,
-      goals: s.goals + goals,
-      assists: s.assists + assists,
-      ratings: [...s.ratings, rating],
-      energy: Math.max(0, s.energy - 12),
-      trained: false,
-      read: false,
-      points: s.points.map(
-        (p, i) =>
-          p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
-      ),
-    });
-    setResult(report);
-    setPanel(keyMoment ? "Match report" : "Match centre");
-  }
-  const chance = (pass: boolean) =>
-    Math.min(
-      95,
-      Math.round((pass ? 81 : 60) + (s.energy - 90) * 0.45 + s.skill * 1.5),
-    );
-  function play(pass: boolean) {
-    const win = Math.random() * 100 < chance(pass);
-    const rating = win ? (pass ? 8.3 : 8.9) : 6.7;
-    if (matchday)
-      record(
-        win ? 2 : 1,
-        1,
-        Number(win && !pass),
-        Number(win && pass),
-        rating,
-        true,
-      );
-  }
+  if (!entries.length) return <p role="status">Loading careers…</p>;
   if (panel === "New career")
     return (
       <Creator
         cancel={home}
         start={(p) =>
           enter(
-            fresh([p.first, p.last].join(" ").trim(), crypto.randomUUID(), p),
+            fresh(
+              [p.first, p.last].join(" ").trim(),
+              crypto.randomUUID(),
+              seedText === ""
+                ? crypto.getRandomValues(new Uint32Array(1))[0]!
+                : Number(seedText),
+              p,
+            ),
           )
         }
       />
@@ -381,9 +300,14 @@ export function App() {
               Settings
             </button>
           </div>
+          {notice && (
+            <div className="saveNotice" role="status">
+              {notice}
+            </div>
+          )}
           <footer>
             <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.4   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.5   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -400,8 +324,7 @@ export function App() {
                       key={item}
                       onClick={() => {
                         if (!i) return window.scrollTo(0, 0);
-                        if (i === 3) enter({ ...s, read: true });
-                        setPanel(item);
+                        openPanel(item);
                       }}
                     >
                       <Icon i={i} />
@@ -440,6 +363,17 @@ export function App() {
                     (fixture - s.today) +
                     (fixture - s.today === 1 ? " day" : " days")}
             </span>
+            <button
+              className="saveShortcut"
+              onClick={() => setPanel("Save centre")}
+              aria-label="Save centre"
+              title="Save centre"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M4 3H17L21 7V21H3V3Z M7 3V10H16V3 M7 21V14H17V21" />
+              </svg>
+              {busy ? "Saving…" : saved ? "Saved" : "Unsaved"}
+            </button>
             <button className="speed" onClick={() => setPanel("Settings")}>
               {speed}
               {!ended && speed !== "Weekly" && until > fixture
@@ -448,15 +382,20 @@ export function App() {
             </button>
             <button
               className="primary advance"
-              disabled={matchday}
+              disabled={matchday || busy}
               onClick={advance}
             >
               {ended ? "Next season" : "Next"}
             </button>
           </div>
+          {notice && (
+            <div className="saveNotice" role="status">
+              {notice}
+            </div>
+          )}
           {!saved && (
             <p role="alert">
-              Browser storage unavailable. Progress lasts until reload.
+              Progress may be unsaved. Open Save centre to export a copy.
             </p>
           )}
 
@@ -567,7 +506,7 @@ export function App() {
                     </div>
                     <button
                       className="primary"
-                      disabled={!matchday}
+                      disabled={!matchday || busy}
                       onClick={simulate}
                     >
                       <Icon i={8} />
@@ -576,7 +515,7 @@ export function App() {
                     {matchday && (
                       <button
                         className="link moment"
-                        onClick={() => setPanel("Matchday")}
+                        onClick={() => dispatch({ kind: "moment" })}
                       >
                         Play key moment
                       </button>
@@ -792,9 +731,89 @@ export function App() {
         </>
       )}
       {panel && (
-        <Modal title={panel} close={close}>
+        <Modal key={panel} title={panel} close={close}>
+          {(panel === "Load career" || panel === "Save centre") && (
+            <>
+              {notice && <p role="status">{notice}</p>}
+              {panel === "Save centre" && (
+                <>
+                  <div className="saveInfo">
+                    <h3>{s.playerName}</h3>
+                    {displayDay(s.today, true)} · {s.games} matches
+                    <br />
+                    Seed {s.seed} · Engine {s.engineVersion} · Save v2
+                    <br />
+                    Slot {s.id.slice(0, 6)} · Week {s.weeks + 1}
+                    <small>
+                      {busy
+                        ? "Saving…"
+                        : saved && current.stamp
+                          ? "Autosaved on this device · " +
+                            new Date(current.stamp).toLocaleString()
+                          : "Session only"}
+                    </small>
+                  </div>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => enter(s, "Save centre", true)}
+                  >
+                    Save checkpoint
+                  </button>
+                  <p>
+                    Autosave follows every action. Loading a checkpoint or
+                    backup creates a separate career.
+                  </p>
+                  {(
+                    [
+                      ["Checkpoint", current.manual],
+                      ["Previous autosave", current.previous],
+                    ] as const
+                  ).map(
+                    ([label, slot]) =>
+                      slot && (
+                        <button
+                          className="option"
+                          key={label}
+                          disabled={busy}
+                          onClick={() => copy(slot)}
+                        >
+                          {label}
+                          <small>
+                            {displayDay(slot.today, true)} · {slot.games} apps
+                          </small>
+                        </button>
+                      ),
+                  )}
+                  <button className="option" onClick={download}>
+                    Export career ↓
+                  </button>
+                  <button
+                    className="option"
+                    onClick={() => setPanel("Load career")}
+                  >
+                    Load career ›
+                  </button>
+                </>
+              )}
+              <label className="saveImport">
+                Import career from file
+                <input
+                  disabled={busy}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void restore(file);
+                  }}
+                />
+              </label>
+            </>
+          )}
+
           {panel === "Load career" &&
-            slots.map((x) => (
+            entries.map(({ slot: x }) => (
               <button
                 key={x.id}
                 className="option saveitem"
@@ -804,7 +823,8 @@ export function App() {
                 <div>
                   {label(x)}
                   <small>
-                    Dublin Rovers · {x.goals} goals · {x.assists} assists
+                    {x.year} season · {x.games} apps · {x.goals} goals · Seed{" "}
+                    {x.seed} · {x.id.slice(0, 6)}
                   </small>
                 </div>
               </button>
@@ -837,6 +857,33 @@ export function App() {
           )}
           {panel === "Settings" && (
             <>
+              {hub ? (
+                <button
+                  className="option"
+                  onClick={() => setPanel("Save centre")}
+                >
+                  Save centre ›
+                </button>
+              ) : (
+                <label className="seedInput">
+                  Next career seed (optional)
+                  <input
+                    inputMode="numeric"
+                    placeholder="Random"
+                    value={seedText}
+                    onChange={(e) => {
+                      if (
+                        /^\d{0,10}$/.test(e.target.value) &&
+                        Number(e.target.value) <= 4294967295
+                      )
+                        chooseSeed(e.target.value);
+                    }}
+                  />
+                  <small>
+                    Use the same seed and choices to replay a career.
+                  </small>
+                </label>
+              )}
               <label className="line">
                 Game speed
                 <select
@@ -900,12 +947,7 @@ export function App() {
                     className="option"
                     disabled={i !== 2 && s.energy < 10}
                     onClick={() =>
-                      enter({
-                        ...s,
-                        trained: true,
-                        skill: s.skill + Number(i !== 2),
-                        energy: Math.min(100, s.energy + (i === 2 ? 20 : -10)),
-                      })
+                      dispatch({ kind: "train", recovery: i === 2 })
                     }
                   >
                     {t}
@@ -970,7 +1012,7 @@ export function App() {
               {["Chip the keeper", "Square it for a tap-in"].map((t, i) => (
                 <button key={t} className="option" onClick={() => play(!!i)}>
                   {t}
-                  {prefs.odds && <em>{chance(!!i)}% goal</em>}
+                  {prefs.odds && <em>{chance(s, !!i)}% goal</em>}
                 </button>
               ))}
             </>
