@@ -1,0 +1,419 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
+import { tx } from "./language.ts";
+import { siteText as t } from "./siteCopy.ts";
+import { Avatar, base } from "./Player.tsx";
+import { Crest } from "./Reports.tsx";
+import "./site.css";
+
+export const routes = {
+  how: "/how-to-play",
+  features: "/features",
+  about: "/about",
+  faq: "/faq",
+} as const;
+type Guide = keyof typeof routes;
+export const pages = Object.keys(routes) as Guide[];
+export function publicPage(path: string) {
+  return pages.find((k) => routes[k] === path.replace(/\/$/, ""));
+}
+const paths = [
+  ["Academy", "16–17", "academy"],
+  ["Breakthrough", "18–21", "breakthrough"],
+  ["Prime time", "22–25", "prime"],
+  ["Late bloomer", "26–29", "late"],
+  ["Last dance", "30–35", "last"],
+] as const;
+function Paths() {
+  return (
+    <div className="pitchBlock">
+      <h2>{t("paths")}</h2>
+      <p>{t("ages")}</p>
+      <div className="pathList">
+        {paths.map(([name, age, key]) => (
+          <article key={key}>
+            <b dir="ltr">{age}</b>
+            <h3>{tx(name)}</h3>
+            <p>{t(key)}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+function FAQ() {
+  return (
+    <div className="pitchFAQ">
+      {(["1", "2", "3", "4"] as const).map((n) => (
+        <details key={n}>
+          <summary>{t(`q${n}`)}</summary>
+          <p>{t(`a${n}`)}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+const features = [
+  ["Training", "train"],
+  ["Transfers", "market"],
+  ["International", "world"],
+] as const;
+const steps = [
+  ["Create your player", "setup"],
+  ["Choose your first club", "offers"],
+  ["Matchday", "match"],
+] as const;
+function Rows({ how = false }) {
+  return (
+    <div className="pitchRows">
+      {(how ? steps : features).map(([label, key], i) => (
+        <article key={key}>
+          <span>0{i + 1}</span>
+          <div>
+            <h3>{tx(label)}</h3>
+            <p>{t(key)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+// Round 1 of a seeded Breakthrough career. The display never touches a player's save.
+function Replay() {
+  const [minute, select] = useState(76);
+  return (
+    <div className="pitchReplay">
+      <div>
+        <small>FPS27 / {t("preview")}</small>
+        <h2>{t("comeback")}</h2>
+        <p>{t("replay")}</p>
+      </div>
+      <div className="pitchScore">
+        <div aria-live="polite" dir="ltr">
+          <span>
+            <Crest />
+            Limerick Herons
+          </span>
+          <strong>
+            {Number(minute >= 60) + Number(minute >= 76)} –{" "}
+            {minute < 40 ? 1 : 2}
+          </strong>
+          <span>
+            <Crest i={6} />
+            Cork Oaks
+          </span>
+        </div>
+        <div className="pitchTicks" dir="ltr">
+          {[27, 40, 60, 76].map((m) => (
+            <button
+              type="button"
+              aria-pressed={m === minute}
+              key={m}
+              onClick={() => select(m)}
+            >
+              {m}′
+            </button>
+          ))}
+        </div>
+        <b aria-live="polite">
+          {minute < 60
+            ? "Cork Oaks · " + tx("Goal")
+            : minute === 60
+              ? tx("You scored")
+              : tx("Goal · Your assist")}
+        </b>
+      </div>
+    </div>
+  );
+}
+export function GuideBody({ page }: { page: Guide }) {
+  if (page === "faq") return <FAQ />;
+  if (page === "how")
+    return (
+      <>
+        <Rows how />
+        <Paths />
+      </>
+    );
+  if (page === "features")
+    return (
+      <>
+        <Replay />
+        <Rows />
+        <Paths />
+      </>
+    );
+  return (
+    <div className="pitchAbout">
+      <p>{t("aboutText")}</p>
+      <p>{t("aboutMore")}</p>
+      <h2>{t("updates")}</h2>
+      <p>{t("release")}</p>
+    </div>
+  );
+}
+function Bars() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 5h18M3 12h18M3 19h18" />
+    </svg>
+  );
+}
+export function Site({
+  page,
+  children,
+}: {
+  page?: Guide;
+  children?: ReactNode;
+}) {
+  const lang = useLanguage();
+  const [expanded, toggle] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const play = page ? "/play" : children ? "#play" : "/play";
+  const links = (
+    <>
+      {pages.map((k) => (
+        <a
+          key={k}
+          aria-current={page === k ? "page" : undefined}
+          href={routes[k]}
+        >
+          {t(k)}
+        </a>
+      ))}
+      <a href="/#updates">{t("updates")}</a>
+    </>
+  );
+  useEffect(() => {
+    document.title = page
+      ? t(page) + " | FPS27"
+      : "FPS27 – Free Football Player Career Simulator";
+    const id = window.location.hash;
+    if (id === "#updates" || id === "#play")
+      document.getElementById(id.slice(1))?.scrollIntoView();
+  }, [page, lang]);
+  return (
+    <div className="pitchSite">
+      <header
+        className="pitchTop"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            toggle(false);
+            btn.current?.focus();
+          }
+        }}
+      >
+        <a className="logo" dir="ltr" href="/" aria-label={t("home")}>
+          <span>
+            FPS<em>27</em>
+          </span>
+        </a>
+        <nav className="pitchWide">{links}</nav>
+        <LanguageMenu />
+        <a className="pitchPlay" href={play}>
+          {t("play")} ↗
+        </a>
+        <button
+          className="pitchBars"
+          ref={btn}
+          aria-label={t("menu")}
+          aria-controls="siteLinks"
+          aria-expanded={expanded}
+          onClick={() => toggle(!expanded)}
+        >
+          <Bars />
+        </button>
+        <nav hidden={!expanded} id="siteLinks" onClick={() => toggle(false)}>
+          <a href="/">{t("home")}</a>
+          {links}
+          <a href={play}>{t("play")}</a>
+        </nav>
+      </header>
+      <main className="pitchMain">
+        {page ? (
+          <>
+            <div className="pitchHeading">
+              <a href="/">FPS27</a> / {t(page)}
+              <h1>{t(page)}</h1>
+            </div>
+            <div className="pitchInner">
+              <GuideBody page={page} />
+              <a className="pitchPlay" href="/play">
+                {t("play")} ↗
+              </a>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="pitchHero" id="play">
+              <div className="pitchIntro">
+                <div className="brand" dir="ltr">
+                  FPS<em>27</em>
+                </div>
+                <h1>Football Player Simulator 27</h1>
+                <h2>{t("headline")}</h2>
+                <p>{t("intro")}</p>
+                {children ?? (
+                  <a href="/play" className="pitchPlay">
+                    {t("play")} ↗
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className="pitchInner">
+              <Paths />
+              <Replay />
+              <div className="pitchShow">
+                <div className="pitchPortrait">
+                  <Avatar look={base} number={9} />
+                </div>
+                <div>
+                  <h2>{t("features")}</h2>
+                  <Rows />
+                  <a href={routes.how}>{t("how")} ↗</a>
+                </div>
+              </div>
+              <div className="pitchBlock">
+                <h2>{t("faq")}</h2>
+                <FAQ />
+                <a href={routes.faq}>{t("faq")} ↗</a>
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+      <div id="updates">
+        <div>
+          <small>FPS27 / 0.24</small>
+          <h2>{t("updates")}</h2>
+        </div>
+        <p>{t("release")}</p>
+      </div>
+      <footer>
+        <a dir="ltr" href="/">
+          FPS27
+        </a>
+        {links}
+        <a href="/play">{t("play")} ↗</a>
+      </footer>
+    </div>
+  );
+}
+export function GameMenu({
+  open,
+  home,
+  onToggle,
+}: {
+  open?: (key: string) => void;
+  home?: () => void;
+  onToggle?: (active: boolean) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [page, show] = useState<Guide>();
+  const [active, set] = useState(false);
+  const close = () => {
+    ref.current?.close();
+    set(false);
+    onToggle?.(false);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="pitchBars"
+        aria-label={t("menu")}
+        aria-haspopup="dialog"
+        aria-expanded={active}
+        onClick={() => {
+          show(undefined);
+          set(true);
+          ref.current?.showModal();
+          onToggle?.(true);
+        }}
+      >
+        <Bars />
+      </button>
+      <dialog
+        className="pitchDialog"
+        ref={ref}
+        aria-label={t("menu")}
+        onCancel={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }}
+      >
+        <div className="pitchTools">
+          {page ? (
+            <button
+              onClick={() => {
+                show(undefined);
+                ref.current?.scrollTo(0, 0);
+              }}
+            >
+              ‹ {t("menu")}
+            </button>
+          ) : (
+            <strong>
+              FPS<em>27</em>
+            </strong>
+          )}
+          <button aria-label={tx("Close")} onClick={close}>
+            ×
+          </button>
+        </div>
+        {active &&
+          (page ? (
+            <>
+              <h2>{t(page)}</h2>
+              <GuideBody page={page} />
+              <a href={routes[page]} target="_blank" rel="noopener noreferrer">
+                {t(page)} ↗
+              </a>
+            </>
+          ) : (
+            <>
+              {open && (
+                <button
+                  onClick={() => {
+                    close();
+                    open("Account & cloud saves");
+                  }}
+                >
+                  {tx("Account & cloud saves")}
+                </button>
+              )}
+              <LanguageMenu settings />
+              {pages.map((k) => (
+                <button
+                  key={k}
+                  onClick={() => {
+                    show(k);
+                    ref.current?.scrollTo(0, 0);
+                  }}
+                >
+                  {t(k)} <span>›</span>
+                </button>
+              ))}
+              <a href="/#updates" target="_blank" rel="noopener noreferrer">
+                {t("updates")} ↗
+              </a>
+              <a href="/" target="_blank" rel="noopener noreferrer">
+                {t("home")} ↗
+              </a>
+              {home && (
+                <button
+                  onClick={() => {
+                    close();
+                    home();
+                  }}
+                >
+                  {tx("Main menu")}
+                </button>
+              )}
+            </>
+          ))}
+      </dialog>
+    </>
+  );
+}

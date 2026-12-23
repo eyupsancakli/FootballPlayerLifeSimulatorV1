@@ -7,7 +7,11 @@ import {
   tx,
 } from "./language.ts";
 export function useLanguage() {
-  return useSyncExternalStore(subscribeLanguage, currentLanguage);
+  return useSyncExternalStore(
+    subscribeLanguage,
+    currentLanguage,
+    currentLanguage,
+  );
 }
 export function LanguageMenu({ settings = false }: { settings?: boolean }) {
   const value = useLanguage();

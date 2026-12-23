@@ -243,6 +243,7 @@ export function Stats({
   );
 }
 export function Review({
+  reading = false,
   report: r,
   clubs,
   live,
@@ -250,6 +251,7 @@ export function Review({
 }: {
   report: Report;
   clubs: string[];
+  reading?: boolean;
   live: boolean;
   close: () => void;
 }) {
@@ -270,13 +272,13 @@ export function Review({
     else if (r.shots.some((x) => x.goal && x.minute === minute)) cue("goal");
   }, [minute, r, live]);
   useEffect(() => {
-    if (paused || done) return;
+    if (reading || paused || done) return;
     const timer = setTimeout(
       () => tick((m) => Math.min(90, m + 1)),
       220 / rate,
     );
     return () => clearTimeout(timer);
-  }, [paused, done, rate, minute]);
+  }, [reading, paused, done, rate, minute]);
   const shots = r.shots.filter((x) => x.minute <= minute);
   const sides = [shots.filter((x) => !x.away), shots.filter((x) => x.away)];
   const goals = sides.map((a) => a.filter((x) => x.goal).length);

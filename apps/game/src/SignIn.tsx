@@ -1,4 +1,5 @@
-import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
+import { useLanguage } from "./LanguageMenu.tsx";
+import { Site } from "./Site.tsx";
 import { tx, localeTag } from "./language.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { request } from "./Account.tsx";
@@ -52,6 +53,19 @@ export function SessionGate({
 }: {
   children: (owner: string, exit: () => void) => ReactNode;
 }) {
+  const [landing, stay] = useState(
+    window.location.pathname === "/" ||
+      window.location.pathname === "/index.html",
+  );
+  function enterGame() {
+    stay(false);
+    if (
+      window.location.protocol.startsWith("http") &&
+      window.location.pathname === "/"
+    )
+      window.history.replaceState(null, "", "/play");
+    window.scrollTo(0, 0);
+  }
   const [guest, play] = useState(false);
   const [session, set] = useState<Session>(),
     [error, show] = useState(false),
@@ -122,6 +136,7 @@ export function SessionGate({
               ).json();
               if (!reply.owner) throw Error();
               serial.current++;
+              enterGame();
               set(reply);
               show(false);
               try {
@@ -153,13 +168,10 @@ export function SessionGate({
   }, [session?.clientId, session?.nonce, lang]);
   if (guest) return children(GUEST, exit);
   if (session?.owner && session.expires && session.expires > Date.now())
-    return children(session.owner, exit);
+    return landing ? <Site /> : children(session.owner, exit);
   return (
-    <div id="start" className="fpsLogin">
-      <LanguageMenu />
-      <Brand />
+    <Site>
       <section className="fpsGate">
-        <small>FPS27 / TEST · 0.23</small>
         <h2>{tx("Choose how to play")}</h2>
         <p>
           {tx(
@@ -201,6 +213,7 @@ export function SessionGate({
             onClick={() => {
               serial.current++;
               set(undefined);
+              enterGame();
               play(true);
             }}
           >
@@ -213,6 +226,6 @@ export function SessionGate({
           </p>
         </div>
       </section>
-    </div>
+    </Site>
   );
 }
