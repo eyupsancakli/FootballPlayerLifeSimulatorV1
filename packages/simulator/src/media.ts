@@ -198,7 +198,7 @@ export const mediaOf = (s: Slot): Media =>
     feed: [],
     recent: [],
   };
-function publish(s: Slot, channel: string, text: string): Slot {
+export function publish(s: Slot, channel: string, text: string): Slot {
   const m = mediaOf(s);
   return {
     ...s,

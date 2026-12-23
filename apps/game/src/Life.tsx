@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   ageOf,
+  caps,
+  honours,
   overLimit,
   wealth,
   lifeOf,
@@ -359,6 +361,9 @@ export function CareerEnd({
           {all.reduce((a, x) => a + x.assists, 0)} assists
         </p>
         <b>
+          {caps(s, "Senior").apps} senior caps · {caps(s, "U21").apps} youth
+          caps · {honours(s).awards.length} honours
+          <br />
           Net worth {money(wealth(s) / 100)} · Football {score}/100 · Life{" "}
           {lifeScore(s)}/100
         </b>

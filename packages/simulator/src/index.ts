@@ -12,3 +12,4 @@ export * from "./medical.ts";
 export * from "./life.ts";
 export * from "./finance.ts";
 export * from "./media.ts";
+export * from "./international.ts";

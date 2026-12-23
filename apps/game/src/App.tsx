@@ -1,3 +1,4 @@
+import { International } from "./International.tsx";
 import { MediaPanel } from "./Media.tsx";
 import { Finance } from "./Finance.tsx";
 import { Life, CareerEnd } from "./Life.tsx";
@@ -324,6 +325,8 @@ export function App() {
   const fixture = matchDate(s);
   const matchday = !ended && s.today === fixture;
   const date = displayDay(s.today, true);
+  const latestCap = s.international?.campaigns[0]?.games.at(-1);
+  const prize = s.international?.awards[0];
   const season = s.year + " / " + String(s.year + 1).slice(-2);
   const until = deadline(s, speed);
   const advance = () =>
@@ -407,7 +410,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.16   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.17   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -604,6 +607,16 @@ export function App() {
             )}
             <div className="subnav">
               <b>Overview</b>
+              {career &&
+                ["International", "Awards"].map((t) => (
+                  <button
+                    key={t}
+                    className="worldLink"
+                    onClick={() => openPanel(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
               {career && (
                 <button
                   className="worldLink"
@@ -665,6 +678,24 @@ export function App() {
                 {season} · {competition}
               </small>
             </div>
+            {career && latestCap && s.today - latestCap.day <= 7 && (
+              <button
+                className="mediaInvite"
+                onClick={() => openPanel("International")}
+              >
+                International · {latestCap.opponent} · {latestCap.role}
+                <b>Report ›</b>
+              </button>
+            )}
+            {career && prize && s.today - prize.day <= 7 && (
+              <button
+                className="mediaInvite"
+                onClick={() => openPanel("Awards")}
+              >
+                {prize.title}
+                <b>Awards ›</b>
+              </button>
+            )}
             {career && s.media?.pending && (
               <button
                 className="mediaInvite"
@@ -1308,6 +1339,20 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {career && (panel === "International" || panel === "Awards") && (
+            <International s={s} awards={panel === "Awards"} />
+          )}
+          {career &&
+            ["Career stats", "Career review", "Inbox", "Fixtures"].includes(
+              panel,
+            ) && (
+              <button
+                className="option"
+                onClick={() => openPanel("International")}
+              >
+                International · Awards and records ›
+              </button>
+            )}
           {panel === "Media" && career && (
             <MediaPanel
               s={s}

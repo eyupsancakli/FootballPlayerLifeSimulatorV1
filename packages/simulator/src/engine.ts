@@ -1,4 +1,9 @@
 import {
+  internationalDay,
+  seasonAwards,
+  type International,
+} from "./international.ts";
+import {
   type Media,
   type MediaCommand,
   coverMatch,
@@ -249,6 +254,7 @@ export function fresh(
     balance: 0,
     market: undefined as Market | undefined,
     medical: undefined as Injury[] | undefined,
+    international: undefined as International | undefined,
     media: undefined as Media | undefined,
     finance: undefined as Finance | undefined,
     retired: false,
@@ -360,6 +366,7 @@ function calendarTo(s: Slot, today: number, active = true) {
       weeks++;
       weekEnd += 7;
     }
+    if (active) s = internationalDay(s, day);
   }
   return { ...s, today, weeks, weekEnd };
 }
@@ -553,7 +560,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       const reviewed = reviewDeadline(advanced, dice.random);
       return mediaMarket(
         advanced,
-        closeBooks({ ...reviewed, rng: dice.state }),
+        seasonAwards(closeBooks({ ...reviewed, rng: dice.state })),
       );
     }
     return advanced;
@@ -650,7 +657,10 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (synced.career && seasonOver(synced)) {
     const dice = stream(synced.rng);
     const reviewed = reviewDeadline(synced, dice.random);
-    return mediaMarket(synced, closeBooks({ ...reviewed, rng: dice.state }));
+    return mediaMarket(
+      synced,
+      seasonAwards(closeBooks({ ...reviewed, rng: dice.state })),
+    );
   }
   return synced;
 }

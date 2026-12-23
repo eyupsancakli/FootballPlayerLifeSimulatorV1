@@ -1,0 +1,111 @@
+dialog:has(.intl) {
+  width: min(620px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 20px);
+  background: #101d2b;
+  overflow: auto;
+}
+.intl {
+  font: 14px/1.5 Arial;
+  color: #edf6ff;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.intl header,
+.intl article,
+.intl details {
+  padding: 14px;
+  border: 1px solid #335267;
+  border-radius: 10px;
+  margin: 10px 0;
+  background: #162b40;
+}
+.intl header {
+  background: linear-gradient(115deg, #124e53, #172d4c);
+}
+.intl h3 {
+  font: 27px head;
+  color: var(--lime);
+  margin: 5px 0 12px;
+}
+.intl h4 {
+  font: bold 17px/1.35 Arial;
+  margin: 5px 0 8px;
+}
+.intl small {
+  color: #c1d5e5;
+  font: 12px/1.55 Arial;
+  display: block;
+}
+.intl nav,
+.intlNumbers,
+.intlRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 0;
+}
+.intlNumbers div {
+  flex: 1;
+}
+.intl nav button,
+.intl select {
+  font: bold 14px Arial;
+  background: #0b1c2a;
+  border: 1px solid #43637d;
+  border-radius: 7px;
+  color: #fff;
+  min-height: 44px;
+  padding: 8px;
+  cursor: pointer;
+}
+.intl nav button {
+  flex: auto;
+}
+.intl select,
+.intl table {
+  width: 100%;
+}
+.intl table {
+  margin: 12px 0;
+  text-align: right;
+  border-collapse: collapse;
+}
+.intl td,
+.intl th {
+  border-bottom: 1px solid #35516b;
+  padding: 5px;
+}
+.intl td:first-child,
+.intl th:first-child {
+  text-align: left;
+}
+.intl .mine,
+.intl summary {
+  color: var(--lime);
+  font-weight: bold;
+}
+.intl summary {
+  cursor: pointer;
+}
+.intl button[aria-pressed="true"] {
+  color: #10222f;
+  background: var(--lime);
+}
+.intlRow b {
+  white-space: nowrap;
+  color: #97eddb;
+}
+@media (max-width: 480px) {
+  .intl nav button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .intl article,
+  .intl header {
+    padding: 10px;
+  }
+  .intl {
+    font-size: 13px;
+  }
+}

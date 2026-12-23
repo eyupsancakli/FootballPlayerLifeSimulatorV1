@@ -20,6 +20,16 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "International",
+            detail: "National team · Caps · U21 · World Cup · Qualifiers",
+            panel: "International",
+          },
+          {
+            title: "Awards",
+            detail: "Golden Boot · Team of the Season · Records",
+            panel: "Awards",
+          },
+          {
             title: "Media",
             detail:
               "News · Press · Interviews · Social · Fans · Reputation · Relationships",

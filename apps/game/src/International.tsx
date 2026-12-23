@@ -1,0 +1,301 @@
+import { useState } from "react";
+import {
+  caps,
+  condition,
+  displayDay,
+  draw,
+  countryOf,
+  currentCampaign,
+  honours,
+  internationalStages,
+  records,
+  selection,
+  tournament,
+  windowDay,
+  awardStandards,
+  seasonOver,
+  clubFor,
+  type Slot,
+} from "@fpls/simulator";
+import "./international.css";
+const count = (n: number, label: string) =>
+  n + " " + label + (n === 1 ? "" : "s");
+export function International({
+  s,
+  awards = false,
+}: {
+  s: Slot;
+  awards?: boolean;
+}) {
+  const [tab, choose] = useState(awards ? "Awards" : "National team");
+  const h = honours(s),
+    current = currentCampaign(s);
+  const [year, change] = useState(s.year);
+  const c = h.campaigns.find((x) => x.year === year) ?? current;
+  const { table, next, status } = draw(s, c),
+    country = countryOf(s);
+  const stats = records(s),
+    bar = awardStandards(s, s.today);
+  const pending =
+    s.top && next && c.year === s.year && !s.retired && !seasonOver(s);
+  const league = s.reports
+    .slice(0, s.games)
+    .filter((r) => !r.fixture?.cup && r.rating > 0);
+  const avg = league.length
+    ? (league.reduce((a, r) => a + r.rating, 0) / league.length).toFixed(2)
+    : "—";
+  const grouped = [...new Set(h.awards.map((x) => x.title))];
+  const last = c.games.length;
+  const upcoming = next ? windowDay(s.year, last) : 0;
+  return (
+    <div className="intl">
+      <header>
+        <small>
+          {country.toUpperCase()} · {s.playerName}
+        </small>
+        <h3>
+          {tab === "National team"
+            ? current.level + " · " + tournament(s.year)
+            : tab === "Awards"
+              ? count(h.awards.length, "honour")
+              : "Club career"}
+        </h3>
+        <div className="intlNumbers">
+          {(["U21", "Senior"] as const).map((level) => {
+            const t = caps(s, level);
+            return (
+              <div key={level}>
+                <b>
+                  {level} · {count(t.apps, "cap")}
+                </b>
+                <small>
+                  {count(t.goals, "goal")} · {count(t.assists, "assist")}
+                </small>
+                <small>
+                  {t.minutes} min · {t.apps ? t.average.toFixed(2) : "—"} avg
+                </small>
+              </div>
+            );
+          })}
+        </div>
+      </header>
+      <nav>
+        {["National team", "Awards", "Records"].map((t) => (
+          <button key={t} aria-pressed={t === tab} onClick={() => choose(t)}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      {tab === "National team" && (
+        <>
+          <select
+            aria-label="International season"
+            value={year}
+            onChange={(e) => change(Number(e.target.value))}
+          >
+            {[...new Set([s.year, ...h.campaigns.map((x) => x.year)])].map(
+              (y) => (
+                <option key={y} value={y}>
+                  {y}/{String(y + 1).slice(-2)} · {tournament(y)}
+                </option>
+              ),
+            )}
+          </select>
+          <article>
+            <small>
+              {c.level} · {tournament(c.year)} · {status}
+            </small>
+            {pending && upcoming > s.today ? (
+              <>
+                <h4>
+                  {internationalStages[last]} · {next}
+                </h4>
+                <b>{displayDay(upcoming, true)}</b>
+                <p>
+                  {condition(s) !== "Fit"
+                    ? "Return to full fitness to be eligible."
+                    : "Estimated call-up chance today · " +
+                      Math.round(selection(s).chance * 100) +
+                      "%"}
+                </p>
+                <small>
+                  Advance the club calendar to play automatically. Ability,
+                  recent club ratings and energy affect selection. The first
+                  call-up each campaign adds 10 fame and 10 morale. Each trip
+                  costs 10 energy.
+                </small>
+              </>
+            ) : pending ? (
+              <p>
+                Existing save · International coverage starts at the next
+                available window. Earlier fixtures add no caps.
+              </p>
+            ) : (
+              <h4>{next ? "No further fixtures" : status}</h4>
+            )}
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>P</th>
+                  <th>GD</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.map((r) => (
+                  <tr key={r.name} className={r.name === country ? "mine" : ""}>
+                    <td>{r.name}</td>
+                    <td>{r.played}</td>
+                    <td>{r.gf - r.ga}</td>
+                    <td>{r.pts}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <small>Top two qualify · Goal difference, then goals scored</small>
+          </article>
+          <h4>Match reports</h4>
+          {!last && <p>No results recorded for this campaign.</p>}
+          {c.games
+            .map((g, i) => (
+              <article key={g.day}>
+                <small>
+                  {displayDay(g.day, true)} · {internationalStages[i]}
+                </small>
+                <h4>
+                  {country} {g.for}–{g.against} {g.opponent}
+                  {g.pens ? " (" + g.pens.join("–") + " pens)" : ""}
+                </h4>
+                <b>{g.role}</b>
+                {g.minutes > 0 && (
+                  <>
+                    {" "}
+                    · {g.minutes} min · {g.rating.toFixed(1)} rating
+                    <small>
+                      {count(g.goals, "goal")} · {count(g.assists, "assist")}
+                    </small>
+                  </>
+                )}
+              </article>
+            ))
+            .reverse()}
+          <small>
+            Your chosen nationality stays fixed. Up to age 21 you can play for
+            the U21s. Strong players can step up early. Selection is reviewed
+            each window.
+          </small>
+        </>
+      )}
+      {tab === "Awards" && (
+        <>
+          <article>
+            <h4>
+              {s.year}/{String(s.year + 1).slice(-2)} · Award targets
+            </h4>
+            <p>
+              League · {count(league.length, "appearance")} ·{" "}
+              {count(
+                league.reduce((n, r) => n + r.goals, 0),
+                "goal",
+              )}{" "}
+              · {avg} average
+            </p>
+            <small>
+              Rating targets vary by position and season. Monthly awards need
+              two appearances. Season rating awards require appearances in at
+              least half the league fixtures.
+            </small>
+            {(
+              [
+                ["Player of the Month", bar.month],
+                ["Team of the Season", bar.team],
+                ["Player of the Season", bar.player],
+                ["World Player of the Year", bar.world],
+              ] as const
+            ).map(([k, v]) => (
+              <div className="intlRow" key={k}>
+                {k}
+                <b>{v.toFixed(2)}</b>
+              </div>
+            ))}
+            <small>
+              World honours also require top-flight football, a senior cap this
+              season, ability of 16 and fame of 60. The Golden Boot compares
+              your league goals with simulated scorers using each club’s actual
+              league total. Ties share the award.
+            </small>
+          </article>
+          {!grouped.length && (
+            <p>
+              Your first award will appear here. Check after each month and at
+              season end.
+            </p>
+          )}
+          {grouped.map((title) => (
+            <details key={title}>
+              <summary>
+                {title} · {h.awards.filter((a) => a.title === title).length}
+              </summary>
+              {h.awards
+                .filter((a) => a.title === title)
+                .map((a) => (
+                  <p key={a.day}>
+                    <small>{displayDay(a.day, true)}</small>
+                    {a.detail}
+                  </p>
+                ))}
+            </details>
+          ))}
+        </>
+      )}
+      {tab === "Records" && (
+        <>
+          <article>
+            <h4>Personal bests</h4>
+            <div className="intlRow">
+              Goals in a season
+              <b>
+                {stats.goals.goals} · {stats.goals.year}/
+                {String(stats.goals.year + 1).slice(-2)}
+              </b>
+            </div>
+            <div className="intlRow">
+              Assists in a season
+              <b>
+                {stats.assists.assists} · {stats.assists.year}/
+                {String(stats.assists.year + 1).slice(-2)}
+              </b>
+            </div>
+          </article>
+          <h4>By club</h4>
+          <small>All competitions during your time at each club.</small>
+          {!stats.clubs.length && (
+            <p>Complete a club match to start your record.</p>
+          )}
+          {stats.clubs.map((r) => (
+            <article key={r.id}>
+              <h4>{r.name}</h4>
+              {count(r.apps, "appearance")} · {count(r.goals, "goal")} ·{" "}
+              {count(r.assists, "assist")}
+              {r.points && (
+                <small>
+                  Best league points · {r.points.points} in {r.points.year}/
+                  {String(r.points.year + 1).slice(-2)} · {r.titles} league
+                  titles · {r.cups} cups
+                </small>
+              )}
+              {r.best && (
+                <small>
+                  Biggest win · {r.best.home}–{r.best.away}{" "}
+                  {r.best.fixture ? clubFor(r.best.fixture.rival)?.name : ""} ·{" "}
+                  {displayDay(r.best.day, true)}
+                </small>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}

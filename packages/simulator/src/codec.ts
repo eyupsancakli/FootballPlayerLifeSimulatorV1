@@ -1,3 +1,4 @@
+import { validInternational } from "./international.ts";
 import { validMedia } from "./media.ts";
 import { validFinance } from "./finance.ts";
 import { validLife } from "./life.ts";
@@ -252,6 +253,7 @@ function validate(s: Slot) {
     (s.retired !== undefined &&
       (typeof s.retired !== "boolean" ||
         (s.retired && (!s.career || ageOf(s) < 30 || !seasonOver(s))))) ||
+    (s.international !== undefined && !validInternational(s)) ||
     (s.media !== undefined && !validMedia(s)) ||
     (s.finance !== undefined && !validFinance(s)) ||
     (s.life !== undefined && !validLife(s)) ||
