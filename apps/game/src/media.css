@@ -1,0 +1,109 @@
+dialog:has(.mediaDesk) {
+  width: min(640px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 20px);
+  background: #101d2b;
+  overflow: auto;
+}
+.mediaDesk {
+  font: 14px/1.5 Arial;
+  color: #edf6ff;
+  overflow-wrap: anywhere;
+}
+.mediaDesk header,
+.mediaDesk section,
+.mediaDesk article {
+  padding: 14px;
+  border: 1px solid #335267;
+  border-radius: 10px;
+  margin: 10px 0;
+  background: #162b40;
+}
+.mediaDesk header {
+  background: linear-gradient(114deg, #164b4b, #162b40);
+}
+.mediaDesk h3 {
+  font: 27px head;
+  color: var(--lime);
+  margin: 4px 0 12px;
+}
+.mediaDesk h4 {
+  font: bold 17px/1.35 Arial;
+  margin: 5px 0 10px;
+}
+.mediaDesk small {
+  color: #b9d1df;
+  font: 12px/1.55 Arial;
+  display: block;
+}
+.mediaDesk nav,
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.audience span,
+.mediaDesk nav button {
+  flex: 1;
+}
+.audience b {
+  display: block;
+  color: white;
+}
+.mediaDesk button {
+  font: bold 14px/1.4 Arial;
+  background: #0b1c2a;
+  border: 1px solid #43637d;
+  border-radius: 7px;
+  color: #fff;
+  min-height: 44px;
+  padding: 8px;
+  cursor: pointer;
+}
+.mediaDesk section button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+}
+.mediaDesk button:hover,
+.mediaDesk button:focus-visible {
+  border-color: var(--lime);
+}
+.mediaDesk button[aria-pressed="true"] {
+  color: #10222f;
+  background: var(--lime);
+}
+.mediaDesk article small:first-child {
+  color: #8adfd4;
+  margin-bottom: 3px;
+}
+.mediaDesk [role="status"] {
+  color: #ffcf94;
+}
+@media (max-width: 480px) {
+  .mediaDesk nav button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .mediaDesk section {
+    padding: 10px;
+  }
+}
+.portal .mediaInvite {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  background: #183c46;
+  color: white;
+  border: 1px solid #386075;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.portal .mediaInvite b {
+  color: var(--lime);
+}

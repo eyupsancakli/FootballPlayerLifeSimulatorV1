@@ -20,6 +20,12 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "Media",
+            detail:
+              "News · Press · Interviews · Social · Fans · Reputation · Relationships",
+            panel: "Media",
+          },
+          {
             title: "Finances",
             detail: "Wages · Lifestyle · Cars · Property · Investments",
             panel: "Finances",

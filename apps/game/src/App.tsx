@@ -1,3 +1,4 @@
+import { MediaPanel } from "./Media.tsx";
 import { Finance } from "./Finance.tsx";
 import { Life, CareerEnd } from "./Life.tsx";
 import { planName, ageOf } from "@fpls/simulator";
@@ -406,7 +407,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.15   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.16   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -606,6 +607,14 @@ export function App() {
               {career && (
                 <button
                   className="worldLink"
+                  onClick={() => openPanel("Media")}
+                >
+                  Media{s.media?.pending ? " •" : ""}
+                </button>
+              )}
+              {career && (
+                <button
+                  className="worldLink"
                   onClick={() => openPanel("Finances")}
                 >
                   Finances{s.balance < 0 ? " •" : ""}
@@ -656,6 +665,14 @@ export function App() {
                 {season} · {competition}
               </small>
             </div>
+            {career && s.media?.pending && (
+              <button
+                className="mediaInvite"
+                onClick={() => openPanel("Media")}
+              >
+                Media · New question <b>Respond ›</b>
+              </button>
+            )}
             <div className="tiles">
               <section className="fixture">
                 <div className="spread">
@@ -1291,6 +1308,23 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Media" && career && (
+            <MediaPanel
+              s={s}
+              busy={busy || s.retired}
+              send={(cmd) => dispatch(cmd, "Media")}
+            />
+          )}
+          {career &&
+            ["Inbox", "Player details", "Career review"].includes(panel) && (
+              <button className="option" onClick={() => openPanel("Media")}>
+                Media ·{" "}
+                {s.media?.pending
+                  ? "New question"
+                  : "Reputation and relationships"}{" "}
+                ›
+              </button>
+            )}
           {panel === "Finances" && career && (
             <Finance
               s={s}

@@ -1,4 +1,13 @@
 import {
+  type Media,
+  type MediaCommand,
+  coverMatch,
+  answerMedia,
+  mediaMarket,
+  mediaSummer,
+  mediaRetire,
+} from "./media.ts";
+import {
   personalPayment,
   bonusPayment,
   transact,
@@ -240,6 +249,7 @@ export function fresh(
     balance: 0,
     market: undefined as Market | undefined,
     medical: undefined as Injury[] | undefined,
+    media: undefined as Media | undefined,
     finance: undefined as Finance | undefined,
     retired: false,
     life: undefined as Life | undefined,
@@ -286,6 +296,7 @@ export const demo = {
 };
 
 export type Command =
+  | MediaCommand
   | FinanceCommand
   | LifeCommand
   | { kind: "retire" }
@@ -365,13 +376,19 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "media") {
+    const a = answerMedia(s, cmd);
+    return a ? commit(a) : s;
+  }
   if (cmd.kind === "rehab") {
     if (!canChoose(s) || !Object.hasOwn(protocols, cmd.plan)) return s;
     const [record, ...history] = s.medical!;
     return commit({ medical: [{ ...record!, plan: cmd.plan }, ...history] });
   }
   if (cmd.kind === "retire")
-    return ended && s.career && ageOf(s) >= 30 ? commit({ retired: true }) : s;
+    return ended && s.career && ageOf(s) >= 30
+      ? mediaRetire(commit({ retired: true }))
+      : s;
   if (cmd.kind === "finance") {
     const result = transact(s, cmd);
     return result ? commit(result) : s;
@@ -387,7 +404,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     const result = negotiate(s, cmd, dice.random);
     if (!result) return s;
     rng = dice.state;
-    return commit(result);
+    return mediaMarket(s, commit(result), cmd);
   }
   if (cmd.kind === "respond") {
     if (matchday || ended) return s;
@@ -467,40 +484,43 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         registration?.credit ?? 0,
       );
       const top = s.top ? nextTop(s) : career ? initialTop() : undefined;
-      return commit({
-        ...summer,
-        market: registration?.market,
+      return mediaSummer(
+        s,
+        commit({
+          ...summer,
+          market: registration?.market,
 
-        training: annual?.training,
-        sheet: undefined,
-        staff:
-          s.staff && career?.active.id === s.career?.active.id
-            ? { ...s.staff, asked: !!s.staff.remaining, note: undefined }
-            : undefined,
-        top,
-        career,
-        weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
-        history: [
-          {
-            ...summary(s),
-            progress: annual?.review,
-            outcome: s.top ? finish(s) : undefined,
-          },
-          ...s.history,
-        ],
-        year,
-        today: fixtureDay(year, 0) - 3,
-        until: 0,
-        games: 0,
-        apps: 0,
-        ratings: [],
-        points: leagueOf({ ...s, career, top }).map(() => 0),
-        goals: 0,
-        assists: 0,
-        energy: 100,
-        trained: false,
-        read: false,
-      });
+          training: annual?.training,
+          sheet: undefined,
+          staff:
+            s.staff && career?.active.id === s.career?.active.id
+              ? { ...s.staff, asked: !!s.staff.remaining, note: undefined }
+              : undefined,
+          top,
+          career,
+          weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
+          history: [
+            {
+              ...summary(s),
+              progress: annual?.review,
+              outcome: s.top ? finish(s) : undefined,
+            },
+            ...s.history,
+          ],
+          year,
+          today: fixtureDay(year, 0) - 3,
+          until: 0,
+          games: 0,
+          apps: 0,
+          ratings: [],
+          points: leagueOf({ ...s, career, top }).map(() => 0),
+          goals: 0,
+          assists: 0,
+          energy: 100,
+          trained: false,
+          read: false,
+        }),
+      );
     }
     const today = Math.min(fixture, until);
     const advanced = syncTable(
@@ -531,7 +551,10 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     if (advanced.career && seasonOver(advanced)) {
       const dice = stream(advanced.rng);
       const reviewed = reviewDeadline(advanced, dice.random);
-      return closeBooks({ ...reviewed, rng: dice.state });
+      return mediaMarket(
+        advanced,
+        closeBooks({ ...reviewed, rng: dice.state }),
+      );
     }
     return advanced;
   }
@@ -623,11 +646,11 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
             (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
         ),
   });
-  const synced = syncTable(played);
+  const synced = coverMatch(syncTable(played));
   if (synced.career && seasonOver(synced)) {
     const dice = stream(synced.rng);
     const reviewed = reviewDeadline(synced, dice.random);
-    return closeBooks({ ...reviewed, rng: dice.state });
+    return mediaMarket(synced, closeBooks({ ...reviewed, rng: dice.state }));
   }
   return synced;
 }
