@@ -1,3 +1,5 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   ageOf,
@@ -11,7 +13,6 @@ import {
   categories,
   lifestyles,
   flowKeys,
-  displayDay,
   type Lifestyle,
   type Slot,
   type FinanceCommand,
@@ -35,7 +36,7 @@ const month = new Intl.DateTimeFormat("en-IE", {
 function line(label: string, n: number) {
   return (
     <div className="cashLine" key={label}>
-      <span>{label}</span>
+      <span>{tx(String(label))}</span>
       <b className={n < 0 ? "debit" : ""}>{cash(n)}</b>
     </div>
   );
@@ -64,7 +65,7 @@ function History({ s }: { s: Slot }) {
               setIndex(0);
             }}
           >
-            {x}
+            {tx(x)}
           </button>
         ))}
       </div>
@@ -97,7 +98,7 @@ function History({ s }: { s: Slot }) {
         Statements start when tracking begins. Summer wages count toward the
         upcoming season. Asset revaluations affect net worth only.
       </small>
-      <h4>Recent activity</h4>
+      <h4>{tx("Recent activity")}</h4>
       {f.news.map((x, i) => (
         <p key={i}>{x}</p>
       ))}
@@ -130,10 +131,10 @@ export function Finance({
           {displayDay(s.today, true)} · {s.retired ? "Retired" : f.lifestyle}
         </small>
         <h3>{cash(wealth(s))}</h3>
-        <small>Net worth</small>
+        <small>{tx("Net worth")}</small>
         <div className="bankSplit">
           <span>
-            Cash
+            {tx("Cash")}
             <b className={s.balance < 0 ? "debit" : ""}>{cash(s.balance)}</b>
           </span>
           <span>
@@ -145,7 +146,7 @@ export function Finance({
       <nav>
         {["Overview", "Shop", "Assets", "History"].map((x) => (
           <button key={x} aria-pressed={tab === x} onClick={() => open(x)}>
-            {x}
+            {tx(x)}
           </button>
         ))}
       </nav>
@@ -180,7 +181,7 @@ export function Finance({
           </small>
           {!s.retired && (
             <>
-              <h4>Lifestyle</h4>
+              <h4>{tx("Lifestyle")}</h4>
               <small>
                 Changes apply next payday. Season effects reflect time spent on
                 each plan.
@@ -227,7 +228,7 @@ export function Finance({
                   choose(undefined);
                 }}
               >
-                {x}
+                {tx(x)}
               </button>
             ))}
           </div>
@@ -267,10 +268,10 @@ export function Finance({
                             open("Assets");
                           }}
                         >
-                          Confirm purchase
+                          {tx("Confirm purchase")}
                         </button>
                         <button onClick={() => choose(undefined)}>
-                          Cancel
+                          {tx("Cancel")}
                         </button>
                       </div>
                     </>
@@ -321,9 +322,11 @@ export function Finance({
                           choose(undefined);
                         }}
                       >
-                        Confirm sale
+                        {tx("Confirm sale")}
                       </button>
-                      <button onClick={() => choose(undefined)}>Cancel</button>
+                      <button onClick={() => choose(undefined)}>
+                        {tx("Cancel")}
+                      </button>
                     </div>
                   </>
                 ) : (

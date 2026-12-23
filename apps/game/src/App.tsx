@@ -1,3 +1,6 @@
+import { Directory, JumpBar, Analytics, Inbox } from "./Hub.tsx";
+import { cue, usePreferences } from "./preferences.ts";
+import { tx } from "./language.ts";
 import { International } from "./International.tsx";
 import { MediaPanel } from "./Media.tsx";
 import { Finance } from "./Finance.tsx";
@@ -96,15 +99,15 @@ function Modal({
   return (
     <dialog
       ref={ref}
-      aria-label={title}
+      aria-label={tx(title)}
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
       <div className="spread">
-        <h2>{title}</h2>
-        <button id="close" aria-label="Close" onClick={close}>
+        <h2>{tx(String(title))}</h2>
+        <button id="close" aria-label={tx("Close")} onClick={close}>
           ×
         </button>
       </div>
@@ -121,6 +124,7 @@ function label(s: Slot) {
   );
 }
 export function App() {
+  const ui = usePreferences();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
@@ -190,7 +194,7 @@ export function App() {
     board?.fixtures.filter((f) => !f.cup).length ?? 30,
   );
 
-  const role = positionNames[position];
+  const role = tx(positionNames[position]);
   const selection = useMemo(
     () =>
       !seasonOver(s) && s.today === matchDate(s) ? previewMatch(s) : undefined,
@@ -282,7 +286,16 @@ export function App() {
       if (destination) setPanel(destination);
       return;
     }
-    if (next.reports !== s.reports) setResult(next.reports[0]);
+    if (next.reports !== s.reports) {
+      setResult(next.reports[0]);
+      cue(cmd.kind === "simulate" ? "start" : "finish");
+    } else if (
+      cmd.kind === "advance" &&
+      (next.sheet ||
+        next.life?.pending !== s.life?.pending ||
+        next.international !== s.international)
+    )
+      cue("notice");
     void enter(next, destination);
   }
   function copy(slot: Slot) {
@@ -354,7 +367,7 @@ export function App() {
       dispatch({ kind: "inbox" }, item);
     else setPanel(item);
   }
-  if (!entries.length) return <p role="status">Loading careers…</p>;
+  if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
   if (panel === "New career")
     return (
       <Creator
@@ -367,7 +380,13 @@ export function App() {
     [
       ["Score 20 goals", s.goals, 20],
       ["Provide 10 assists", s.assists, 10],
-      ["Play " + targetApps + " matches", s.apps ?? s.games, targetApps],
+      [
+        ui.lang === "tr"
+          ? targetApps + " maça çık"
+          : "Play " + targetApps + " matches",
+        s.apps ?? s.games,
+        targetApps,
+      ],
     ] as const
   ).filter(
     (_, i) =>
@@ -380,30 +399,37 @@ export function App() {
       {!hub ? (
         <div id="start" className={prefs.motion ? "" : "still"}>
           <div>
+            <button
+              className="languageSwitch"
+              onClick={() => ui.language(ui.lang === "en" ? "tr" : "en")}
+            >
+              {ui.lang === "en" ? "Türkçe" : "English"}
+            </button>
             <div className="brand" role="heading" aria-level={1}>
               FIRST <em>XI</em>
             </div>
-            <div className="subtitle">PLAYER CAREER SIMULATOR</div>
+            <div className="subtitle">{tx("PLAYER CAREER SIMULATOR")}</div>
           </div>
           <div className="menu">
             <button onClick={() => setPanel("New career")}>
               <Icon i={9} />
-              Start new career
+              {tx("Start new career")}
             </button>
             <button className="resume" onClick={() => enter(s)}>
               <Icon i={8} />
               <div>
-                Continue career<small>{label(s)}</small>
+                {tx("Continue career")}
+                <small>{label(s)}</small>
               </div>
               <Crest />
             </button>
             <button onClick={() => setPanel("Load career")}>
               <Icon i={10} />
-              Load career
+              {tx("Load career")}
             </button>
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
-              Settings
+              {tx("Settings")}
             </button>
           </div>
           {notice && (
@@ -412,15 +438,21 @@ export function App() {
             </div>
           )}
           <footer>
-            <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.18   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span className="season">
+              {tx("Season")} {season}
+            </span>
+            <span>{saved ? "V 0.19   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
         <>
           <header>
             <div className="row">
-              <button className="logo" onClick={home} aria-label="Main menu">
+              <button
+                className="logo"
+                onClick={home}
+                aria-label={tx("Main menu")}
+              >
                 FIRST<em>XI</em>
               </button>
               <nav>
@@ -434,7 +466,7 @@ export function App() {
                       }}
                     >
                       <Icon i={i} />
-                      {item}
+                      {tx(String(item))}
                       {i === 3 && !s.read && <i className="dot" />}
                     </button>
                   ),
@@ -450,14 +482,14 @@ export function App() {
               <button
                 className="gear"
                 onClick={() => setPanel("Settings")}
-                aria-label="Settings"
-                title="Settings"
+                aria-label={tx("Settings")}
+                title={tx("Settings")}
               >
                 <svg viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="3" />
                   <path d="M10 2h4l.7 2.7 2 .9 2.5-1.2 2 3.5-2.1 2v4.2l2.1 2-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.7-2-.9-2.5 1.2-2-3.5 2.1-2V9.9l-2.1-2 2-3.5 2.5 1.2 2-.9Z" />
                 </svg>{" "}
-                Settings
+                {tx("Settings")}
               </button>
             </div>
           </header>
@@ -468,42 +500,46 @@ export function App() {
             </button>
             <span className="calendarStatus" aria-live="polite">
               {ended
-                ? "Season complete"
+                ? tx("Season complete")
                 : matchday
-                  ? "Matchday · 15:00"
-                  : "Kick-off in " +
-                    (fixture - s.today) +
-                    (fixture - s.today === 1 ? " day" : " days")}
+                  ? tx("Matchday · 15:00")
+                  : ui.lang === "tr"
+                    ? "Maça " + (fixture - s.today) + " gün kaldı"
+                    : "Kick-off in " +
+                      (fixture - s.today) +
+                      (fixture - s.today === 1 ? " day" : " days")}
             </span>
             <button
               className="saveShortcut"
               onClick={() => setPanel("Save centre")}
-              aria-label="Save centre"
-              title="Save centre"
+              aria-label={tx("Save centre")}
+              title={tx("Save centre")}
             >
               <svg viewBox="0 0 24 24">
                 <path d="M4 3H17L21 7V21H3V3Z M7 3V10H16V3 M7 21V14H17V21" />
               </svg>
-              {busy ? "Saving…" : saved ? "Saved" : "Unsaved"}
+              {busy ? tx("Saving…") : saved ? tx("Saved") : tx("Unsaved")}
             </button>
             <button className="speed" onClick={() => setPanel("Settings")}>
-              {speed}
+              {tx(String(speed))}
               {!ended && speed !== "Weekly" && until > fixture
                 ? " · To " + displayDay(until)
                 : ""}
             </button>
             <button
               className="primary advance"
-              disabled={matchday || busy}
-              onClick={advance}
+              disabled={busy}
+              onClick={matchday ? simulate : advance}
             >
-              {s.retired || talkDue
-                ? "Review"
-                : ended
-                  ? mustSign(s)
-                    ? "Contract"
-                    : "Next season"
-                  : "Next"}
+              {matchday
+                ? tx("Simulate match")
+                : s.retired || talkDue
+                  ? tx("Review")
+                  : ended
+                    ? mustSign(s)
+                      ? tx("Contract")
+                      : tx("Next season")
+                    : tx("Next")}
             </button>
           </div>
           {notice && (
@@ -524,7 +560,7 @@ export function App() {
               </div>
               <div className="bio">
                 <em>
-                  #{number} &nbsp; / &nbsp; {role}{" "}
+                  #{number} &nbsp; / &nbsp; {tx(String(role))}{" "}
                   {s.profile &&
                     " · " +
                       s.profile.nation +
@@ -536,7 +572,13 @@ export function App() {
                     {s.playerName}
                   </button>
                 </h1>
-                <button onClick={() => openPanel(clubs[0]!)}>
+                <button
+                  onClick={() =>
+                    career
+                      ? explore("", career.active.id)
+                      : openPanel(clubs[0]!)
+                  }
+                >
                   <Crest /> {clubs[0]}
                 </button>
               </div>
@@ -550,7 +592,7 @@ export function App() {
                   "Avg rating",
                 ].map((label, i) => (
                   <div key={label}>
-                    <small>{label}</small>
+                    <small>{tx(String(label))}</small>
                     <b>
                       {
                         [
@@ -577,15 +619,16 @@ export function App() {
                 onClick={() => openPanel("Player details")}
               >
                 <em>
-                  {bio!.mode} · {career.active.kind}
+                  {tx(bio!.mode)} · {tx(career.active.kind)}
                 </em>
                 <span>
-                  {money(career.active.wage)}/week
+                  {money(career.active.wage)}
+                  {tx("/week")}
                   {career.future
                     ? " · " + clubFor(career.future.id)!.name + " at 18"
                     : ""}
                 </span>
-                <b>Profile ›</b>
+                <b>{tx("Profile ›")}</b>
               </button>
             )}
             {issue && health !== "Fit" && (
@@ -605,97 +648,17 @@ export function App() {
                 {s.retired
                   ? "Retired · View career summary"
                   : "Season complete · Retirement talk"}
-                <b>Career review ›</b>
+                <b>{tx("Career review")} ›</b>
               </button>
             )}
-            <div className="subnav">
-              <b>Overview</b>
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Career review")}
-                >
-                  Legacy
-                </button>
-              )}
-              {career &&
-                ["International", "Awards"].map((t) => (
-                  <button
-                    key={t}
-                    className="worldLink"
-                    onClick={() => openPanel(t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Media")}
-                >
-                  Media{s.media?.pending ? " •" : ""}
-                </button>
-              )}
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Finances")}
-                >
-                  Finances{s.balance < 0 ? " •" : ""}
-                </button>
-              )}
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Personal life")}
-                >
-                  Personal life
-                  {s.life?.pending !== undefined && !s.retired ? " •" : ""}
-                </button>
-              )}
-              <button className="worldLink" onClick={() => explore()}>
-                World
-              </button>
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Medical")}
-                >
-                  Medical
-                </button>
-              )}
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Transfers")}
-                >
-                  Transfers{mustSign(s) ? " •" : ""}
-                </button>
-              )}
-              {career && (
-                <button
-                  className="worldLink"
-                  onClick={() => openPanel("Manager")}
-                >
-                  Manager{!ended && !matchday && conversation(s) ? " •" : ""}
-                </button>
-              )}
-              {["Fixtures", "Results", "Career stats"].map((name) => (
-                <button key={name} onClick={() => openPanel(name)}>
-                  {name}
-                </button>
-              ))}
-              <small>
-                {season} · {competition}
-              </small>
-            </div>
+            <JumpBar s={s} open={openPanel} />
             {career && latestCap && s.today - latestCap.day <= 7 && (
               <button
                 className="mediaInvite"
                 onClick={() => openPanel("International")}
               >
                 International · {latestCap.opponent} · {latestCap.role}
-                <b>Report ›</b>
+                <b>{tx("Report ›")}</b>
               </button>
             )}
             {career && prize && s.today - prize.day <= 7 && (
@@ -712,7 +675,7 @@ export function App() {
                 className="mediaInvite"
                 onClick={() => openPanel("Media")}
               >
-                Media · New question <b>Respond ›</b>
+                {tx("Media · New question")} <b>{tx("Respond ›")}</b>
               </button>
             )}
             {farewell(s) && !ended && (
@@ -728,13 +691,13 @@ export function App() {
                 <div className="spread">
                   <h2>
                     {ended
-                      ? "Season complete"
+                      ? tx("Season complete")
                       : matchday
-                        ? "Matchday"
-                        : "Next match"}
+                        ? tx("Matchday")
+                        : tx("Next match")}
                   </h2>
                   <button className="link" onClick={() => setPanel("Fixtures")}>
-                    Fixtures
+                    {tx("Fixtures")}
                   </button>
                 </div>
                 {board && !tie && !ended ? (
@@ -779,15 +742,15 @@ export function App() {
                     <div>
                       <b>
                         {displayDay(fixture)} · 15:00{" "}
-                        {selection && "· " + status}
+                        {selection && "· " + tx(status)}
                       </b>
                       <div className="venue">
                         <Icon i={7} />{" "}
                         {tie
                           ? competitionName(tie) +
                             (tie.away === career?.active.id
-                              ? " · Away"
-                              : " · Home")
+                              ? " · " + tx("Away")
+                              : " · " + tx("Home"))
                           : career
                             ? clubs[0] + " · Home"
                             : "Riverside Park, Dublin"}
@@ -799,14 +762,14 @@ export function App() {
                       onClick={simulate}
                     >
                       <Icon i={8} />
-                      Simulate match
+                      {tx("Simulate match")}
                     </button>
                     {selection?.sheet && (
                       <button
                         className="link teamLink"
                         onClick={() => openPanel("Manager")}
                       >
-                        Manager · Selection details ›
+                        {tx("Manager · Selection details ›")}
                       </button>
                     )}
                     {matchday && moment && (
@@ -814,7 +777,7 @@ export function App() {
                         className="link moment"
                         onClick={() => dispatch({ kind: "moment" })}
                       >
-                        Play key moment
+                        {tx("Play key moment")}
                       </button>
                     )}
                   </>
@@ -823,22 +786,24 @@ export function App() {
 
               <section className="performance">
                 <div className="spread">
-                  <h2>Player form</h2>
+                  <h2>{tx("Player form")}</h2>
                   <button
                     className="link"
                     onClick={() => openPanel("Career stats")}
                   >
-                    Career stats ›
+                    {tx("Career stats ›")}
                   </button>
                 </div>
                 <div className="trend">
                   <strong>{average(form)}</strong>{" "}
                   {form.length
-                    ? "Average · Last " +
-                      form.length +
-                      " appearance" +
-                      (form.length > 1 ? "s" : "")
-                    : "Awaiting debut"}
+                    ? ui.lang === "tr"
+                      ? "Son " + form.length + " maç ortalaması"
+                      : "Average · Last " +
+                        form.length +
+                        " appearance" +
+                        (form.length > 1 ? "s" : "")
+                    : tx("Awaiting debut")}
                 </div>
                 {form.length ? (
                   <svg
@@ -865,7 +830,7 @@ export function App() {
                       points={
                         "18,116 " +
                         form
-                          .map((n, i) => 18 + i * 71 + "," + (204 - n * 18))
+                          .map((n, i) => 18 + i * 71 + "," + (104 - n * 8))
                           .join(" ") +
                         " " +
                         (18 + (form.length - 1) * 71) +
@@ -876,7 +841,7 @@ export function App() {
                     />
                     <polyline
                       points={form
-                        .map((n, i) => 18 + i * 71 + "," + (204 - n * 18))
+                        .map((n, i) => 18 + i * 71 + "," + (104 - n * 8))
                         .join(" ")}
                       stroke="#54dcca"
                       strokeWidth="2.5"
@@ -885,14 +850,14 @@ export function App() {
                       <g key={i}>
                         <circle
                           cx={18 + i * 71}
-                          cy={204 - n * 18}
+                          cy={104 - n * 8}
                           r="4"
                           fill="#121e2a"
                           stroke="#54dcca"
                         />
                         <text
                           x={18 + i * 71}
-                          y={191 - n * 18}
+                          y={93 - n * 8}
                           fill="white"
                           stroke="none"
                           textAnchor="middle"
@@ -904,14 +869,18 @@ export function App() {
                   </svg>
                 ) : (
                   <p>
-                    Play your first match to track your last five ratings here.
+                    {tx(
+                      "Play your first match to track your last five ratings here.",
+                    )}
                   </p>
                 )}
                 <button
                   className="coach"
                   onClick={() => openPanel(career ? "Manager" : "Inbox")}
                 >
-                  <em>Head coach {s.read ? "" : " · New"}</em>
+                  <em>
+                    {tx("Head coach")} {s.read ? "" : " · New"}
+                  </em>
                   <b>{ended ? "Season debrief" : message}</b>
                   <span>›</span>
                 </button>
@@ -920,14 +889,14 @@ export function App() {
                 <div className="spread">
                   <h2>{competition}</h2>
                   <button className="link" onClick={() => openPanel("League")}>
-                    Table ›
+                    {tx("Table ›")}
                   </button>
                 </div>
                 <div className="rank">
                   <small>#</small>
-                  <small>Club</small>
-                  <small>Pl</small>
-                  <small>Pts</small>
+                  <small>{tx("Club")}</small>
+                  <small>{tx("Pl")}</small>
+                  <small>{tx("Pts")}</small>
                 </div>
                 {ranked
                   .slice(firstRank, board ? firstRank + 7 : undefined)
@@ -949,12 +918,12 @@ export function App() {
               </section>
               <section>
                 <div className="spread">
-                  <h2>Schedule</h2>
+                  <h2>{tx("Schedule")}</h2>
                   <button
                     className="link"
                     onClick={() => openPanel("Fixtures")}
                   >
-                    All fixtures ›
+                    {tx("All fixtures ›")}
                   </button>
                 </div>
                 {ended ? (
@@ -973,7 +942,7 @@ export function App() {
                           <Crest i={Math.abs(id)} />
                           {clubFor(id)?.name ?? "To be decided"}
                           <small>
-                            {f.cup ? "Cup" : "League"} ·{" "}
+                            {f.cup ? tx("Cup") : tx("League")} ·{" "}
                             {f.home === board.club.id ? "H" : "A"}
                           </small>
                         </button>
@@ -1007,15 +976,16 @@ export function App() {
               </section>
               <section>
                 <div className="spread">
-                  <h2>Recent results</h2>
+                  <h2>{tx("Recent results")}</h2>
                   <button className="link" onClick={() => openPanel("Results")}>
-                    All results ›
+                    {tx("All results ›")}
                   </button>
                 </div>
                 {!s.reports.length && (
                   <p>
-                    Your next match report will appear here with highlights,
-                    team stats and feedback from your manager.
+                    {tx(
+                      "Your next match report will appear here with highlights, team stats and feedback from your manager.",
+                    )}
                   </p>
                 )}
                 {s.reports.slice(0, 4).map((r) => (
@@ -1029,12 +999,12 @@ export function App() {
               </section>
               <section>
                 <div className="spread">
-                  <h2>Season targets</h2>
+                  <h2>{tx("Season targets")}</h2>
                   <button
                     className="link"
                     onClick={() => openPanel("Training")}
                   >
-                    Training ›
+                    {tx("Training ›")}
                   </button>
                 </div>
                 {career && (
@@ -1060,9 +1030,9 @@ export function App() {
                 {targets.map(([title, n, t]) => (
                   <div className="objective" key={title}>
                     <div className="spread">
-                      {title}
+                      {tx(String(title))}
                       <em>
-                        {n} / {t}
+                        {n} / {tx(String(t))}
                       </em>
                     </div>
                     <div className="rail">
@@ -1079,8 +1049,11 @@ export function App() {
       )}
       {panel && (
         <Modal key={panel + String(s.retired)} title={panel} close={close}>
+          {panel === "All sections" && <Directory s={s} open={openPanel} />}
+          {panel === "Inbox" && <Inbox s={s} open={openPanel} />}
           {panel === "Football world" && (
             <WorldBrowser
+              s={s}
               world={world}
               top={s.top}
               initial={worldQuery}
@@ -1104,7 +1077,7 @@ export function App() {
                     Slot {s.id.slice(0, 6)} · Week {s.weeks + 1}
                     <small>
                       {busy
-                        ? "Saving…"
+                        ? tx("Saving…")
                         : saved && current.stamp
                           ? "Autosaved on this device · " +
                             new Date(current.stamp).toLocaleString()
@@ -1116,7 +1089,7 @@ export function App() {
                     disabled={busy}
                     onClick={() => enter(s, "Save centre", true)}
                   >
-                    Save checkpoint
+                    {tx("Save checkpoint")}
                   </button>
                   <p>
                     Autosave follows every action. Loading a checkpoint or
@@ -1136,7 +1109,7 @@ export function App() {
                           disabled={busy}
                           onClick={() => copy(slot)}
                         >
-                          {label}
+                          {tx(String(label))}
                           <small>
                             {displayDay(slot.today, true)} ·{" "}
                             {slot.apps ?? slot.games} apps
@@ -1145,18 +1118,18 @@ export function App() {
                       ),
                   )}
                   <button className="option" onClick={download}>
-                    Export career ↓
+                    {tx("Export career ↓")}
                   </button>
                   <button
                     className="option"
                     onClick={() => setPanel("Load career")}
                   >
-                    Load career ›
+                    {tx("Load career ›")}
                   </button>
                 </>
               )}
               <label className="saveImport">
-                Import career from file
+                {tx("Import career from file")}
                 <input
                   disabled={busy}
                   type="file"
@@ -1228,16 +1201,43 @@ export function App() {
           )}
           {panel === "Settings" && (
             <>
+              <label className="line">
+                Language / Dil
+                <select
+                  className="language"
+                  value={ui.lang}
+                  onChange={(e) => ui.language(e.target.value)}
+                >
+                  <option value="en">English</option>
+                  <option value="tr">Türkçe</option>
+                </select>
+              </label>
+              <label className="line">
+                {tx("Match sounds")}
+                <input
+                  type="checkbox"
+                  checked={ui.sound}
+                  onChange={(e) => ui.audio(e.target.checked)}
+                />
+              </label>
+              <label className="line">
+                {tx("High contrast")}
+                <input
+                  type="checkbox"
+                  checked={ui.contrast}
+                  onChange={(e) => ui.high(e.target.checked)}
+                />
+              </label>
               {hub ? (
                 <button
                   className="option"
                   onClick={() => setPanel("Save centre")}
                 >
-                  Save centre ›
+                  {tx("Save centre ›")}
                 </button>
               ) : (
                 <label className="seedInput">
-                  Next career seed (optional)
+                  {tx("Next career seed (optional)")}
                   <input
                     inputMode="numeric"
                     placeholder="Random"
@@ -1251,12 +1251,12 @@ export function App() {
                     }}
                   />
                   <small>
-                    Use the same seed and choices to replay a career.
+                    {tx("Use the same seed and choices to replay a career.")}
                   </small>
                 </label>
               )}
               <label className="line">
-                Game speed
+                {tx("Game speed")}
                 <select
                   className="speedSelect"
                   value={speed}
@@ -1269,17 +1269,22 @@ export function App() {
                   }}
                 >
                   {speeds.map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>
+                      {tx(v)}
+                    </option>
                   ))}
                 </select>
               </label>
               <p>
-                Next advances the calendar and stops at every match. After full
-                time, press Next to continue.
+                {tx(
+                  "Next advances the calendar and stops at every match. After full time, press Next to continue.",
+                )}
               </p>
               {(["motion", "odds"] as const).map((k) => (
                 <label key={k} className="line">
-                  {k === "motion" ? "Menu animations" : "Show key moment odds"}
+                  {k === "motion"
+                    ? tx("Menu animations")
+                    : tx("Show key moment odds")}
                   <input
                     type="checkbox"
                     checked={prefs[k]}
@@ -1296,7 +1301,7 @@ export function App() {
                 </label>
               ))}
               <button className="primary" onClick={close}>
-                Done
+                {tx("Done")}
               </button>
             </>
           )}
@@ -1329,7 +1334,7 @@ export function App() {
                       dispatch({ kind: "train", recovery: i === 2 })
                     }
                   >
-                    {t}
+                    {tx(String(t))}
                     <em>
                       {i === 2 ? "Recover energy" : "−10 energy · +1 skill"}
                     </em>
@@ -1361,12 +1366,12 @@ export function App() {
           {career && (panel === "International" || panel === "Awards") && (
             <International s={s} awards={panel === "Awards"} />
           )}
-          {career && ["Career stats", "Inbox", "Fixtures"].includes(panel) && (
+          {career && ["Career stats", "Fixtures"].includes(panel) && (
             <button
               className="option"
               onClick={() => openPanel("International")}
             >
-              International · Awards and records ›
+              {tx("International · Awards and records")} ›
             </button>
           )}
           {panel === "Media" && career && (
@@ -1376,11 +1381,11 @@ export function App() {
               send={(cmd) => dispatch(cmd, "Media")}
             />
           )}
-          {career && ["Inbox", "Player details"].includes(panel) && (
+          {career && ["Player details"].includes(panel) && (
             <button className="option" onClick={() => openPanel("Media")}>
               Media ·{" "}
               {s.media?.pending
-                ? "New question"
+                ? tx("New question")
                 : "Reputation and relationships"}{" "}
               ›
             </button>
@@ -1392,12 +1397,11 @@ export function App() {
               send={(cmd) => dispatch(cmd, "Finances")}
             />
           )}
-          {career &&
-            ["Player details", "Transfers", "Inbox"].includes(panel) && (
-              <button className="option" onClick={() => openPanel("Finances")}>
-                Finances · {money(s.balance / 100)} cash ›
-              </button>
-            )}
+          {career && ["Player details", "Transfers"].includes(panel) && (
+            <button className="option" onClick={() => openPanel("Finances")}>
+              Finances · {money(s.balance / 100)} cash ›
+            </button>
+          )}
           {panel === "Personal life" && career && (
             <Life
               s={s}
@@ -1429,24 +1433,21 @@ export function App() {
               className="option"
               onClick={() => openPanel("Career review")}
             >
-              Career review ›
+              {tx("Career review")} ›
             </button>
           )}
-          {(panel === "Inbox" ||
-            panel === "Training" ||
-            panel === "Player details") &&
-            career && (
-              <button
-                className="option"
-                onClick={() => openPanel("Personal life")}
-              >
-                Personal life ·{" "}
-                {s.life?.pending !== undefined
-                  ? "Question waiting"
-                  : "Weekly plan"}{" "}
-                ›
-              </button>
-            )}
+          {(panel === "Training" || panel === "Player details") && career && (
+            <button
+              className="option"
+              onClick={() => openPanel("Personal life")}
+            >
+              Personal life ·{" "}
+              {s.life?.pending !== undefined
+                ? "Question waiting"
+                : "Weekly plan"}{" "}
+              ›
+            </button>
+          )}
           {panel === "Medical" && career && (
             <Medical
               s={s}
@@ -1454,14 +1455,11 @@ export function App() {
               choose={(plan) => dispatch({ kind: "rehab", plan }, "Medical")}
             />
           )}
-          {(panel === "Player details" ||
-            panel === "Inbox" ||
-            panel === "Training") &&
-            career && (
-              <button className="option" onClick={() => openPanel("Medical")}>
-                Medical · {health} ›
-              </button>
-            )}
+          {(panel === "Player details" || panel === "Training") && career && (
+            <button className="option" onClick={() => openPanel("Medical")}>
+              Medical · {tx(String(health))} ›
+            </button>
+          )}
           {panel === "Transfers" && career && (
             <Transfers
               s={s}
@@ -1472,7 +1470,7 @@ export function App() {
           {(panel === "Player details" || panel === "Inbox") && career && (
             <button className="option" onClick={() => openPanel("Transfers")}>
               Transfers ·{" "}
-              {mustSign(s) ? "Contract expiring" : "Contract & agent"} ›
+              {mustSign(s) ? tx("Contract expiring") : "Contract & agent"} ›
             </button>
           )}
           {panel === "Manager" && career && (
@@ -1510,7 +1508,7 @@ export function App() {
           {panel === "Player details" && (
             <>
               <h3>
-                {s.playerName} · #{number} · {role}
+                {s.playerName} · #{number} · {tx(String(role))}
               </h3>
               {s.profile && (
                 <>
@@ -1538,17 +1536,19 @@ export function App() {
                     {bio.childhood} · {bio.character} · {bio.build}
                   </p>
                   <p>
-                    {career.active.kind} · {money(career.active.wage)}/week
+                    {career.active.kind} · {money(career.active.wage)}
+                    {tx("/week")}
                     <br />
                     Current agreement · {career.signed}–
                     {career.signed + career.active.years}
                     <br />
-                    Balance {money(s.balance / 100)}
+                    {tx("Balance")} {money(s.balance / 100)}
                   </p>
                   {career.future && (
                     <p>
                       Moving to {clubFor(career.future.id)!.name} at 18 ·{" "}
-                      {money(career.future.wage)}/week
+                      {money(career.future.wage)}
+                      {tx("/week")}
                     </p>
                   )}
                   {career.trialRating && (
@@ -1558,7 +1558,7 @@ export function App() {
                   <div className="worldSkills">
                     {Object.entries(bio.attributes).map(([k, v]) => (
                       <div key={k} className="spread">
-                        {k}
+                        {tx(String(k))}
                         <b>{v.toFixed(2)}</b>
                       </div>
                     ))}
@@ -1590,7 +1590,7 @@ export function App() {
                       disabled={busy}
                       onClick={() => play(!!i)}
                     >
-                      {t}
+                      {tx(String(t))}
                       {prefs.odds && (
                         <em>
                           {Math.round(moment.odds[i]! * 100)}%{" "}
@@ -1611,7 +1611,7 @@ export function App() {
                       "The manager has kept you on the bench."}
                   </p>
                   <button className="primary" onClick={() => play(false)}>
-                    View result
+                    {tx("View result")}
                   </button>
                 </>
               )}
@@ -1620,6 +1620,7 @@ export function App() {
 
           {panel === "Career stats" && (
             <>
+              <Analytics s={s} review={review} />
               <Stats
                 competition={competition}
                 clubs={clubs}
@@ -1627,7 +1628,7 @@ export function App() {
                 reports={s.reports}
               />
               <button className="option" onClick={() => openPanel("Results")}>
-                Match history ›
+                {tx("Match history ›")}
               </button>
             </>
           )}
@@ -1637,7 +1638,7 @@ export function App() {
                 className="option"
                 onClick={() => openPanel("Career stats")}
               >
-                Career stats ›
+                {tx("Career stats ›")}
               </button>
               {!s.reports.length && <p>Reports start with your next match.</p>}
               {s.reports.map((r, i) => (

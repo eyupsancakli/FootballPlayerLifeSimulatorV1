@@ -1,3 +1,5 @@
+import { cue } from "./preferences.ts";
+import { tx } from "./language.ts";
 import { useState, useEffect } from "react";
 import { displayDay } from "./calendar.ts";
 import {
@@ -125,18 +127,18 @@ export function Stats({
       </p>
       <div className="seasonRows">
         <div>
-          <span>Season</span>
-          <span>Apps</span>
-          <span>Goals</span>
-          <span>Ast</span>
-          <span>Avg</span>
+          <span>{tx("Season")}</span>
+          <span>{tx("Apps")}</span>
+          <span>{tx("Goals")}</span>
+          <span>{tx("Ast")}</span>
+          <span>{tx("Avg")}</span>
         </div>
         {[...seasons, total].map((x, i) => (
           <div key={i}>
             <b>
               {"year" in x
                 ? String(x.year) + "/" + String(Number(x.year) + 1).slice(-2)
-                : "Career"}
+                : tx("Career")}
             </b>
             <span>{seasons[i]?.apps ?? x.games}</span>
             <span>{x.goals}</span>
@@ -163,7 +165,7 @@ export function Stats({
               ["Saves", sum((d) => d.saves)],
             ].map(([label, n]) => (
               <div key={label}>
-                <small>{label}</small>
+                <small>{tx(String(label))}</small>
                 <b>{n}</b>
               </div>
             ))}
@@ -195,14 +197,24 @@ export function Review({
     [paused, pause] = useState(false),
     [rate, speed] = useState(1);
   const done = minute >= 90;
+  const highlights = [
+    ...r.shots.filter((x) => x.goal || x.role),
+    ...(r.detail?.events ?? []),
+  ].sort((a, b) => a.minute - b.minute);
+  const upcoming = highlights.find((x) => x.minute > minute);
+  useEffect(() => {
+    if (!live) return;
+    if (minute === 90) cue("finish");
+    else if (r.shots.some((x) => x.goal && x.minute === minute)) cue("goal");
+  }, [minute, r, live]);
   useEffect(() => {
     if (paused || done) return;
-    const timer = setInterval(
+    const timer = setTimeout(
       () => tick((m) => Math.min(90, m + 1)),
       220 / rate,
     );
-    return () => clearInterval(timer);
-  }, [paused, done, rate]);
+    return () => clearTimeout(timer);
+  }, [paused, done, rate, minute]);
   const shots = r.shots.filter((x) => x.minute <= minute);
   const sides = [shots.filter((x) => !x.away), shots.filter((x) => x.away)];
   const goals = sides.map((a) => a.filter((x) => x.goal).length);
@@ -244,13 +256,30 @@ export function Review({
           {clubs[0]}
         </div>
         <div>
-          <em>{done ? "Full time" : minute + "′"}</em>
-          <strong>{goals.join(" – ")}</strong>
+          <em aria-live="off">{done ? tx("Full time") : minute + "′"}</em>
+          <strong aria-live="polite">{goals.join(" – ")}</strong>
         </div>
         <div>
           <Crest i={r.opponent} />
           {clubs[r.opponent]}
         </div>
+      </div>
+      <div className="matchRibbon" aria-label={tx("Match timeline")}>
+        {[false, true].map((side) => (
+          <div key={String(side)}>
+            {shots
+              .filter((x) => x.away === side && (x.goal || x.role))
+              .map((x, i) => (
+                <i
+                  key={i}
+                  style={{ left: (x.minute / 90) * 100 + "%" }}
+                  title={x.minute + "′ " + tx(x.goal ? "Goal" : x.role)}
+                  className={x.goal ? "ball" : ""}
+                />
+              ))}
+          </div>
+        ))}
+        <b style={{ left: (minute / 90) * 100 + "%" }} />
       </div>
       {done && r.fixture?.pens && (
         <div className="competition">
@@ -266,12 +295,18 @@ export function Review({
       {!done && (
         <div className="transport">
           <button onClick={() => pause(!paused)}>
-            {paused ? "Resume" : "Pause"}
+            {paused ? tx("Resume") : tx("Pause")}
           </button>
           <button onClick={() => speed(rate === 4 ? 1 : rate * 2)}>
-            {rate}× speed
+            {rate}
+            {tx("× speed")}
           </button>
-          <button onClick={() => tick(90)}>Skip to result »</button>
+          {upcoming && (
+            <button onClick={() => tick(upcoming.minute)}>
+              {tx("Next highlight")}
+            </button>
+          )}
+          <button onClick={() => tick(90)}>{tx("Skip to result »")}</button>
         </div>
       )}
       {d && (
@@ -283,11 +318,11 @@ export function Review({
             d.sheet.status === "Injured")
             ? d.sheet.status
             : d.on === 0
-              ? "Starting XI"
+              ? tx("Starting XI")
               : minute <= d.on
                 ? done
-                  ? "Unused substitute"
-                  : "On the bench"
+                  ? tx("Unused substitute")
+                  : tx("On the bench")
                 : "Came on · " + d.on + "′"}{" "}
           {minute >= d.off &&
             d.off < 90 &&
@@ -303,7 +338,7 @@ export function Review({
       <div className="myNumbers">
         {["Minutes", "Goals", "Assists", "Rating"].map((l, i) => (
           <div key={l}>
-            <small>{l}</small>
+            <small>{tx(String(l))}</small>
             <b>
               {
                 [
@@ -321,10 +356,10 @@ export function Review({
         <div className="verdict">
           {d?.sheet && d.sheet.reason !== d.reason && (
             <p>
-              <em>Selection</em> · {d.sheet.reason}
+              <em>{tx("Selection")}</em> · {d.sheet.reason}
             </p>
           )}
-          <em>Manager review</em> ·{" "}
+          <em>{tx("Manager review")}</em> ·{" "}
           {d?.reason ??
             (mine >= 2
               ? "Clinical finishing. Keep attacking the space behind the defence."
@@ -338,31 +373,31 @@ export function Review({
       {done && d && minutes > 0 && (
         <div className="playerLine">
           <span>
-            Passes{" "}
+            {tx("Passes")}{" "}
             <b>
               {d.completed}/{d.passes}
             </b>
           </span>
           <span>
-            Chances created <b>{d.chances}</b>
+            {tx("Chances created")} <b>{d.chances}</b>
           </span>
           <span>
-            Tackles <b>{d.tackles}</b>
+            {tx("Tackles")} <b>{d.tackles}</b>
           </span>
           {d.position === "GK" ? (
             <span>
-              Saves <b>{d.saves}</b>
+              {tx("Saves")} <b>{d.saves}</b>
             </span>
           ) : (
             <span>
-              Shots <b>{d.attempts}</b>
+              {tx("Shots")} <b>{d.attempts}</b>
             </span>
           )}
         </div>
       )}
       <div className="reviewGrid">
         <div>
-          <h2>Team stats</h2>
+          <h2>{tx("Team stats")}</h2>
           {["Possession", "Shots", "On target", "Saves"].map((l, i) => {
             const values =
               i === 0
@@ -383,7 +418,7 @@ export function Review({
                     {a}
                     {unit}
                   </b>
-                  {l}
+                  {tx(String(l))}
                   <b>
                     {b}
                     {unit}
@@ -399,7 +434,7 @@ export function Review({
           })}
         </div>
         <div>
-          <h2>Match timeline</h2>
+          <h2>{tx("Match timeline")}</h2>
           <div className="events" tabIndex={0}>
             {events.map((x, i) => (
               <div key={i} className={"goal" in x && x.goal ? "scored" : ""}>
@@ -409,32 +444,34 @@ export function Review({
                   {"label" in x
                     ? x.label
                     : x.role === "Save"
-                      ? "Your save"
+                      ? tx("Your save")
                       : x.role === "Created"
-                        ? "You created a chance"
+                        ? tx("You created a chance")
                         : x.role === "Goal"
-                          ? "You scored"
+                          ? tx("You scored")
                           : x.role === "Assist"
-                            ? "Goal · Your assist"
+                            ? tx("Goal · Your assist")
                             : x.goal
-                              ? "Goal"
+                              ? tx("Goal")
                               : x.role === "Chance"
-                                ? "Chance missed"
+                                ? tx("Chance missed")
                                 : x.role
                                   ? x.target
-                                    ? "Your shot saved"
-                                    : "You shot wide"
-                                  : "Shot saved"}
+                                    ? tx("Your shot saved")
+                                    : tx("You shot wide")
+                                  : tx("Shot saved")}
                   <small>{clubs[x.away ? r.opponent : 0]}</small>
                 </span>
               </div>
             ))}
-            <small>0′ · Kick-off · {clubs[0]}</small>
+            <small>
+              {tx("0′ · Kick-off ·")} {clubs[0]}
+            </small>
           </div>
         </div>
       </div>
       <button className="primary" onClick={close}>
-        Back to hub
+        {tx("Back to hub")}
       </button>
     </div>
   );

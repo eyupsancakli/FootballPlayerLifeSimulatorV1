@@ -1,3 +1,4 @@
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   agents,
@@ -48,7 +49,7 @@ export function Transfers({
       <nav>
         {["Contract", "Agents", "Offers", "History"].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => switchTo(t)}>
-            {t}
+            {tx(String(t))}
             {t === "Offers" && m.offers.length ? " " + m.offers.length : ""}
           </button>
         ))}
@@ -99,13 +100,14 @@ export function Transfers({
                 ["Signing bonus", money(m.bonus)],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt>{k}</dt>
+                  <dt>{tx(String(k))}</dt>
                   <dd>{v}</dd>
                 </div>
               ))}
             </dl>
             <small>
-              Balance {money(s.balance / 100)} · Game tax 45% after commission
+              {tx("Balance")} {money(s.balance / 100)} · Game tax 45% after
+              commission
             </small>
             <button className="rep" onClick={() => switchTo("Agents")}>
               {m.agent} · {Math.round(fee * 100)}% commission ›
@@ -114,7 +116,7 @@ export function Transfers({
           {!sign && !c.future && !m.listed && (
             <>
               <label>
-                Search priority
+                {tx("Search priority")}
                 <select
                   value={goal}
                   onChange={(e) => choose(e.target.value as Goal)}
@@ -210,7 +212,7 @@ export function Transfers({
                     {d.type} · {club.country} ·{" "}
                     {division(club, s.top)
                       ? "Division " + division(club, s.top)
-                      : "Academy"}
+                      : tx("Academy")}
                   </small>
                   <h3>{club.name}</h3>
                   <b>
@@ -248,7 +250,9 @@ export function Transfers({
                         >
                           Confirm signing
                         </button>
-                        <button onClick={() => select(undefined)}>Back</button>
+                        <button onClick={() => select(undefined)}>
+                          {tx("Back")}
+                        </button>
                       </>
                     ) : (
                       <>

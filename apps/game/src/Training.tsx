@@ -1,3 +1,5 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { planName, lifeOf, timeUsed, presets } from "@fpls/simulator";
 import { condition } from "@fpls/simulator";
 import { useState } from "react";
@@ -8,7 +10,6 @@ import {
   routines,
   sessionEffect,
   roleSkills,
-  displayDay,
   seasonOver,
   ageOf,
   clubFor,
@@ -94,21 +95,21 @@ export function TrainingPanel({
       <div className="trainingHeader">
         <div>
           <small>
-            {b.position} · Age {ageOf(s)} · {s.year}/
+            {b.position} {tx("· Age")} {ageOf(s)} · {s.year}/
             {String(s.year + 1).slice(-2)}
           </small>
           <h3>{s.playerName}</h3>
         </div>
         <div>
-          <small>Energy</small>
+          <small>{tx("Energy")}</small>
           <strong>{+s.energy.toFixed(1)}%</strong>
         </div>
         <div>
-          <small>Starts</small>
+          <small>{tx("Starts")}</small>
           <strong>{starts}</strong>
         </div>
         <div>
-          <small>Minutes</small>
+          <small>{tx("Minutes")}</small>
           <strong>{minutes}</strong>
         </div>
       </div>
@@ -125,7 +126,7 @@ export function TrainingPanel({
             aria-pressed={tab === i}
             onClick={() => setTab(i)}
           >
-            {label}
+            {tx(String(label))}
           </button>
         ))}
       </div>
@@ -139,7 +140,9 @@ export function TrainingPanel({
           ) : (
             <>
               <div className="trainingLine">
-                <h3>Weekly plan · {planName(s)}</h3>
+                <h3>
+                  {tx("Weekly plan ·")} {planName(s)}
+                </h3>
                 <small>Next update · {displayDay(s.weekEnd)}</small>
               </div>
               <div className="trainingPlans">
@@ -161,7 +164,7 @@ export function TrainingPanel({
                 ))}
               </div>
               <label className="skillPick">
-                Training focus
+                {tx("Training focus")}
                 <select
                   value={focus}
                   disabled={busy}
@@ -182,8 +185,8 @@ export function TrainingPanel({
                 season end.
               </p>
               <div className="trainingLine">
-                <h3>Optional session</h3>
-                <small>Once per week</small>
+                <h3>{tx("Optional session")}</h3>
+                <small>{tx("Once per week")}</small>
               </div>
               {s.trained ? (
                 <div role="status" className="worked">

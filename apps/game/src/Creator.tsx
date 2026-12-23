@@ -1,3 +1,4 @@
+import { tx } from "./language.ts";
 import { FirstOffers } from "./FirstOffers.tsx";
 import {
   modeFor,
@@ -145,7 +146,7 @@ export function Creator({
   ) {
     return (
       <fieldset>
-        <legend>{title}</legend>
+        <legend>{tx(String(title))}</legend>
         <div className="choices">
           {values.map((v) => (
             <button
@@ -166,7 +167,7 @@ export function Creator({
                   });
               }}
             >
-              {v}
+              {tx(v)}
             </button>
           ))}
         </div>
@@ -201,7 +202,8 @@ export function Creator({
     return (
       <fieldset key={k}>
         <legend>
-          {labels[k]} {swatch && <small>· {shades[k][look[k]]}</small>}
+          {tx(String(labels[k]))}{" "}
+          {swatch && <small>· {shades[k][look[k]]}</small>}
         </legend>
         <div className={swatch ? "swatches" : "choices"}>
           {styles[k].map((v, i) => {
@@ -215,7 +217,7 @@ export function Creator({
                 aria-pressed={look[k] === i}
                 onClick={() => set({ ...look, [k]: i })}
               >
-                {swatch ? <i style={{ background: v }} /> : v}
+                {swatch ? <i style={{ background: v }} /> : tx(v)}
               </button>
             );
           })}
@@ -230,12 +232,12 @@ export function Creator({
           type="button"
           className="logo"
           onClick={cancel}
-          aria-label="Main menu"
+          aria-label={tx("Main menu")}
         >
           FIRST <em>XI</em>
         </button>
         <button type="button" onClick={cancel}>
-          Exit setup ×
+          {tx("Exit setup ×")}
         </button>
       </div>
       <div className="steps">
@@ -245,7 +247,7 @@ export function Creator({
             aria-current={step === i ? "step" : undefined}
             className={i <= step ? "passed" : ""}
           >
-            {i < step ? "✓" : i + 1} &nbsp;{s}
+            {i < step ? "✓" : i + 1} &nbsp;{tx(s)}
           </div>
         ))}
       </div>
@@ -273,14 +275,15 @@ export function Creator({
             </div>
             <div className="caption">
               <h2>
-                {[first.trim(), last.trim()].join(" ").trim() || "Your player"}
+                {[first.trim(), last.trim()].join(" ").trim() ||
+                  tx("Your player")}
               </h2>
               <small>
-                {nation || "Nationality pending"} · Age {age || "—"}
+                {nation || tx("Nationality pending")} {tx("· Age")} {age || "—"}
               </small>
             </div>
             <button className="roll" type="button" onClick={regen}>
-              ⟳ &nbsp; Randomise look
+              ⟳ &nbsp; {tx("Randomise look")}
             </button>
           </aside>
           <form
@@ -309,19 +312,19 @@ export function Creator({
           >
             <div className="spread">
               <h2>
-                {
+                {tx(
                   [
                     "Create your player",
                     "Football background",
                     "Player appearance",
                     "Matchday kit",
                     "Player personality",
-                  ][step]
-                }
+                  ][step]!,
+                )}
               </h2>
               {step === 0 && (
                 <button type="button" className="link" onClick={randomName}>
-                  ⚄ &nbsp; Random name
+                  ⚄ &nbsp; {tx("Random name")}
                 </button>
               )}
             </div>
@@ -329,20 +332,20 @@ export function Creator({
               <>
                 <p>
                   {+age >= 16 && +age <= 35 && Number.isInteger(+age) ? (
-                    <em>{modeFor(+age)} · </em>
+                    <em>{tx(modeFor(+age))} · </em>
                   ) : null}
-                  Your age and nationality shape your first offers.
+                  {tx("Your age and nationality shape your first offers.")}
                 </p>
                 <div className="fields">
                   <label>
-                    First name
+                    {tx("First name")}
                     <input
                       type="text"
                       required
                       autoComplete="off"
                       maxLength={20}
                       value={first}
-                      placeholder="First name"
+                      placeholder={tx("First name")}
                       onChange={(e) => {
                         F(e.target.value);
                         warn("");
@@ -350,18 +353,18 @@ export function Creator({
                     />
                   </label>
                   <label>
-                    Surname <small>(optional)</small>
+                    {tx("Surname")} <small>{tx("(optional)")}</small>
                     <input
                       type="text"
                       maxLength={20}
                       autoComplete="off"
                       value={last}
-                      placeholder="Surname"
+                      placeholder={tx("Surname")}
                       onChange={(e) => L(e.target.value)}
                     />
                   </label>
                   <label>
-                    Starting age
+                    {tx("Starting age")}
                     <input
                       type="number"
                       min={16}
@@ -370,16 +373,16 @@ export function Creator({
                       value={age}
                       onChange={(e) => A(e.target.value)}
                     />
-                    <small>16 to 35 years</small>
+                    <small>{tx("16 to 35 years")}</small>
                   </label>
                   <label>
-                    Nationality <small>(required)</small>
+                    {tx("Nationality")} <small>{tx("(required)")}</small>
                     <select
                       value={nation}
                       required
                       onChange={(e) => N(e.target.value)}
                     >
-                      <option value="">Select nationality</option>
+                      <option value="">{tx("Select nationality")}</option>
                       {countries.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
@@ -391,12 +394,12 @@ export function Creator({
             {step === 1 && (
               <>
                 <p>
-                  {modeFor(+age)} · {nation} · Age {age}
+                  {tx(modeFor(+age))} · {nation} {tx("· Age")} {age}
                 </p>
                 {!mapped && (
                   <div className="fields">
                     <label>
-                      Football base
+                      {tx("Football base")}
                       <select
                         required
                         value={origin.base}
@@ -404,7 +407,7 @@ export function Creator({
                           update({ ...origin, base: e.target.value })
                         }
                       >
-                        <option value="">Select league country</option>
+                        <option value="">{tx("Select league country")}</option>
                         {leagues.map((n) => (
                           <option key={n}>{n}</option>
                         ))}
@@ -417,13 +420,15 @@ export function Creator({
                   </div>
                 )}
                 <fieldset>
-                  <legend>Position · {positionNames[origin.position]}</legend>
+                  <legend>
+                    {tx("Position ·")} {positionNames[origin.position]}
+                  </legend>
                   <div className="positionGrid">
                     {roles.map((pos) => (
                       <button
                         type="button"
                         key={pos}
-                        title={positionNames[pos]}
+                        title={tx(positionNames[pos])}
                         aria-pressed={origin.position === pos}
                         onClick={() => update({ ...origin, position: pos })}
                       >
@@ -432,7 +437,9 @@ export function Creator({
                     ))}
                   </div>
                   {mapped && (
-                    <small>Natural positions in this game · {mapped}</small>
+                    <small>
+                      {tx("Natural positions in this game ·")} {mapped}
+                    </small>
                   )}
                 </fieldset>
                 {options("foot", "Preferred foot", feet)}
@@ -479,7 +486,7 @@ export function Creator({
                 {options("character", "Character", characters)}
                 {questions.map(({ q, answers }, i) => (
                   <fieldset key={q}>
-                    <legend>{q}</legend>
+                    <legend>{tx(String(q))}</legend>
                     <div className="choices">
                       {answers.map(([answer, trait]) => (
                         <button
@@ -491,7 +498,7 @@ export function Creator({
                             warn("");
                           }}
                         >
-                          {answer}
+                          {tx(String(answer))}
                         </button>
                       ))}
                     </div>
@@ -499,20 +506,22 @@ export function Creator({
                 ))}
                 <p className="traits">
                   {traits.filter(Boolean).join(" · ") ||
-                    "Your answers shape the personality on your player profile."}
+                    tx(
+                      "Your answers shape the personality on your player profile.",
+                    )}
                 </p>
               </>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{tx(error)}</p>}
             <div className="actions">
               <button
                 type="button"
                 onClick={() => (step ? change(step - 1) : cancel())}
               >
-                {step ? "Back" : "Cancel"}
+                {step ? tx("Back") : tx("Cancel")}
               </button>
               <button className="primary" type="submit">
-                {step === 4 ? "View offers" : "Continue"}
+                {step === 4 ? tx("View offers") : tx("Continue")}
               </button>
             </div>
           </form>

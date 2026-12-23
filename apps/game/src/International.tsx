@@ -1,8 +1,9 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   caps,
   condition,
-  displayDay,
   draw,
   countryOf,
   currentCampaign,
@@ -82,7 +83,7 @@ export function International({
       <nav>
         {["National team", "Awards", "Records"].map((t) => (
           <button key={t} aria-pressed={t === tab} onClick={() => choose(t)}>
-            {t}
+            {tx(String(t))}
           </button>
         ))}
       </nav>
@@ -103,7 +104,7 @@ export function International({
           </select>
           <article>
             <small>
-              {c.level} · {tournament(c.year)} · {status}
+              {c.level} · {tournament(c.year)} · {tx(String(status))}
             </small>
             {pending && upcoming > s.today ? (
               <>
@@ -139,7 +140,7 @@ export function International({
                   <th>Group</th>
                   <th>P</th>
                   <th>GD</th>
-                  <th>Pts</th>
+                  <th>{tx("Pts")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -215,7 +216,7 @@ export function International({
               ] as const
             ).map(([k, v]) => (
               <div className="intlRow" key={k}>
-                {k}
+                {tx(String(k))}
                 <b>{v.toFixed(2)}</b>
               </div>
             ))}
@@ -235,7 +236,8 @@ export function International({
           {grouped.map((title) => (
             <details key={title}>
               <summary>
-                {title} · {h.awards.filter((a) => a.title === title).length}
+                {tx(String(title))} ·{" "}
+                {h.awards.filter((a) => a.title === title).length}
               </summary>
               {h.awards
                 .filter((a) => a.title === title)

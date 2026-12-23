@@ -1,9 +1,10 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   ageOf,
   legacyReview,
   canReturn,
-  displayDay,
   lifeOf,
   seasonOver,
   clubFor,
@@ -61,7 +62,7 @@ export function Legacy({
   function decision(label: string, detail: string, cmd: Command) {
     return (
       <div className="legacyChoice">
-        <strong>{label}</strong>
+        <strong>{tx(String(label))}</strong>
         <p>{detail}</p>
         {confirm === label ? (
           <div className="legacyGrid">
@@ -72,11 +73,11 @@ export function Legacy({
             >
               Confirm {label.toLowerCase()}
             </button>
-            <button onClick={() => ask("")}>Cancel</button>
+            <button onClick={() => ask("")}>{tx("Cancel")}</button>
           </div>
         ) : (
           <button disabled={busy} onClick={() => ask(label)}>
-            {label} ›
+            {tx(String(label))} ›
           </button>
         )}
       </div>
@@ -88,11 +89,11 @@ export function Legacy({
     return (
       <button className="legacyMoment" onClick={() => review(g)}>
         <small>
-          {title} · {displayDay(g.day, true)}
+          {tx(String(title))} · {displayDay(g.day, true)}
         </small>
         <b>
           {club} {g.home}–{g.away}{" "}
-          {g.fixture ? clubFor(g.fixture.rival)?.name : "Opponent"} ›
+          {g.fixture ? clubFor(g.fixture.rival)?.name : tx("Opponent")} ›
         </b>
         <small>
           {g.rating
@@ -124,7 +125,7 @@ export function Legacy({
           </small>
           <h3>{s.playerName}</h3>
           <p>
-            {s.profile!.nation} · {b.position} · Age {ageOf(s)}
+            {s.profile!.nation} · {b.position} {tx("· Age")} {ageOf(s)}
           </p>
           <strong>
             {r.apps} apps · {r.goals} goals · {r.assists} assists
@@ -144,7 +145,7 @@ export function Legacy({
           ] as const
         ).map(([label, v]) => (
           <div className="legacyMeter" key={label}>
-            <small>{label}</small>
+            <small>{tx(String(label))}</small>
             <strong>{v} / 100</strong>
             <progress value={v} max={100} />
           </div>
@@ -165,7 +166,7 @@ export function Legacy({
               select(t);
             }}
           >
-            {t}
+            {tx(String(t))}
           </button>
         ))}
       </nav>
@@ -357,7 +358,7 @@ export function Legacy({
           {[...r.seasons].reverse().map((x) => (
             <article key={x.year}>
               <small>
-                {season(x.year)} · Age {s.profile!.age + x.year - 2026}
+                {season(x.year)} {tx("· Age")} {s.profile!.age + x.year - 2026}
                 {x.rank ? " · Finished #" + x.rank : ""}
               </small>
               <h4>{x.club}</h4>
@@ -370,7 +371,8 @@ export function Legacy({
               </p>
               {[...new Set(x.awards.map((a) => a.title))].map((t) => (
                 <small key={t}>
-                  {t} × {x.awards.filter((a) => a.title === t).length}
+                  {tx(String(t))} ×{" "}
+                  {x.awards.filter((a) => a.title === t).length}
                 </small>
               ))}
             </article>
@@ -395,7 +397,7 @@ export function Legacy({
             ] as const
           ).map(([label, v]) => (
             <p key={label}>
-              {label} <b>{euro(v)}</b>
+              {tx(String(label))} <b>{euro(v)}</b>
             </p>
           ))}
           <small>

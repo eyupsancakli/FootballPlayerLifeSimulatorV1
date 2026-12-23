@@ -1,5 +1,5 @@
+export { gameDay as displayDay } from "./language.ts";
 export {
-  displayDay,
   fixtureDay,
   seasonLength,
   speeds,

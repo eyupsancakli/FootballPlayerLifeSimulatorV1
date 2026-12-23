@@ -1,3 +1,5 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { condition } from "@fpls/simulator";
 import { useState } from "react";
 import {
@@ -5,7 +7,6 @@ import {
   alternative,
   clubFor,
   conversation,
-  displayDay,
   matchDate,
   participation,
   positionNames,
@@ -83,13 +84,14 @@ export function Manager({
     <div className="managerPanel">
       <div className="managerBanner">
         <small>
-          {clubFor(s.career!.active.id)!.name} · {positionNames[pos]}
+          {clubFor(s.career!.active.id)!.name} ·{" "}
+          {tx(String(positionNames[pos]))}
         </small>
         <h3>
           {ended
             ? "Season debrief"
             : (sheet?.status ??
-              (question ? "The manager wants a word" : "Squad status"))}
+              (question ? tx("The manager wants a word") : "Squad status"))}
         </h3>
         {sheet && <p>{sheet.reason}</p>}
         {staff.cover && (
@@ -102,7 +104,7 @@ export function Manager({
       <div className="managerTabs">
         {["Manager", "Team sheet", "Playing time"].map((title, i) => (
           <button key={title} aria-pressed={i === page} onClick={() => show(i)}>
-            {title}
+            {tx(String(title))}
           </button>
         ))}
       </div>
@@ -117,14 +119,15 @@ export function Manager({
                     you respond?
                   </p>
                   <button disabled={busy} onClick={() => send(true)}>
-                    Talk to the manager
+                    {tx("Talk to the manager")}
                     <small>You could gain or lose trust.</small>
                   </button>
                   <button
                     disabled={busy || s.energy < 8}
                     onClick={() => send(false)}
                   >
-                    Train harder<small>Build trust · −8 energy</small>
+                    {tx("Train harder")}
+                    <small>Build trust · −8 energy</small>
                   </button>
                 </>
               ) : (
@@ -135,13 +138,13 @@ export function Manager({
                     our next five eligible fixtures?”
                   </p>
                   <button disabled={busy} onClick={() => send(true)}>
-                    Accept the role
+                    {tx("Accept the role")}
                     <small>
                       Gain trust. Actions are harder while adapting.
                     </small>
                   </button>
                   <button disabled={busy} onClick={() => send(false)}>
-                    Keep my position
+                    {tx("Keep my position")}
                     <small>Improve focus at a cost to trust.</small>
                   </button>
                 </>
@@ -156,7 +159,7 @@ export function Manager({
               ["Depth", rank + " / " + depth.length],
             ].map(([k, v]) => (
               <div key={k}>
-                <small>{k}</small>
+                <small>{tx(String(k))}</small>
                 <strong>{v}</strong>
               </div>
             ))}
@@ -198,7 +201,7 @@ export function Manager({
             {!sheet && <p>{lineup.reason}</p>}
             <div className="managerSquad">
               <div>
-                <h3>Starting XI</h3>
+                <h3>{tx("Starting XI")}</h3>
                 {list(lineup.eleven)}
               </div>
               <div>
@@ -223,13 +226,13 @@ export function Manager({
               ["Minutes", minutes],
             ].map(([k, v]) => (
               <div key={k}>
-                <small>{k}</small>
+                <small>{tx(String(k))}</small>
                 <strong>{v}</strong>
               </div>
             ))}
           </div>
           <h3>
-            Season {s.year}/{String(s.year + 1).slice(-2)}
+            {tx("Season")} {s.year}/{String(s.year + 1).slice(-2)}
           </h3>
           <p>
             {s.games
@@ -250,9 +253,11 @@ export function Manager({
               <button key={r.day} className="timeRow" onClick={() => review(r)}>
                 <small>{displayDay(r.day)}</small>
                 <span>
-                  {r.fixture ? clubFor(r.fixture.rival)?.name : "Match report"}
+                  {r.fixture
+                    ? clubFor(r.fixture.rival)?.name
+                    : tx("Match report")}
                   <small>
-                    {label} · {d?.position ?? pos}
+                    {tx(String(label))} · {d?.position ?? pos}
                   </small>
                 </span>
                 <span className="rail">

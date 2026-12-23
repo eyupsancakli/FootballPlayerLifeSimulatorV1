@@ -1,3 +1,5 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   mediaOf,
@@ -5,7 +7,6 @@ import {
   expectation,
   trustLabel,
   marketOf,
-  displayDay,
   type Slot,
   type MediaCommand,
 } from "@fpls/simulator";
@@ -49,19 +50,19 @@ export function MediaPanel({
   return (
     <div className="mediaDesk">
       <header>
-        <small>PUBLIC REPUTATION</small>
+        <small>{tx("PUBLIC REPUTATION")}</small>
         <h3>
           {s.playerName} · {standing(m.standing)}
         </h3>
         <div className="audience">
           <span>
-            Fans <b>{fans}</b>
+            {tx("Fans")} <b>{fans}</b>
           </span>
           <span>
-            Press <b>{press}</b>
+            {tx("Press")} <b>{press}</b>
           </span>
           <span>
-            Fame <b>{standing(b.fame)}</b>
+            {tx("Fame")} <b>{standing(b.fame)}</b>
           </span>
         </div>
       </header>
@@ -104,7 +105,7 @@ export function MediaPanel({
       <nav>
         {["Newsroom", "Social", "Relationships"].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => select(t)}>
-            {t}
+            {tx(String(t))}
           </button>
         ))}
       </nav>
@@ -141,7 +142,7 @@ export function MediaPanel({
           ].map(([label, value, note]) => (
             <article key={label}>
               <b>
-                {label} · {value}
+                {tx(String(label))} · {value}
               </b>
               <small>{note}</small>
             </article>

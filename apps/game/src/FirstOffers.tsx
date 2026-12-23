@@ -1,3 +1,4 @@
+import { tx } from "./language.ts";
 import { useEffect, useRef, useMemo, useState } from "react";
 import {
   clubFor,
@@ -54,7 +55,7 @@ export function FirstOffers({
       <div className="introOffer">
         <div>
           <em>
-            {bio.mode} · Age {profile.age}
+            {bio.mode} {tx("· Age")} {profile.age}
           </em>
           <h2>{name}</h2>
           <span>
@@ -95,8 +96,8 @@ export function FirstOffers({
       {!team ? (
         <>
           <div className="offerTop">
-            <h2>Choose your first club</h2>
-            <button onClick={back}>‹ Edit player</button>
+            <h2>{tx("Choose your first club")}</h2>
+            <button onClick={back}>{tx("‹ Edit player")}</button>
           </div>
           <p>
             Compare weekly pay, academy quality and the chance of playing.
@@ -113,7 +114,7 @@ export function FirstOffers({
             window.scrollTo(0, 0);
           }}
         >
-          ‹ All offers
+          {tx("‹ All offers")}
         </button>
       )}
       <div className={"offerGrid " + (chosen ? "picked" : "")}>
@@ -125,9 +126,11 @@ export function FirstOffers({
           return (
             <section key={c.id}>
               <div className="spread">
-                <em>{o.kind}</em>
+                <em>{tx(o.kind)}</em>
                 <small>
-                  {o.join > profile.age ? "Join at " + o.join : "Available now"}
+                  {o.join > profile.age
+                    ? "Join at " + o.join
+                    : tx("Available now")}
                 </small>
               </div>
               <h3>{c.name}</h3>
@@ -140,7 +143,7 @@ export function FirstOffers({
                 {["Per week", "Playing chance", "Academy", "Reputation"].map(
                   (k, i) => (
                     <div key={k}>
-                      <small>{k}</small>
+                      <small>{tx(String(k))}</small>
                       <b>
                         {
                           [
@@ -158,7 +161,7 @@ export function FirstOffers({
               <p>{o.note}</p>
               {c.division !== 0 && (
                 <button className="inspectClub" onClick={() => view(c.id)}>
-                  Inspect squad · {peers.length} at {origin.position} ›
+                  {tx("Inspect squad ·")} {peers.length} at {origin.position} ›
                 </button>
               )}
               {chosen &&
@@ -180,7 +183,7 @@ export function FirstOffers({
                 >
                   {o.kind === "One-week trial"
                     ? "Review trial"
-                    : "Review offer"}
+                    : tx("Review offer")}
                 </button>
               )}
             </section>
@@ -241,7 +244,7 @@ export function FirstOffers({
             ))}
           {approved && (
             <>
-              <h3>Confirm your decision</h3>
+              <h3>{tx("Confirm your decision")}</h3>
               <p>
                 {delayed
                   ? clubFor(interim!.id)!.name +
@@ -269,7 +272,7 @@ export function FirstOffers({
                   )
                 }
               >
-                Sign & start career
+                {tx("Sign & start career")}
               </button>
             </>
           )}
@@ -277,15 +280,15 @@ export function FirstOffers({
       )}
       {inspect && (
         <dialog
-          aria-label="Football world"
+          aria-label={tx("Football world")}
           ref={ref}
           onClose={() => view(undefined)}
         >
           <div className="spread">
-            <h2>Football world</h2>
+            <h2>{tx("Football world")}</h2>
             <button
               id="close"
-              aria-label="Close"
+              aria-label={tx("Close")}
               onClick={() => ref.current?.close()}
             >
               ×

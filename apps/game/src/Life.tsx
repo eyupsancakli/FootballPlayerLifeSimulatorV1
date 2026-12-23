@@ -1,3 +1,5 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   ageOf,
@@ -15,7 +17,6 @@ import {
   condition,
   hireBlock,
   trainingOf,
-  displayDay,
   money,
   type Slot,
   type Command,
@@ -54,7 +55,7 @@ export function Life({
     <div className="life">
       <header>
         <small>
-          Week {l.week} · Age {age} · {displayDay(s.today)}
+          {tx("Week")} {l.week} {tx("· Age")} {age} · {displayDay(s.today)}
         </small>
         <h3>{s.playerName}</h3>
         <div className="lifeMeters">
@@ -65,7 +66,7 @@ export function Life({
             ["Life balance", t.balance],
           ].map(([label, n]) => (
             <div key={label}>
-              <small>{label}</small>
+              <small>{tx(String(label))}</small>
               <strong>{Math.round(Number(n))}</strong>
               <meter
                 value={Number(n)}
@@ -82,7 +83,7 @@ export function Life({
         {["My week", "My people", "My team", "Questions" + (q ? " •" : "")].map(
           (x, i) => (
             <button key={x} aria-pressed={i === page} onClick={() => show(i)}>
-              {x}
+              {tx(x)}
             </button>
           ),
         )}
@@ -90,7 +91,9 @@ export function Life({
       <fieldset disabled={busy || s.retired}>
         {page === 0 && (
           <>
-            <h4>Weekly plan · {left} points left</h4>
+            <h4>
+              {tx("Weekly plan ·")} {left} points left
+            </h4>
             <small>
               Allocate 10 points. Presets fill the plan. Save to apply it on the
               next active week. Expert hours come out of your plan.
@@ -168,7 +171,7 @@ export function Life({
                 </article>
               ) : (
                 <>
-                  <h4>Relationships</h4>
+                  <h4>{tx("Relationships")}</h4>
                   {preferences.map((name, i) => (
                     <button
                       className="prefer"
@@ -195,7 +198,8 @@ export function Life({
         {page === 2 && (
           <>
             <h4>
-              {money(s.balance / 100)} available · {money(cost)}/week
+              {money(s.balance / 100)} available · {money(cost)}
+              {tx("/week")}
             </h4>
             <p>
               Prepay three active weeks. Weekly charges follow until you release
@@ -209,7 +213,7 @@ export function Life({
             >
               {["Local", "Professional", "Elite"].map((x, i) => (
                 <option key={x} value={i}>
-                  {x}
+                  {tx(x)}
                 </option>
               ))}
             </select>
@@ -219,7 +223,8 @@ export function Life({
               return (
                 <article key={name}>
                   <b>
-                    {name} · {money(e.cost[h?.level ?? level]!)}/week
+                    {name} · {money(e.cost[h?.level ?? level]!)}
+                    {tx("/week")}
                   </b>
                   <p>{e.text}</p>
                   <small>

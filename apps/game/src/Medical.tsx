@@ -1,9 +1,10 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import {
   canChoose,
   clubFor,
   condition,
   dates,
-  displayDay,
   other,
   protocols,
   risk,
@@ -79,7 +80,7 @@ export function Medical({
             ],
           ].map(([label, v]) => (
             <div key={label}>
-              <small>{label}</small>
+              <small>{tx(String(label))}</small>
               <strong>{v}</strong>
             </div>
           ))}
@@ -88,7 +89,7 @@ export function Medical({
       {active &&
         (canChoose(s) ? (
           <>
-            <h4>Recovery plan</h4>
+            <h4>{tx("Recovery plan")}</h4>
             <p>
               Standard applies automatically. Choose once before{" "}
               {displayDay(dates(r, "Accelerated").back)}. Risk multipliers apply
@@ -129,7 +130,7 @@ export function Medical({
           ))}
         </>
       )}
-      <h4>Fitness report</h4>
+      <h4>{tx("Fitness report")}</h4>
       <p>
         {bio.legs <= 20
           ? "Career wear triples your risk. "

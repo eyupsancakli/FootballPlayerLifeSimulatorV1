@@ -1,10 +1,11 @@
+import { displayDay } from "./calendar.ts";
+import { tx } from "./language.ts";
 import { useMemo, useState } from "react";
 import {
   schedule,
   countrySeason,
   clubFor,
   countries,
-  displayDay,
   difference,
   other,
   winner,
@@ -78,7 +79,7 @@ export function Competitions({
       <div className="compHeading">
         <div>
           <small>
-            Season {slot.year}/{String(slot.year + 1).slice(-2)}
+            {tx("Season")} {slot.year}/{String(slot.year + 1).slice(-2)}
           </small>
           <h3>
             {calendar
@@ -120,7 +121,7 @@ export function Competitions({
               }
             }}
           >
-            {t}
+            {tx(String(t))}
           </button>
         ))}
       </div>
@@ -177,8 +178,8 @@ export function Competitions({
                     {year}/{String(year + 1).slice(-2)} · {name(o.club)}
                   </b>
                   <p>
-                    {o.tier ? "Division " + o.tier : "Academy"} · #{o.rank} ·{" "}
-                    {o.points} pts · {o.status}
+                    {o.tier ? "Division " + o.tier : tx("Academy")} · #{o.rank}{" "}
+                    · {o.points} pts · {o.status}
                   </p>
                   League winners · {name(o.champion)}
                   <br />
@@ -201,7 +202,7 @@ export function Competitions({
                     change("");
                   }}
                 >
-                  Division {n}
+                  {tx("Division")} {n}
                 </button>
               ))}
             {tab !== "Table" && (
@@ -211,7 +212,9 @@ export function Competitions({
                 onChange={(e) => change(e.target.value)}
               >
                 {rounds.map((k) => (
-                  <option key={k}>{k}</option>
+                  <option key={k} value={k}>
+                    {tx(String(k))}
+                  </option>
                 ))}
               </select>
             )}

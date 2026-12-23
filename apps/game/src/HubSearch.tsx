@@ -1,3 +1,4 @@
+import { tx } from "./language.ts";
 import { useState, useRef } from "react";
 export function HubSearch({
   career,
@@ -85,9 +86,10 @@ export function HubSearch({
     })),
   ];
   const results = items.filter((x) =>
-    (x.title + " " + x.detail)
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
+    (x.title + " " + x.detail + " " + tx(x.title) + " " + tx(x.detail))
+      .toLocaleLowerCase("tr-TR")
+      .replaceAll("ı", "i")
+      .includes(query.trim().toLocaleLowerCase("tr-TR").replaceAll("ı", "i")),
   );
   function findWorld() {
     input.current?.blur();
@@ -121,8 +123,8 @@ export function HubSearch({
       <input
         type="search"
         ref={input}
-        aria-label="Search career"
-        placeholder="Search career…"
+        aria-label={tx("Search career")}
+        placeholder={tx("Search career…")}
         value={query}
         onFocus={() => toggle(true)}
         onChange={(e) => {
@@ -144,13 +146,14 @@ export function HubSearch({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(x.panel)}
             >
-              {x.title}
-              <small>{x.detail}</small>
+              {tx(x.title)}
+              <small>{tx(x.detail)}</small>
             </button>
           ))}
           {query.trim() && (
             <button onMouseDown={(e) => e.preventDefault()} onClick={findWorld}>
-              Search football world<small>Clubs & players ›</small>
+              {tx("Search football world")}
+              <small>{tx("Clubs & players ›")}</small>
             </button>
           )}
         </div>
