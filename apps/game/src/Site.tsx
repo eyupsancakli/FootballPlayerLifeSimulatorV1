@@ -1,3 +1,5 @@
+import { Consent } from "./Consent.tsx";
+import "./traffic.css";
 import { Reading, Shelf } from "./Guides.tsx";
 import { Admin, Feedback, ReviewLink } from "./Feedback.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -5,7 +7,7 @@ import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
 import { tx } from "./language.ts";
 import { siteText as t } from "./siteCopy.ts";
 import { Avatar, base } from "./Player.tsx";
-import { Crest } from "./Reports.tsx";
+import { Crest } from "./Crest.tsx";
 import "./site.css";
 
 import {
@@ -144,6 +146,7 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
           ["device", "storageInfo"],
           ["account", "loginInfo"],
           ["report", "serviceInfo"],
+          ["cookieSettings", "statsInfo"],
           ["rights", "requestInfo"],
         ] as const)
       : ([
@@ -244,7 +247,7 @@ export function GuideBody({
       <h2>
         <a href={localized(routes.news)}>{t("updates")} ↗</a>
       </h2>
-      <p>{t("guideRelease")}</p>
+      <p>{t("statsRelease")}</p>
     </div>
   );
 }
@@ -440,18 +443,19 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.28</small>
+          <small>FPS27 / 0.29</small>
           <h2>
             <a href={localized(routes.news)}>{t("updates")} ↗</a>
           </h2>
         </div>
-        <p>{t("guideRelease")}</p>
+        <p>{t("statsRelease")}</p>
       </div>
       <footer>
         <a dir="ltr" href={localized("/")}>
           FPS27
         </a>
         {links}
+        <Consent />
         <a href="/play">{t("play")} ↗</a>
       </footer>
     </div>
@@ -560,6 +564,7 @@ export function GameMenu({
                 </button>
               )}
               <LanguageMenu settings />
+              <Consent embedded />
               <ReviewLink />
               <button
                 onClick={() => {

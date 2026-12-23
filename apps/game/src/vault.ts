@@ -23,7 +23,8 @@ type Row = {
   token: string;
   stamp: number;
 };
-export const GUEST = "guest";
+import { GUEST } from "./request.ts";
+export { GUEST };
 export class Conflict extends Error {}
 function legacy() {
   const entries: Entry[] = [];

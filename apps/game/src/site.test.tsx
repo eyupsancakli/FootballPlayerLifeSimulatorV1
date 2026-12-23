@@ -88,6 +88,6 @@ it("renders every guide and release without requiring a session", () => {
     );
   }
   const updates = renderToStaticMarkup(<Site page="news" />);
-  for (const version of ["0.24", "0.25", "0.26", "0.27", "0.28"])
+  for (const version of ["0.24", "0.25", "0.26", "0.27", "0.28", "0.29"])
     expect(updates).toContain("FPS27 / " + version);
 });

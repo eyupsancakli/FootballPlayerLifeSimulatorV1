@@ -1,3 +1,5 @@
+import { Traffic } from "./Traffic.tsx";
+import { api } from "./feedbackApi.ts";
 import { localized } from "./sitePaths.ts";
 import { useEffect, useState, useRef } from "react";
 import { siteText as t } from "./siteCopy.ts";
@@ -13,15 +15,6 @@ const stages = [
   "Resolved",
   "Closed",
 ];
-async function api(op: string, data: unknown) {
-  const result = await fetch("/api/career?op=" + op, {
-    method: "POST",
-    headers: { "X-First-XI": "1", "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!result.ok) throw result.status;
-  return result.json();
-}
 async function resize(file: File) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -62,7 +55,7 @@ export function Feedback({
     [include, toggle] = useState(false);
   const diagnostics = include
     ? [
-        "FPS27 0.28",
+        "FPS27 0.29",
         screen,
         navigator.userAgent.slice(0, 350),
         window.innerWidth + " × " + window.innerHeight,
@@ -307,6 +300,7 @@ export function Admin() {
           {error} <a href="/play">Open game ↗</a>
         </p>
       )}
+      {list && !detail && <Traffic />}
       {detail ? (
         <>
           <button

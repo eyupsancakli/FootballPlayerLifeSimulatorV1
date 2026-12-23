@@ -12,33 +12,8 @@ type Backup = {
   oldLabel?: string;
 };
 type Account = { owner?: string; slots?: Backup[]; key?: string };
-export async function request(
-  op: string,
-  owner = "",
-  slot = 0,
-  rev = 0,
-  body?: BodyInit,
-  label = "",
-) {
-  const res = await fetch(
-    "/api/career?" +
-      new URLSearchParams({ op, slot: String(slot), rev: String(rev) }),
-    {
-      method: "POST",
-      credentials: "same-origin",
-      cache: "no-store",
-      redirect: "error",
-      headers: {
-        "X-First-XI": "1",
-        "X-Player": owner,
-        "X-Label": encodeURIComponent(label),
-      },
-      body,
-    },
-  );
-  if (!res.ok) throw res.status;
-  return res;
-}
+import { request } from "./request.ts";
+export { request };
 async function unpack(r: Response) {
   if (!r.body) throw 422;
   const reader = r.body

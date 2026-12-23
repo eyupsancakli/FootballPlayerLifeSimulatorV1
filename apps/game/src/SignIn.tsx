@@ -4,9 +4,8 @@ import { useLanguage } from "./LanguageMenu.tsx";
 import { Site } from "./Site.tsx";
 import { tx, localeTag } from "./language.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { request } from "./Account.tsx";
+import { request, GUEST } from "./request.ts";
 import "./fps.css";
-import { GUEST } from "./vault.ts";
 
 type Session = {
   owner?: string;

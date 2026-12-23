@@ -3,7 +3,10 @@ import { setLanguage } from "./language.ts";
 import { Site } from "./Site.tsx";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App.tsx";
+import { lazy, Suspense } from "react";
+import { SessionGate } from "./SignIn.tsx";
+import { tx } from "./language.ts";
+const Game = lazy(async () => ({ default: (await import("./App.tsx")).Game }));
 import "./style.css";
 
 const path = location.pathname.replace(/\/$/, "");
@@ -19,7 +22,13 @@ createRoot(document.getElementById("root")!).render(
     ) : page ? (
       <Site page={page} />
     ) : (
-      <App />
+      <SessionGate>
+        {(owner, exit) => (
+          <Suspense fallback={<p role="status">{tx("Connecting…")}</p>}>
+            <Game key={owner} owner={owner} exit={exit} />
+          </Suspense>
+        )}
+      </SessionGate>
     )}
   </StrictMode>,
 );

@@ -1,3 +1,4 @@
+import { trafficSchema, countView, statistics } from "../../server/traffic.js";
 import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
 import { googleClientId } from "../../server/client.js";
@@ -11,6 +12,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires INTEGER NOT NULL)",
   ...feedbackSchema,
+  trafficSchema,
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",
   "CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, bucket INTEGER, hits INTEGER)",
@@ -28,6 +30,7 @@ async function digest(v) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes)));
 }
 const headers = {
+  "X-Robots-Tag": "noindex, nofollow",
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
   "Cross-Origin-Resource-Policy": "same-origin",
@@ -85,6 +88,17 @@ export async function onRequest({ request, env }) {
       await db.batch(schema.map((q) => sql(q)));
       initialized.add(db);
     }
+    if (op === "view")
+      return await countView({
+        request,
+        read,
+        fail,
+        reply,
+        sql,
+        digest,
+        now,
+        db,
+      });
     const cookie = request.headers
       .get("Cookie")
       ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
@@ -167,7 +181,11 @@ export async function onRequest({ request, env }) {
         ).first()
       : null;
     const owner = session?.owner;
-    if (["reviewer", "report", "reports", "ticket", "review"].includes(op)) {
+    if (
+      ["traffic", "reviewer", "report", "reports", "ticket", "review"].includes(
+        op,
+      )
+    ) {
       const admin =
         op !== "report" &&
         owner &&
@@ -179,6 +197,7 @@ export async function onRequest({ request, env }) {
         ).first());
       if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
+      if (op === "traffic") return await statistics(sql, reply, now);
       return await feedback({
         op,
         sql,

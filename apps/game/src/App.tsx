@@ -153,7 +153,7 @@ export function App() {
     </SessionGate>
   );
 }
-function Game({ owner, exit }: { owner: string; exit: () => void }) {
+export function Game({ owner, exit }: { owner: string; exit: () => void }) {
   const [selected, select] = useState<number | null>(null);
 
   const ui = usePreferences();
@@ -632,7 +632,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.28   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.29   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (

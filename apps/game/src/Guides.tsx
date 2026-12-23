@@ -29,6 +29,7 @@ const labels = [
   "International",
 ];
 const versions = [
+  ["0.29", "statsRelease", "policy"],
   ["0.28", "guideRelease", "guides"],
   ["0.27", "urlRelease", "features"],
   ["0.26", "supportRelease", "contact"],
