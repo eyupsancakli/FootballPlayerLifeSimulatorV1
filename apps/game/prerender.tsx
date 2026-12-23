@@ -6,6 +6,12 @@ const out = process.env.SITE_OUTPUT || "dist";
 const shell = readFileSync(out + "/index.html", "utf8");
 const descriptions = {
   "/": t("intro"),
+  "/privacy-policy":
+    "Learn how FPS27 handles browser saves, Google sign-in, cloud backups and player reports, and how to request access or deletion.",
+  "/terms-of-service":
+    "Read the FPS27 test terms for personal play, account safety, simulated rewards and game updates.",
+  "/contact":
+    "Contact the FPS27 team for help with a career, a Google account or a privacy request.",
   "/play":
     "Start a new FPS27 career or continue on this device. Play as a guest or use Google for cloud backups.",
   "/about":

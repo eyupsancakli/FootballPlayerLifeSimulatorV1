@@ -12,6 +12,9 @@ export const routes = {
   features: "/features",
   about: "/about",
   faq: "/faq",
+  policy: "/privacy-policy",
+  terms: "/terms-of-service",
+  contact: "/contact",
 } as const;
 type Guide = keyof typeof routes;
 export const pages = Object.keys(routes) as Guide[];
@@ -127,7 +130,89 @@ function Replay() {
     </div>
   );
 }
+const mailbox = "play@footballplayersimulator.com";
+function Team() {
+  return (
+    <div className="teamLine">
+      <strong>FPS27 team</strong>
+      <a dir="ltr" href={"mailto:" + mailbox}>
+        {mailbox}
+      </a>
+    </div>
+  );
+}
+function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
+  const sections =
+    page === "policy"
+      ? ([
+          ["device", "storageInfo"],
+          ["account", "loginInfo"],
+          ["report", "serviceInfo"],
+          ["rights", "requestInfo"],
+        ] as const)
+      : ([
+          ["testPlay", "termsPlay"],
+          ["fair", "rules"],
+          ["account", "testRisk"],
+        ] as const);
+  return (
+    <article className="notice">
+      {page !== "contact" && (
+        <small>
+          {t("draft")} · <time dateTime="2026-12-23">2026-12-23</time>
+        </small>
+      )}
+      <Team />
+      {page === "contact" ? (
+        <>
+          <p>{t("writeUs")}</p>
+          <Feedback contact />
+          <a href="/report">{t("report")} ↗</a>
+        </>
+      ) : (
+        <>
+          {sections.map(([title, copy]) => (
+            <section key={title}>
+              <h2>{t(title)}</h2>
+              <p>{t(copy)}</p>
+            </section>
+          ))}
+          {page === "policy" && (
+            <div className="legalNav">
+              <a
+                href="https://www.dataprotection.ie/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Data Protection Commission ↗
+              </a>
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Google ↗
+              </a>
+              <a
+                href="https://www.cloudflare.com/privacypolicy/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Cloudflare ↗
+              </a>
+            </div>
+          )}
+          <a href="/contact" target="_blank" rel="noopener noreferrer">
+            {t("contact")} ↗
+          </a>
+        </>
+      )}
+    </article>
+  );
+}
 export function GuideBody({ page }: { page: Guide }) {
+  if (page === "policy" || page === "terms" || page === "contact")
+    return <Notice page={page} />;
   if (page === "faq") return <FAQ />;
   if (page === "how")
     return (
@@ -214,7 +299,19 @@ export function Site({
             FPS<em>27</em>
           </span>
         </a>
-        <nav className="pitchWide">{links}</nav>
+        <nav className="pitchWide">
+          {pages.slice(0, 4).map((k) => (
+            <a
+              key={k}
+              href={routes[k]}
+              aria-current={page === k ? "page" : undefined}
+            >
+              {t(k)}
+            </a>
+          ))}
+          <a href="/contact">{t("contact")}</a>
+          <a href="/report">{t("report")}</a>
+        </nav>
         <LanguageMenu />
         <a className="pitchPlay" href={play}>
           {t("play")} ↗
@@ -307,7 +404,7 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.25</small>
+          <small>FPS27 / 0.26</small>
           <h2>{t("updates")}</h2>
         </div>
         <p>{t("release")}</p>

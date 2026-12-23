@@ -632,7 +632,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.25   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.26   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (

@@ -45,7 +45,11 @@ export async function feedback({
       diagnostics = "",
     } = data;
     if (
-      !["bug", "idea", "feedback"].includes(kind) ||
+      !["bug", "idea", "feedback", "general", "account", "rights"].includes(
+        kind,
+      ) ||
+      (["general", "account", "rights"].includes(kind) &&
+        (!email || image || diagnostics)) ||
       !str(subject, 120) ||
       !subject.trim() ||
       !str(description, 3000) ||

@@ -45,6 +45,20 @@ assert.equal(
   1,
 );
 assert.equal((await a("ticket", 200, json({ id }))).note, "Reproduced");
+for (const kind of ["general", "account", "rights"]) {
+  const data = { ...body, kind, email: "tester@example.com" };
+  await guest("report", 400, json({ ...data, email: "" }));
+  await guest("report", 400, json({ ...data, diagnostics: "hidden" }));
+  const sent = await guest("report", 200, json(data));
+  const records = await a("reports", 200, json({ kind }));
+  assert.equal(records.items.length, 1);
+  assert.equal(records.items[0].id, sent.id);
+  assert.equal(
+    (await a("ticket", 200, json({ id: sent.id }))).email,
+    data.email,
+  );
+  await b("ticket", 403, json({ id: sent.id }));
+}
 await a("logout");
 await a("reports", 403, "{}");
 for (const extra of [
@@ -54,7 +68,7 @@ for (const extra of [
   { email: "invalid" },
 ])
   await guest("report", 400, json({ ...body, ...extra }));
-for (let i = 0; i < 8; i++) await guest("report", 200, json(body));
+for (let i = 0; i < 5; i++) await guest("report", 200, json(body));
 await guest("report", 429, json(body));
 console.log(
   "PASS report permissions, consent, validation, search, revisions and throttling",

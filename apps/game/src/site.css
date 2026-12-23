@@ -654,3 +654,58 @@ html[dir="rtl"] .pitchSite .pitchHero .brand em {
     display: none;
   }
 }
+.pitchSite footer,
+.teamLine,
+.legalNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.pitchSite .notice,
+.pitchDialog .notice {
+  max-width: 760px;
+  margin: auto;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.notice .teamLine {
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  background: #102329;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.notice section:not(.tickets) {
+  padding: 18px 0;
+  border-top: 1px solid var(--edge);
+}
+.notice section h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+.notice small {
+  color: #abcac8;
+}
+.pitchSite .notice a,
+.pitchDialog .notice a,
+.pitchSite .legalNav a,
+.tickets p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legalNav {
+  font:
+    14px/1.6 Arial,
+    sans-serif;
+  margin: 15px 0;
+}
+.pitchSite .fpsGate .legalNav {
+  justify-content: center;
+  margin-bottom: 0;
+}
+.pitchDialog .notice .tickets {
+  padding: 10px 0;
+}

@@ -1,7 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { siteText as t } from "./siteCopy.ts";
 import "./feedback.css";
-const kinds = ["bug", "idea", "feedback"] as const;
+const reports = ["bug", "idea", "feedback"] as const,
+  enquiries = ["general", "account", "rights"] as const;
+const kinds = [...reports, ...enquiries] as const;
 const stages = [
   "New",
   "Investigating",
@@ -44,8 +46,14 @@ async function resize(file: File) {
     bitmap.close();
   }
 }
-export function Feedback({ screen = "Web" }: { screen?: string }) {
-  const [kind, pick] = useState("bug"),
+export function Feedback({
+  screen = "Web",
+  contact = false,
+}: {
+  contact?: boolean;
+  screen?: string;
+}) {
+  const [kind, pick] = useState<string>(contact ? "general" : "bug"),
     [image, attach] = useState(""),
     [busy, wait] = useState(false),
     [error, warn] = useState(""),
@@ -53,7 +61,7 @@ export function Feedback({ screen = "Web" }: { screen?: string }) {
     [include, toggle] = useState(false);
   const diagnostics = include
     ? [
-        "FPS27 0.25",
+        "FPS27 0.26",
         screen,
         navigator.userAgent.slice(0, 350),
         window.innerWidth + " × " + window.innerHeight,
@@ -72,12 +80,13 @@ export function Feedback({ screen = "Web" }: { screen?: string }) {
             toggle(false);
           }}
         >
-          {t("report")} +
+          {t(contact ? "contact" : "report")} +
         </button>
       </section>
     );
   return (
     <form
+      method="post"
       className="tickets"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -101,11 +110,16 @@ export function Feedback({ screen = "Web" }: { screen?: string }) {
         }
       }}
     >
-      <p>{t("privacy")}</p>
+      <p>
+        {t("privacy")}{" "}
+        <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+          {t("policy")} ↗
+        </a>
+      </p>
       <label>
-        {t("report")}
+        {t(contact ? "contact" : "report")}
         <select value={kind} onChange={(e) => pick(e.target.value)}>
-          {kinds.map((k) => (
+          {(contact ? enquiries : reports).map((k) => (
             <option key={k} value={k}>
               {t(k)}
             </option>
@@ -127,57 +141,68 @@ export function Feedback({ screen = "Web" }: { screen?: string }) {
         />
       </label>
       <label>
-        Email · {t("optional")}
-        <input type="email" name="email" maxLength={254} pattern=".+@.+\..+" />
-      </label>
-      <label>
-        {t("shot")} · {t("optional")} (PNG, JPG, WebP ≤ 8 MB)
+        Email {contact ? "*" : " · " + t("optional")}
         <input
-          type="file"
-          ref={file}
-          disabled={busy}
-          accept="image/png,image/jpeg,image/webp"
-          onChange={async (e) => {
-            const input = e.currentTarget,
-              f = input.files?.[0];
-            attach("");
-            warn("");
-            if (!f) return;
-            wait(true);
-            try {
-              attach(await resize(f));
-            } catch {
-              input.value = "";
-              warn(t("shot") + " ✕ · JPG / PNG / WebP ≤ 8 MB");
-            } finally {
-              wait(false);
-            }
-          }}
+          required={contact}
+          type="email"
+          name="email"
+          maxLength={254}
+          pattern=".+@.+\..+"
         />
       </label>
-      {image && (
+      {!contact && (
         <>
-          <img src={image} alt={t("shot")} />
-          <button
-            type="button"
-            onClick={() => {
-              attach("");
-              file.current!.value = "";
-            }}
-          >
-            × {t("shot")}
-          </button>
+          {" "}
+          <label>
+            {t("shot")} · {t("optional")} (PNG, JPG, WebP ≤ 8 MB)
+            <input
+              type="file"
+              ref={file}
+              disabled={busy}
+              accept="image/png,image/jpeg,image/webp"
+              onChange={async (e) => {
+                const input = e.currentTarget,
+                  f = input.files?.[0];
+                attach("");
+                warn("");
+                if (!f) return;
+                wait(true);
+                try {
+                  attach(await resize(f));
+                } catch {
+                  input.value = "";
+                  warn(t("shot") + " ✕ · JPG / PNG / WebP ≤ 8 MB");
+                } finally {
+                  wait(false);
+                }
+              }}
+            />
+          </label>
+          {image && (
+            <>
+              <img src={image} alt={t("shot")} />
+              <button
+                type="button"
+                onClick={() => {
+                  attach("");
+                  file.current!.value = "";
+                }}
+              >
+                × {t("shot")}
+              </button>
+            </>
+          )}
+          <label className="consent">
+            <input
+              type="checkbox"
+              checked={include}
+              onChange={(e) => toggle(e.target.checked)}
+            />
+            {t("diag")}
+          </label>
+          {include && <small dir="ltr">{diagnostics}</small>}
         </>
       )}
-      <label className="consent">
-        <input
-          type="checkbox"
-          checked={include}
-          onChange={(e) => toggle(e.target.checked)}
-        />
-        {t("diag")}
-      </label>
-      {include && <small dir="ltr">{diagnostics}</small>}
       {error && <p role="alert">{error}</p>}
       <button className="ticketSend" disabled={busy}>
         {busy ? "…" : t("send") + " ↗"}
@@ -295,7 +320,7 @@ export function Admin() {
           </small>
           <h2>{detail.subject}</h2>
           <p>{detail.description}</p>
-          {detail.email && <strong>{detail.email}</strong>}
+          {detail.email && <strong dir="ltr">{detail.email}</strong>}
           {detail.diagnostics && <small>{detail.diagnostics}</small>}
           {detail.image && <img src={detail.image} alt="Player screenshot" />}
           <label>

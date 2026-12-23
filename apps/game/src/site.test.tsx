@@ -18,7 +18,7 @@ describe("Public FPS27 pages", () => {
     expect(html).toContain('href="/play"');
   });
   for (const lang of Object.keys(languages)) {
-    it("renders the four guides in " + lang, () => {
+    it("renders the guides and public support pages in " + lang, () => {
       setLanguage(lang);
       const form = renderToStaticMarkup(<Site support="report" />);
       expect(form).toContain(siteText("bug"));
@@ -31,6 +31,15 @@ describe("Public FPS27 pages", () => {
         );
         expect(html).toContain('aria-current="page"');
         expect(html).not.toContain("undefined");
+        if (["contact", "policy", "terms"].includes(page)) {
+          expect(html).toContain("mailto:play@footballplayersimulator.com");
+          expect(html).not.toContain("@gmail.com");
+          if (page === "contact") {
+            expect(html).toContain('value="rights"');
+            expect(html).not.toContain('type="file"');
+            expect(html).toContain('method="post"');
+          } else expect(html).toContain("2026-12-23");
+        }
         if (page === "faq") expect(html.match(/<summary>/g)).toHaveLength(4);
       }
     });

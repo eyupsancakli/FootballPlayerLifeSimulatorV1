@@ -1,3 +1,4 @@
+import { siteText as t } from "./siteCopy.ts";
 import { useLanguage } from "./LanguageMenu.tsx";
 import { Site } from "./Site.tsx";
 import { tx, localeTag } from "./language.ts";
@@ -224,6 +225,18 @@ export function SessionGate({
               "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.",
             )}
           </p>
+        </div>
+        <div className="legalNav">
+          {(["policy", "terms", "contact"] as const).map((k, i) => (
+            <a
+              key={k}
+              href={["/privacy-policy", "/terms-of-service", "/contact"][i]}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t(k)}
+            </a>
+          ))}
         </div>
       </section>
     </Site>
