@@ -1,0 +1,369 @@
+.creator {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 20% 42%, #143136, transparent 58%), #080f13;
+  padding: 0 5vw 40px;
+}
+.creatorTop,
+.steps,
+.bench {
+  max-width: 1060px;
+  margin: auto;
+}
+.creatorTop {
+  height: 80px;
+  color: #cbd6da;
+  font-size: 14px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.steps div {
+  color: #96a6a8;
+  border-bottom: 3px solid #2a393e;
+  padding: 14px 0;
+  text-transform: uppercase;
+  font: 18px head;
+  letter-spacing: 1px;
+}
+.steps .passed {
+  border-color: var(--lime);
+  color: #fff;
+}
+.steps [aria-current] {
+  color: var(--lime);
+}
+.bench {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.bench form,
+.bench aside {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #304047;
+  background: #121b20;
+  padding: 30px;
+}
+.bench aside {
+  position: relative;
+  text-align: center;
+  padding: 0 0 20px;
+  background: #0a181d;
+}
+.portrait {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 80%, #39816e66, transparent 65%),
+    repeating-linear-gradient(120deg, transparent 0 24px, #ffffff05 24px 25px),
+    linear-gradient(#10292e, #18423d 80%, #0a181d);
+  height: clamp(340px, 49vh, 495px);
+  display: flex;
+  justify-content: center;
+}
+.kitNo {
+  position: absolute;
+  font: clamp(180px, 20vw, 288px)/1 play;
+  color: #ffffff0b;
+  top: 3%;
+  left: 0;
+  right: 0;
+}
+svg.regen {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  stroke: none;
+  filter: drop-shadow(0 6px 12px #020f1677);
+}
+.caption {
+  padding: 10px 12px 18px;
+  overflow-wrap: anywhere;
+}
+.caption small {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.roll {
+  margin: auto;
+  border: 1px solid #3c5156;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.bench form {
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+.bench form h2 {
+  font: 34px play;
+}
+.bench .link {
+  white-space: nowrap;
+  min-height: 40px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.fields label,
+.bench legend {
+  font-size: 15px;
+  color: #e5eceb;
+  font-weight: bold;
+}
+.fields small,
+.bench legend small {
+  font-weight: normal;
+}
+.fields input,
+.fields select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 9px 0 8px;
+  padding: 13px;
+  border: 1px solid #384950;
+  background: #091215;
+  border-radius: 8px;
+  color: white;
+  font: 16px Arial;
+  min-height: 49px;
+}
+.fields label {
+  min-width: 0;
+}
+.bench :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.bench fieldset {
+  margin: 19px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.bench legend {
+  padding: 0 0 9px;
+  line-height: 1.4;
+}
+.choices,
+.swatches,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choices button {
+  flex: 1 1 27%;
+  background: #0b1419;
+  border: 1px solid #32434a;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 7px;
+  border-radius: 8px;
+}
+.choices button[aria-pressed="true"] {
+  color: var(--lime);
+  background: #263820;
+  border-color: var(--lime);
+}
+.swatches button {
+  border: 2px solid transparent;
+  padding: 3px;
+  border-radius: 50%;
+}
+.swatches button[aria-pressed="true"] {
+  border-color: var(--lime);
+}
+.swatches i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff38;
+}
+.actions {
+  padding-top: 27px;
+  margin-top: auto;
+  justify-content: space-between;
+}
+.actions .primary {
+  max-width: 64%;
+  margin: 0;
+  padding: 12px;
+}
+.actions button:first-child {
+  padding: 0 12px;
+}
+.traits {
+  color: var(--lime);
+  margin-bottom: 0;
+  font-size: 15px;
+}
+.bench [role="alert"] {
+  color: #ffb49a;
+}
+#hero.personal {
+  background:
+    radial-gradient(ellipse at 70% 55%, #285d55, transparent 62%),
+    linear-gradient(115deg, #061219 30%, #154139);
+}
+#hero .regen {
+  position: absolute;
+  right: 4%;
+  top: 3%;
+  height: 166%;
+  width: 54%;
+  pointer-events: none;
+}
+#hero.personal:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 72%, #061116);
+  pointer-events: none;
+}
+#hero.personal > div {
+  z-index: 1;
+  position: relative;
+}
+#hero.personal .rate {
+  position: absolute;
+}
+#hero.personal .tag {
+  max-width: 55%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .creator {
+    padding: 0 3vw 32px;
+  }
+  .bench {
+    grid-template-columns: 32% 1fr;
+    gap: 12px;
+  }
+  .bench form {
+    padding: 18px;
+  }
+  .bench form h2 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 700px) {
+  .creatorTop {
+    height: 56px;
+  }
+  .steps {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .steps div {
+    font-size: clamp(12px, 3.55vw, 16px);
+    letter-spacing: 0;
+    padding: 9px 0;
+  }
+  .bench {
+    display: block;
+  }
+  .bench aside {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 44% 56%;
+    align-items: center;
+    padding: 0;
+    height: clamp(170px, 28svh, 260px);
+    box-shadow: 0 4px 16px #0005;
+  }
+  .portrait {
+    grid-row: span 2;
+    height: clamp(170px, 28svh, 260px);
+  }
+  .kitNo {
+    font-size: 100px;
+  }
+  .caption {
+    align-self: end;
+    padding: 4px 6px 10px;
+  }
+  .caption h2 {
+    font-size: 20px;
+  }
+  .caption small {
+    font-size: 13px;
+  }
+  .roll {
+    align-self: start;
+    margin: 0 auto;
+    padding: 10px 9px;
+    font-size: 13px;
+  }
+  .bench form {
+    margin-top: 10px;
+    min-height: 0;
+    padding: 16px 13px;
+  }
+  .bench form h2 {
+    font-size: 23px;
+  }
+  .bench .link {
+    font-size: 13px;
+  }
+  .fields {
+    gap: 4px 10px;
+  }
+  .fields label {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .fields input,
+  .fields select {
+    padding: 9px;
+  }
+  .fields small {
+    font-size: 12px;
+  }
+  .bench p {
+    font-size: 14px;
+    margin: 6px 0 13px;
+  }
+  .actions {
+    padding-top: 16px;
+  }
+  .swatches {
+    gap: 3px;
+  }
+  .swatches i {
+    width: clamp(29px, 8vw, 34px);
+    height: clamp(29px, 8vw, 34px);
+  }
+  .choices button {
+    font-size: 13px;
+    padding: 8px 4px;
+  }
+  .bench fieldset {
+    margin-top: 14px;
+  }
+  .bench p.traits {
+    margin-top: 14px;
+  }
+  #hero .regen {
+    right: 1%;
+    width: 56%;
+  }
+}
+@media (max-height: 550px) {
+  .bench aside {
+    position: relative;
+  }
+}
