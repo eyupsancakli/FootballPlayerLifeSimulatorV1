@@ -20,6 +20,11 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "Finances",
+            detail: "Wages · Lifestyle · Cars · Property · Investments",
+            panel: "Finances",
+          },
+          {
             title: "Personal life",
             detail: "Family · Education · Friends · Experts · Questions",
             panel: "Personal life",

@@ -95,7 +95,9 @@ it("credits net bonus once, preserving prior results and resetting the manager",
     deal = s.market!.agreed!;
   const t = decode(encode(go(s, next)));
   expect(t.balance - s.balance).toBe(
-    (t.weeks - s.weeks) * (netPay(s) - s.weeklyCost) + deal.bonus * 55,
+    (t.weeks - s.weeks) *
+      (netPay(s) - Math.round(netPay(s) * 0.6) - s.weeklyCost) +
+      deal.bonus * 55,
   );
   expect(t.career!.active.id).toBe(deal.id);
   expect(t.career!.bio.trust).toBe(50);

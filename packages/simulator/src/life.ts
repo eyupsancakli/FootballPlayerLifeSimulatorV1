@@ -115,7 +115,8 @@ function meet(s: Slot, l: Life) {
 function eligible(s: Slot, l: Life, id: number) {
   const q = questions[id]!,
     p = l.partner;
-  if (id >= 26)
+  if (id >= 29 && ageOf(s) < 18) return false;
+  if (id >= 26 && id <= 28)
     return !!p && p.stage === id - 26 && (id !== 28 || l.children < 3);
   if (
     q[0] === "Experts" &&
@@ -167,9 +168,10 @@ function ask(s: Slot, l: Life) {
     draw(s, l, 6) < 0.02
   )
     return 28;
+  const financial = l.week % 12 === 0 && ageOf(s) >= 18;
   const pool = questions
     .map((_, i) => i)
-    .filter((i) => i < 26 && eligible(s, l, i));
+    .filter((i) => (financial ? i >= 29 : i < 26) && eligible(s, l, i));
   const fresh = pool.filter(
     (i) => !l.recent.slice(0, Math.floor(pool.length / 2)).includes(i),
   );
@@ -259,11 +261,16 @@ export function decide(slot: Slot, c: LifeCommand) {
     delete l.team[c.name];
     note(l, c.name + " released.");
   } else if (c.action === "answer") {
-    if (l.pending !== c.id || !range(c.id, 28) || typeof c.yes !== "boolean")
+    if (
+      l.pending !== c.id ||
+      !range(c.id, questions.length - 1) ||
+      typeof c.yes !== "boolean"
+    )
       return;
     const q = questions[c.id]!,
       effect = q[c.yes ? 4 : 6];
-    if (effect.skill && condition(s) !== "Fit") return;
+    if ((effect.skill && condition(s) !== "Fit") || overLimit(s, effect))
+      return;
     apply(s, effect);
     note(l, q[2] + " — " + q[c.yes ? 3 : 5]);
     l.pending = undefined;
@@ -272,7 +279,11 @@ export function decide(slot: Slot, c: LifeCommand) {
     l.pending = undefined;
   return s;
 }
-export function personalWeek(slot: Slot, day: number) {
+export function personalWeek(
+  slot: Slot,
+  day: number,
+  onFee?: (amount: number) => void,
+) {
   if (!slot.career) return slot;
   const s = copy(slot),
     l = s.life,
@@ -295,6 +306,7 @@ export function personalWeek(slot: Slot, day: number) {
       s.life.team[name] = { ...h, credit: h.credit - 1, weeks: h.weeks + 1 };
     else {
       s.balance -= cost;
+      onFee?.(cost);
       l.team[name] = { ...h, weeks: h.weeks + 1 };
     }
     for (const [k, v] of Object.entries(e.week)) {
@@ -454,9 +466,9 @@ export function validLife(s: Slot) {
     l.news.every((x) => typeof x === "string") &&
     Array.isArray(l.recent) &&
     l.recent.length <= 15 &&
-    l.recent.every((x) => range(x, 28)) &&
+    l.recent.every((x) => range(x, questions.length - 1)) &&
     (l.pending === undefined ||
-      (range(l.pending, 28) &&
+      (range(l.pending, questions.length - 1) &&
         (ageOf(s) >= 18 ||
           (questions[l.pending]![0] !== "Love" && l.pending < 26))))
   );
@@ -477,5 +489,14 @@ export function planName(s: Slot) {
         normalizePlan(presets[k]!, !!l.partner).join() ===
         normalizePlan(l.time, !!l.partner).join(),
     ) ?? "Custom"
+  );
+}
+
+export function overLimit(s: Slot, e: Effects) {
+  return !!(
+    e.wage &&
+    e.wage < 0 &&
+    (!s.weeklyWage ||
+      s.balance + Math.round(e.wage * s.weeklyWage * 0.55) < -20 * s.weeklyWage)
   );
 }

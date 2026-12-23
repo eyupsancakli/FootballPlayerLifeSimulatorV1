@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   ageOf,
+  overLimit,
+  wealth,
   lifeOf,
   lifeScore,
   activities,
@@ -262,7 +264,7 @@ export function Life({
                     <button
                       className="prefer"
                       key={String(yes)}
-                      disabled={!!restricted}
+                      disabled={!!restricted || overLimit(s, e)}
                       onClick={() =>
                         send({
                           kind: "life",
@@ -274,26 +276,28 @@ export function Life({
                     >
                       {q[yes ? 3 : 5]}
                       <small>
-                        {restricted
-                          ? "Medical restriction"
-                          : Object.entries(e)
-                              .map(([k, v]) =>
-                                k === "wage"
-                                  ? (v < 0 ? "Spend " : "Receive ") +
-                                    money(
-                                      Math.abs(
-                                        Math.round(v * s.weeklyWage * 0.55),
-                                      ) / 100,
-                                    )
-                                  : k === "meet"
-                                    ? "Chance to meet someone"
-                                    : k === "stage"
-                                      ? stages[v]
-                                      : k === "skill"
-                                        ? "Skill improves"
-                                        : k + (v > 0 ? " ↑" : " ↓"),
-                              )
-                              .join(" · ")}
+                        {overLimit(s, e)
+                          ? "Credit unavailable"
+                          : restricted
+                            ? "Medical restriction"
+                            : Object.entries(e)
+                                .map(([k, v]) =>
+                                  k === "wage"
+                                    ? (v < 0 ? "Spend " : "Receive ") +
+                                      money(
+                                        Math.abs(
+                                          Math.round(v * s.weeklyWage * 0.55),
+                                        ) / 100,
+                                      )
+                                    : k === "meet"
+                                      ? "Chance to meet someone"
+                                      : k === "stage"
+                                        ? stages[v]
+                                        : k === "skill"
+                                          ? "Skill improves"
+                                          : k + (v > 0 ? " ↑" : " ↓"),
+                                )
+                                .join(" · ")}
                       </small>
                     </button>
                   );
@@ -355,7 +359,8 @@ export function CareerEnd({
           {all.reduce((a, x) => a + x.assists, 0)} assists
         </p>
         <b>
-          Football {score}/100 · Life {lifeScore(s)}/100
+          Net worth {money(wealth(s) / 100)} · Football {score}/100 · Life{" "}
+          {lifeScore(s)}/100
         </b>
         <small>
           Football reflects peak ability, appearances and fame. Life reflects
@@ -369,7 +374,7 @@ export function CareerEnd({
               ? "Coach"
               : b.fame >= 70
                 ? "TV star"
-                : s.balance > 2e9
+                : wealth(s) > 2e9
                   ? "Club owner"
                   : seasonsHome >= 3
                     ? "Hometown hero"

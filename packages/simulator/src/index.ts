@@ -10,3 +10,4 @@ export * from "./manager.ts";
 export * from "./market.ts";
 export * from "./medical.ts";
 export * from "./life.ts";
+export * from "./finance.ts";

@@ -1,3 +1,4 @@
+import { Finance } from "./Finance.tsx";
 import { Life, CareerEnd } from "./Life.tsx";
 import { planName, ageOf } from "@fpls/simulator";
 import { Medical } from "./Medical.tsx";
@@ -405,7 +406,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.14   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.15   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -602,6 +603,14 @@ export function App() {
             )}
             <div className="subnav">
               <b>Overview</b>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Finances")}
+                >
+                  Finances{s.balance < 0 ? " •" : ""}
+                </button>
+              )}
               {career && (
                 <button
                   className="worldLink"
@@ -1282,6 +1291,21 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Finances" && career && (
+            <Finance
+              s={s}
+              busy={busy}
+              send={(cmd) => dispatch(cmd, "Finances")}
+            />
+          )}
+          {career &&
+            ["Player details", "Transfers", "Inbox", "Career review"].includes(
+              panel,
+            ) && (
+              <button className="option" onClick={() => openPanel("Finances")}>
+                Finances · {money(s.balance / 100)} cash ›
+              </button>
+            )}
           {panel === "Personal life" && career && (
             <Life
               s={s}

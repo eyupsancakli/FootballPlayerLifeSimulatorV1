@@ -1,4 +1,13 @@
 import {
+  personalPayment,
+  bonusPayment,
+  transact,
+  payroll,
+  closeBooks,
+  type Finance,
+  type FinanceCommand,
+} from "./finance.ts";
+import {
   personalWeek,
   lifeOf,
   decide,
@@ -22,7 +31,6 @@ import {
   negotiate,
   rollover,
   mustSign,
-  netPay,
   type Market,
   type MarketCommand,
 } from "./market.ts";
@@ -232,6 +240,7 @@ export function fresh(
     balance: 0,
     market: undefined as Market | undefined,
     medical: undefined as Injury[] | undefined,
+    finance: undefined as Finance | undefined,
     retired: false,
     life: undefined as Life | undefined,
     weeklyWage: 0,
@@ -277,6 +286,7 @@ export const demo = {
 };
 
 export type Command =
+  | FinanceCommand
   | LifeCommand
   | { kind: "retire" }
   | { kind: "rehab"; plan: Protocol }
@@ -316,13 +326,16 @@ export function opponentOf(s: Slot, offset = 0) {
 // A monotonically increasing deadline prevents repeat payouts when changing speed.
 // Add weekly systems here as their balance rules are implemented.
 function calendarTo(s: Slot, today: number, active = true) {
-  let { weeks, weekEnd, balance } = s;
+  let { weeks, weekEnd } = s;
   for (let day = s.today + 1; day <= today; day++) {
     if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
     if (day === weekEnd) {
+      const before = s;
+      let fees = 0;
       if (active) {
-        s = personalWeek({ ...s, balance }, day);
-        balance = s.balance;
+        s = personalWeek(s, day, (cost) => {
+          fees += cost;
+        });
         if (s.medical?.[0]?.day === day) today = day;
         if (condition(s, day) !== "Fit") s = { ...s, trained: false };
         else {
@@ -332,12 +345,12 @@ function calendarTo(s: Slot, today: number, active = true) {
           }
         }
       }
-      balance += netPay(s) - s.weeklyCost;
+      s = payroll(before, s, day, active, fees);
       weeks++;
       weekEnd += 7;
     }
   }
-  return { ...s, today, weeks, weekEnd, balance };
+  return { ...s, today, weeks, weekEnd };
 }
 export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (s.retired || expectedRevision !== s.revision) return s;
@@ -359,9 +372,15 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   }
   if (cmd.kind === "retire")
     return ended && s.career && ageOf(s) >= 30 ? commit({ retired: true }) : s;
+  if (cmd.kind === "finance") {
+    const result = transact(s, cmd);
+    return result ? commit(result) : s;
+  }
   if (cmd.kind === "life") {
     const changed = decide(s, cmd);
-    return changed ? commit(changed) : s;
+    return changed
+      ? commit(personalPayment(s, changed, cmd.action === "hire"))
+      : s;
   }
   if (cmd.kind === "market") {
     const dice = stream(rng);
@@ -443,12 +462,15 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       }
       const registration = career ? rollover(s, career) : undefined;
       career = registration?.career;
-      const summer = calendarTo(s, fixtureDay(year, 0) - 3, false);
+      const summer = bonusPayment(
+        calendarTo(s, fixtureDay(year, 0) - 3, false),
+        registration?.credit ?? 0,
+      );
       const top = s.top ? nextTop(s) : career ? initialTop() : undefined;
       return commit({
         ...summer,
         market: registration?.market,
-        balance: summer.balance + (registration?.credit ?? 0),
+
         training: annual?.training,
         sheet: undefined,
         staff:
@@ -509,7 +531,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     if (advanced.career && seasonOver(advanced)) {
       const dice = stream(advanced.rng);
       const reviewed = reviewDeadline(advanced, dice.random);
-      return { ...reviewed, rng: dice.state };
+      return closeBooks({ ...reviewed, rng: dice.state });
     }
     return advanced;
   }
@@ -605,7 +627,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (synced.career && seasonOver(synced)) {
     const dice = stream(synced.rng);
     const reviewed = reviewDeadline(synced, dice.random);
-    return { ...reviewed, rng: dice.state };
+    return closeBooks({ ...reviewed, rng: dice.state });
   }
   return synced;
 }
