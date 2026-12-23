@@ -23,6 +23,7 @@ type Row = {
   token: string;
   stamp: number;
 };
+export const GUEST = "guest";
 export class Conflict extends Error {}
 function legacy() {
   const entries: Entry[] = [];
@@ -122,6 +123,7 @@ export async function boot(owner = "") {
       req.onsuccess = () => {
         try {
           if (req.result.length) return done(req.result);
+          if (owner === GUEST) return done([]);
           const start = owner
             ? { warning: "", entries: [{ slot: demo }] }
             : legacy();
@@ -149,6 +151,7 @@ export async function boot(owner = "") {
       if (!current) warning = "Recovered a career from its last valid backup.";
       entries.push({ slot, previous, manual, token: r.token, stamp: r.stamp });
     }
+    if (owner === GUEST && !entries.length) entries.push({ slot: demo });
     if (!entries.length)
       entries.push({ slot: { ...demo, id: crypto.randomUUID() } });
     return { entries, warning, online: true };
@@ -200,4 +203,68 @@ export async function importPreviousDevice(owner: string) {
   return navigator.locks
     ? navigator.locks.request("fps27-device-import", migrate)
     : migrate();
+}
+
+// Compare the whole single-slot vault, including when a second tab starts a career.
+export async function saveGuest(entry: Entry, expected?: string) {
+  const next = row(entry, Date.now());
+  return transaction<Entry>(GUEST, (store, done, fail) => {
+    const q = store.getAll();
+    q.onsuccess = () => {
+      if (q.result.length > 1 || q.result[0]?.token !== expected)
+        return fail(new Conflict());
+      store.clear();
+      store.add(next);
+      done({ ...entry, token: next.token, stamp: next.stamp });
+    };
+  });
+}
+async function stored(owner: string, id: string) {
+  return transaction<Row | undefined>(owner, (store, done) => {
+    const q = store.get(id);
+    q.onsuccess = () => done(q.result);
+  });
+}
+export async function moveGuest(owner: string, entry: Entry) {
+  if (!owner || owner === GUEST || !entry.token) throw new Conflict();
+  const move = async () => {
+    const original = await stored(GUEST, entry.slot.id);
+    if (
+      !original ||
+      original.token !== entry.token ||
+      !read(original.current, original.id)
+    )
+      throw new Conflict();
+    // Preserve checkpoint and previous autosave byte-for-byte, even after an interrupted transfer.
+    const copy = { ...original, stamp: Date.now() };
+    await transaction<void>(owner, (store, done, fail) => {
+      const q = store.get(copy.id);
+      q.onsuccess = () => {
+        if (q.result && q.result.token !== copy.token)
+          return fail(new Conflict());
+        if (!q.result) store.add(copy);
+        done();
+      };
+    });
+    const verified = await stored(owner, copy.id);
+    if (
+      !verified ||
+      verified.token !== copy.token ||
+      verified.current !== copy.current ||
+      verified.manual !== copy.manual ||
+      verified.previous !== copy.previous
+    )
+      throw new Conflict();
+    await transaction<void>(GUEST, (store, done, fail) => {
+      const q = store.get(copy.id);
+      q.onsuccess = () => {
+        if (q.result?.token !== original.token) return fail(new Conflict());
+        store.delete(copy.id);
+        done();
+      };
+    });
+  };
+  return navigator.locks
+    ? navigator.locks.request("fps27-transfer", move)
+    : move();
 }

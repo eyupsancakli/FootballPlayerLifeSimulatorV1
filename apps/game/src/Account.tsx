@@ -57,6 +57,44 @@ async function unpack(r: Response) {
   }
   return decode(await new Blob(chunks).text());
 }
+async function upload(
+  s: Slot,
+  owner: string,
+  slot: number,
+  rev: number,
+  label: string,
+  onUpload: () => void,
+) {
+  const snapshot = encode(s);
+  const raw = new Blob([snapshot]);
+  if (raw.size > 8000000) throw 413;
+  const data = await new Response(
+    raw.stream().pipeThrough(new CompressionStream("gzip")),
+  ).blob();
+  const result = await (
+    await request("save", owner, slot, rev, data, label)
+  ).json();
+  onUpload();
+  const returned = await request("load", owner, slot, result.rev);
+  const restored = await unpack(returned);
+  if (encode(restored) !== snapshot) throw 422;
+  return result;
+}
+export async function backupGuest(s: Slot, owner: string) {
+  const account: Account = await (await request("list", owner)).json();
+  if (account.owner !== owner || !account.slots) throw Error();
+  const free = [1, 2, 3].find((i) => !account.slots!.some((x) => x.slot === i));
+  if (!free) return false;
+  await upload(
+    s,
+    owner,
+    free,
+    0,
+    s.playerName.slice(0, 60) + " · " + gameDay(s.today, true),
+    () => {},
+  );
+  return true;
+}
 export function AccountPanel({
   s,
   restore,
@@ -118,19 +156,9 @@ export function AccountPanel({
         exit();
         return;
       } else if (op === "save") {
-        const snapshot = encode(s);
-        const raw = new Blob([snapshot]);
-        if (raw.size > 8000000) throw 413;
-        const data = await new Response(
-          raw.stream().pipeThrough(new CompressionStream("gzip")),
-        ).blob();
-        const result = await (
-          await request(op, account.owner, slot, rev, data, label)
-        ).json();
-        uploaded = true;
-        const returned = await request("load", account.owner, slot, result.rev);
-        const restored = await unpack(returned);
-        if (encode(restored) !== snapshot) throw 422;
+        const result = await upload(s, owner, slot, rev, label, () => {
+          uploaded = true;
+        });
         verify({ owner: account.owner!, slot, rev: result.rev });
         say(
           t(

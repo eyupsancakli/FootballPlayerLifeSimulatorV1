@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { request } from "./Account.tsx";
 import "./fps.css";
+import { GUEST } from "./vault.ts";
 
 type Session = {
   owner?: string;
@@ -49,6 +50,7 @@ export function SessionGate({
 }: {
   children: (owner: string, exit: () => void) => ReactNode;
 }) {
+  const [guest, play] = useState(false);
   const [session, set] = useState<Session>(),
     [error, show] = useState(false),
     [busy, wait] = useState(false);
@@ -74,6 +76,8 @@ export function SessionGate({
     }
   }
   function exit() {
+    play(false);
+    show(false);
     set(undefined);
     void check();
   }
@@ -148,6 +152,7 @@ export function SessionGate({
       live = false;
     };
   }, [session?.clientId, session?.nonce, tr]);
+  if (guest) return children(GUEST, exit);
   if (session?.owner && session.expires && session.expires > Date.now())
     return children(session.owner, exit);
   return (
@@ -166,8 +171,8 @@ export function SessionGate({
       </button>
       <Brand />
       <section className="fpsGate">
-        <small>FPS27 / TEST · 0.21</small>
-        <h2>{t("Sign in to play", "Oynamak için giriş yap")}</h2>
+        <small>FPS27 / TEST · 0.22</small>
+        <h2>{t("Choose how to play", "Nasıl oynamak istersin?")}</h2>
         <p>
           {t(
             "Use the same Google account on every device to access your cloud saves.",
@@ -208,6 +213,25 @@ export function SessionGate({
         <button type="button" className="appleSoon" disabled>
           Apple · {t("Coming soon", "Yakında")}
         </button>
+        <div className="guestChoice">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              serial.current++;
+              set(undefined);
+              play(true);
+            }}
+          >
+            {t("Play as Guest", "Misafir olarak oyna")}
+          </button>
+          <p>
+            {t(
+              "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.",
+              "Tek kariyer, sınırsız sezon. Kayıt yalnızca bu tarayıcıda tutulur. İlerleyişini korumak için daha sonra giriş yap.",
+            )}
+          </p>
+        </div>
       </section>
     </div>
   );

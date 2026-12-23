@@ -1,7 +1,7 @@
 import { SessionGate, Brand } from "./SignIn.tsx";
 import { markMail, unread } from "./mail.ts";
-import { importPreviousDevice } from "./vault.ts";
-import { AccountPanel } from "./Account.tsx";
+import { GUEST, moveGuest, saveGuest, importPreviousDevice } from "./vault.ts";
+import { AccountPanel, backupGuest, request } from "./Account.tsx";
 import { objectives } from "./targets.ts";
 import { Directory, JumpBar, Analytics, Inbox, RecentInbox } from "./Hub.tsx";
 import { cue, usePreferences } from "./preferences.ts";
@@ -147,6 +147,68 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
   const [selected, select] = useState<number | null>(null);
 
   const ui = usePreferences();
+  const guest = owner === GUEST;
+  const t = (en: string, tr: string) => (ui.lang === "tr" ? tr : en);
+  const [candidate, offer] = useState<Entry>();
+  const [dismissed, dismiss] = useState("");
+  useEffect(() => {
+    if (guest) return;
+    let live = true;
+    void boot(GUEST).then(({ entries }) => {
+      if (live && entries[0]?.token) offer(entries[0]);
+    });
+    return () => {
+      live = false;
+    };
+  }, [guest]);
+  async function transfer(entry: Entry) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      await request("list", owner);
+      await moveGuest(owner, entry);
+      offer(undefined);
+      setEntries([
+        entry,
+        ...entries.filter((x) => x.slot.id !== entry.slot.id),
+      ]);
+      setSaved(true);
+      setPanel("");
+      setHub(false);
+      try {
+        const cloud = await backupGuest(entry.slot, owner);
+        notify(
+          cloud
+            ? t(
+                "Career moved to your account. Cloud backup verified.",
+                "Kariyer hesabına taşındı. Bulut kaydı doğrulandı.",
+              )
+            : t(
+                "Career moved to your account on this device. Cloud slots are full. Choose a slot in Account & cloud saves.",
+                "Kariyer bu cihazda hesabına taşındı. Bulut dolu. Hesap ve bulut kayıtlarından bir alan seç.",
+              ),
+        );
+      } catch {
+        notify(
+          t(
+            "Career moved to your account on this device. Check your backup in Account & cloud saves before switching devices.",
+            "Kariyer bu cihazda hesabına taşındı. Cihaz değiştirmeden önce bulut kaydını kontrol et.",
+          ),
+        );
+      }
+    } catch {
+      notify(
+        t(
+          "Transfer incomplete. Reload to check your careers and retry.",
+          "Aktarım tamamlanamadı. Kayıtlarını kontrol etmek için sayfayı yenile.",
+        ),
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const [entries, setEntries] = useState<Entry[]>([]);
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
@@ -186,6 +248,17 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const emptyGuest = guest && s.id === "demo";
+  const reminderKey = "fps27.reminder." + s.id;
+  function remind() {
+    if (!guest || !saved || !s.reports.length || dismissed === s.id)
+      return false;
+    try {
+      return !localStorage.getItem(reminderKey);
+    } catch {
+      return true;
+    }
+  }
   const clubs = leagueOf(s);
   const career = s.career,
     bio = career?.bio,
@@ -272,13 +345,17 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
         !retainPrevious && old && old.slot !== next ? old.slot : old?.previous,
     };
     try {
-      entry = await write(entry, owner);
+      entry = guest
+        ? await saveGuest(entry, current.token)
+        : await write(entry, owner);
       setSaved(true);
       notify(
         manual
           ? "Checkpoint saved."
           : destination === "Save centre"
-            ? "Loaded as a separate career."
+            ? guest
+              ? "Guest save loaded."
+              : "Loaded as a separate career."
             : "",
       );
     } catch (e) {
@@ -296,7 +373,11 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
       setBusy(false);
       lock.current = false;
     }
-    setEntries([entry, ...entries.filter((x) => x.slot.id !== next.id)]);
+    setEntries(
+      guest
+        ? [entry]
+        : [entry, ...entries.filter((x) => x.slot.id !== next.id)],
+    );
     setHub(true);
     setPanel(
       next.pending
@@ -327,6 +408,18 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
     void enter(next, destination);
   }
   function copy(slot: Slot) {
+    if (guest && !emptyGuest) {
+      if (
+        window.confirm(
+          t(
+            "Replace your guest progress with this save?",
+            "Misafir kaydın bu kayıtla değiştirilsin mi?",
+          ),
+        )
+      )
+        void enter({ ...slot, id: s.id }, "Save centre");
+      return;
+    }
     void enter({ ...slot, id: crypto.randomUUID() }, "Save centre");
   }
   function download() {
@@ -419,9 +512,42 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
       <Creator
         seedText={seedText}
         cancel={home}
-        start={(slot) => enter(slot)}
+        start={(slot) => {
+          if (
+            emptyGuest ||
+            !guest ||
+            window.confirm(
+              t(
+                "Starting this career will replace your only guest save. Continue?",
+                "Bu kariyer tek misafir kaydının yerine geçecek. Devam edilsin mi?",
+              ),
+            )
+          )
+            void enter(slot);
+        }}
       />
     );
+  const guestOffer = candidate && (
+    <div className="guestCard">
+      <strong>
+        {t("Guest career found", "Misafir kariyeri bulundu")} ·{" "}
+        {candidate.slot.playerName}
+      </strong>
+      <p>
+        {displayDay(candidate.slot.today, true)} ·{" "}
+        {t(
+          "Move it to this account and back it up in a free cloud slot. Existing careers stay intact.",
+          "Bu hesaba taşı ve boş bulut alanına yedekle. Diğer kariyerlerin korunur.",
+        )}
+      </p>
+      <button disabled={busy} onClick={() => transfer(candidate)}>
+        {t("Move my career", "Kariyerimi taşı")}
+      </button>
+      <button disabled={busy} onClick={() => offer(undefined)}>
+        {t("Keep separate", "Ayrı tut")}
+      </button>
+    </div>
+  );
   const targets = (
     [
       [
@@ -462,26 +588,43 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             </button>
             <Brand />
           </div>
-          <div className="menu">
+          {guestOffer}
+          {guest && (
+            <div className="guestLabel">
+              {t("GUEST · THIS BROWSER ONLY", "MİSAFİR · YALNIZCA BU TARAYICI")}
+            </div>
+          )}
+          {busy && !hub && <p role="status">{t("Saving…", "Kaydediliyor…")}</p>}
+          <div className="menu" inert={busy}>
             <button onClick={() => setPanel("New career")}>
               <Icon i={9} />
               {tx("Start new career")}
             </button>
-            <button className="resume" onClick={() => enter(s)}>
-              <Icon i={8} />
-              <div>
-                {tx("Continue career")}
-                <small>{label(s)}</small>
-              </div>
-              <Crest />
-            </button>
-            <button onClick={() => setPanel("Load career")}>
-              <Icon i={10} />
-              {tx("Load career")}
-            </button>
-            <button onClick={() => setPanel("Account & cloud saves")}>
+            {!emptyGuest && (
+              <button className="resume" onClick={() => enter(s)}>
+                <Icon i={8} />
+                <div>
+                  {tx("Continue career")}
+                  <small>{label(s)}</small>
+                </div>
+                <Crest />
+              </button>
+            )}
+            {!emptyGuest && (
+              <button onClick={() => setPanel("Load career")}>
+                <Icon i={10} />
+                {tx("Load career")}
+              </button>
+            )}
+            <button
+              onClick={() =>
+                guest && emptyGuest ? exit() : setPanel("Account & cloud saves")
+              }
+            >
               <Icon i={4} />
-              {tx("Account & cloud saves")}
+              {guest
+                ? t("Sign in with Google", "Google ile giriş yap")
+                : tx("Account & cloud saves")}
             </button>
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
@@ -497,7 +640,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.21   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.22   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -613,6 +756,29 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             </p>
           )}
 
+          {remind() && !panel && (
+            <aside className="guestReminder">
+              <span>
+                {t(
+                  "Your career is saved in this browser. Sign in to back it up.",
+                  "Kariyerin bu tarayıcıya kaydedildi. Yedeklemek için giriş yap.",
+                )}
+              </span>
+              <button disabled={!saved || busy} onClick={exit}>
+                {t("Save my career", "Kariyerimi kaydet")}
+              </button>
+              <button
+                onClick={() => {
+                  dismiss(s.id);
+                  try {
+                    localStorage.setItem(reminderKey, "1");
+                  } catch {}
+                }}
+              >
+                {t("Maybe later", "Daha sonra")}
+              </button>
+            </aside>
+          )}
           <main className="portal">
             <section id="hero" className="identity">
               <div className={s.profile ? "hubPortrait custom" : "hubPortrait"}>
@@ -1111,7 +1277,29 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
       )}
       {panel && (
         <Modal key={panel + String(s.retired)} title={panel} close={close}>
-          {panel === "Account & cloud saves" && (
+          {panel === "Account & cloud saves" && guest && (
+            <div className="guestCard">
+              <strong>
+                {s.playerName} · {t("Guest", "Misafir")}
+              </strong>
+              <p>
+                {saved
+                  ? t(
+                      "Saved in this browser only. Clearing site data removes this career. Sign in, then choose Move my career to add it to your account.",
+                      "Yalnızca bu tarayıcıya kaydedildi. Site verilerini temizlersen kayıt silinir. Giriş yapıp Kariyerimi taşı seçeneğine bas.",
+                    )
+                  : t(
+                      "Save failed. Export your career before leaving.",
+                      "Kayıt başarısız. Ayrılmadan önce kariyerini dışa aktar.",
+                    )}
+              </p>
+              <button disabled={busy || !saved} onClick={exit}>
+                {t("Continue with Google", "Google ile devam et")}
+              </button>
+              <button onClick={download}>{tx("Export career ↓")}</button>
+            </div>
+          )}
+          {panel === "Account & cloud saves" && !guest && (
             <AccountPanel
               owner={owner}
               exit={exit}
@@ -1181,8 +1369,12 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                     {tx("Save checkpoint")}
                   </button>
                   <p>
-                    Autosave follows every action. Loading a checkpoint or
-                    backup creates a separate career.
+                    {guest
+                      ? t(
+                          "Restoring a checkpoint replaces your guest progress.",
+                          "Kontrol noktasına dönmek mevcut ilerleyişin yerine geçer.",
+                        )
+                      : "Autosave follows every action. Loading a checkpoint or backup creates a separate career."}
                   </p>
                   {(
                     [
@@ -1218,6 +1410,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 </>
               )}
               {panel === "Load career" &&
+                !guest &&
                 entries.every(
                   (e) =>
                     e.slot.id === "demo" && e.slot.revision === demo.revision,
@@ -1255,19 +1448,21 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                     {tx("Import previous device careers")}
                   </button>
                 )}
-              <label className="saveImport">
-                {tx("Import career from file")}
-                <input
-                  disabled={busy}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file) void restore(file);
-                  }}
-                />
-              </label>
+              {!guest && (
+                <label className="saveImport">
+                  {tx("Import career from file")}
+                  <input
+                    disabled={busy}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void restore(file);
+                    }}
+                  />
+                </label>
+              )}
             </>
           )}
 
