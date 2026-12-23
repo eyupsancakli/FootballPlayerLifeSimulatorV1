@@ -1,3 +1,4 @@
+import { risk } from "./medical.ts";
 import { chooseTeam, type Sheet } from "./manager.ts";
 import { lines as units } from "./rules.ts";
 import { overall } from "./training.ts";
@@ -145,14 +146,7 @@ export function match(
             ),
           )
         : 90;
-  const injury =
-    on < 90 &&
-    random() <
-      ((0.022 + Math.max(0, 60 - s.energy) * 0.001) *
-        (((bio?.injury ?? 20) / 20) * (bio?.body.injury ?? 1)) *
-        (bio && bio.legs <= 20 ? 3 : 1) *
-        (90 - on)) /
-        90;
+  const injury = on < 90 && random() < (risk(s) * (90 - on)) / 90;
   const booked =
     on < 90 && random() < ((gk ? 0.025 : back ? 0.22 : 0.095) * (90 - on)) / 90;
   const red = booked && random() < 0.065;

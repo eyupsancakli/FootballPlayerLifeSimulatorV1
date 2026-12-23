@@ -1,10 +1,12 @@
+import { condition } from "./medical.ts";
 import type { Slot } from "./engine.ts";
 import { clubFor, type Position } from "./start.ts";
 import { roles, strength, type World } from "./world.ts";
 import { xi } from "./rules.ts";
 import { overall } from "./training.ts";
 
-export type Selection = "Starting XI" | "Bench" | "Not selected" | "Suspended";
+export type Selection =
+  "Starting XI" | "Bench" | "Not selected" | "Suspended" | "Injured";
 export type Sheet = {
   status: Selection;
   position: Position;
@@ -96,8 +98,9 @@ export function chooseTeam(
   const b = s.career!.bio;
   const last = s.reports[0];
   const suspended = !!last?.detail?.red;
-  const rest = s.energy < 35;
-  const starts = !suspended && !rest && roll < chance;
+  const health = condition(s);
+  const rest = s.energy < 35 || health === "Injured";
+  const starts = !suspended && !rest && health === "Fit" && roll < chance;
   const reserve = limit(
     0.65 + (b.trust - 50) * 0.004 + readiness * 0.12 - (rank - 1) * 0.08,
     0.18,
@@ -105,13 +108,16 @@ export function chooseTeam(
   );
   const benchPlayer =
     !suspended && !rest && !starts && roll < chance + (1 - chance) * reserve;
-  const status = suspended
-    ? "Suspended"
-    : starts
-      ? "Starting XI"
-      : benchPlayer
-        ? "Bench"
-        : "Not selected";
+  const status =
+    health === "Injured"
+      ? "Injured"
+      : suspended
+        ? "Suspended"
+        : starts
+          ? "Starting XI"
+          : benchPlayer
+            ? "Bench"
+            : "Not selected";
   const prev = last?.detail?.sheet?.eleven ?? [];
   const rating = (index: number) =>
     players[index]!.rating -
@@ -141,40 +147,49 @@ export function chooseTeam(
   }
   const rival =
     rivals.find((p) => eleven.includes(p.index))?.name ?? rivals[0]!.name;
-  const reason = suspended
-    ? "Your red card rules you out for this fixture."
-    : rest
-      ? "You need to recover. I’m resting you for this match."
-      : starts
-        ? s.staff?.cover
-          ? "I need you to cover " + pos + " today."
-          : form > 0.15
-            ? "Your recent performances earned you a start."
-            : rank <= xi[pos]
-              ? "You’re among our strongest options at " + pos + "."
-              : "You have a chance to prove yourself ahead of " +
-                rivals[0]!.name +
-                "."
-        : tired
-          ? "You played most of the last match and the turnaround is short. " +
-            rival +
-            " starts."
-          : s.energy < 65
-            ? "Your energy is low. " + rival + " is starting today."
-            : form < -0.1
-              ? "Your recent form has dipped. " + rival + " gets the start."
-              : rank > xi[pos]
-                ? rival +
-                  " is ahead of you at " +
-                  pos +
-                  ". Work on your key skills."
-                : b.trust < 45
-                  ? "I want to see more consistency before giving you regular starts."
-                  : "I’m rotating the side. " +
-                    rival +
-                    " starts at " +
-                    pos +
-                    ".";
+  const reason =
+    health === "Injured"
+      ? s.medical![0]!.name + " · Medical staff have ruled you out."
+      : health === "Limited" && !suspended
+        ? benchPlayer
+          ? "Cleared for substitute minutes only."
+          : "We’re easing you back after injury."
+        : suspended
+          ? "Your red card rules you out for this fixture."
+          : rest
+            ? "You need to recover. I’m resting you for this match."
+            : starts
+              ? s.staff?.cover
+                ? "I need you to cover " + pos + " today."
+                : form > 0.15
+                  ? "Your recent performances earned you a start."
+                  : rank <= xi[pos]
+                    ? "You’re among our strongest options at " + pos + "."
+                    : "You have a chance to prove yourself ahead of " +
+                      rivals[0]!.name +
+                      "."
+              : tired
+                ? "You played most of the last match and the turnaround is short. " +
+                  rival +
+                  " starts."
+                : s.energy < 65
+                  ? "Your energy is low. " + rival + " is starting today."
+                  : form < -0.1
+                    ? "Your recent form has dipped. " +
+                      rival +
+                      " gets the start."
+                    : rank > xi[pos]
+                      ? rival +
+                        " is ahead of you at " +
+                        pos +
+                        ". Work on your key skills."
+                      : b.trust < 45
+                        ? "I want to see more consistency before giving you regular starts."
+                        : "I’m rotating the side. " +
+                          rival +
+                          " starts at " +
+                          pos +
+                          ".";
   return { status, position: pos, eleven, bench, reason, readiness };
 }
 export const alternative: Partial<Record<Position, Position>> = {
@@ -189,7 +204,7 @@ export const alternative: Partial<Record<Position, Position>> = {
   ST: "AM",
 };
 export function conversation(s: Slot) {
-  if (!s.career || s.sheet || s.pending) return;
+  if (condition(s) !== "Fit" || !s.career || s.sheet || s.pending) return;
   const staff = staffOf(s);
   if (staff.streak >= 3) return "minutes";
   if (!staff.asked && s.games >= 5 && alternative[s.career.bio.position])
@@ -233,6 +248,7 @@ export function respond(s: Slot, yes: boolean, random: () => number) {
 }
 export function afterGame(s: Slot, sheet: Sheet) {
   const st = { ...staffOf(s) };
+  if (condition(s) !== "Fit") return st;
   st.streak = sheet.status === "Bench" ? st.streak + 1 : 0;
   if (st.remaining && sheet.status !== "Suspended") st.remaining--;
   if (st.cover && st.remaining === 0) {
@@ -248,7 +264,7 @@ export function validSheet(sheet: Sheet) {
     !roles.includes(sheet.position) ||
     typeof sheet.reason !== "string" ||
     !Number.isFinite(sheet.readiness) ||
-    !["Starting XI", "Bench", "Not selected", "Suspended"].includes(
+    !["Starting XI", "Bench", "Not selected", "Suspended", "Injured"].includes(
       sheet.status,
     )
   )

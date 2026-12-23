@@ -1,4 +1,15 @@
 import {
+  canChoose,
+  condition,
+  dates,
+  diagnose,
+  medicalAfter,
+  protocols,
+  trainingIncident,
+  type Protocol,
+  type Injury,
+} from "./medical.ts";
+import {
   reviewDeadline,
   negotiate,
   rollover,
@@ -212,6 +223,7 @@ export function fresh(
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
     market: undefined as Market | undefined,
+    medical: undefined as Injury[] | undefined,
     weeklyWage: 0,
     weeklyCost: 0,
     revision: 0,
@@ -255,6 +267,7 @@ export const demo = {
 };
 
 export type Command =
+  | { kind: "rehab"; plan: Protocol }
   | MarketCommand
   | { kind: "respond"; yes: boolean }
   | { kind: "advance"; speed: Speed }
@@ -295,7 +308,16 @@ function calendarTo(s: Slot, today: number, active = true) {
   for (let day = s.today + 1; day <= today; day++) {
     if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
     if (day === weekEnd) {
-      if (active) s = trainingWeek(s);
+      if (active) {
+        if (condition(s, day) !== "Fit") s = { ...s, trained: false };
+        else {
+          s = trainingWeek(s);
+          if (trainingIncident(s, day)) {
+            s = { ...s, medical: diagnose(s, day, "Training"), read: false };
+            today = day; // Stop fast-forward so the player can choose a recovery plan.
+          }
+        }
+      }
       balance += netPay(s) - s.weeklyCost;
       weeks++;
       weekEnd += 7;
@@ -316,6 +338,11 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "rehab") {
+    if (!canChoose(s) || !Object.hasOwn(protocols, cmd.plan)) return s;
+    const [record, ...history] = s.medical!;
+    return commit({ medical: [{ ...record!, plan: cmd.plan }, ...history] });
+  }
   if (cmd.kind === "market") {
     const dice = stream(rng);
     const result = negotiate(s, cmd, dice.random);
@@ -427,12 +454,15 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     const advanced = syncTable(
       commit({
         ...calendarTo(s, today),
-        today,
         pace: speed,
         until,
       }),
     );
-    if (advanced.career && today === fixture && !seasonOver(advanced)) {
+    if (
+      advanced.career &&
+      advanced.today === fixture &&
+      !seasonOver(advanced)
+    ) {
       const dice = stream(advanced.rng);
       dice.random(); // match day form
       return {
@@ -508,7 +538,17 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     };
   }
   const after = Math.max(0, s.energy - Math.round((12 * duration) / 90));
+  const medical = medicalAfter(s, d.injury);
+  if (d.injury && medical) {
+    const r = medical[0]!;
+    d.reason =
+      r.name +
+      " · Initial estimate " +
+      (dates(r).back - r.day) +
+      " days out. Open Medical for recovery options.";
+  }
   const played = commit({
+    medical,
     sheet: undefined,
     staff: d.sheet ? afterGame(s, d.sheet) : undefined,
     career,

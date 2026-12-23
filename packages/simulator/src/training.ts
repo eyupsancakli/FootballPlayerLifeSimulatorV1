@@ -1,3 +1,4 @@
+import { condition } from "./medical.ts";
 import type { Slot } from "./engine.ts";
 import { positions, skills } from "./rules.ts";
 import { clubFor, type StartInfo, type Position } from "./start.ts";
@@ -100,7 +101,13 @@ export function sessionEffect(s: Slot, session: Session, focus: Skill) {
   return { day: s.today, session, skill, energy, gain };
 }
 export function perform(s: Slot, session: Session, focus: Skill) {
-  if (!s.career || s.trained || !skills.includes(focus)) return;
+  if (
+    (session !== "Rest" && condition(s) !== "Fit") ||
+    !s.career ||
+    s.trained ||
+    !skills.includes(focus)
+  )
+    return;
   const t = trainingOf(s),
     b = s.career.bio;
   const effect = sessionEffect(s, session, focus);

@@ -278,7 +278,9 @@ export function Review({
         <div className="matchStatus">
           <b>{d.position}</b>{" "}
           {d.sheet &&
-          (d.sheet.status === "Not selected" || d.sheet.status === "Suspended")
+          (d.sheet.status === "Not selected" ||
+            d.sheet.status === "Suspended" ||
+            d.sheet.status === "Injured")
             ? d.sheet.status
             : d.on === 0
               ? "Starting XI"

@@ -1,3 +1,4 @@
+import { condition } from "@fpls/simulator";
 import { useState } from "react";
 import {
   trainingOf,
@@ -110,6 +111,12 @@ export function TrainingPanel({
           <strong>{minutes}</strong>
         </div>
       </div>
+      {condition(s) !== "Fit" && (
+        <p className="worked">
+          Recovery only · Your weekly plan will resume automatically after full
+          clearance.
+        </p>
+      )}
       <div className="trainingTabs">
         {tabs.map((label, i) => (
           <button
@@ -200,13 +207,15 @@ export function TrainingPanel({
                     );
                     const rest = session === "Rest";
                     const reason =
-                      s.energy + energy < 0
-                        ? "Low energy"
-                        : rest && s.energy >= 100
-                          ? "Full energy"
-                          : !rest && !gain
-                            ? "Skill at maximum"
-                            : "";
+                      !rest && condition(s) !== "Fit"
+                        ? "Medical restriction"
+                        : s.energy + energy < 0
+                          ? "Low energy"
+                          : rest && s.energy >= 100
+                            ? "Full energy"
+                            : !rest && !gain
+                              ? "Skill at maximum"
+                              : "";
                     return (
                       <button
                         key={session}

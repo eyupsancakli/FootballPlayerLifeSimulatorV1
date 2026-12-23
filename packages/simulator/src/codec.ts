@@ -1,3 +1,4 @@
+import { condition, validMedical } from "./medical.ts";
 import { agents, goals, requests, type Deal } from "./market.ts";
 import { validSheet } from "./manager.ts";
 import { roles } from "./world.ts";
@@ -244,6 +245,10 @@ function validate(s: Slot) {
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||
+    (s.medical !== undefined && !validMedical(s)) ||
+    (s.sheet &&
+      ((condition(s) === "Injured") !== (s.sheet.status === "Injured") ||
+        (condition(s) === "Limited" && s.sheet.status === "Starting XI"))) ||
     (s.market !== undefined && !validMarket(s)) ||
     (s.training !== undefined && (!s.career || !validTraining(s.training))) ||
     !Number.isFinite(s.energy) ||

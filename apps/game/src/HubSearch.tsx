@@ -20,6 +20,11 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "Medical",
+            detail: "Injuries · Fitness · Recovery",
+            panel: "Medical",
+          },
+          {
             title: "Transfers",
             detail: "Contract · Agent · Loan · Offers",
             panel: "Transfers",

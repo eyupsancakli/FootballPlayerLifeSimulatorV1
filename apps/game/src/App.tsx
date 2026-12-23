@@ -1,3 +1,5 @@
+import { Medical } from "./Medical.tsx";
+import { condition, dates } from "@fpls/simulator";
 import { Transfers } from "./Transfers.tsx";
 import { mustSign } from "@fpls/simulator";
 import { Manager } from "./Manager.tsx";
@@ -191,11 +193,16 @@ export function App() {
   const assigned = selection?.sheet?.position ?? position;
   const status =
     selection?.sheet?.status ?? (selection?.starting ? "Starting XI" : "Bench");
-  const message = selection
-    ? status + " · " + assigned
-    : conversation(s)
-      ? "The manager wants a word"
-      : "Team news on matchday · " + role;
+  const health = condition(s),
+    issue = s.medical?.[0];
+  const message =
+    health !== "Fit" && issue
+      ? issue.name + " · " + health
+      : selection
+        ? status + " · " + assigned
+        : conversation(s)
+          ? "The manager wants a word"
+          : "Team news on matchday · " + role;
 
   const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
   const [worldQuery, setWorldQuery] = useState("");
@@ -388,7 +395,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.12   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.13   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -557,11 +564,28 @@ export function App() {
                 <b>Profile ›</b>
               </button>
             )}
+            {issue && health !== "Fit" && (
+              <button className="medAlert" onClick={() => openPanel("Medical")}>
+                {issue.name} ·{" "}
+                {health === "Injured"
+                  ? "Out until " + displayDay(dates(issue).back)
+                  : "Limited until " + displayDay(dates(issue).full)}{" "}
+                · Medical ›
+              </button>
+            )}
             <div className="subnav">
               <b>Overview</b>
               <button className="worldLink" onClick={() => explore()}>
                 World
               </button>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Medical")}
+                >
+                  Medical
+                </button>
+              )}
               {career && (
                 <button
                   className="worldLink"
@@ -912,9 +936,11 @@ export function App() {
                     <b>
                       {ended
                         ? "Review after Next season"
-                        : s.trained
-                          ? "Session complete"
-                          : "Training available"}
+                        : health !== "Fit"
+                          ? "Recovery only"
+                          : s.trained
+                            ? "Session complete"
+                            : "Training available"}
                     </b>
                     <span>›</span>
                   </button>
@@ -1220,6 +1246,21 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Medical" && career && (
+            <Medical
+              s={s}
+              busy={busy}
+              choose={(plan) => dispatch({ kind: "rehab", plan }, "Medical")}
+            />
+          )}
+          {(panel === "Player details" ||
+            panel === "Inbox" ||
+            panel === "Training") &&
+            career && (
+              <button className="option" onClick={() => openPanel("Medical")}>
+                Medical · {health} ›
+              </button>
+            )}
           {panel === "Transfers" && career && (
             <Transfers
               s={s}

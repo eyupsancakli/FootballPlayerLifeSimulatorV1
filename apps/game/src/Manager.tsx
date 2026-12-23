@@ -1,3 +1,4 @@
+import { condition } from "@fpls/simulator";
 import { useState } from "react";
 import {
   assessment,
@@ -162,11 +163,15 @@ export function Manager({
           </div>
           {!ended && !sheet && (
             <p>
-              {s.reports[0]?.detail?.red
-                ? "You are suspended for the next fixture."
-                : tired
-                  ? "The next fixture comes soon after a long shift. The manager may rotate the squad."
-                  : "The manager names the team on matchday."}
+              {condition(s) === "Injured"
+                ? "Medical staff have ruled you out until clearance."
+                : condition(s) === "Limited"
+                  ? "Only substitute minutes are permitted."
+                  : s.reports[0]?.detail?.red
+                    ? "You are suspended for the next fixture."
+                    : tired
+                      ? "The next fixture comes soon after a long shift. The manager may rotate the squad."
+                      : "The manager names the team on matchday."}
             </p>
           )}
           <h3>Competition for {pos}</h3>

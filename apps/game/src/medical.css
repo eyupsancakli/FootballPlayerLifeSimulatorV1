@@ -1,0 +1,106 @@
+dialog:has(.medical) {
+  background: #101d2b;
+  width: min(680px, 96vw);
+  max-height: 93dvh;
+  overflow: auto;
+  padding: clamp(12px, 3vw, 22px);
+}
+.medical {
+  font: 14px/1.45 sans-serif;
+}
+.medical article {
+  background: linear-gradient(115deg, #183d46, #162c43);
+  border: 1px solid #315364;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 12px;
+}
+.medical h3 {
+  font: 26px head;
+  color: var(--lime);
+  margin: 5px 0;
+}
+.medical h4 {
+  font: 20px head;
+  margin: 18px 0 6px;
+}
+.medical p {
+  color: #d8e6ee;
+  margin: 8px 0;
+}
+.medical small {
+  display: block;
+  color: #b9d1df;
+  font-size: 12px;
+}
+.medical progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--lime);
+}
+.medDates,
+.medData,
+.medPlans,
+.medRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.medDates {
+  grid-template-columns: 1fr 1fr;
+}
+.medData strong {
+  font-size: 19px;
+}
+.medPlans button {
+  background: #1b3347;
+  padding: 12px;
+  border: 1px solid #385267;
+  color: #fff;
+  text-align: left;
+  border-radius: 8px;
+  line-height: 1.55;
+}
+.medPlans button:hover,
+.medPlans button:focus-visible {
+  border-color: var(--lime);
+}
+.medPlans b,
+.medRow b {
+  color: #92efcf;
+}
+.medRow {
+  align-items: center;
+  grid-template-columns: 25% 1fr auto;
+  border-bottom: 1px solid #294153;
+  padding-bottom: 8px;
+}
+.medAlert {
+  background: #412d26;
+  color: #ffdca6;
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.portal .subnav {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .medPlans {
+    grid-template-columns: 1fr;
+  }
+  .medPlans button {
+    padding: 9px 12px;
+  }
+  .medData strong {
+    font-size: 16px;
+  }
+  .medical {
+    font-size: 13px;
+  }
+}
