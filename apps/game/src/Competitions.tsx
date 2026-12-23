@@ -1,3 +1,5 @@
+import { Cups } from "./Advanced.tsx";
+import { movement, line } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
 import { tx, countryName } from "./language.ts";
 import { useMemo, useState } from "react";
@@ -50,6 +52,7 @@ export function Competitions({
     [country, slot, board],
   );
   const league = tier === 1 ? nation.first : nation.second;
+  const count = movement(slot, country, nation.first.rows.length);
   const cup = tab === "Domestic cup",
     games = cup ? nation.cup : league.games;
   const rounds = [...new Set(games.map((f) => f.round))];
@@ -82,6 +85,7 @@ export function Competitions({
     : ["Table", "Rounds", "Domestic cup", "History"];
   return (
     <div className="competitions">
+      {slot.circuit && <Cups s={slot} land={country} />}
       <div className="compHeading">
         <div>
           <small>
@@ -232,7 +236,9 @@ export function Competitions({
             <>
               <p>
                 {!academy &&
-                  (tier === 1 ? "Bottom two go down. " : "Top two go up. ")}
+                  (count
+                    ? (tier === 1 ? "↓ " : "↑ ") + count + " · "
+                    : "Closed league · ")}
                 Ties use goal difference, goals scored, then club ID.
               </p>
               <div className="standings">
@@ -261,15 +267,25 @@ export function Competitions({
                       (r.id === id ? "ours " : "") +
                       (academy
                         ? ""
-                        : tier === 2 && i < 2
+                        : tier === 2 && i < count
                           ? "goingUp"
-                          : tier === 1 && i >= league.rows.length - 2
+                          : tier === 1 && i >= league.rows.length - count
                             ? "goingDown"
                             : "")
                     }
                     onClick={() => explore(r.id)}
                   >
-                    <span>{i + 1}</span>
+                    <span
+                      className={
+                        slot.circuit &&
+                        tier === 1 &&
+                        line(slot.circuit, country, i + 1) !== undefined
+                          ? "zone z" + line(slot.circuit, country, i + 1)
+                          : ""
+                      }
+                    >
+                      {i + 1}
+                    </span>
                     <span>{name(r.id)}</span>
                     {[r.played, r.w, r.d, r.l, r.gf, r.ga, difference(r)].map(
                       (v, j) => (

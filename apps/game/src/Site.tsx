@@ -443,7 +443,7 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.29</small>
+          <small>FPS27 / 2.0</small>
           <h2>
             <a href={localized(routes.news)}>{t("updates")} ↗</a>
           </h2>

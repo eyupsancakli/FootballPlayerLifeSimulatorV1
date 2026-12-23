@@ -1,3 +1,5 @@
+import { hazards, totalRisk, injuryRecord, rehabNames } from "./academy.ts";
+import { INJURIES, REHAB } from "./models.ts";
 import { timeUsed, lifeOf } from "./life.ts";
 import type { Slot } from "./engine.ts";
 export const protocols = {
@@ -16,7 +18,8 @@ const injuries = {
 };
 export type Injury = {
   day: number;
-  name: keyof typeof injuries;
+  name: string;
+  weeks?: number;
   source: "Match" | "Training";
   plan?: Protocol;
   missed: number;
@@ -24,9 +27,29 @@ export type Injury = {
 };
 export function dates(record: Injury, plan = record.plan ?? "Standard") {
   const p = protocols[plan];
+  if (record.weeks) {
+    const factor =
+      record.name === "Overtraining" ? 1 : REHAB[rehabNames[plan]].time;
+    const back =
+      record.day +
+      7 *
+        Math.max(
+          1,
+          Math.round(
+            record.weeks *
+              (record.weeks < 15 ? factor : 1 + (factor - 1) * 0.6),
+          ),
+        );
+    return { back, full: back };
+  }
   const back =
     record.day +
-    Math.max(3, injuries[record.name] + p.delay + (record.recurrence ? 5 : 0));
+    Math.max(
+      3,
+      injuries[record.name as keyof typeof injuries] +
+        p.delay +
+        (record.recurrence ? 5 : 0),
+    );
   return { back, full: back + p.limited };
 }
 export function condition(s: Slot, day = s.today) {
@@ -37,6 +60,8 @@ export function condition(s: Slot, day = s.today) {
 }
 export function risk(s: Slot, day = s.today) {
   const b = s.career?.bio;
+  if (s.academy)
+    return Math.min(0.85, totalRisk(hazards(s, [], s.academy.base, 90)));
   const base = 0.022 + Math.max(0, 60 - s.energy) * 0.001;
   if (!b) return base;
   const legs = b.legs <= 20 ? 3 : b.legs < 40 ? 2 : 1;
@@ -65,6 +90,11 @@ export function diagnose(
   day: number,
   source: Injury["source"],
 ): Injury[] {
+  if (s.academy)
+    return [
+      injuryRecord(s, day, source, hazards(s, [], s.academy.base, 90)),
+      ...(s.medical ?? []),
+    ];
   const n = roll(s, day, source === "Match" ? 70 : 90);
   const recurrence = condition(s, day) === "Limited";
   const name = recurrence
@@ -111,7 +141,12 @@ export function validMedical(s: Slot) {
         r.day > 0 &&
         r.day <= s.today &&
         typeof r.name === "string" &&
-        Object.hasOwn(injuries, r.name) &&
+        (r.weeks === undefined
+          ? Object.hasOwn(injuries, r.name)
+          : !!s.academy &&
+            Number.isInteger(r.weeks) &&
+            r.weeks >= 1 &&
+            (Object.hasOwn(INJURIES, r.name) || r.name === "Overtraining")) &&
         (r.plan === undefined ||
           (typeof r.plan === "string" && Object.hasOwn(protocols, r.plan))) &&
         ["Training", "Match"].includes(r.source) &&

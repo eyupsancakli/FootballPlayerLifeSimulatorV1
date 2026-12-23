@@ -1,3 +1,6 @@
+import { Physical } from "./Advanced.tsx";
+import { rehabNames } from "@fpls/simulator";
+import { tr } from "./engineText.ts";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import {
@@ -34,6 +37,7 @@ export function Medical({
   const bio = s.career!.bio;
   return (
     <div className="medical">
+      {s.academy && <Physical s={s} />}
       <article>
         <small>{displayDay(s.today, true)} · Club medical team</small>
         <h3>
@@ -65,8 +69,8 @@ export function Medical({
               </span>
             </div>
             <p>
-              Football training is paused until full clearance. Rest is
-              available in Training. Your manager chooses the team.
+              Football training is paused until full clearance. Recovery is
+              automatic. Your manager chooses the team.
             </p>
           </>
         )}
@@ -76,7 +80,17 @@ export function Medical({
             ["Last 7 days", minutes + " min"],
             [
               "Risk / 90",
-              state === "Injured" ? "Out" : (risk(s) * 100).toFixed(1) + "%",
+              state === "Injured"
+                ? "Out"
+                : s.academy
+                  ? tr(
+                      risk(s) > 0.06
+                        ? "High concern"
+                        : risk(s) > 0.03
+                          ? "Monitor"
+                          : "Healthy",
+                    )
+                  : (risk(s) * 100).toFixed(1) + "%",
             ],
           ].map(([label, v]) => (
             <div key={label}>
@@ -91,18 +105,37 @@ export function Medical({
           <>
             <h4>{tx("Recovery plan")}</h4>
             <p>
-              Standard applies automatically. Choose once before{" "}
-              {displayDay(dates(r, "Accelerated").back)}. Risk multipliers apply
-              during limited clearance.
+              {r.weeks ? (
+                "Choose before advancing. Otherwise the normal plan applies."
+              ) : (
+                <>
+                  Standard applies automatically. Choose once before{" "}
+                  {displayDay(dates(r, "Accelerated").back)}. Risk multipliers
+                  apply during limited clearance.
+                </>
+              )}
             </p>
             <div className="medPlans">
               {(Object.keys(protocols) as Protocol[]).map((plan) => (
                 <button key={plan} disabled={busy} onClick={() => choose(plan)}>
-                  <b>{plan}</b>
-                  <small>Bench from {displayDay(dates(r, plan).back)}</small>
+                  <b>{r.weeks ? tr(rehabNames[plan]) : plan}</b>
                   <small>
-                    {protocols[plan].limited} days limited · ×
-                    {protocols[plan].risk} risk
+                    {r.weeks ? "" : "Bench from "}
+                    {displayDay(dates(r, plan).back)}
+                  </small>
+                  <small>
+                    {r.weeks ? (
+                      {
+                        Accelerated: "More wear",
+                        Cautious: "Less wear",
+                        Standard: "Balanced",
+                      }[plan]
+                    ) : (
+                      <>
+                        {protocols[plan].limited} days limited · ×
+                        {protocols[plan].risk} risk
+                      </>
+                    )}
                   </small>
                 </button>
               ))}
@@ -110,9 +143,15 @@ export function Medical({
           </>
         ) : (
           <p role="status">
-            {r.plan ?? "Standard"} plan · ×
-            {protocols[r.plan ?? "Standard"].risk} injury risk during limited
-            clearance.
+            {r.weeks ? (
+              tr(rehabNames[r.plan ?? "Standard"])
+            ) : (
+              <>
+                {r.plan ?? "Standard"} plan · ×
+                {protocols[r.plan ?? "Standard"].risk} injury risk during
+                limited clearance.
+              </>
+            )}
           </p>
         ))}
       {fixtures.length > 0 && (
@@ -131,16 +170,18 @@ export function Medical({
         </>
       )}
       <h4>{tx("Fitness report")}</h4>
-      <p>
-        {bio.legs <= 20
-          ? "Career wear triples your risk. "
-          : bio.legs < 40
-            ? "Career wear doubles your risk. "
-            : ""}
-        Risk per 90 minutes reflects your build, energy, recent minutes and
-        recovery. Football first adds a weekly chance of a training injury. Rest
-        restores energy but cannot clear an injury.
-      </p>
+      {!s.academy && (
+        <p>
+          {bio.legs <= 20
+            ? "Career wear triples your risk. "
+            : bio.legs < 40
+              ? "Career wear doubles your risk. "
+              : ""}
+          Risk per 90 minutes reflects your build, energy, recent minutes and
+          recovery. Football first adds a weekly chance of a training injury.
+          Rest restores energy but cannot clear an injury.
+        </p>
+      )}
       <h4>Injury history · {history.length}</h4>
       {!history.length && (
         <p>No injuries recorded since medical tracking began.</p>

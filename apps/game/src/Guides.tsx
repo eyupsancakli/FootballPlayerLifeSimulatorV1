@@ -29,6 +29,7 @@ const labels = [
   "International",
 ];
 const versions = [
+  ["2.0", "engineRelease", "skillsGuide"],
   ["0.29", "statsRelease", "policy"],
   ["0.28", "guideRelease", "guides"],
   ["0.27", "urlRelease", "features"],
@@ -61,33 +62,32 @@ function Link({
   );
 }
 function Example({ award }: { award: boolean }) {
-  const [value, set] = useState(award ? 25 : 80);
+  const [value, set] = useState(award ? 25 : 90);
   return (
     <aside className="guideExample">
       <strong>{t("practiceExample")}</strong>
       <label>
-        {tx(award ? "Minutes" : "Energy")} · {value}
+        {tx("Minutes")} · {value}
         <input
           type="range"
           min={award ? 1 : 10}
-          max={award ? 90 : 100}
+          max={award ? 90 : 180}
           value={value}
           onChange={(e) => set(+e.target.value)}
         />
       </label>
       <output dir="ltr">
-        {award
-          ? "90 + " +
-            value +
-            " = " +
-            (90 + value) +
-            (value >= 30 ? " ≥ 120 ✓" : " < 120")
-          : [-6, -10, 12].map((delta) => (
-              <span key={delta}>
-                {value} {delta < 0 ? "−" : "+"} {Math.abs(delta)} →{" "}
-                <b>{Math.min(100, value + delta)}</b>
-              </span>
-            ))}
+        {award ? (
+          "90 + " +
+          value +
+          " = " +
+          (90 + value) +
+          (value >= 30 ? " ≥ 120 ✓" : " < 120")
+        ) : (
+          <span>
+            {value}′ → {value > 100 ? 2 : 4} · {tx("Training")}
+          </span>
+        )}
       </output>
     </aside>
   );

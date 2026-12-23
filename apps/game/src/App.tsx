@@ -1,3 +1,5 @@
+import { tr } from "./engineText.ts";
+import { upgrade, cupTeam, titles } from "@fpls/simulator";
 import { GameMenu } from "./Site.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
 import { localeTag, countryName } from "./language.ts";
@@ -517,7 +519,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
               ),
             )
           )
-            void enter(slot);
+            void enter(upgrade(slot));
         }}
       />
     );
@@ -632,7 +634,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.29   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 2.0   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -876,6 +878,27 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
               </button>
             )}
             <JumpBar s={s} open={openPanel} />
+            {s.academy && s.academy.question >= 0 && !ended && (
+              <button
+                className="mediaInvite"
+                onClick={() => openPanel("Training")}
+              >
+                {tx("Training")} · {tx("Respond ›")}
+              </button>
+            )}
+            {s.circuit?.games.slice(0, 1).map(
+              (g) =>
+                s.today - g.day <= 6 && (
+                  <button
+                    key={g.day}
+                    className="mediaInvite"
+                    onClick={() => openPanel("Fixtures")}
+                  >
+                    {titles[g.cup]} · {g.gf}–{g.ga} {cupTeam(g.opponent)} ·{" "}
+                    {g.minutes}′ <b>{tx("Report ›")}</b>
+                  </button>
+                ),
+            )}
             {career && latestCap && s.today - latestCap.day <= 7 && (
               <button
                 className="mediaInvite"
@@ -1245,7 +1268,11 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                     onClick={() => openPanel("Training")}
                   >
                     <em>
-                      {tx(planName(s))} · {tx(trainingOf(s).focus)}
+                      {s.academy
+                        ? tr(s.academy.intensity) +
+                          " · " +
+                          tr(s.academy.result || s.academy.sessions[0]!)
+                        : tx(planName(s)) + " · " + tx(trainingOf(s).focus)}
                     </em>
                     <b>
                       {ended
@@ -1677,7 +1704,12 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 </div>
               ))}
           {career && (panel === "International" || panel === "Awards") && (
-            <International s={s} awards={panel === "Awards"} />
+            <International
+              s={s}
+              busy={busy}
+              send={(cmd) => dispatch(cmd, "International")}
+              awards={panel === "Awards"}
+            />
           )}
           {career && ["Career stats", "Fixtures"].includes(panel) && (
             <button

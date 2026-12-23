@@ -224,27 +224,38 @@ export function develop(s: Slot, roll: number) {
   const rate = surge ? 0.32 : growthRate(age);
   const academy =
     age <= 21 ? 0.7 + clubFor(career.active.id)!.academy / 200 : 1;
-  const grow =
-    Math.max(0, b.potential - b.rating) *
-    rate *
-    share *
-    (0.85 + b.care / 333) *
-    (0.8 + 0.4 * roll) *
-    academy;
+  const grow = s.academy
+    ? 0
+    : Math.max(0, b.potential - b.rating) *
+      rate *
+      share *
+      (0.85 + b.care / 333) *
+      (0.8 + 0.4 * roll) *
+      academy;
   const threshold = declineAge(b);
   const late = Math.max(0, age - threshold);
+  const wear = s.academy
+    ? Object.values(s.academy.wear).reduce(
+        (n, v) => n + Math.max(0, v - 35) * 0.035,
+        0,
+      )
+    : 0;
   const legs =
     age < 30
       ? b.legs
       : Math.max(
           0,
-          b.legs - ((17 * starts) / 34 + 5) * (1.35 - b.care / 140) * body.legs,
+          b.legs -
+            wear -
+            ((17 * starts) / 34 + 5) * (1.35 - b.care / 140) * body.legs,
         );
   const nextAge = age + 1,
     young =
       nextAge <= 21 ? 1.25 : nextAge <= 27 ? 1 : nextAge <= 31 ? 0.7 : 0.45;
   const total = Object.values(t.points).reduce((a, n) => a + n, 0);
-  const pool = Math.min(3, total / 40) * 0.05 * (0.7 + t.balance / 200) * young;
+  const pool = s.academy
+    ? 0
+    : Math.min(3, total / 40) * 0.05 * (0.7 + t.balance / 200) * young;
   const attributes: Attributes = {},
     bonus: Attributes = {};
   for (const k of skills) {
@@ -259,9 +270,22 @@ export function develop(s: Slot, roll: number) {
     attributes[k] = clamp(value + extra, 1, 20);
     bonus[k] = attributes[k]! - value;
   }
-  const rating = overall(attributes, b.position, legs);
+  const m = s.academy?.body;
+  const build =
+    m && m.muscle! > 76 && m.muscle! > m.engine! + 12
+      ? b.height >= 184
+        ? "Tall and strong"
+        : "Explosive"
+      : m && m.engine! > 74 && m.engine! > m.muscle! + 14
+        ? "Endless engine"
+        : b.build;
+  const rating =
+    overall(attributes, b.position, legs) -
+    (100 - (s.academy?.know[b.position] ?? 100)) * 0.035;
   const bio: Bio = {
     ...b,
+    build,
+    body: BODY[build],
     attributes,
     rating,
     legs,

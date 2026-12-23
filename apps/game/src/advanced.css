@@ -1,0 +1,138 @@
+.ace {
+  background: linear-gradient(125deg, #142f39, #112233 65%);
+  border: 1px solid #335164;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  color: #e4f2fb;
+  font: 14px/1.45 system-ui;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ace summary,
+.ace h4 {
+  font-weight: 750;
+  color: #c5f956;
+  cursor: pointer;
+  margin: 8px 0;
+}
+.ace summary {
+  padding: 5px;
+}
+.ace fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.aceBar,
+.aceNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff16;
+}
+.aceNav button {
+  flex: 1;
+}
+.ace .aceGo,
+.ace button[aria-pressed="true"] {
+  color: #10202a;
+  background: #baf74a;
+}
+.ace .aceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.aceGrid > div,
+.aceGrid label,
+.aceQuestion {
+  min-width: 0;
+  padding: 10px;
+  background: #0a1a28;
+  border-radius: 7px;
+}
+.aceGrid b {
+  float: inline-end;
+}
+.ace progress {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  accent-color: #b8f54c;
+}
+.ace [data-risk="Healthy"] {
+  color: #83efb8;
+}
+.ace [data-risk="Monitor"] {
+  color: #ffc773;
+}
+.ace [data-risk="High concern"] {
+  color: #ff9090;
+}
+.ace select,
+.ace button,
+button.aceStart {
+  font: 600 14px/1.3 system-ui;
+  border: 1px solid #446379;
+  border-radius: 7px;
+  background: #162d40;
+  color: #eff8ff;
+  padding: 9px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 3px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ace select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.ace button:hover,
+button.aceStart:hover {
+  border-color: #baf74a;
+}
+.ace button:disabled {
+  opacity: 0.55;
+}
+.aceQuestion button {
+  display: block;
+  width: 100%;
+}
+.zone {
+  color: #92ceff;
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 5px;
+}
+.zone.z0 {
+  color: #67ecc3;
+}
+.zone.z1,
+.zone.z4,
+.zone.z6 {
+  color: #ffcb78;
+}
+.zone.z2 {
+  color: #d39cff;
+}
+@media (max-width: 540px) {
+  .ace .aceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ace {
+    padding: 9px;
+  }
+  .ace select {
+    font-size: 16px;
+  }
+  .ace .aceNav button {
+    flex: auto;
+  }
+}

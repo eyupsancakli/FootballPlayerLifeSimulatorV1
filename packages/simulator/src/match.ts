@@ -1,3 +1,4 @@
+import { formBoost } from "./academy.ts";
 import { risk } from "./medical.ts";
 import { chooseTeam, type Sheet } from "./manager.ts";
 import { lines as units } from "./rules.ts";
@@ -121,7 +122,12 @@ export function match(
       20,
       (bio && position !== bio.position
         ? overall(bio.attributes, position, bio.legs)
-        : (bio?.rating ?? level)) + trained,
+        : (bio?.rating ?? level)) +
+        trained +
+        formBoost(s, fixture?.cup) -
+        (bio && bio.position !== position
+          ? (100 - (s.academy?.know[position] ?? 100)) * 0.035
+          : 0),
     );
   const start = sheet
     ? sheet.status === "Starting XI"

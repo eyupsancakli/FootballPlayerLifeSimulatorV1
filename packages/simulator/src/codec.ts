@@ -1,3 +1,5 @@
+import { validAcademy } from "./academy.ts";
+import { validCircuit } from "./circuit.ts";
 import { validLegacy } from "./legacy.ts";
 import { validInternational } from "./international.ts";
 import { validMedia } from "./media.ts";
@@ -229,6 +231,8 @@ function validate(s: Slot) {
               .length,
         ))) ||
     (!s.top && s.games > seasonLength) ||
+    (s.academy !== undefined && !validAcademy(s)) ||
+    (s.circuit !== undefined && !validCircuit(s)) ||
     s.version !== 1 ||
     (s.career !== undefined &&
       (!s.profile ||

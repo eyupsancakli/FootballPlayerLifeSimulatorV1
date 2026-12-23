@@ -265,6 +265,8 @@ export function countrySeason(s: Slot, country: string) {
   };
 }
 const cache = new WeakMap<Slot, ReturnType<typeof buildSchedule>>();
+export const movement = (s: Slot, country: string, n: number) =>
+  !s.circuit ? 2 : ["Mexico", "USA"].includes(country) ? 0 : n >= 16 ? 3 : 1;
 function buildSchedule(s: Slot) {
   const club = playerClub(s),
     tier = division(club, s.top);
@@ -275,10 +277,11 @@ function buildSchedule(s: Slot) {
     .sort((a, b) => a.day - b.day);
   const upcoming = fixtures.filter((f) => !f.score);
   const rank = league.rows.findIndex((r) => r.id === club.id) + 1;
+  const count = movement(s, club.country, national.first.rows.length);
   const status =
-    tier === 1 && rank > league.rows.length - 2
+    tier === 1 && rank > league.rows.length - count
       ? "Relegated"
-      : tier === 2 && rank <= 2
+      : tier === 2 && rank <= count
         ? "Promoted"
         : rank === 1
           ? "Champions"
@@ -308,8 +311,10 @@ export function nextTop(s: Slot) {
   const top = new Set(s.top);
   for (const country of countries) {
     const { first, second } = countrySeason(s, country);
-    for (const r of first.rows.slice(-2)) top.delete(r.id);
-    for (const r of second.rows.slice(0, 2)) top.add(r.id);
+    const count = movement(s, country, first.rows.length);
+    if (!count) continue;
+    for (const r of first.rows.slice(-count)) top.delete(r.id);
+    for (const r of second.rows.slice(0, count)) top.add(r.id);
   }
   return [...top].sort((a, b) => a - b);
 }

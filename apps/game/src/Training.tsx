@@ -1,3 +1,4 @@
+import { School } from "./Advanced.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { planName, lifeOf, timeUsed, presets } from "@fpls/simulator";
@@ -131,7 +132,24 @@ export function TrainingPanel({
           </button>
         ))}
       </div>
-      {tab === 0 && (
+      {tab === 0 && s.academy && <School s={s} busy={busy} send={send} />}
+      {tab === 0 && !s.academy && !ended && (
+        <button
+          className="aceStart"
+          disabled={busy}
+          onClick={() => {
+            if (
+              confirm(
+                "Upgrade this career to FPS27 2.0? This replaces annual development with weekly training. Export a copy first to keep the old rules.",
+              )
+            )
+              send({ kind: "academy", action: "enable" });
+          }}
+        >
+          FPS27 · 2.0 → {tx("Training")}
+        </button>
+      )}
+      {tab === 0 && !s.academy && (
         <>
           {ended ? (
             <p>
@@ -270,33 +288,35 @@ export function TrainingPanel({
             update. Your overall rating gives more weight to key skills.
           </p>
           {rows}
-          <div className="worked">
-            <b>
-              {t.weeks} weeks · {total} training points · {t.log.length}{" "}
-              {t.log.length === 1 ? "session" : "sessions"}
-            </b>
-            <p>
-              {Object.entries(t.points)
-                .filter(([, n]) => n)
-                .map(([k, n]) => title(k) + " " + n)
-                .join(" · ") || "No weekly points yet."}
-            </p>
-            <p>
-              {ageOf(s) <= 21
-                ? "Academy quality " +
-                  clubFor(s.career!.active.id)!.academy +
-                  "/100 influences your growth. "
-                : ""}
-              {b.mode === "Late bloomer" && b.bloom > 0
-                ? "Start 15 matches to unlock a growth season. "
-                : ""}
-              {b.legs <= 20
-                ? "Your legs are struggling. Injury risk is higher."
-                : b.legs <= 45
-                  ? "Your legs need more recovery."
-                  : "Starts help your development. Changes apply when you enter the next season."}
-            </p>
-          </div>
+          {!s.academy && (
+            <div className="worked">
+              <b>
+                {t.weeks} weeks · {total} training points · {t.log.length}{" "}
+                {t.log.length === 1 ? "session" : "sessions"}
+              </b>
+              <p>
+                {Object.entries(t.points)
+                  .filter(([, n]) => n)
+                  .map(([k, n]) => title(k) + " " + n)
+                  .join(" · ") || "No weekly points yet."}
+              </p>
+              <p>
+                {ageOf(s) <= 21
+                  ? "Academy quality " +
+                    clubFor(s.career!.active.id)!.academy +
+                    "/100 influences your growth. "
+                  : ""}
+                {b.mode === "Late bloomer" && b.bloom > 0
+                  ? "Start 15 matches to unlock a growth season. "
+                  : ""}
+                {b.legs <= 20
+                  ? "Your legs are struggling. Injury risk is higher."
+                  : b.legs <= 45
+                    ? "Your legs need more recovery."
+                    : "Starts help your development. Changes apply when you enter the next season."}
+              </p>
+            </div>
+          )}
           {!!t.log.length && (
             <>
               <h3>Session log</h3>

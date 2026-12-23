@@ -55,7 +55,7 @@ export function Feedback({
     [include, toggle] = useState(false);
   const diagnostics = include
     ? [
-        "FPS27 0.29",
+        "FPS27 2.0",
         screen,
         navigator.userAgent.slice(0, 350),
         window.innerWidth + " × " + window.innerHeight,

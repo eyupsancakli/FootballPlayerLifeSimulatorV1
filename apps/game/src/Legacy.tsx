@@ -1,3 +1,4 @@
+import { Physical } from "./Advanced.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -113,6 +114,7 @@ export function Legacy({
   }
   return (
     <div className="legacy">
+      {s.academy && <Physical s={s} />}
       <header>
         <div>
           <small>

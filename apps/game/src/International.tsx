@@ -1,3 +1,5 @@
+import { Passport } from "./Advanced.tsx";
+import type { Command } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -8,11 +10,11 @@ import {
   countryOf,
   currentCampaign,
   honours,
-  internationalStages,
+  stageLabel,
   records,
   selection,
   tournament,
-  windowDay,
+  campaignDay,
   awardStandards,
   seasonOver,
   clubFor,
@@ -24,9 +26,13 @@ const count = (n: number, label: string) =>
 export function International({
   s,
   awards = false,
+  send,
+  busy,
 }: {
   s: Slot;
   awards?: boolean;
+  send?: (c: Command) => void;
+  busy?: boolean;
 }) {
   const [tab, choose] = useState(awards ? "Awards" : "National team");
   const h = honours(s),
@@ -34,7 +40,7 @@ export function International({
   const [year, change] = useState(s.year);
   const c = h.campaigns.find((x) => x.year === year) ?? current;
   const { table, next, status } = draw(s, c),
-    country = countryOf(s);
+    country = c.country ?? countryOf(s);
   const stats = records(s),
     bar = awardStandards(s, s.today);
   const pending =
@@ -47,7 +53,7 @@ export function International({
     : "—";
   const grouped = [...new Set(h.awards.map((x) => x.title))];
   const last = c.games.length;
-  const upcoming = next ? windowDay(s.year, last) : 0;
+  const upcoming = next ? campaignDay(current, last) : 0;
   return (
     <div className="intl">
       <header>
@@ -56,7 +62,7 @@ export function International({
         </small>
         <h3>
           {tab === "National team"
-            ? current.level + " · " + tournament(s.year)
+            ? current.level + " · " + (current.title ?? tournament(s.year))
             : tab === "Awards"
               ? count(h.awards.length, "honour")
               : "Club career"}
@@ -89,6 +95,7 @@ export function International({
       </nav>
       {tab === "National team" && (
         <>
+          {s.circuit && send && <Passport s={s} send={send} busy={!!busy} />}
           <select
             aria-label="International season"
             value={year}
@@ -97,19 +104,22 @@ export function International({
             {[...new Set([s.year, ...h.campaigns.map((x) => x.year)])].map(
               (y) => (
                 <option key={y} value={y}>
-                  {y}/{String(y + 1).slice(-2)} · {tournament(y)}
+                  {y}/{String(y + 1).slice(-2)} ·{" "}
+                  {h.campaigns.find((x) => x.year === y)?.title ??
+                    (y === s.year ? current.title : undefined) ??
+                    tournament(y)}
                 </option>
               ),
             )}
           </select>
           <article>
             <small>
-              {c.level} · {tournament(c.year)} · {tx(String(status))}
+              {c.level} · {c.title ?? tournament(c.year)} · {tx(String(status))}
             </small>
             {pending && upcoming > s.today ? (
               <>
                 <h4>
-                  {internationalStages[last]} · {next}
+                  {stageLabel(c, last)} · {next}
                 </h4>
                 <b>{displayDay(upcoming, true)}</b>
                 <p>
@@ -120,10 +130,16 @@ export function International({
                       "%"}
                 </p>
                 <small>
-                  Advance the club calendar to play automatically. Ability,
-                  recent club ratings and energy affect selection. The first
-                  call-up each campaign adds 10 fame and 10 morale. Each trip
-                  costs 10 energy.
+                  {c.title ? (
+                    "Advance the club calendar to play automatically. Selection depends on form, club level, experience and fitness."
+                  ) : (
+                    <>
+                      Advance the club calendar to play automatically. Ability,
+                      recent club ratings and energy affect selection. The first
+                      call-up each campaign adds 10 fame and 10 morale. Each
+                      trip costs 10 energy.
+                    </>
+                  )}
                 </small>
               </>
             ) : pending ? (
@@ -134,27 +150,36 @@ export function International({
             ) : (
               <h4>{next ? "No further fixtures" : status}</h4>
             )}
-            <table>
-              <thead>
-                <tr>
-                  <th>Group</th>
-                  <th>P</th>
-                  <th>GD</th>
-                  <th>{tx("Pts")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {table.map((r) => (
-                  <tr key={r.name} className={r.name === country ? "mine" : ""}>
-                    <td>{r.name}</td>
-                    <td>{r.played}</td>
-                    <td>{r.gf - r.ga}</td>
-                    <td>{r.pts}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <small>Top two qualify · Goal difference, then goals scored</small>
+            {!!table.length && (
+              <>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Group</th>
+                      <th>P</th>
+                      <th>GD</th>
+                      <th>{tx("Pts")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.map((r) => (
+                      <tr
+                        key={r.name}
+                        className={r.name === country ? "mine" : ""}
+                      >
+                        <td>{r.name}</td>
+                        <td>{r.played}</td>
+                        <td>{r.gf - r.ga}</td>
+                        <td>{r.pts}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <small>
+                  Top two qualify · Goal difference, then goals scored
+                </small>
+              </>
+            )}
           </article>
           <h4>Match reports</h4>
           {!last && <p>No results recorded for this campaign.</p>}
@@ -162,7 +187,7 @@ export function International({
             .map((g, i) => (
               <article key={g.day}>
                 <small>
-                  {displayDay(g.day, true)} · {internationalStages[i]}
+                  {displayDay(g.day, true)} · {stageLabel(c, i)}
                 </small>
                 <h4>
                   {country} {g.for}–{g.against} {g.opponent}
@@ -182,9 +207,8 @@ export function International({
             ))
             .reverse()}
           <small>
-            Your chosen nationality stays fixed. Up to age 21 you can play for
-            the U21s. Strong players can step up early. Selection is reviewed
-            each window.
+            Up to age 21 you can play for the U21s. Strong players can step up
+            early. Selection is reviewed each window.
           </small>
         </>
       )}

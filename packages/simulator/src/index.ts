@@ -1,3 +1,5 @@
+export * from "./academy.ts";
+export * from "./circuit.ts";
 export * from "./career.ts";
 export * from "./calendar.ts";
 export * from "./engine.ts";

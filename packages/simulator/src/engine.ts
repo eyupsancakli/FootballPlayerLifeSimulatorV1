@@ -1,4 +1,18 @@
 import {
+  academyAction,
+  school,
+  rehab,
+  type Academy,
+  type AcademyCommand,
+} from "./academy.ts";
+import {
+  continentalDay,
+  summerCircuit,
+  type Circuit,
+  passportAction,
+  type PassportCommand,
+} from "./circuit.ts";
+import {
   archive,
   canReturn,
   farewell,
@@ -263,6 +277,8 @@ export function fresh(
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
     market: undefined as Market | undefined,
+    academy: undefined as Academy | undefined,
+    circuit: undefined as Circuit | undefined,
     medical: undefined as Injury[] | undefined,
     legacy: undefined as Legacy | undefined,
     international: undefined as International | undefined,
@@ -313,6 +329,8 @@ export const demo = {
 };
 
 export type Command =
+  | AcademyCommand
+  | PassportCommand
   | LegacyCommand
   | MediaCommand
   | FinanceCommand
@@ -355,6 +373,13 @@ export function opponentOf(s: Slot, offset = 0) {
 // A monotonically increasing deadline prevents repeat payouts when changing speed.
 // Add weekly systems here as their balance rules are implemented.
 function calendarTo(s: Slot, today: number, active = true) {
+  if (active && s.academy && s.medical?.[0]?.weeks && !s.medical[0].plan) {
+    const [h, ...old] = s.medical;
+    s = {
+      ...rehab(s, "Standard"),
+      medical: [{ ...h, plan: "Standard" }, ...old],
+    };
+  }
   let { weeks, weekEnd } = s;
   for (let day = s.today + 1; day <= today; day++) {
     if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
@@ -365,10 +390,11 @@ function calendarTo(s: Slot, today: number, active = true) {
         s = personalWeek(s, day, (cost) => {
           fees += cost;
         });
+        if (s.academy) s = school(s, day);
         if (s.medical?.[0]?.day === day) today = day;
         if (condition(s, day) !== "Fit") s = { ...s, trained: false };
         else {
-          if (trainingIncident(s, day)) {
+          if (!s.academy && trainingIncident(s, day)) {
             s = { ...s, medical: diagnose(s, day, "Training"), read: false };
             today = day; // Stop fast-forward so the player can choose a recovery plan.
           }
@@ -378,7 +404,11 @@ function calendarTo(s: Slot, today: number, active = true) {
       weeks++;
       weekEnd += 7;
     }
-    if (active) s = internationalDay(s, day);
+    if (active) {
+      s = internationalDay(s, day);
+      if (s.circuit) s = continentalDay(s, day);
+      if (s.circuit?.games[0]?.day === day) today = day;
+    }
   }
   return { ...s, today, weeks, weekEnd };
 }
@@ -408,6 +438,13 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "academy" || cmd.kind === "passport") {
+    if (ended || (s.sheet && cmd.kind === "academy" && cmd.action === "switch"))
+      return s;
+    const result =
+      cmd.kind === "academy" ? academyAction(s, cmd) : passportAction(s, cmd);
+    return result ? commit(result) : s;
+  }
   if (cmd.kind === "media") {
     const a = answerMedia(s, cmd);
     return a ? commit(a) : s;
@@ -415,7 +452,10 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "rehab") {
     if (!canChoose(s) || !Object.hasOwn(protocols, cmd.plan)) return s;
     const [record, ...history] = s.medical!;
-    return commit({ medical: [{ ...record!, plan: cmd.plan }, ...history] });
+    return commit({
+      ...(s.academy && record!.weeks ? rehab(s, cmd.plan) : {}),
+      medical: [{ ...record!, plan: cmd.plan }, ...history],
+    });
   }
   if (cmd.kind === "legacy") {
     if (
@@ -488,6 +528,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     });
   }
   if (cmd.kind === "session") {
+    if (s.academy) return s;
     if (
       !s.career ||
       ended ||
@@ -540,6 +581,13 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         s,
         commit({
           ...summer,
+          circuit:
+            s.circuit && career
+              ? summerCircuit(s, career.active.id)
+              : undefined,
+          academy: s.academy
+            ? { ...s.academy, tired: 15, base: s.academy.base * 0.82 }
+            : undefined,
           market: registration?.market,
 
           training: annual?.training,
@@ -667,6 +715,26 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   }
   const after = Math.max(0, s.energy - Math.round((12 * duration) / 90));
   const medical = medicalAfter(s, d.injury);
+  if (s.academy && career && medical?.[0]?.weeks && d.injury) {
+    const weeks = medical[0].weeks;
+    career.bio.morale = Math.max(
+      0,
+      career.bio.morale - Math.min(20, 2 + weeks),
+    );
+    s = {
+      ...s,
+      academy: {
+        ...s.academy,
+        mind: {
+          ...s.academy.mind,
+          confidence: Math.max(
+            1,
+            s.academy.mind.confidence! - Math.min(2, weeks * 0.08),
+          ),
+        },
+      },
+    };
+  }
   if (d.injury && medical) {
     const r = medical[0]!;
     d.reason =
