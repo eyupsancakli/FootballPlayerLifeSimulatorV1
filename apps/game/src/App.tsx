@@ -98,11 +98,13 @@ function Icon({ i }: { i: number }) {
   );
 }
 function Modal({
+  context,
   onToggle,
   title,
   close,
   children,
 }: {
+  context: string;
   onToggle: (v: boolean) => void;
   title: string;
   close: () => void;
@@ -126,7 +128,7 @@ function Modal({
       <div className="spread">
         <h2>{tx(String(title))}</h2>
         {["Matchday", "Match centre", "Match report"].includes(title) && (
-          <GameMenu onToggle={onToggle} />
+          <GameMenu screen={title + " · " + context} onToggle={onToggle} />
         )}
         <button id="close" aria-label={tx("Close")} onClick={close}>
           ×
@@ -630,7 +632,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.24   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.25   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -682,7 +684,11 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 </svg>{" "}
                 {tx("Settings")}
               </button>
-              <GameMenu open={openPanel} home={home} />
+              <GameMenu
+                screen={"Dashboard · " + date + " · " + (bio?.mode ?? "Demo")}
+                open={openPanel}
+                home={home}
+              />
             </div>
           </header>
           <div className="timebar">
@@ -1275,6 +1281,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
       )}
       {panel && (
         <Modal
+          context={date + " · " + (bio?.mode ?? "Demo")}
           onToggle={readGuide}
           key={panel + String(s.retired)}
           title={panel}

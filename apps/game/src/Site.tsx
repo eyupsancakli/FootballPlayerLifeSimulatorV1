@@ -1,3 +1,4 @@
+import { Admin, Feedback } from "./Feedback.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
 import { tx } from "./language.ts";
@@ -161,9 +162,11 @@ function Bars() {
 }
 export function Site({
   page,
+  support,
   children,
 }: {
   page?: Guide;
+  support?: "report" | "admin";
   children?: ReactNode;
 }) {
   const lang = useLanguage();
@@ -182,16 +185,19 @@ export function Site({
         </a>
       ))}
       <a href="/#updates">{t("updates")}</a>
+      <a href="/report">{t("report")}</a>
     </>
   );
   useEffect(() => {
-    document.title = page
-      ? t(page) + " | FPS27"
-      : "FPS27 – Free Football Player Career Simulator";
+    document.title = support
+      ? (support === "admin" ? "Report dashboard" : t("report")) + " | FPS27"
+      : page
+        ? t(page) + " | FPS27"
+        : "FPS27 – Free Football Player Career Simulator";
     const id = window.location.hash;
     if (id === "#updates" || id === "#play")
       document.getElementById(id.slice(1))?.scrollIntoView();
-  }, [page, lang]);
+  }, [page, lang, support]);
   return (
     <div className="pitchSite">
       <header
@@ -230,7 +236,17 @@ export function Site({
         </nav>
       </header>
       <main className="pitchMain">
-        {page ? (
+        {support ? (
+          <>
+            <div className="pitchHeading">
+              <a href="/">FPS27</a>
+              <h1>{support === "admin" ? "Report dashboard" : t("report")}</h1>
+            </div>
+            <div className="pitchInner">
+              {support === "admin" ? <Admin /> : <Feedback />}
+            </div>
+          </>
+        ) : page ? (
           <>
             <div className="pitchHeading">
               <a href="/">FPS27</a> / {t(page)}
@@ -278,13 +294,20 @@ export function Site({
                 <FAQ />
                 <a href={routes.faq}>{t("faq")} ↗</a>
               </div>
+              <div className="pitchBlock">
+                <h2>{t("report")}</h2>
+                <p>{t("privacy")}</p>
+                <a href="/report">
+                  {t("bug")} / {t("feedback")} ↗
+                </a>
+              </div>
             </div>
           </>
         )}
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.24</small>
+          <small>FPS27 / 0.25</small>
           <h2>{t("updates")}</h2>
         </div>
         <p>{t("release")}</p>
@@ -303,13 +326,15 @@ export function GameMenu({
   open,
   home,
   onToggle,
+  screen = "Main menu",
 }: {
   open?: (key: string) => void;
   home?: () => void;
+  screen?: string;
   onToggle?: (active: boolean) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [page, show] = useState<Guide>();
+  const [page, show] = useState<Guide | "report">();
   const [active, set] = useState(false);
   const close = () => {
     ref.current?.close();
@@ -366,10 +391,20 @@ export function GameMenu({
           (page ? (
             <>
               <h2>{t(page)}</h2>
-              <GuideBody page={page} />
-              <a href={routes[page]} target="_blank" rel="noopener noreferrer">
-                {t(page)} ↗
-              </a>
+              {page === "report" ? (
+                <Feedback screen={screen} />
+              ) : (
+                <>
+                  <GuideBody page={page} />
+                  <a
+                    href={routes[page]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t(page)} ↗
+                  </a>
+                </>
+              )}
             </>
           ) : (
             <>
@@ -384,6 +419,14 @@ export function GameMenu({
                 </button>
               )}
               <LanguageMenu settings />
+              <button
+                onClick={() => {
+                  show("report");
+                  ref.current?.scrollTo(0, 0);
+                }}
+              >
+                {t("report")} <span>›</span>
+              </button>
               {pages.map((k) => (
                 <button
                   key={k}

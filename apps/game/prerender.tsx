@@ -43,3 +43,14 @@ for (const key of [undefined, ...pages, "play"]) {
     throw Error(route);
   writeFileSync(out + (route === "/" ? "/index" : route) + ".html", html);
 }
+for (const route of ["report", "admin-reports"]) {
+  const title =
+    route === "report" ? "Report &amp; feedback" : "Report dashboard";
+  writeFileSync(
+    out + "/" + route + ".html",
+    shell.replace(
+      /<title>.*?<\/title>/,
+      "<title>" + title + " | FPS27</title>",
+    ),
+  );
+}

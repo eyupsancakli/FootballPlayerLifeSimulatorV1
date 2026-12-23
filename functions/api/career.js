@@ -1,3 +1,4 @@
+import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
 import { googleClientId } from "../../server/client.js";
 // Test only. D1 is attached to Pages previews, never fall back to another database.
@@ -9,6 +10,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS redeemed (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires INTEGER NOT NULL)",
+  ...feedbackSchema,
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",
   "CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, bucket INTEGER, hits INTEGER)",
@@ -91,6 +93,7 @@ export async function onRequest({ request, env }) {
       if (sid) await sql("DELETE FROM sessions WHERE digest=?", sid).run();
       return reply({}, 200, "");
     }
+    const reviewer = env.FPS_REVIEWER_HASH || "";
     const clientId = env.GOOGLE_CLIENT_ID || googleClientId;
     if (op === "login" || op === "register") return fail(401);
     if (op === "google") {
@@ -109,10 +112,12 @@ export async function onRequest({ request, env }) {
         .get("Cookie")
         ?.match(/(?:^|;\s*)__Host-fps-nonce=([a-f0-9]{48})(?:;|$)/)?.[1];
       const raw = await read(request, 8192);
-      const sub =
+      const profile =
         raw &&
         (await googleSubject(new TextDecoder().decode(raw), clientId, nonce));
-      if (!sub) return fail(401);
+      if (!profile) return fail(401);
+      const { sub, email } = profile;
+      const isReviewer = !!email && (await digest(email)) === reviewer;
       const used = await sql(
         "INSERT OR IGNORE INTO redeemed VALUES (?,?)",
         nonce,
@@ -142,6 +147,15 @@ export async function onRequest({ request, env }) {
           owner,
           expires,
         ),
+        ...(isReviewer
+          ? [
+              sql(
+                "INSERT INTO reviewers VALUES(?,?)",
+                await digest("session:" + secret),
+                reviewer,
+              ),
+            ]
+          : []),
       ]);
       return reply({ owner, expires }, 200, secret);
     }
@@ -153,6 +167,30 @@ export async function onRequest({ request, env }) {
         ).first()
       : null;
     const owner = session?.owner;
+    if (["report", "reports", "ticket", "review"].includes(op)) {
+      const admin =
+        op !== "report" &&
+        owner &&
+        reviewer &&
+        (await sql(
+          "SELECT 1 FROM reviewers WHERE sid=? AND identity=?",
+          sid,
+          reviewer,
+        ).first());
+      if (op !== "report" && !admin) return fail(403);
+      return await feedback({
+        op,
+        sql,
+        read,
+        reply,
+        fail,
+        request,
+        now,
+        digest,
+        admin,
+        owner,
+      });
+    }
     if (op === "session") {
       if (owner) return reply({ owner, expires: session.expires });
       if (!clientId) return reply({ configured: false });

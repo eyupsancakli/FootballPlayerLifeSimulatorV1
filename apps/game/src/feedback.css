@@ -1,0 +1,96 @@
+.tickets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 12px auto;
+  width: min(100%, 720px);
+  padding: clamp(14px, 3vw, 30px);
+  border: 1px solid var(--edge);
+  background: #101f24;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.pitchDialog .tickets {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tickets label {
+  display: grid;
+  gap: 6px;
+  color: #e3eff0;
+  font: 600 14px/1.5 Arial;
+}
+.tickets :is(input, textarea, select, button) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  min-height: 44px;
+  background: #081318;
+  border: 1px solid #435860;
+  color: white;
+  padding: 11px;
+  border-radius: 8px;
+  font: 400 16px/1.4 Arial;
+  text-transform: none;
+  white-space: normal;
+  height: auto;
+}
+.tickets textarea {
+  resize: vertical;
+}
+.tickets :focus-visible {
+  outline: 2px solid #71e5d6;
+}
+.tickets input[type="checkbox"] {
+  width: 19px;
+  min-height: 19px;
+  accent-color: var(--accent);
+}
+.tickets .consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tickets button:hover {
+  border-color: var(--accent);
+}
+.tickets button.ticketSend {
+  background: var(--accent);
+  color: #091216;
+  font-weight: bold;
+}
+.tickets img {
+  width: 100%;
+  border-radius: 8px;
+}
+.tickets strong,
+.tickets small {
+  color: #bfea72;
+}
+.tickets p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.tickets p[role="alert"] {
+  color: #ffbfae;
+}
+.ticketFilters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tickets button.ticketRow {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 520px) {
+  .ticketFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

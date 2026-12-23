@@ -71,7 +71,10 @@ export async function googleSubject(jwt, clientId, nonce) {
       c.sub.length > 255
     )
       return;
-    return c.sub;
+    return {
+      sub: c.sub,
+      email: typeof c.email === "string" ? c.email.toLowerCase() : "",
+    };
   } catch {
     return;
   }

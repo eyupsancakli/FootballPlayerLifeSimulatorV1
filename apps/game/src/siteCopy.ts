@@ -2,6 +2,31 @@ import { currentLanguage } from "./language.ts";
 // One row per phrase, in the same order as the language selector.
 const order = ["en", "es", "fr", "de", "ar", "it", "pt", "tr"];
 const text = {
+  report:
+    "Report & feedback|Informes y opiniones|Signaler et donner un avis|Fehler und Feedback|البلاغات والآراء|Segnalazioni e opinioni|Relatos e opiniões|Bildirim ve öneri",
+  bug: "Report a bug|Informar de un error|Signaler un bug|Fehler melden|الإبلاغ عن خطأ|Segnala un errore|Comunicar erro|Hata bildir",
+  idea: "Suggest a feature|Sugerir función|Proposer une idée|Idee vorschlagen|اقتراح ميزة|Suggerisci una funzione|Sugerir funcionalidade|Özellik öner",
+  feedback:
+    "Player feedback|Opinión del jugador|Avis du joueur|Spielerfeedback|رأي اللاعب|Opinione del giocatore|Opinião do jogador|Oyuncu görüşü",
+  subject: "Subject|Asunto|Objet|Betreff|الموضوع|Oggetto|Assunto|Konu",
+  details:
+    "Description|Descripción|Description|Beschreibung|الوصف|Descrizione|Descrição|Açıklama",
+  steps:
+    "What happened? What steps can we repeat?|¿Qué pasó? ¿Cómo se reproduce?|Que s’est-il passé ? Comment le reproduire ?|Was ist passiert? Welche Schritte können wir wiederholen?|ماذا حدث؟ كيف نكرر المشكلة؟|Cos’è successo? Come possiamo riprodurlo?|O que aconteceu? Como reproduzir?|Ne oldu? Hangi adımları tekrarlayalım?",
+  optional:
+    "Optional|Opcional|Facultatif|Optional|اختياري|Facoltativo|Opcional|İsteğe bağlı",
+  shot: "Screenshot|Captura|Capture d’écran|Bildschirmfoto|لقطة شاشة|Schermata|Captura de ecrã|Ekran görüntüsü",
+  diag: "Include these diagnostics|Incluir estos datos|Joindre ces données|Diese Daten mitsenden|تضمين هذه البيانات|Includi questi dati|Incluir estes dados|Bu bilgileri ekle",
+  privacy:
+    "Only the review team can read this. Hide personal details in screenshots.|Solo el equipo de revisión podrá leerlo. Oculta datos personales en las capturas.|Seule l’équipe de suivi peut lire ceci. Masque les données personnelles des captures.|Nur das Prüfteam kann dies lesen. Verbirg persönliche Daten auf Bildern.|يمكن لفريق المراجعة فقط قراءة البلاغ. أخفِ بياناتك الشخصية في الصور.|Solo il team di revisione può leggere il messaggio. Nascondi i dati personali nelle immagini.|Só a equipa de revisão pode ler isto. Oculta dados pessoais nas capturas.|Yalnızca inceleme ekibi okuyabilir. Görsellerde kişisel bilgileri gizle.",
+  send: "Send|Enviar|Envoyer|Senden|إرسال|Invia|Enviar|Gönder",
+  received:
+    "Received. Keep your reference number.|Recibido. Guarda la referencia.|Bien reçu. Conserve ta référence.|Erhalten. Referenznummer aufbewahren.|تم الاستلام. احتفظ برقم المرجع.|Ricevuto. Conserva il numero.|Recebido. Guarda a referência.|Alındı. Referans numaranı sakla.",
+  failed:
+    "Couldn’t send. Check your details and retry.|Error al enviar. Revisa los datos e inténtalo de nuevo.|Échec de l’envoi. Vérifie et réessaie.|Senden fehlgeschlagen. Angaben prüfen und erneut versuchen.|تعذر الإرسال. تحقق وحاول مجددًا.|Invio fallito. Controlla e riprova.|Falha ao enviar. Verifica e tenta novamente.|Gönderilemedi. Bilgileri kontrol edip tekrar dene.",
+  limit:
+    "Too many reports. Try again in 10 minutes.|Demasiados informes. Espera 10 minutos.|Trop de demandes. Réessaie dans 10 minutes.|Zu viele Meldungen. In 10 Minuten erneut versuchen.|بلاغات كثيرة. حاول بعد 10 دقائق.|Troppe richieste. Riprova tra 10 minuti.|Demasiados pedidos. Tenta daqui a 10 minutos.|Çok fazla bildirim. 10 dakika sonra tekrar dene.",
+
   menu: "Menu|Menú|Menu|Menü|القائمة|Menu|Menu|Menü",
   home: "Home page|Página principal|Accueil|Startseite|الرئيسية|Pagina iniziale|Página inicial|Ana sayfa",
   play: "Play now|Jugar ahora|Jouer|Jetzt spielen|العب الآن|Gioca ora|Jogar agora|Şimdi oyna",
@@ -59,7 +84,7 @@ const text = {
   q4: "Why am I on the bench?|¿Por qué soy suplente?|Pourquoi suis-je sur le banc ?|Warum sitze ich auf der Bank?|لماذا أنا على الدكة؟|Perché sono in panchina?|Porque estou no banco?|Neden yedekteyim?",
   a4: "Your manager weighs form, fitness, trust and competition. Open Manager to review selection and check Medical before adding extra training.|Influyen forma, condición, confianza y competencia. Revisa Entrenador y Centro médico antes de entrenar más.|Forme, condition, confiance et concurrence comptent. Consulte Entraîneur et Santé avant un entraînement de plus.|Form, Fitness, Vertrauen und Konkurrenz zählen. Prüfe Trainer und Medizin vor zusätzlichem Training.|يعتمد المدرب على المستوى واللياقة والثقة والمنافسة. راجع المدرب والطب الرياضي قبل التدريب الإضافي.|Contano forma, condizione, fiducia e concorrenza. Controlla Allenatore e Salute prima di aggiungere sedute.|Contam a forma, a condição, a confiança e a concorrência. Consulta Treinador e Saúde antes de treinar mais.|Form, kondisyon, güven ve rekabet önemlidir. Ek antrenmandan önce teknik direktör ve sağlık bölümlerine bak.",
   release:
-    "Switch between eight languages in Settings. Guest players can now move a career into a Google account.|Cambia entre ocho idiomas en Ajustes. Transfiere tu carrera de invitado a Google.|Huit langues dans les paramètres. Transfère ta carrière d’invité vers ton compte Google.|Acht Sprachen in den Einstellungen. Übertrage deine Gastkarriere ins Google-Konto.|اختر من ثماني لغات في الإعدادات وانقل مسيرة الضيف لحساب Google.|Scegli fra otto lingue nelle impostazioni e trasferisci la carriera ospite su Google.|Escolhe entre oito idiomas nas definições e transfere a carreira de convidado para Google.|Ayarlarda sekiz dil arasından seçim yap. Misafir kariyerini Google hesabına taşı.",
+    "Report bugs or share ideas from the game menu. You’ll get a reference number for each submission.|Comunica errores o ideas desde el menú. Recibirás una referencia por envío.|Signale un bug ou partage une idée dans le menu. Chaque envoi reçoit une référence.|Melde Fehler oder Ideen im Spielmenü. Jede Meldung erhält eine Referenznummer.|أبلغ عن الأخطاء أو شارك أفكارك من قائمة اللعبة. ستحصل على رقم مرجعي لكل بلاغ.|Segnala errori o proponi idee dal menu. Ogni invio ha un numero di riferimento.|Comunica erros ou ideias no menu. Cada envio recebe uma referência.|Oyun menüsünden hata bildir veya öneri gönder. Her bildirim için bir referans numarası alırsın.",
 };
 export function siteText(key: keyof typeof text) {
   const parts = text[key].split("|");

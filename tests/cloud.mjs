@@ -41,7 +41,7 @@ export async function signin(dev, sub) {
   const { nonce } = await dev("session");
   return dev("google", 200, fixtureToken(nonce, sub));
 }
-export function setup() {
+export function setup(reviewer = "") {
   globalThis.fetch = async (url) => {
     assert.equal(url, "https://www.googleapis.com/oauth2/v3/certs");
     return Response.json({ keys });
@@ -84,7 +84,11 @@ export function setup() {
   const origin = "https://test.footballplayersimulator.com";
   return async (url, opt = {}, cookie = "") =>
     onRequest({
-      env: { CAREERS_TEST: d1, GOOGLE_CLIENT_ID: client },
+      env: {
+        CAREERS_TEST: d1,
+        GOOGLE_CLIENT_ID: client,
+        FPS_REVIEWER_HASH: reviewer,
+      },
       request: new Request(origin + url, {
         ...opt,
         headers: { origin, cookie, ...opt.headers },
