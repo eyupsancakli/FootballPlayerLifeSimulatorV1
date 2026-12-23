@@ -41,6 +41,7 @@ const groups = [
     "Transfers",
     "Finances",
     "Personal life",
+    "Account & cloud saves",
     "Save centre",
     "Settings",
   ],
@@ -54,6 +55,7 @@ const basic = [
   "Results",
   "Football world",
   "Inbox",
+  "Account & cloud saves",
   "Save centre",
   "Settings",
 ];

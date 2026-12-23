@@ -1,4 +1,5 @@
 export const turkish: Record<string, string> = {
+  "Account & cloud saves": "Hesap ve bulut kayıtları",
   "International · Awards and records": "Milli takım · Ödüller ve rekorlar",
   "Loading careers…": "Kariyerler yükleniyor…",
   "PLAYER CAREER SIMULATOR": "FUTBOLCU KARİYER SİMÜLATÖRÜ",

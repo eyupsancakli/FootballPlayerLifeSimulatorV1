@@ -1,3 +1,5 @@
+import { AccountPanel } from "./Account.tsx";
+import { objectives } from "./targets.ts";
 import { Directory, JumpBar, Analytics, Inbox } from "./Hub.tsx";
 import { cue, usePreferences } from "./preferences.ts";
 import { tx } from "./language.ts";
@@ -189,11 +191,11 @@ export function App() {
   const firstRank = board
     ? Math.min(Math.max(0, board.rank - 4), Math.max(0, ranked.length - 7))
     : 0;
-  const targetApps = Math.min(
-    30,
+  const goal = objectives(
+    position,
     board?.fixtures.filter((f) => !f.cup).length ?? 30,
+    s.profile ? ageOf(s) : 22,
   );
-
   const role = tx(positionNames[position]);
   const selection = useMemo(
     () =>
@@ -378,22 +380,31 @@ export function App() {
     );
   const targets = (
     [
-      ["Score 20 goals", s.goals, 20],
-      ["Provide 10 assists", s.assists, 10],
       [
         ui.lang === "tr"
-          ? targetApps + " maça çık"
-          : "Play " + targetApps + " matches",
+          ? goal.goals + " gol at"
+          : "Score " + goal.goals + " goals",
+        s.goals,
+        goal.goals,
+      ],
+      [
+        ui.lang === "tr"
+          ? goal.assists + " asist yap"
+          : "Provide " +
+            goal.assists +
+            (goal.assists === 1 ? " assist" : " assists"),
+        s.assists,
+        goal.assists,
+      ],
+      [
+        ui.lang === "tr"
+          ? goal.apps + " maça çık"
+          : "Play " + goal.apps + " matches",
         s.apps ?? s.games,
-        targetApps,
+        goal.apps,
       ],
     ] as const
-  ).filter(
-    (_, i) =>
-      i === 2 ||
-      (position !== "GK" &&
-        (i !== 0 || !["CB", "RB", "LB", "DM"].includes(position))),
-  );
+  ).filter(([, , t]) => t > 0);
   return (
     <>
       {!hub ? (
@@ -427,6 +438,10 @@ export function App() {
               <Icon i={10} />
               {tx("Load career")}
             </button>
+            <button onClick={() => setPanel("Account & cloud saves")}>
+              <Icon i={4} />
+              {tx("Account & cloud saves")}
+            </button>
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
               {tx("Settings")}
@@ -441,7 +456,7 @@ export function App() {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.19   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.20   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -1049,6 +1064,9 @@ export function App() {
       )}
       {panel && (
         <Modal key={panel + String(s.retired)} title={panel} close={close}>
+          {panel === "Account & cloud saves" && (
+            <AccountPanel s={s} restore={copy} tr={ui.lang === "tr"} />
+          )}
           {panel === "All sections" && <Directory s={s} open={openPanel} />}
           {panel === "Inbox" && <Inbox s={s} open={openPanel} />}
           {panel === "Football world" && (
@@ -1065,6 +1083,13 @@ export function App() {
           {(panel === "Load career" || panel === "Save centre") && (
             <>
               {notice && <p role="status">{notice}</p>}
+              <button
+                className="option"
+                disabled={busy}
+                onClick={() => openPanel("Account & cloud saves")}
+              >
+                {tx("Account & cloud saves")} ›
+              </button>
               {panel === "Save centre" && (
                 <>
                   <div className="saveInfo">

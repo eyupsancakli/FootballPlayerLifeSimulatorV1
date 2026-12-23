@@ -357,7 +357,7 @@ export function awardStandards(s: Slot, day: number) {
   ).random;
   const cut = (v: number) => Math.round((v - adjustment) * 100) / 100;
   return {
-    month: cut(8.35 + monthDraw() * 0.85),
+    month: cut(8.55 + monthDraw() * 0.8),
     team: cut(7.7 + yearDraw() * 0.25),
     player: cut(8.05 + yearDraw() * 0.35),
     world: cut(8.35 + yearDraw() * 0.3),
@@ -370,7 +370,15 @@ function monthAward(s: Slot, end: number) {
     .slice(0, s.games)
     .filter((r) => r.day >= start && r.day <= end && r.rating > 0);
   const avg = average(games.map((r) => r.rating));
-  if (games.length < 2 || avg < awardStandards(s, end).month) return s;
+  if (
+    games.length < 2 ||
+    games.reduce(
+      (sum, r) => sum + (r.detail ? r.detail.off - r.detail.on : 90),
+      0,
+    ) < 120 ||
+    avg < awardStandards(s, end).month
+  )
+    return s;
   return award(
     s,
     end,

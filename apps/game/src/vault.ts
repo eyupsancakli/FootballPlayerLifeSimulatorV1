@@ -87,14 +87,24 @@ async function transaction<T>(
     db.close();
   }
 }
+// The simulator returns new snapshots. Reuse an already validated encoding
+// when moving the same snapshot into checkpoint or previous-autosave storage.
+const serialized = new WeakMap<Slot, string>();
+function backup(slot: Slot) {
+  const text = serialized.get(slot) ?? encode(slot);
+  serialized.set(slot, text);
+  return text;
+}
 function row(entry: Entry, stamp: number): Row {
+  const current = encode(entry.slot);
+  serialized.set(entry.slot, current);
   return {
     id: entry.slot.id,
     token: crypto.randomUUID(),
     stamp,
-    current: encode(entry.slot),
-    manual: entry.manual && encode(entry.manual),
-    previous: entry.previous && encode(entry.previous),
+    current,
+    manual: entry.manual && backup(entry.manual),
+    previous: entry.previous && backup(entry.previous),
   };
 }
 function read(text: string | undefined, id: string) {
