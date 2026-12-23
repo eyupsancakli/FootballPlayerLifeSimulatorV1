@@ -1,10 +1,12 @@
 import { useState, useRef } from "react";
 export function HubSearch({
+  career,
   name,
   clubs,
   open,
   explore,
 }: {
+  career: boolean;
   name: string;
   clubs: string[];
   explore: (query: string) => void;
@@ -15,6 +17,15 @@ export function HubSearch({
   const input = useRef<HTMLInputElement>(null);
   const items = [
     { title: name, detail: "Player details", panel: "Player details" },
+    ...(career
+      ? [
+          {
+            title: "Transfers",
+            detail: "Contract · Agent · Loan · Offers",
+            panel: "Transfers",
+          },
+        ]
+      : []),
     { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
     ...[
       "Football world",

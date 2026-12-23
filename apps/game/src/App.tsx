@@ -1,3 +1,5 @@
+import { Transfers } from "./Transfers.tsx";
+import { mustSign } from "@fpls/simulator";
 import { Manager } from "./Manager.tsx";
 import { conversation } from "@fpls/simulator";
 import { TrainingPanel } from "./Training.tsx";
@@ -307,7 +309,10 @@ export function App() {
   const date = displayDay(s.today, true);
   const season = s.year + " / " + String(s.year + 1).slice(-2);
   const until = deadline(s, speed);
-  const advance = () => dispatch({ kind: "advance", speed });
+  const advance = () =>
+    ended && mustSign(s)
+      ? openPanel("Transfers")
+      : dispatch({ kind: "advance", speed });
   const simulate = () => dispatch({ kind: "simulate" }, "Match centre");
   const play = (pass: boolean) =>
     dispatch({ kind: "play", pass }, "Match report");
@@ -383,7 +388,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.11   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.12   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -411,6 +416,7 @@ export function App() {
                 )}
               </nav>
               <HubSearch
+                career={!!career}
                 name={s.playerName}
                 clubs={clubs}
                 open={openPanel}
@@ -466,7 +472,7 @@ export function App() {
               disabled={matchday || busy}
               onClick={advance}
             >
-              {ended ? "Next season" : "Next"}
+              {ended ? (mustSign(s) ? "Contract" : "Next season") : "Next"}
             </button>
           </div>
           {notice && (
@@ -556,6 +562,14 @@ export function App() {
               <button className="worldLink" onClick={() => explore()}>
                 World
               </button>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Transfers")}
+                >
+                  Transfers{mustSign(s) ? " •" : ""}
+                </button>
+              )}
               {career && (
                 <button
                   className="worldLink"
@@ -1206,6 +1220,19 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Transfers" && career && (
+            <Transfers
+              s={s}
+              busy={busy}
+              send={(cmd) => dispatch(cmd, "Transfers")}
+            />
+          )}
+          {(panel === "Player details" || panel === "Inbox") && career && (
+            <button className="option" onClick={() => openPanel("Transfers")}>
+              Transfers ·{" "}
+              {mustSign(s) ? "Contract expiring" : "Contract & agent"} ›
+            </button>
+          )}
           {panel === "Manager" && career && (
             <Manager
               s={s}
@@ -1271,7 +1298,7 @@ export function App() {
                   <p>
                     {career.active.kind} · {money(career.active.wage)}/week
                     <br />
-                    Initial agreement · {career.signed}–
+                    Current agreement · {career.signed}–
                     {career.signed + career.active.years}
                     <br />
                     Balance {money(s.balance / 100)}

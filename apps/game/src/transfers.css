@@ -1,0 +1,102 @@
+dialog:has(.transferDesk) {
+  width: min(700px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 22px);
+  background: #101d2b;
+}
+.transferDesk {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #edf6ff;
+  overflow-wrap: anywhere;
+}
+.transferDesk nav,
+.transferDesk footer,
+.transferDesk .asks,
+.transferDesk dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.transferDesk nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+.transferDesk button,
+.transferDesk select {
+  border: 1px solid #37536a;
+  background: #1a3246;
+  color: #edf6ff;
+  border-radius: 7px;
+  min-height: 44px;
+  font: 600 14px sans-serif;
+  padding: 9px;
+}
+.transferDesk nav button {
+  padding: 4px 0;
+  font-size: clamp(11px, 3vw, 14px);
+}
+.transferDesk button:is([aria-pressed="true"], :enabled:hover),
+.transferDesk footer button:first-child {
+  background: var(--lime);
+  color: #082023;
+}
+.transferDesk button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.transferDesk article,
+.transferDesk aside {
+  background: linear-gradient(115deg, #183d46, #162c43);
+  border: 1px solid #315364;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.transferDesk aside {
+  background: #29392e;
+  color: #dbff97;
+}
+.transferDesk h3 {
+  color: var(--lime);
+  font: 25px head;
+  margin: 4px 0;
+}
+.transferDesk small,
+.transferDesk dt {
+  display: block;
+  color: #b8d2e3;
+  font: 12px/1.5 sans-serif;
+}
+.transferDesk button:hover:enabled small {
+  color: inherit;
+}
+.transferDesk dl {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.transferDesk dd {
+  margin: 0;
+  font-weight: bold;
+  font-size: 16px;
+}
+.transferDesk select,
+.transferDesk .rep {
+  width: 100%;
+  margin: 8px 0;
+}
+.transferDesk p {
+  margin: 8px 0;
+  color: #d9ecf9;
+}
+.transferDesk footer {
+  margin-bottom: 0;
+}
+@media (max-width: 500px) {
+  .transferDesk dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .transferDesk article {
+    padding: 10px;
+  }
+}

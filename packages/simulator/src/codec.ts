@@ -1,3 +1,4 @@
+import { agents, goals, requests, type Deal } from "./market.ts";
 import { validSheet } from "./manager.ts";
 import { roles } from "./world.ts";
 import { validTraining, validAttributes } from "./training.ts";
@@ -132,6 +133,58 @@ function report(r: Report, size: number) {
     r.shots.filter((x) => x.role === "Assist").length === r.assists
   );
 }
+function validMarket(s: Slot) {
+  const m = s.market!;
+  if (
+    !s.career ||
+    !s.profile ||
+    !m ||
+    !Object.hasOwn(agents, m.agent) ||
+    !goals.includes(m.goal) ||
+    typeof m.friendUsed !== "boolean" ||
+    typeof m.message !== "string"
+  )
+    return false;
+  const amount = (x: number) => Number.isSafeInteger(x) && x >= 0;
+  const club = (id: number) => Number.isInteger(id) && !!clubFor(id);
+  const deal = (o: Deal) =>
+    o &&
+    club(o.id) &&
+    requests.includes(o.type) &&
+    [o.price, o.wage, o.bonus, o.clause, o.play, o.years].every(amount) &&
+    o.play <= 100 &&
+    o.years > 0 &&
+    o.years <= 5 &&
+    (o.type !== "Loan" || (!m.parent && o.years === 1 && !o.bonus && !o.price));
+  return (
+    (m.listed === undefined ||
+      m.listed === false ||
+      (m.listed === true && !m.agreed && m.offers.length > 0)) &&
+    amount(m.bonus) &&
+    amount(m.clause) &&
+    !!m.calls &&
+    Object.values(m.calls).every(amount) &&
+    Array.isArray(m.offers) &&
+    m.offers.every(deal) &&
+    (!m.agreed || (!m.offers.length && !s.career.future && deal(m.agreed))) &&
+    (!m.parent ||
+      (s.career.active.kind === "Loan" &&
+        validStart(
+          { ...m.parent, bio: s.career.bio },
+          s.profile.age,
+          s.year,
+        ))) &&
+    Array.isArray(m.history) &&
+    m.history.every(
+      (h) =>
+        h &&
+        club(h.from) &&
+        club(h.to) &&
+        typeof h.kind === "string" &&
+        [h.year, h.wage, h.price, h.bonus].every(amount),
+    )
+  );
+}
 function validate(s: Slot) {
   const p = s.profile;
   const counts = {
@@ -191,6 +244,7 @@ function validate(s: Slot) {
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||
+    (s.market !== undefined && !validMarket(s)) ||
     (s.training !== undefined && (!s.career || !validTraining(s.training))) ||
     !Number.isFinite(s.energy) ||
     s.energy < 0 ||

@@ -7,3 +7,4 @@ export * from "./start.ts";
 export * from "./competitions.ts";
 export * from "./training.ts";
 export * from "./manager.ts";
+export * from "./market.ts";

@@ -1,4 +1,13 @@
 import {
+  reviewDeadline,
+  negotiate,
+  rollover,
+  mustSign,
+  netPay,
+  type Market,
+  type MarketCommand,
+} from "./market.ts";
+import {
   chooseTeam,
   afterGame,
   respond,
@@ -202,6 +211,7 @@ export function fresh(
     career: undefined as StartInfo | undefined,
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
+    market: undefined as Market | undefined,
     weeklyWage: 0,
     weeklyCost: 0,
     revision: 0,
@@ -245,6 +255,7 @@ export const demo = {
 };
 
 export type Command =
+  | MarketCommand
   | { kind: "respond"; yes: boolean }
   | { kind: "advance"; speed: Speed }
   | { kind: "plan"; plan: Routine; focus: Skill }
@@ -285,7 +296,7 @@ function calendarTo(s: Slot, today: number, active = true) {
     if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
     if (day === weekEnd) {
       if (active) s = trainingWeek(s);
-      balance += s.weeklyWage - s.weeklyCost;
+      balance += netPay(s) - s.weeklyCost;
       weeks++;
       weekEnd += 7;
     }
@@ -305,6 +316,13 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "market") {
+    const dice = stream(rng);
+    const result = negotiate(s, cmd, dice.random);
+    if (!result) return s;
+    rng = dice.state;
+    return commit(result);
+  }
   if (cmd.kind === "respond") {
     if (matchday || ended) return s;
     const dice = stream(rng);
@@ -349,6 +367,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       until = deadline(s, speed);
     if (matchday) return s;
     if (ended) {
+      if (mustSign(s)) return s;
       const year = s.year + 1;
       const dice = stream(rng);
       const annual = s.career ? develop(s, dice.random()) : undefined;
@@ -365,9 +384,14 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
           bio: signBio(career.bio, career.future),
         };
       }
+      const registration = career ? rollover(s, career) : undefined;
+      career = registration?.career;
+      const summer = calendarTo(s, fixtureDay(year, 0) - 3, false);
       const top = s.top ? nextTop(s) : career ? initialTop() : undefined;
       return commit({
-        ...calendarTo(s, fixtureDay(year, 0) - 3, false),
+        ...summer,
+        market: registration?.market,
+        balance: summer.balance + (registration?.credit ?? 0),
         training: annual?.training,
         sheet: undefined,
         staff:
@@ -421,6 +445,11 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
           nextFixture(advanced)?.cup,
         ),
       };
+    }
+    if (advanced.career && seasonOver(advanced)) {
+      const dice = stream(advanced.rng);
+      const reviewed = reviewDeadline(advanced, dice.random);
+      return { ...reviewed, rng: dice.state };
     }
     return advanced;
   }
