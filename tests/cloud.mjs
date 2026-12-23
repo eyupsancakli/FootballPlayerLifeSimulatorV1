@@ -2,7 +2,50 @@ import { DatabaseSync } from "node:sqlite";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/api/career.js";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { generateKeyPairSync, sign } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+});
+const client = "test.apps.googleusercontent.com";
+const keys = [
+  {
+    ...publicKey.export({ format: "jwk" }),
+    kid: "fixture",
+    alg: "RS256",
+    use: "sig",
+  },
+];
+export function fixtureToken(nonce, sub, extra = {}) {
+  const encode = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const body =
+    encode({ alg: "RS256", kid: "fixture" }) +
+    "." +
+    encode({
+      aud: client,
+      iss: "https://accounts.google.com",
+      email_verified: true,
+      iat: now,
+      exp: now + 120,
+      nonce,
+      sub,
+      ...extra,
+    });
+  return (
+    body +
+    "." +
+    sign("RSA-SHA256", Buffer.from(body), privateKey).toString("base64url")
+  );
+}
+export async function signin(dev, sub) {
+  const { nonce } = await dev("session");
+  return dev("google", 200, fixtureToken(nonce, sub));
+}
 export function setup() {
+  globalThis.fetch = async (url) => {
+    assert.equal(url, "https://www.googleapis.com/oauth2/v3/certs");
+    return Response.json({ keys });
+  };
   const db = new DatabaseSync(":memory:");
   const d1 = {
     prepare(q) {
@@ -41,7 +84,7 @@ export function setup() {
   const origin = "https://test.footballplayersimulator.com";
   return async (url, opt = {}, cookie = "") =>
     onRequest({
-      env: { CAREERS_TEST: d1 },
+      env: { CAREERS_TEST: d1, GOOGLE_CLIENT_ID: client },
       request: new Request(origin + url, {
         ...opt,
         headers: { origin, cookie, ...opt.headers },
@@ -86,17 +129,29 @@ export async function test() {
     other = device(fetch);
   await a("save", 401);
   await a("register", 403, undefined, 0, 1, { origin: "https://example.org" });
-  const account = await a("register");
-  assert.equal(account.key.length, 48);
+  await a("register", 401);
+  await a("list", 401);
+  const { nonce } = await a("session");
+  for (const changes of [
+    { aud: "other" },
+    { iss: "other" },
+    { nonce: "wrong" },
+    { email_verified: false },
+    { exp: 1 },
+  ])
+    await a("google", 401, fixtureToken(nonce, "a", changes));
+  const account = await signin(a, "a");
+  assert(account.owner);
+
   await a("save", 400, "bad");
   await a("save", 413, new Uint8Array(950001));
   await a("save", 400, gzipSync("v1"), 0, 4);
   await a("save", 200, gzipSync("v1"));
   await b("login", 401, "0".repeat(48));
-  assert.equal((await b("login", 200, account.key)).owner, account.owner);
+  assert.equal((await signin(b, "a")).owner, account.owner);
   assert.equal((await b("list")).slots.length, 1);
   assert.equal(await b("load", 200, undefined, 1), "v1");
-  await other("register");
+  await signin(other, "other");
   assert.deepEqual((await other("list")).slots, []);
   await other("load", 409, undefined, 1);
   await other("load", 409, undefined, 1, 1, { "X-Player": account.owner });

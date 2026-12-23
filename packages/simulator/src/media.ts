@@ -178,7 +178,7 @@ export const mediaQuestions: Record<string, ReturnType<typeof question>> = {
     { focus: 4, press: -2 },
   ),
 };
-type Story = { day: number; channel: string; text: string };
+type Story = { read?: boolean; day: number; channel: string; text: string };
 export type Media = {
   fans: number;
   press: number;
@@ -458,6 +458,7 @@ export function validMedia(s: Slot) {
     m.feed.every(
       (t) =>
         day(t.day) &&
+        (t.read === undefined || typeof t.read === "boolean") &&
         typeof t.channel === "string" &&
         typeof t.text === "string",
     ) &&

@@ -116,7 +116,7 @@ export function Legacy({
       <header>
         <div>
           <small>
-            FIRST XI /{" "}
+            FPS27 /{" "}
             {s.retired
               ? "THE FINAL WHISTLE"
               : final

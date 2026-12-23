@@ -83,6 +83,17 @@ export const pathsByNation: Record<string, string> = {
 };
 export const canonical = (n: string) =>
   n === "Türkiye" ? "Turkey" : n === "United States" ? "USA" : n;
+// Use the same name pools as generated squads. This does not consume any match RNG.
+export function identityFor(nationality: string, draw = Math.random) {
+  const pool = nations[canonical(nationality)];
+  if (!pool) return;
+  const pick = (items: string[]) => items[Math.floor(draw() * items.length)]!;
+  return {
+    first: pick(pool.first),
+    last: pick(pool.last),
+    nation: nationality,
+  };
+}
 export const academies: Club[] = Object.entries(LOCAL_ACADEMIES).flatMap(
   ([country, cities], j) =>
     cities.map((city, i) => ({

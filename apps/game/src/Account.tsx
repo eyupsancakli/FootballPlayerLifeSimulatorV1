@@ -11,7 +11,7 @@ type Backup = {
   oldLabel?: string;
 };
 type Account = { owner?: string; slots?: Backup[]; key?: string };
-async function request(
+export async function request(
   op: string,
   owner = "",
   slot = 0,
@@ -61,16 +61,19 @@ export function AccountPanel({
   s,
   restore,
   tr,
+  owner,
+  exit,
 }: {
   s: Slot;
   restore: (x: Slot) => void;
   tr: boolean;
+  owner: string;
+  exit: () => void;
 }) {
   const t = (en: string, tur: string) => (tr ? tur : en);
-  const [account, set] = useState<Account>({});
+  const [account, set] = useState<Account>({ owner });
   const [pending, busy] = useState(true),
     [note, say] = useState(""),
-    [key, show] = useState(""),
     [login, type] = useState("");
   const [confirm, ask] = useState(0);
   const alive = useRef(false);
@@ -84,58 +87,35 @@ export function AccountPanel({
     rev: number;
   }>();
 
-  const registering = useRef(false);
-  useEffect(() => {
-    const dialog = document.querySelector("dialog");
-    if (!dialog) return;
-    function protect(e: Event) {
-      if (
-        (key || registering.current) &&
-        !window.confirm(
-          t(
-            "Leave without saving your key? It cannot be shown again.",
-            "Anahtarını saklamadan çıkmak istiyor musun? Tekrar gösterilemez.",
-          ),
-        )
-      ) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    }
-    const close = dialog.querySelector("#close");
-    dialog.addEventListener("cancel", protect, true);
-    close?.addEventListener("click", protect, true);
-    return () => {
-      dialog.removeEventListener("cancel", protect, true);
-      close?.removeEventListener("click", protect, true);
-    };
-  }, [key, tr]);
   const label = s.playerName.slice(0, 60) + " · " + gameDay(s.today, true);
   async function run(op: string, slot = 0) {
     const call = ++sequence.current;
     if (op === "verify" || op === "save" || op === "list") verify(undefined);
     let uploaded = false;
-    registering.current = op === "register";
+
     busy(true);
     say("");
     ask(0);
     const rev = account.slots?.find((x) => x.slot === slot)?.rev ?? 0;
     try {
-      if (op === "register" || op === "login") {
-        const result: Account = await (
-          await request(op, "", 0, 0, login.replace(/[\s-]/g, "").toLowerCase())
-        ).json();
+      if (op === "import") {
+        await request(
+          "import",
+          owner,
+          0,
+          0,
+          login.replace(/[\s-]/g, "").toLowerCase(),
+        );
         type("");
-        set({ owner: result.owner });
-        if (result.key) {
-          show(result.key);
-          return;
-        }
+        say(
+          t("Previous cloud saves copied.", "Eski bulut kayıtları kopyalandı."),
+        );
       } else if (op === "logout") {
-        await request(op);
-        set({});
-        verify(undefined);
-        show("");
+        await request(op, owner);
+        try {
+          localStorage.setItem("fps.session", crypto.randomUUID());
+        } catch {}
+        exit();
         return;
       } else if (op === "save") {
         const snapshot = encode(s);
@@ -184,12 +164,24 @@ export function AccountPanel({
         if (alive.current) restore(copy);
         return;
       }
-      const res = await request("list");
+      const res = await request("list", owner);
       const updated = await res.json();
       if (call === sequence.current) set(updated);
     } catch (e) {
       if (call !== sequence.current) return;
-      if (e === 401) set({});
+      if (e === 401 || (e === 409 && op === "list")) {
+        exit();
+        return;
+      }
+      if (op === "import") {
+        say(
+          t(
+            "Check your old key and make sure all cloud slots are empty.",
+            "Eski anahtarını ve bulut alanlarının boş olduğunu kontrol et.",
+          ),
+        );
+        return;
+      }
       if (uploaded) {
         say(
           t(
@@ -232,7 +224,6 @@ export function AccountPanel({
       );
     } finally {
       if (call === sequence.current) {
-        registering.current = false;
         busy(false);
       }
     }
@@ -247,7 +238,7 @@ export function AccountPanel({
   return (
     <div className="accountXI">
       <div className="cloudBanner">
-        <small>FIRST XI / TEST</small>
+        <small>FPS27 / TEST</small>
         <h3>
           {account.owner
             ? "ID · " + account.owner.slice(0, 8)
@@ -272,167 +263,108 @@ export function AccountPanel({
         </p>
       )}
       <fieldset disabled={pending}>
-        {key ? (
-          <>
-            <strong>
-              {t(
-                "Save your private sign-in key now",
-                "Özel giriş anahtarını şimdi sakla",
+        <div className="spread">
+          <b>{t("On this device", "Bu cihazda")}</b>
+          <button onClick={() => run("logout")}>
+            {t("Sign out", "Çıkış yap")}
+          </button>
+        </div>
+        <p>{label}</p>
+        <p>
+          {t(
+            "Loading creates a separate local career. Local saves are kept separately for each account.",
+            "Yükleme ayrı bir yerel kariyer oluşturur. Yerel kayıtlar her hesap için ayrı saklanır.",
+          )}
+        </p>
+        {[1, 2, 3].map((i) => {
+          const row = account.slots?.find((x) => x.slot === i);
+          return (
+            <section key={i}>
+              <small>
+                {t("CLOUD", "BULUT")} / 0{i}{" "}
+                {row &&
+                  " · " +
+                    new Date(row.stamp).toLocaleString(tr ? "tr-TR" : "en-GB")}
+              </small>
+              <h3>{row?.label ?? t("Empty slot", "Boş alan")}</h3>
+              {row &&
+                checked?.owner === account.owner &&
+                checked?.slot === i &&
+                checked.rev === row.rev && (
+                  <p className="lime">
+                    {t("Verified", "Doğrulandı")} · v{row.rev}
+                  </p>
+                )}
+              {!supported ? null : confirm === i ? (
+                <>
+                  <p>
+                    {t(
+                      "Replace this backup with",
+                      "Bu kaydın yerine geçecek kariyer",
+                    )}{" "}
+                    {label}?
+                  </p>
+                  <button onClick={() => ask(0)}>{tx("Cancel")}</button>
+                  <button onClick={() => run("save", i)}>
+                    {t("Confirm replacement", "Değişimi onayla")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {row && (
+                    <button onClick={() => run("load", i)}>
+                      {t("Load a copy", "Kopya yükle")}
+                    </button>
+                  )}
+                  <button onClick={() => (row ? ask(i) : run("save", i))}>
+                    {row
+                      ? t("Replace", "Değiştir")
+                      : t("Save here", "Buraya kaydet")}
+                  </button>
+                  {row && (
+                    <button onClick={() => run("verify", i)}>
+                      {t("Verify backup", "Kaydı doğrula")}
+                    </button>
+                  )}
+                  {row?.oldLabel && (
+                    <button onClick={() => run("previous", i)}>
+                      {t("Previous copy", "Önceki kopya")} · {row.oldLabel}
+                    </button>
+                  )}
+                </>
               )}
-            </strong>
-            <p>
-              {t(
-                "Shown once. Anyone with this key can access your cloud saves. Keep it in a password manager. Lost keys cannot be recovered.",
-                "Yalnızca bir kez gösterilir. Anahtarı bilen herkes bulut kayıtlarına erişebilir. Parola yöneticisinde sakla. Kaybolan anahtar kurtarılamaz.",
-              )}
-            </p>
-            <code>{key.match(/.{6}/g)?.join("-")}</code>
-            <button
-              className="option"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(key);
-                  say(t("Copied", "Kopyalandı"));
-                } catch {
-                  say(
-                    t(
-                      "Select and copy the key manually.",
-                      "Anahtarı seçip kopyala.",
-                    ),
-                  );
-                }
-              }}
-            >
-              {t("Copy key", "Anahtarı kopyala")}
-            </button>
-            <button
-              className="primary"
-              onClick={() => {
-                show("");
-                void run("list");
-              }}
-            >
-              {t("I saved my key", "Anahtarımı sakladım")}
-            </button>
-          </>
-        ) : !account.owner ? (
-          <>
-            <button className="primary" onClick={() => run("register")}>
-              {t("Create test account", "Test hesabı oluştur")}
-            </button>
-            <p>
-              {t(
-                "No email required. You will get a private sign-in key. Test accounts are separate from live accounts.",
-                "E-posta gerekmez. Özel giriş anahtarı verilir. Test hesapları canlı hesaplardan ayrıdır.",
-              )}
-            </p>
+            </section>
+          );
+        })}
+        {account.slots?.length === 0 && (
+          <details>
+            <summary>
+              {t("Import older test account", "Eski test hesabını aktar")}
+            </summary>
             <form
-              method="post"
               onSubmit={(e) => {
                 e.preventDefault();
-                void run("login");
+                void run("import");
               }}
             >
               <label>
-                {t(
-                  "Already registered? Enter your key",
-                  "Hesabın var mı? Anahtarını gir",
-                )}
+                {t("Previous private key", "Önceki özel anahtar")}
                 <input
                   type="password"
-                  name="xi-key"
-                  autoComplete="current-password"
+                  autoComplete="off"
                   maxLength={70}
                   value={login}
-                  onChange={(e) => type(e.target.value)}
                   required
+                  onChange={(e) => type(e.target.value)}
                 />
               </label>
-              <button className="option">{t("Sign in", "Giriş yap")} ›</button>
-            </form>
-          </>
-        ) : (
-          <>
-            <div className="spread">
-              <b>{t("On this device", "Bu cihazda")}</b>
-              <button onClick={() => run("logout")}>
-                {t("Sign out", "Çıkış yap")}
+              <button>
+                {t("Copy old cloud saves", "Eski kayıtları kopyala")}
               </button>
-            </div>
-            <p>{label}</p>
-            <p>
-              {t(
-                "Loading creates a separate local career. Signing out leaves local copies on this device.",
-                "Yükleme ayrı bir yerel kariyer oluşturur. Çıkış yaptıktan sonra yerel kopyalar bu cihazda kalır.",
-              )}
-            </p>
-            {[1, 2, 3].map((i) => {
-              const row = account.slots?.find((x) => x.slot === i);
-              return (
-                <section key={i}>
-                  <small>
-                    {t("CLOUD", "BULUT")} / 0{i}{" "}
-                    {row &&
-                      " · " +
-                        new Date(row.stamp).toLocaleString(
-                          tr ? "tr-TR" : "en-GB",
-                        )}
-                  </small>
-                  <h3>{row?.label ?? t("Empty slot", "Boş alan")}</h3>
-                  {row &&
-                    checked?.owner === account.owner &&
-                    checked?.slot === i &&
-                    checked.rev === row.rev && (
-                      <p className="lime">
-                        {t("Verified", "Doğrulandı")} · v{row.rev}
-                      </p>
-                    )}
-                  {!supported ? null : confirm === i ? (
-                    <>
-                      <p>
-                        {t(
-                          "Replace this backup with",
-                          "Bu kaydın yerine geçecek kariyer",
-                        )}{" "}
-                        {label}?
-                      </p>
-                      <button onClick={() => ask(0)}>{tx("Cancel")}</button>
-                      <button onClick={() => run("save", i)}>
-                        {t("Confirm replacement", "Değişimi onayla")}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {row && (
-                        <button onClick={() => run("load", i)}>
-                          {t("Load a copy", "Kopya yükle")}
-                        </button>
-                      )}
-                      <button onClick={() => (row ? ask(i) : run("save", i))}>
-                        {row
-                          ? t("Replace", "Değiştir")
-                          : t("Save here", "Buraya kaydet")}
-                      </button>
-                      {row && (
-                        <button onClick={() => run("verify", i)}>
-                          {t("Verify backup", "Kaydı doğrula")}
-                        </button>
-                      )}
-                      {row?.oldLabel && (
-                        <button onClick={() => run("previous", i)}>
-                          {t("Previous copy", "Önceki kopya")} · {row.oldLabel}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </section>
-              );
-            })}
-          </>
+            </form>
+          </details>
         )}
-        {!key && (
-          <button onClick={() => run("list")}>{t("Refresh", "Yenile")}</button>
-        )}
+        <button onClick={() => run("list")}>{t("Refresh", "Yenile")}</button>
       </fieldset>
     </div>
   );

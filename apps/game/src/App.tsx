@@ -1,6 +1,9 @@
+import { SessionGate, Brand } from "./SignIn.tsx";
+import { markMail, unread } from "./mail.ts";
+import { importPreviousDevice } from "./vault.ts";
 import { AccountPanel } from "./Account.tsx";
 import { objectives } from "./targets.ts";
-import { Directory, JumpBar, Analytics, Inbox } from "./Hub.tsx";
+import { Directory, JumpBar, Analytics, Inbox, RecentInbox } from "./Hub.tsx";
 import { cue, usePreferences } from "./preferences.ts";
 import { tx } from "./language.ts";
 import { International } from "./International.tsx";
@@ -134,6 +137,15 @@ function label(s: Slot) {
   );
 }
 export function App() {
+  return (
+    <SessionGate>
+      {(owner, exit) => <Game key={owner} owner={owner} exit={exit} />}
+    </SessionGate>
+  );
+}
+function Game({ owner, exit }: { owner: string; exit: () => void }) {
+  const [selected, select] = useState<number | null>(null);
+
   const ui = usePreferences();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [notice, notify] = useState("");
@@ -142,7 +154,7 @@ export function App() {
   const [seedText, chooseSeed] = useState("");
   useEffect(() => {
     let active = true;
-    boot().then(({ entries, warning, online }) => {
+    boot(owner).then(({ entries, warning, online }) => {
       if (active) {
         setEntries(entries);
         setSaved(online);
@@ -242,7 +254,12 @@ export function App() {
     }
     setPanel("");
   }
-  async function enter(next: Slot, destination = "", manual = false) {
+  async function enter(
+    next: Slot,
+    destination = "",
+    manual = false,
+    retainPrevious = false,
+  ) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -251,10 +268,11 @@ export function App() {
       ...old,
       slot: next,
       manual: manual ? next : old?.manual,
-      previous: old && old.slot !== next ? old.slot : old?.previous,
+      previous:
+        !retainPrevious && old && old.slot !== next ? old.slot : old?.previous,
     };
     try {
-      entry = await write(entry);
+      entry = await write(entry, owner);
       setSaved(true);
       notify(
         manual
@@ -317,8 +335,7 @@ export function App() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download =
-      "FirstXI-" + s.year + "-" + s.games + "-" + s.seed + ".json";
+    link.download = "FPS27-" + s.year + "-" + s.games + "-" + s.seed + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
@@ -365,6 +382,24 @@ export function App() {
   const simulate = () => dispatch({ kind: "simulate" }, "Match centre");
   const play = (pass: boolean) =>
     dispatch({ kind: "play", pass }, "Match report");
+  const coach = ended
+    ? tx(s.retired ? "Playing career ended." : "Season complete")
+    : calendarOnly
+      ? tx("No more club fixtures. Press Next to advance the calendar.")
+      : [message, selection?.sheet?.reason, rival ?? clubs[opponent]]
+          .filter(Boolean)
+          .join(" · ");
+  function mark(index: number | "all", read: boolean) {
+    if (!lock.current)
+      void enter(markMail(s, index, read), "Inbox", false, true);
+  }
+  function showMail(id: number | null) {
+    if (lock.current) return;
+    select(id);
+    setPanel("Inbox");
+    if (id !== null && !(id === -1 ? s.read : s.media?.feed[id]?.read))
+      mark(id, true);
+  }
   function openPanel(item: string) {
     if (lock.current) return;
     if (item === "Football world") return explore();
@@ -374,8 +409,8 @@ export function App() {
         academies.find((c) => c.name === item);
       if (team) return explore("", team.id);
     }
-    if (item === "Inbox" || item === "Manager")
-      dispatch({ kind: "inbox" }, item);
+    if (item === "Inbox") return showMail(null);
+    if (item === "Manager") dispatch({ kind: "inbox" }, item);
     else setPanel(item);
   }
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
@@ -425,10 +460,7 @@ export function App() {
             >
               {ui.lang === "en" ? "Türkçe" : "English"}
             </button>
-            <div className="brand" role="heading" aria-level={1}>
-              FIRST <em>XI</em>
-            </div>
-            <div className="subtitle">{tx("PLAYER CAREER SIMULATOR")}</div>
+            <Brand />
           </div>
           <div className="menu">
             <button onClick={() => setPanel("New career")}>
@@ -465,7 +497,7 @@ export function App() {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.20.1   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.21   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -477,7 +509,7 @@ export function App() {
                 onClick={home}
                 aria-label={tx("Main menu")}
               >
-                FIRST<em>XI</em>
+                FPS<em>27</em>
               </button>
               <nav>
                 {["Career Hub", "Training", "League", "Inbox"].map(
@@ -491,7 +523,9 @@ export function App() {
                     >
                       <Icon i={i} />
                       {tx(String(item))}
-                      {i === 3 && !s.read && <i className="dot" />}
+                      {i === 3 && unread(s) > 0 && (
+                        <b className="mailCount">{unread(s)}</b>
+                      )}
                     </button>
                   ),
                 )}
@@ -1024,6 +1058,7 @@ export function App() {
                   />
                 ))}
               </section>
+              <RecentInbox s={s} coach={coach} show={showMail} />
               <section>
                 <div className="spread">
                   <h2>{tx("Season targets")}</h2>
@@ -1077,11 +1112,26 @@ export function App() {
       {panel && (
         <Modal key={panel + String(s.retired)} title={panel} close={close}>
           {panel === "Account & cloud saves" && (
-            <AccountPanel s={s} restore={copy} tr={ui.lang === "tr"} />
+            <AccountPanel
+              owner={owner}
+              exit={exit}
+              s={s}
+              restore={copy}
+              tr={ui.lang === "tr"}
+            />
           )}
           {panel === "All sections" && <Directory s={s} open={openPanel} />}
           {panel === "Inbox" && (
-            <Inbox s={s} open={openPanel} review={review} />
+            <Inbox
+              s={s}
+              coach={coach}
+              selected={selected}
+              select={select}
+              mark={mark}
+              busy={busy}
+              open={openPanel}
+              review={review}
+            />
           )}
           {panel === "Football world" && (
             <WorldBrowser
@@ -1167,6 +1217,44 @@ export function App() {
                   </button>
                 </>
               )}
+              {panel === "Load career" &&
+                entries.every(
+                  (e) =>
+                    e.slot.id === "demo" && e.slot.revision === demo.revision,
+                ) && (
+                  <button
+                    className="option"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          tx(
+                            "Copy previous local careers to this account? Only continue on your own device.",
+                          ),
+                        )
+                      )
+                        return;
+                      setBusy(true);
+                      try {
+                        if (await importPreviousDevice(owner)) {
+                          const loaded = await boot(owner);
+                          setEntries(loaded.entries);
+                          notify(tx("Previous careers copied."));
+                        } else notify(tx("No previous careers found."));
+                      } catch {
+                        notify(
+                          tx(
+                            "Import unavailable. You can still import a saved file.",
+                          ),
+                        );
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {tx("Import previous device careers")}
+                  </button>
+                )}
               <label className="saveImport">
                 {tx("Import career from file")}
                 <input
@@ -1506,7 +1594,7 @@ export function App() {
               send={(cmd) => dispatch(cmd, "Transfers")}
             />
           )}
-          {(panel === "Player details" || panel === "Inbox") && career && (
+          {panel === "Player details" && career && (
             <button className="option" onClick={() => openPanel("Transfers")}>
               Transfers ·{" "}
               {mustSign(s) ? tx("Contract expiring") : "Contract & agent"} ›
@@ -1522,32 +1610,6 @@ export function App() {
               review={review}
               train={() => openPanel("Training")}
             />
-          )}
-          {panel === "Inbox" && career && (
-            <button className="option" onClick={() => openPanel("Manager")}>
-              Manager · Squad & playing time ›
-            </button>
-          )}
-          {ended && panel === "Inbox" && (
-            <p>{tx(s.retired ? "Playing career ended." : "Season complete")}</p>
-          )}
-          {calendarOnly && panel === "Inbox" && (
-            <p>
-              {tx("No more club fixtures. Press Next to advance the calendar.")}
-            </p>
-          )}
-          {!ended && !calendarOnly && panel === "Inbox" && (
-            <>
-              <p className="lime">Head coach · Matchday {s.games + 1}</p>
-              <h3>{message}</h3>
-              {selection?.sheet && <p>{selection.sheet.reason}</p>}
-              <p>
-                {rival ?? clubs[opponent]} are up next.{" "}
-                {position === "GK"
-                  ? "Stay alert for crosses and organise your defence."
-                  : "Keep communicating with your teammates and watch for space."}
-              </p>
-            </>
           )}
           {panel === "Player details" && (
             <>

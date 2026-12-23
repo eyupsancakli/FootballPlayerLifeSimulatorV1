@@ -1,9 +1,12 @@
+import { googleSubject } from "../../server/google.js";
+import { googleClientId } from "../../server/client.js";
 // Test only. D1 is attached to Pages previews, never fall back to another database.
 const allowed = new Set([
   "test.footballplayersimulator.com",
   "test.footballplayersimulator.pages.dev",
 ]);
 const schema = [
+  "CREATE TABLE IF NOT EXISTS redeemed (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires INTEGER NOT NULL)",
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
@@ -88,7 +91,10 @@ export async function onRequest({ request, env }) {
       if (sid) await sql("DELETE FROM sessions WHERE digest=?", sid).run();
       return reply({}, 200, "");
     }
-    if (op === "register" || op === "login") {
+    const clientId = env.GOOGLE_CLIENT_ID || googleClientId;
+    if (op === "login" || op === "register") return fail(401);
+    if (op === "google") {
+      if (!clientId) return fail(503);
       const bucket = Math.floor(now / 600000);
       const id = await digest(
         bucket + ":" + (request.headers.get("CF-Connecting-IP") || "local"),
@@ -99,61 +105,98 @@ export async function onRequest({ request, env }) {
         bucket,
       ).first();
       if (limit.hits > 30) return fail(429);
-      const key =
-        op === "register"
-          ? token()
-          : new TextDecoder().decode(await read(request, 128));
-      if (!/^[a-f0-9]{48}$/.test(key)) return fail(401);
-      const credential = await digest("key:" + key);
-      const owner =
-        op === "register"
-          ? crypto.randomUUID()
-          : (
-              await sql(
-                "SELECT id FROM players WHERE credential=?",
-                credential,
-              ).first()
-            )?.id;
-      if (!owner) return fail(401);
-      const secret = token();
+      const nonce = request.headers
+        .get("Cookie")
+        ?.match(/(?:^|;\s*)__Host-fps-nonce=([a-f0-9]{48})(?:;|$)/)?.[1];
+      const raw = await read(request, 8192);
+      const sub =
+        raw &&
+        (await googleSubject(new TextDecoder().decode(raw), clientId, nonce));
+      if (!sub) return fail(401);
+      const used = await sql(
+        "INSERT OR IGNORE INTO redeemed VALUES (?,?)",
+        nonce,
+        now + 900000,
+      ).run();
+      if (!used.meta.changes) return fail(401);
+      const credential = "google:" + (await digest(sub));
+      await sql(
+        "INSERT OR IGNORE INTO players(id,credential) VALUES(?,?)",
+        crypto.randomUUID(),
+        credential,
+      ).run();
+      const { id: owner } = await sql(
+        "SELECT id FROM players WHERE credential=?",
+        credential,
+      ).first();
+      const secret = token(),
+        expires = now + 86400000;
       await db.batch([
-        ...(op === "register"
-          ? [sql("INSERT INTO players VALUES(?,?)", owner, credential)]
-          : []),
+        sql("DELETE FROM redeemed WHERE expires<=?", now),
         sql("DELETE FROM sessions WHERE expires<=?", now),
         sql("DELETE FROM limits WHERE bucket<?", bucket - 1),
+        ...(sid ? [sql("DELETE FROM sessions WHERE digest=?", sid)] : []),
         sql(
           "INSERT INTO sessions VALUES(?,?,?)",
           await digest("session:" + secret),
           owner,
-          now + 86400000,
+          expires,
         ),
       ]);
-      return reply(
-        { owner, key: op === "register" ? key : undefined },
-        200,
-        secret,
-      );
+      return reply({ owner, expires }, 200, secret);
     }
-    const owner =
-      sid &&
-      (
-        await sql(
-          "SELECT owner FROM sessions WHERE digest=? AND expires>?",
+    const session = sid
+      ? await sql(
+          "SELECT owner,expires FROM sessions JOIN players ON players.id=sessions.owner WHERE digest=? AND expires>? AND credential LIKE 'google:%'",
           sid,
           now,
         ).first()
-      )?.owner;
+      : null;
+    const owner = session?.owner;
+    if (op === "session") {
+      if (owner) return reply({ owner, expires: session.expires });
+      if (!clientId) return reply({ configured: false });
+      const nonce = token();
+      return Response.json(
+        { clientId, nonce },
+        {
+          headers: {
+            ...headers,
+            "Set-Cookie":
+              "__Host-fps-nonce=" +
+              nonce +
+              "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600",
+          },
+        },
+      );
+    }
+    if (!owner) return fail(401);
+    if (request.headers.get("X-Player") !== owner) return fail(409);
+    if (op === "import") {
+      const key = new TextDecoder().decode(await read(request, 128));
+      if (!/^[a-f0-9]{48}$/.test(key)) return fail(400);
+      const old = await sql(
+        "SELECT id FROM players WHERE credential=?",
+        await digest("key:" + key),
+      ).first();
+      if (!old) return fail(404);
+      const result = await sql(
+        "INSERT INTO backups(owner,slot,rev,label,stamp,data,prior,oldLabel) SELECT ?,slot,rev,label,stamp,data,prior,oldLabel FROM backups WHERE owner=? AND NOT EXISTS (SELECT 1 FROM backups WHERE owner=?)",
+        owner,
+        old.id,
+        owner,
+      ).run();
+      return result.meta.changes
+        ? reply({ imported: result.meta.changes })
+        : fail(409);
+    }
     if (op === "list") {
-      if (!owner) return reply({});
       const rows = await sql(
         "SELECT slot,rev,label,stamp,oldLabel FROM backups WHERE owner=? ORDER BY slot",
         owner,
       ).all();
       return reply({ owner, slots: rows.results });
     }
-    if (!owner) return fail(401);
-    if (request.headers.get("X-Player") !== owner) return fail(409);
     const slot = Number(url.searchParams.get("slot")),
       rev = Number(url.searchParams.get("rev"));
     if (![1, 2, 3].includes(slot) || !Number.isSafeInteger(rev) || rev < 0)

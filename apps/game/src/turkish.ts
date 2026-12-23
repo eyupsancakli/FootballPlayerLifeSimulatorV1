@@ -1,4 +1,17 @@
 export const turkish: Record<string, string> = {
+  Unread: "Okunmamış",
+  "Mark all as read": "Tümünü okundu işaretle",
+  "Mark unread": "Okunmadı işaretle",
+  "Mark read": "Okundu işaretle",
+  "View inbox": "Gelen kutusunu aç",
+  "All caught up": "Okunmamış mesaj yok",
+  "Import previous device careers": "Eski yerel kariyerleri aktar",
+  "Previous careers copied.": "Eski kariyerler kopyalandı.",
+  "No previous careers found.": "Eski kariyer bulunamadı.",
+  "Copy previous local careers to this account? Only continue on your own device.":
+    "Eski kariyerler bu hesaba aktarılsın mı? Yalnızca kendi cihazında devam et.",
+  "Import unavailable. You can still import a saved file.":
+    "Aktarım yapılamadı. Kayıt dosyasından içe aktarabilirsin.",
   "No updates in this filter": "Bu filtrede haber yok",
   "Season ends": "Sezon sonu",
   "Playing career ended.": "Futbolculuk kariyerin sona erdi.",

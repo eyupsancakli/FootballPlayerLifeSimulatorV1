@@ -1,7 +1,7 @@
 import * as g from "../packages/simulator/src/index.ts";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { device, setup } from "./cloud.mjs";
+import { device, setup, signin } from "./cloud.mjs";
 const issues = {},
   modes = {},
   seeds = [3, 1, 89, 2802, 36];
@@ -257,9 +257,9 @@ for (const [age, nation, position, seed] of [
   const fetch = setup(),
     one = device(fetch),
     two = device(fetch);
-  const reg = await one("register");
+  await signin(one, "player");
   await one("save", 200, compressed);
-  await two("login", 200, reg.key);
+  await signin(two, "player");
   const downloaded = await two("load", 200, undefined, 1);
   assert.equal(downloaded, g.encode(s));
   assert.deepEqual(g.legacyReview(g.decode(downloaded)), g.legacyReview(s));

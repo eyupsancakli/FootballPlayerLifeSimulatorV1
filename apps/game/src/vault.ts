@@ -49,9 +49,9 @@ function legacy() {
   }
   return { entries, warning };
 }
-function connect(): Promise<IDBDatabase> {
+function connect(owner: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("firstxi-careers", 1);
+    const req = indexedDB.open(owner ? "fps27-" + owner : "firstxi-careers", 1);
     req.onupgradeneeded = () =>
       req.result.createObjectStore("slots", { keyPath: "id" });
     req.onsuccess = () => resolve(req.result);
@@ -59,13 +59,14 @@ function connect(): Promise<IDBDatabase> {
   });
 }
 async function transaction<T>(
+  owner: string,
   work: (
     store: IDBObjectStore,
     done: (v: T) => void,
     fail: (e: unknown) => void,
   ) => void,
 ) {
-  const db = await connect();
+  const db = await connect(owner);
   try {
     return await new Promise<T>((resolve, reject) => {
       const tx = db.transaction("slots", "readwrite");
@@ -113,15 +114,17 @@ function read(text: string | undefined, id: string) {
     if (s && s.id === id) return s;
   } catch {}
 }
-export async function boot() {
+export async function boot(owner = "") {
   let warning = "";
   try {
-    const rows = await transaction<Row[]>((store, done, fail) => {
+    const rows = await transaction<Row[]>(owner, (store, done, fail) => {
       const req = store.getAll();
       req.onsuccess = () => {
         try {
           if (req.result.length) return done(req.result);
-          const start = legacy();
+          const start = owner
+            ? { warning: "", entries: [{ slot: demo }] }
+            : legacy();
           warning = start.warning;
           const time = Date.now();
           const rows = start.entries.map((e, i) => row(e, time - i));
@@ -150,12 +153,18 @@ export async function boot() {
       entries.push({ slot: { ...demo, id: crypto.randomUUID() } });
     return { entries, warning, online: true };
   } catch {
-    return { ...legacy(), online: false };
+    return owner
+      ? {
+          entries: [{ slot: demo }],
+          warning: "Device storage unavailable.",
+          online: false,
+        }
+      : { ...legacy(), online: false };
   }
 }
-export async function write(entry: Entry): Promise<Entry> {
+export async function write(entry: Entry, owner = ""): Promise<Entry> {
   const next = row(entry, Date.now());
-  return transaction<Entry>((store, done, fail) => {
+  return transaction<Entry>(owner, (store, done, fail) => {
     const req = store.get(next.id);
     req.onsuccess = () => {
       if (req.result?.token !== entry.token) return fail(new Conflict());
@@ -163,4 +172,32 @@ export async function write(entry: Entry): Promise<Entry> {
       done({ ...entry, token: next.token, stamp: next.stamp });
     };
   });
+}
+
+export async function importPreviousDevice(owner: string) {
+  if (!owner) throw Error();
+  const migrate = async () => {
+    const marker = "fps27.previousDeviceOwner";
+    if (localStorage.getItem(marker)) throw Error();
+    const result = await boot();
+    if (!result.online) throw Error();
+    const entries = result.entries.filter(
+      (x) => x.slot.id !== "demo" || x.slot.revision > demo.revision,
+    );
+    if (!entries.length) return 0;
+    await transaction<void>(owner, (store, done, fail) => {
+      const all = store.getAllKeys();
+      all.onsuccess = () => {
+        if (all.result.some((id) => id !== "demo")) return fail(new Conflict());
+        for (const [i, e] of entries.entries())
+          store.put(row(e, e.stamp ?? Date.now() - i));
+        done();
+      };
+    });
+    localStorage.setItem(marker, owner);
+    return entries.length;
+  };
+  return navigator.locks
+    ? navigator.locks.request("fps27-device-import", migrate)
+    : migrate();
 }

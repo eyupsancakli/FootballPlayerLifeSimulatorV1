@@ -1,5 +1,6 @@
+import { unread } from "./mail.ts";
 import { displayDay } from "./calendar.ts";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   clubFor,
   condition,
@@ -100,7 +101,7 @@ function actions(s: Slot) {
   );
 }
 export function JumpBar({ s, open }: Props) {
-  const n = actions(s).length;
+  const n = unread(s);
   const shortcuts = s.career
     ? [
         "Career stats",
@@ -136,16 +137,99 @@ export function JumpBar({ s, open }: Props) {
     </div>
   );
 }
+type MailProps = Props & {
+  coach: string;
+  busy: boolean;
+  selected: number | null;
+  select: (id: number | null) => void;
+  mark: (id: number | "all", read: boolean) => void;
+  review: (r: Report) => void;
+};
+function messages(s: Slot, coach: string) {
+  const news = (s.media?.feed ?? []).map((x, i) => ({ ...x, id: i }));
+  return [
+    { channel: "Head coach", day: s.today, text: coach, id: -1, read: s.read },
+    ...news,
+  ];
+}
+function MailRow({
+  m,
+  onClick,
+  active = false,
+}: {
+  m: ReturnType<typeof messages>[number];
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      className={
+        "mailRow" + (m.read ? "" : " fresh") + (active ? " reading" : "")
+      }
+      onClick={onClick}
+      aria-current={active ? "true" : undefined}
+    >
+      <span className="mailMeta">
+        <span className="mailSender">{tx(m.channel)}</span>
+        {!m.read && <strong>{tx("Unread")}</strong>}
+        <time>{displayDay(m.day)}</time>
+      </span>
+      <span className="mailText">{m.text}</span>
+    </button>
+  );
+}
+export function RecentInbox({
+  s,
+  coach,
+  show,
+}: {
+  s: Slot;
+  coach: string;
+  show: (i: number | null) => void;
+}) {
+  const rows = messages(s, coach).sort(
+    (a, b) => Number(!!a.read) - Number(!!b.read),
+  );
+  return (
+    <section className="recentMail">
+      <div className="spread">
+        <h2>
+          {tx("Inbox")} <b className="mailCount">{unread(s)}</b>
+        </h2>
+        <button className="link" onClick={() => show(null)}>
+          {tx("View inbox")} ›
+        </button>
+      </div>
+      {rows.slice(0, 3).map((m) => (
+        <MailRow m={m} key={m.id} onClick={() => show(m.id)} />
+      ))}
+    </section>
+  );
+}
 export function Inbox({
   s,
   open,
+  coach,
+  selected,
+  select,
+  mark,
+  busy,
   review,
-}: Props & { review: (r: Report) => void }) {
-  const list = actions(s);
+}: MailProps) {
+  const list = actions(s),
+    rows = messages(s, coach),
+    n = unread(s);
   const [filter, set] = useState("All");
-  const feed = s.media?.feed ?? [];
-  const match = (channel: string) =>
+  const current = rows.find((m) => m.id === selected);
+  useEffect(() => {
+    if (selected !== null)
+      document
+        .querySelector(".mailReader")
+        ?.scrollIntoView?.({ block: "nearest" });
+  }, [selected]);
+  const football = (c: string) =>
     [
+      "Head coach",
       "Match report",
       "Awards",
       "Final match",
@@ -153,55 +237,115 @@ export function Inbox({
       "Club news",
       "Confirmed",
       "Rumour",
-    ].includes(channel);
-  const visible = feed.filter(
-    (x) => filter === "All" || match(x.channel) === (filter === "Football"),
+    ].includes(c);
+  const visible = rows.filter(
+    (m) =>
+      filter === "All" ||
+      (filter === "Unread"
+        ? !m.read
+        : football(m.channel) === (filter === "Football")),
   );
-  function read(x: (typeof feed)[number]) {
-    if (x.channel === "Match report" || x.channel === "Final match") {
-      const report = s.reports.find((r) => r.day === x.day);
-      return report ? review(report) : open("Results");
-    }
-    open(
-      ["Awards", "International"].includes(x.channel)
-        ? x.channel
-        : ["Confirmed", "Rumour"].includes(x.channel)
-          ? "Transfers"
-          : "Media",
-    );
+  function target(m: (typeof rows)[number]) {
+    if (m.id === -1)
+      return s.career ? (s.retired ? "Career review" : "Manager") : "Fixtures";
+    if (["Match report", "Final match"].includes(m.channel))
+      return "Match report";
+    return ["International", "Awards"].includes(m.channel)
+      ? m.channel
+      : ["Confirmed", "Rumour"].includes(m.channel)
+        ? "Transfers"
+        : "Media";
+  }
+  function link(m: (typeof rows)[number]) {
+    const name = target(m);
+    if (name !== "Match report") return open(name);
+    const r = s.reports.find((x) => x.day === m.day);
+    return r ? review(r) : open("Results");
   }
   return (
     <div className="newsDesk">
-      <h3>
-        {tx("Needs attention")} · {list.length}
-      </h3>
-      {list.length === 0 && <p>{tx("No pending decisions")}</p>}
-      {list.map((x) => (
-        <button key={x.title} onClick={() => open(x.panel)}>
-          <small>{tx(x.panel)}</small>
-          {tx(x.title)} ›
+      <div className="spread mailToolbar">
+        <b>
+          {tx("Unread")} · {n}
+        </b>
+        <button disabled={!n || busy} onClick={() => mark("all", true)}>
+          {tx("Mark all as read")}
         </button>
-      ))}
-      <h3>{tx("Updates")}</h3>
-      <div className="seg">
-        {["All", "Football", "Off the pitch"].map((x) => (
-          <button aria-pressed={x === filter} key={x} onClick={() => set(x)}>
+      </div>
+      {list.length > 0 && (
+        <div className="mailTasks">
+          <h3>
+            {tx("Needs attention")} · {list.length}
+          </h3>
+          {list.map((x) => (
+            <button key={x.title} onClick={() => open(x.panel)}>
+              {tx(x.panel)} · {tx(x.title)} ›
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="seg mailFilters">
+        {["All", "Unread", "Football", "Off the pitch"].map((x) => (
+          <button
+            aria-pressed={x === filter}
+            key={x}
+            onClick={() => {
+              set(x);
+              select(null);
+            }}
+          >
             {tx(x)}
           </button>
         ))}
       </div>
-      {visible.map((x, i) => (
-        <button key={i} onClick={() => read(x)}>
-          <small>
-            {tx(x.channel)} · {displayDay(x.day, true)}
-          </small>
-          {x.text}
-        </button>
-      ))}
-      {!!feed.length && !visible.length && (
-        <p>{tx("No updates in this filter")}</p>
+      {current && (
+        <article className="mailReader">
+          <div className="spread">
+            <h3>{tx(current.channel)}</h3>
+            <button onClick={() => select(null)}>{tx("Close")} ×</button>
+          </div>
+          <small>{displayDay(current.day, true)}</small>
+          <p>{current.text}</p>
+          <div className="spread">
+            <button className="mailGo" onClick={() => link(current)}>
+              {tx(target(current))} ›
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => {
+                mark(current.id, !current.read);
+                select(null);
+              }}
+            >
+              {tx(current.read ? "Mark unread" : "Mark read")}
+            </button>
+          </div>
+        </article>
       )}
-      {!feed.length && <p>{tx("Updates appear after your first match.")}</p>}
+      <div className="mailList">
+        {visible.map((m) => (
+          <MailRow
+            m={m}
+            key={m.id}
+            active={selected === m.id}
+            onClick={() => {
+              if (!busy) {
+                select(m.id);
+                if (!m.read) mark(m.id, true);
+              }
+            }}
+          />
+        ))}
+        {!visible.length && (
+          <p>
+            {tx(
+              filter === "Unread"
+                ? "All caught up"
+                : "No updates in this filter",
+            )}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

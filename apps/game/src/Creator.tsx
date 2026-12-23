@@ -5,6 +5,7 @@ import {
   roles,
   shirts,
   positionNames,
+  identityFor,
   feet,
   builds,
   characters,
@@ -78,33 +79,9 @@ export type Profile = {
   look: Look;
   traits: string[];
 };
-const names: Record<string, string[][]> = {
-  Ireland: [
-    ["Cian", "Ronan", "Liam", "Finn"],
-    ["Byrne", "Walsh", "O’Neill", "Kelly"],
-  ],
-  Türkiye: [
-    ["Emre", "Can", "Arda", "Kerem"],
-    ["Yılmaz", "Demir", "Öztürk", "Kaya"],
-  ],
-  Brazil: [
-    ["Lucas", "Rafael", "João", "Pedro"],
-    ["Silva", "Souza", "Santos", "Costa"],
-  ],
-  Spain: [
-    ["Leo", "Pablo", "Hugo", "Carlos"],
-    ["García", "Ruiz", "Torres", "Vega"],
-  ],
-  England: [
-    ["Jack", "Elliot", "James", "Noah"],
-    ["Walker", "Smith", "Reid", "Bennett"],
-  ],
-  France: [
-    ["Enzo", "Jules", "Louis", "Théo"],
-    ["Martin", "Roux", "Moreau", "Petit"],
-  ],
-};
-const pick = (xs: string[]) => xs[Math.floor(Math.random() * xs.length)]!;
+const randomCountries = countries.filter(
+  (c) => pathsByNation[canonical(c)] && identityFor(c, () => 0),
+);
 export function Creator({
   cancel,
   seedText,
@@ -175,13 +152,14 @@ export function Creator({
     );
   }
   function randomName() {
-    const pool = names[nation] ?? names[pick(Object.keys(names))]!;
-    let a = pick(pool[0]!),
-      b = pick(pool[1]!);
-    if (a === first && b === last)
-      a = pick(pool[0]!.filter((x) => x !== first));
-    F(a);
-    L(b);
+    const options = randomCountries.filter((c) => c !== nation);
+    const result = identityFor(
+      options[Math.floor(Math.random() * options.length)]!,
+    )!;
+    N(result.nation);
+    update({ ...origin, base: "" });
+    F(result.first);
+    L(result.last);
     warn("");
   }
   function regen() {
@@ -234,7 +212,7 @@ export function Creator({
           onClick={cancel}
           aria-label={tx("Main menu")}
         >
-          FIRST <em>XI</em>
+          FPS<em>27</em>
         </button>
         <button type="button" onClick={cancel}>
           {tx("Exit setup ×")}
@@ -380,7 +358,10 @@ export function Creator({
                     <select
                       value={nation}
                       required
-                      onChange={(e) => N(e.target.value)}
+                      onChange={(e) => {
+                        N(e.target.value);
+                        update({ ...origin, base: "" });
+                      }}
                     >
                       <option value="">{tx("Select nationality")}</option>
                       {countries.map((c) => (
