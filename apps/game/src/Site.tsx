@@ -7,20 +7,14 @@ import { Avatar, base } from "./Player.tsx";
 import { Crest } from "./Reports.tsx";
 import "./site.css";
 
-export const routes = {
-  how: "/how-to-play",
-  features: "/features",
-  about: "/about",
-  faq: "/faq",
-  policy: "/privacy-policy",
-  terms: "/terms-of-service",
-  contact: "/contact",
-} as const;
-type Guide = keyof typeof routes;
-export const pages = Object.keys(routes) as Guide[];
-export function publicPage(path: string) {
-  return pages.find((k) => routes[k] === path.replace(/\/$/, ""));
-}
+import {
+  localized,
+  pages,
+  routes,
+  pageTitle,
+  type Guide,
+} from "./sitePaths.ts";
+export { pages, routes, publicPage } from "./sitePaths.ts";
 const paths = [
   ["Academy", "16–17", "academy"],
   ["Breakthrough", "18–21", "breakthrough"],
@@ -202,7 +196,11 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
               </a>
             </div>
           )}
-          <a href="/contact" target="_blank" rel="noopener noreferrer">
+          <a
+            href={localized("/contact")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("contact")} ↗
           </a>
         </>
@@ -264,21 +262,21 @@ export function Site({
         <a
           key={k}
           aria-current={page === k ? "page" : undefined}
-          href={routes[k]}
+          href={localized(routes[k])}
         >
           {t(k)}
         </a>
       ))}
-      <a href="/#updates">{t("updates")}</a>
+      <a href={localized("/#updates")}>{t("updates")}</a>
       <a href="/report">{t("report")}</a>
     </>
   );
   useEffect(() => {
     document.title = support
       ? (support === "admin" ? "Report dashboard" : t("report")) + " | FPS27"
-      : page
-        ? t(page) + " | FPS27"
-        : "FPS27 – Free Football Player Career Simulator";
+      : location.pathname === "/play"
+        ? "Play FPS27 | Football Player Simulator 27"
+        : pageTitle(page);
     const id = window.location.hash;
     if (id === "#updates" || id === "#play")
       document.getElementById(id.slice(1))?.scrollIntoView();
@@ -294,7 +292,27 @@ export function Site({
           }
         }}
       >
-        <a className="logo" dir="ltr" href="/" aria-label={t("home")}>
+        <a
+          className="homeMark"
+          href={localized("/")}
+          aria-label={t("home")}
+          title={t("home")}
+        >
+          <svg
+            width="23"
+            height="23"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M2.5 10.5 12 2.8l9.5 7.7M5 9v11a1 1 0 0 0 1 1h3.5v-7h5v7H18a1 1 0 0 0 1-1V9" />
+          </svg>
+        </a>
+        <a className="logo" dir="ltr" href={localized("/")} aria-label="FPS27">
           <span>
             FPS<em>27</em>
           </span>
@@ -303,13 +321,13 @@ export function Site({
           {pages.slice(0, 4).map((k) => (
             <a
               key={k}
-              href={routes[k]}
+              href={localized(routes[k])}
               aria-current={page === k ? "page" : undefined}
             >
               {t(k)}
             </a>
           ))}
-          <a href="/contact">{t("contact")}</a>
+          <a href={localized("/contact")}>{t("contact")}</a>
           <a href="/report">{t("report")}</a>
         </nav>
         <LanguageMenu />
@@ -327,7 +345,7 @@ export function Site({
           <Bars />
         </button>
         <nav hidden={!expanded} id="siteLinks" onClick={() => toggle(false)}>
-          <a href="/">{t("home")}</a>
+          <a href={localized("/")}>{t("home")}</a>
           {links}
           <a href={play}>{t("play")}</a>
         </nav>
@@ -336,7 +354,7 @@ export function Site({
         {support ? (
           <>
             <div className="pitchHeading">
-              <a href="/">FPS27</a>
+              <a href={localized("/")}>FPS27</a>
               <h1>{support === "admin" ? "Report dashboard" : t("report")}</h1>
             </div>
             <div className="pitchInner">
@@ -346,7 +364,7 @@ export function Site({
         ) : page ? (
           <>
             <div className="pitchHeading">
-              <a href="/">FPS27</a> / {t(page)}
+              <a href={localized("/")}>FPS27</a> / {t(page)}
               <h1>{t(page)}</h1>
             </div>
             <div className="pitchInner">
@@ -383,13 +401,13 @@ export function Site({
                 <div>
                   <h2>{t("features")}</h2>
                   <Rows />
-                  <a href={routes.how}>{t("how")} ↗</a>
+                  <a href={localized(routes.how)}>{t("how")} ↗</a>
                 </div>
               </div>
               <div className="pitchBlock">
                 <h2>{t("faq")}</h2>
                 <FAQ />
-                <a href={routes.faq}>{t("faq")} ↗</a>
+                <a href={localized(routes.faq)}>{t("faq")} ↗</a>
               </div>
               <div className="pitchBlock">
                 <h2>{t("report")}</h2>
@@ -404,13 +422,13 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 0.26</small>
+          <small>FPS27 / 0.27</small>
           <h2>{t("updates")}</h2>
         </div>
         <p>{t("release")}</p>
       </div>
       <footer>
-        <a dir="ltr" href="/">
+        <a dir="ltr" href={localized("/")}>
           FPS27
         </a>
         {links}
@@ -494,7 +512,7 @@ export function GameMenu({
                 <>
                   <GuideBody page={page} />
                   <a
-                    href={routes[page]}
+                    href={localized(routes[page])}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -536,10 +554,18 @@ export function GameMenu({
                   {t(k)} <span>›</span>
                 </button>
               ))}
-              <a href="/#updates" target="_blank" rel="noopener noreferrer">
+              <a
+                href={localized("/#updates")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {t("updates")} ↗
               </a>
-              <a href="/" target="_blank" rel="noopener noreferrer">
+              <a
+                href={localized("/")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {t("home")} ↗
               </a>
               {home && (

@@ -709,3 +709,30 @@ html[dir="rtl"] .pitchSite .pitchHero .brand em {
 .pitchDialog .notice .tickets {
   padding: 10px 0;
 }
+.pitchSite .pitchTop .homeMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 44px;
+  border: 1px solid #39525a;
+  color: var(--accent);
+  background: #14262b;
+  border-radius: 9px;
+}
+.pitchSite .pitchTop .homeMark:hover {
+  background: #20393c;
+  border-color: var(--accent);
+}
+@media (max-width: 385px) {
+  .pitchSite .pitchTop .languageSwitch svg {
+    display: none;
+  }
+  .pitchSite .pitchTop .languagePicker {
+    max-width: 92px;
+  }
+  .pitchSite .pitchTop {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}

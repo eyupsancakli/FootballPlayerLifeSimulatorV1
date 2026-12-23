@@ -1,3 +1,4 @@
+import { parsePublic, localized, routes } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
 import { useLanguage } from "./LanguageMenu.tsx";
 import { Site } from "./Site.tsx";
@@ -54,17 +55,24 @@ export function SessionGate({
 }: {
   children: (owner: string, exit: () => void) => ReactNode;
 }) {
-  const [landing, stay] = useState(
-    window.location.pathname === "/" ||
-      window.location.pathname === "/index.html",
-  );
+  const [landing, stay] = useState(!!parsePublic(window.location.pathname));
   function enterGame() {
     stay(false);
     if (
       window.location.protocol.startsWith("http") &&
-      window.location.pathname === "/"
-    )
+      parsePublic(window.location.pathname)
+    ) {
       window.history.replaceState(null, "", "/play");
+      document.title = "Play FPS27 | Football Player Simulator 27";
+      document
+        .querySelector('meta[name="robots"]')
+        ?.setAttribute("content", "noindex, nofollow");
+      document
+        .querySelectorAll(
+          'head link[rel="canonical"],head link[hreflang],head script[type="application/ld+json"],head meta[property^="og:"], head meta[name^="twitter:"], head meta[name="description"]',
+        )
+        .forEach((node) => node.remove());
+    }
     window.scrollTo(0, 0);
   }
   const [guest, play] = useState(false);
@@ -227,10 +235,10 @@ export function SessionGate({
           </p>
         </div>
         <div className="legalNav">
-          {(["policy", "terms", "contact"] as const).map((k, i) => (
+          {(["policy", "terms", "contact"] as const).map((k) => (
             <a
               key={k}
-              href={["/privacy-policy", "/terms-of-service", "/contact"][i]}
+              href={localized(routes[k])}
               target="_blank"
               rel="noopener noreferrer"
             >

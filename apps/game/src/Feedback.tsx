@@ -1,3 +1,4 @@
+import { localized } from "./sitePaths.ts";
 import { useEffect, useState, useRef } from "react";
 import { siteText as t } from "./siteCopy.ts";
 import "./feedback.css";
@@ -61,7 +62,7 @@ export function Feedback({
     [include, toggle] = useState(false);
   const diagnostics = include
     ? [
-        "FPS27 0.26",
+        "FPS27 0.27",
         screen,
         navigator.userAgent.slice(0, 350),
         window.innerWidth + " × " + window.innerHeight,
@@ -112,7 +113,11 @@ export function Feedback({
     >
       <p>
         {t("privacy")}{" "}
-        <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+        <a
+          href={localized("/privacy-policy")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {t("policy")} ↗
         </a>
       </p>

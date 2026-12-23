@@ -1,3 +1,4 @@
+import { localized, parsePublic, routes, type Locale } from "./sitePaths.ts";
 import { useSyncExternalStore } from "react";
 import {
   currentLanguage,
@@ -39,7 +40,14 @@ export function LanguageMenu({ settings = false }: { settings?: boolean }) {
         className={settings ? "language" : "languagePicker"}
         aria-label={label}
         value={value}
-        onChange={(e) => setLanguage(e.currentTarget.value)}
+        onChange={(e) => {
+          const lang = e.currentTarget.value as Locale;
+          const route = parsePublic(location.pathname);
+          if (!settings && route && location.protocol.startsWith("http")) {
+            const dest = localized(route.page ? routes[route.page] : "/", lang);
+            location.assign(dest + location.search + location.hash);
+          } else setLanguage(lang);
+        }}
       >
         {Object.entries(languages).map(([code, name]) => (
           <option

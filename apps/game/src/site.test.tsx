@@ -1,3 +1,4 @@
+import { parsePublic, localized, locales } from "./sitePaths.ts";
 import { describe, it, expect, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Site, publicPage, routes, pages } from "./Site.tsx";
@@ -44,4 +45,28 @@ describe("Public FPS27 pages", () => {
       }
     });
   }
+});
+
+it("keeps all public pages and Home links in their own language", () => {
+  for (const lang of locales) {
+    setLanguage(lang);
+    const home = localized("/");
+    expect(parsePublic(home)?.lang).toBe(lang);
+    const html = renderToStaticMarkup(<Site />);
+    expect(html).toContain('class="homeMark" href="' + home + '"');
+    for (const page of pages) {
+      const url = localized(routes[page]);
+      expect(parsePublic(url)).toEqual({ lang, page });
+      expect(html).toContain('href="' + url + '"');
+    }
+  }
+  for (const privateURL of [
+    "/play",
+    "/report",
+    "/admin-reports",
+    "/de/play",
+    "/api/career",
+    "/tr/missing",
+  ])
+    expect(parsePublic(privateURL)).toBeUndefined();
 });
