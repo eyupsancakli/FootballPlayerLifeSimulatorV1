@@ -67,6 +67,7 @@ export function HubSearch({
     { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
     ...[
       "Football world",
+      "Account & cloud saves",
       "Save centre",
       "Career stats",
       "Results",

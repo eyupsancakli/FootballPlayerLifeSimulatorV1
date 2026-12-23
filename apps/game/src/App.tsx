@@ -56,6 +56,7 @@ import {
   seasonOver,
   createWorld,
   catalogue,
+  academies,
   summary,
   leagueLabel,
   shirts,
@@ -74,7 +75,14 @@ import {
   type Command,
 } from "@fpls/simulator";
 import { boot, Conflict, write, type Entry } from "./vault.ts";
-import { Crest, average, Review, Stats, ResultRow } from "./Reports.tsx";
+import {
+  Crest,
+  average,
+  Review,
+  Stats,
+  ResultRow,
+  ResultHistory,
+} from "./Reports.tsx";
 import "./portal.css";
 function Icon({ i }: { i: number }) {
   return (
@@ -340,7 +348,8 @@ export function App() {
   });
   const ended = seasonOver(s);
   const fixture = matchDate(s);
-  const matchday = !ended && s.today === fixture;
+  const calendarOnly = !!board && !tie && !ended;
+  const matchday = !ended && !calendarOnly && s.today === fixture;
   const date = displayDay(s.today, true);
   const latestCap = s.international?.campaigns[0]?.games.at(-1);
   const prize = s.international?.awards[0];
@@ -359,12 +368,12 @@ export function App() {
   function openPanel(item: string) {
     if (lock.current) return;
     if (item === "Football world") return explore();
-    if (
-      clubs.includes(item) &&
-      s.databaseVersion === "world-1" &&
-      catalogue.some((c) => c.name === item)
-    )
-      return explore("", catalogue.find((c) => c.name === item)?.id);
+    if (clubs.includes(item) && s.databaseVersion === "world-1") {
+      const team =
+        catalogue.find((c) => c.name === item) ??
+        academies.find((c) => c.name === item);
+      if (team) return explore("", team.id);
+    }
     if (item === "Inbox" || item === "Manager")
       dispatch({ kind: "inbox" }, item);
     else setPanel(item);
@@ -456,7 +465,7 @@ export function App() {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.20   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.20.1   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -516,13 +525,15 @@ export function App() {
             <span className="calendarStatus" aria-live="polite">
               {ended
                 ? tx("Season complete")
-                : matchday
-                  ? tx("Matchday · 15:00")
-                  : ui.lang === "tr"
-                    ? "Maça " + (fixture - s.today) + " gün kaldı"
-                    : "Kick-off in " +
-                      (fixture - s.today) +
-                      (fixture - s.today === 1 ? " day" : " days")}
+                : calendarOnly
+                  ? tx("Season ends") + " · " + displayDay(fixture)
+                  : matchday
+                    ? tx("Matchday · 15:00")
+                    : ui.lang === "tr"
+                      ? "Maça " + (fixture - s.today) + " gün kaldı"
+                      : "Kick-off in " +
+                        (fixture - s.today) +
+                        (fixture - s.today === 1 ? " day" : " days")}
             </span>
             <button
               className="saveShortcut"
@@ -715,10 +726,11 @@ export function App() {
                     {tx("Fixtures")}
                   </button>
                 </div>
-                {board && !tie && !ended ? (
+                {calendarOnly ? (
                   <p>
-                    Your fixtures are complete. Press Next to finish the league
-                    calendar.
+                    {tx(
+                      "No more club fixtures. Press Next to advance the calendar.",
+                    )}
                   </p>
                 ) : ended ? (
                   <>
@@ -1068,7 +1080,9 @@ export function App() {
             <AccountPanel s={s} restore={copy} tr={ui.lang === "tr"} />
           )}
           {panel === "All sections" && <Directory s={s} open={openPanel} />}
-          {panel === "Inbox" && <Inbox s={s} open={openPanel} />}
+          {panel === "Inbox" && (
+            <Inbox s={s} open={openPanel} review={review} />
+          )}
           {panel === "Football world" && (
             <WorldBrowser
               s={s}
@@ -1515,9 +1529,14 @@ export function App() {
             </button>
           )}
           {ended && panel === "Inbox" && (
-            <p>The season has ended. See you in pre-season!</p>
+            <p>{tx(s.retired ? "Playing career ended." : "Season complete")}</p>
           )}
-          {!ended && panel === "Inbox" && (
+          {calendarOnly && panel === "Inbox" && (
+            <p>
+              {tx("No more club fixtures. Press Next to advance the calendar.")}
+            </p>
+          )}
+          {!ended && !calendarOnly && panel === "Inbox" && (
             <>
               <p className="lime">Head coach · Matchday {s.games + 1}</p>
               <h3>{message}</h3>
@@ -1665,17 +1684,11 @@ export function App() {
               >
                 {tx("Career stats ›")}
               </button>
-              {!s.reports.length && <p>Reports start with your next match.</p>}
-              {s.reports.map((r, i) => (
-                <div key={r.day}>
-                  {(!i ||
-                    displayDay(s.reports[i - 1]!.day, true).slice(-4) !==
-                      displayDay(r.day, true).slice(-4)) && (
-                    <h3>{displayDay(r.day, true).slice(-4)}</h3>
-                  )}
-                  <ResultRow clubs={clubs} r={r} open={() => review(r)} />
-                </div>
-              ))}
+              <ResultHistory
+                reports={s.reports}
+                clubs={clubs}
+                review={review}
+              />
             </>
           )}
           {(panel === "Match centre" || panel === "Match report") && result && (

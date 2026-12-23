@@ -1,3 +1,4 @@
+import { matchSeason, seasonLabel, selectedReports } from "./results.ts";
 import { cue } from "./preferences.ts";
 import { tx } from "./language.ts";
 import { useState, useEffect } from "react";
@@ -66,8 +67,9 @@ export function ResultRow({
       <Crest i={r.opponent} />
       <span>
         {r.fixture
-          ? (r.fixture.travel ? "A · " : "H · ") +
-            (r.fixture.cup ? "Cup · " : "") +
+          ? tx(r.fixture.travel ? "A" : "H") +
+            " · " +
+            (r.fixture.cup ? tx("Cup") + " · " : "") +
             clubFor(r.fixture.rival)?.name
           : r.clubId
             ? divisionOf(r.clubId)[r.opponent]?.name
@@ -95,6 +97,66 @@ export function ResultRow({
       </b>
       <strong>{r.rating ? r.rating.toFixed(1) : "—"}</strong> ›
     </button>
+  );
+}
+export function ResultHistory({
+  reports,
+  clubs,
+  review,
+}: {
+  reports: Report[];
+  clubs: string[];
+  review: (r: Report) => void;
+}) {
+  const years = [...new Set(reports.map((r) => matchSeason(r.day)))];
+  const [year, change] = useState(years[0] ?? 0),
+    [comp, set] = useState("All");
+  if (!reports.length)
+    return <p>{tx("Reports start with your next match.")}</p>;
+  const rows = selectedReports(reports, year, comp);
+  return (
+    <div className="analytics">
+      <div className="analysisFilters">
+        <select
+          aria-label={tx("Season")}
+          value={year}
+          onChange={(e) => change(Number(e.target.value))}
+        >
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {seasonLabel(y)}
+            </option>
+          ))}
+          <option value={0}>{tx("All seasons")}</option>
+        </select>
+        <select
+          aria-label={tx("Competition")}
+          value={comp}
+          onChange={(e) => set(e.target.value)}
+        >
+          {["All", "League", "Cup"].map((c) => (
+            <option key={c} value={c}>
+              {tx(c)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {!rows.length && <p>{tx("No fixtures in this selection")}</p>}
+      {rows.map((r, i) => {
+        const y = matchSeason(r.day);
+        return (
+          <div key={r.day}>
+            {(!i || matchSeason(rows[i - 1]!.day) !== y) && (
+              <h3>
+                {seasonLabel(y)} ·{" "}
+                {r.clubId ? clubFor(r.clubId)?.name : clubs[0]}
+              </h3>
+            )}
+            <ResultRow clubs={clubs} r={r} open={() => review(r)} />
+          </div>
+        );
+      })}
+    </div>
   );
 }
 export function Stats({

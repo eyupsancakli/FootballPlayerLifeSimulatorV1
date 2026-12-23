@@ -6,11 +6,11 @@ import {
   conversation,
   seasonOver,
   mustSign,
-  fixtureDay,
   ageOf,
   type Slot,
   type Report,
 } from "@fpls/simulator";
+import { selectedReports } from "./results.ts";
 import { tx } from "./language.ts";
 import "./experience.css";
 
@@ -136,18 +136,40 @@ export function JumpBar({ s, open }: Props) {
     </div>
   );
 }
-export function Inbox({ s, open }: Props) {
+export function Inbox({
+  s,
+  open,
+  review,
+}: Props & { review: (r: Report) => void }) {
   const list = actions(s);
   const [filter, set] = useState("All");
   const feed = s.media?.feed ?? [];
   const match = (channel: string) =>
     [
       "Match report",
+      "Awards",
+      "Final match",
       "International",
       "Club news",
       "Confirmed",
       "Rumour",
     ].includes(channel);
+  const visible = feed.filter(
+    (x) => filter === "All" || match(x.channel) === (filter === "Football"),
+  );
+  function read(x: (typeof feed)[number]) {
+    if (x.channel === "Match report" || x.channel === "Final match") {
+      const report = s.reports.find((r) => r.day === x.day);
+      return report ? review(report) : open("Results");
+    }
+    open(
+      ["Awards", "International"].includes(x.channel)
+        ? x.channel
+        : ["Confirmed", "Rumour"].includes(x.channel)
+          ? "Transfers"
+          : "Media",
+    );
+  }
   return (
     <div className="newsDesk">
       <h3>
@@ -168,32 +190,17 @@ export function Inbox({ s, open }: Props) {
           </button>
         ))}
       </div>
-      {feed
-        .filter(
-          (x) =>
-            filter === "All" || match(x.channel) === (filter === "Football"),
-        )
-        .map((x, i) => (
-          <button
-            key={i}
-            onClick={() =>
-              open(
-                x.channel === "Match report"
-                  ? "Results"
-                  : ["Awards", "International"].includes(x.channel)
-                    ? x.channel
-                    : ["Confirmed", "Rumour"].includes(x.channel)
-                      ? "Transfers"
-                      : "Media",
-              )
-            }
-          >
-            <small>
-              {tx(x.channel)} · {displayDay(x.day, true)}
-            </small>
-            {x.text}
-          </button>
-        ))}
+      {visible.map((x, i) => (
+        <button key={i} onClick={() => read(x)}>
+          <small>
+            {tx(x.channel)} · {displayDay(x.day, true)}
+          </small>
+          {x.text}
+        </button>
+      ))}
+      {!!feed.length && !visible.length && (
+        <p>{tx("No updates in this filter")}</p>
+      )}
       {!feed.length && <p>{tx("Updates appear after your first match.")}</p>}
     </div>
   );
@@ -210,12 +217,8 @@ export function Analytics({
     [comp, set] = useState("All"),
     [metric, show] = useState("Rating");
   const years = [s.year, ...s.history.map((x) => x.year)];
-  const rows = s.reports.filter(
-    (r) =>
-      (!year ||
-        (r.day >= fixtureDay(year, 0) && r.day < fixtureDay(year + 1, 0))) &&
-      (comp === "All" || (comp === "Cup" ? r.fixture?.cup : !r.fixture?.cup)) &&
-      r.rating > 0,
+  const rows = selectedReports(s.reports, year, comp).filter(
+    (r) => r.rating > 0,
   );
   const sum = (f: (r: Report) => number) => rows.reduce((n, r) => n + f(r), 0);
   const mins = (r: Report) => (r.detail ? r.detail.off - r.detail.on : 90);

@@ -48,42 +48,42 @@ export function setup() {
       }),
     });
 }
+export function device(fetch) {
+  let cookie = "",
+    owner = "";
+  return async (op, status = 200, body, rev = 0, slot = 1, extra = {}) => {
+    const r = await fetch(
+      "/api/career?op=" + op + "&slot=" + slot + "&rev=" + rev,
+      {
+        method: "POST",
+        headers: {
+          "X-First-XI": "1",
+          "X-Player": owner,
+          "X-Label": "Test",
+          ...extra,
+        },
+        body,
+      },
+      cookie,
+    );
+    assert.equal(r.status, status, op);
+    if (r.headers.has("set-cookie")) {
+      const c = r.headers.get("set-cookie");
+      assert.match(c, /HttpOnly; Secure; SameSite=Strict/);
+      cookie = c.split(";")[0];
+    }
+    if (r.ok && ["load", "previous"].includes(op))
+      return gunzipSync(await r.arrayBuffer()).toString();
+    const data = await r.json();
+    if (data.owner) owner = data.owner;
+    return data;
+  };
+}
 export async function test() {
   const fetch = setup();
-  function device() {
-    let cookie = "",
-      owner = "";
-    return async (op, status = 200, body, rev = 0, slot = 1, extra = {}) => {
-      const r = await fetch(
-        "/api/career?op=" + op + "&slot=" + slot + "&rev=" + rev,
-        {
-          method: "POST",
-          headers: {
-            "X-First-XI": "1",
-            "X-Player": owner,
-            "X-Label": "Test",
-            ...extra,
-          },
-          body,
-        },
-        cookie,
-      );
-      assert.equal(r.status, status, op);
-      if (r.headers.has("set-cookie")) {
-        const c = r.headers.get("set-cookie");
-        assert.match(c, /HttpOnly; Secure; SameSite=Strict/);
-        cookie = c.split(";")[0];
-      }
-      if (r.ok && ["load", "previous"].includes(op))
-        return gunzipSync(await r.arrayBuffer()).toString();
-      const data = await r.json();
-      if (data.owner) owner = data.owner;
-      return data;
-    };
-  }
-  const a = device(),
-    b = device(),
-    other = device();
+  const a = device(fetch),
+    b = device(fetch),
+    other = device(fetch);
   await a("save", 401);
   await a("register", 403, undefined, 0, 1, { origin: "https://example.org" });
   const account = await a("register");
@@ -111,4 +111,4 @@ export async function test() {
   assert.equal((await a("list")).slots.length, 2);
   console.log("PASS account and backup checks");
 }
-await test();
+if (import.meta.main) await test();

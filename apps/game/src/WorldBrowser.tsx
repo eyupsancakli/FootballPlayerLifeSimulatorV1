@@ -35,6 +35,9 @@ const badge = (c: Club) => (
       .slice(0, 3)}
   </span>
 );
+const regions = [
+  ...new Set([...countries, ...academies.map((c) => c.country)]),
+].sort();
 const pageSize = 16;
 function PlayerRow({
   p,
@@ -80,14 +83,13 @@ export function WorldBrowser({
 }) {
   const catalogue = useMemo(
     () =>
-      top
-        ? original.map((c) => ({ ...c, division: currentDivision(c, top) }))
-        : original,
+      [...original, ...academies].map((c) => ({
+        ...c,
+        division: currentDivision(c, top),
+      })),
     [top],
   );
-  const [club, select] = useState(
-    [...catalogue, ...academies].find((c) => c.id === start),
-  );
+  const [club, select] = useState(catalogue.find((c) => c.id === start));
   const [pin, setPin] = useState<Footballer>();
   const [person, inspect] = useState<Footballer>();
   const [people, tab] = useState(
@@ -120,7 +122,7 @@ export function WorldBrowser({
       count(i);
     }, 0);
     return () => clearTimeout(timer);
-  }, [people, world, club, indexed]);
+  }, [people, world, club, indexed, catalogue]);
   const results = useMemo(() => {
     const q = fold(query.trim());
     const found: { team: Club; p?: Footballer }[] = [];
@@ -152,7 +154,7 @@ export function WorldBrowser({
     if (sort === "Academy")
       found.sort((a, b) => b.team.academy - a.team.academy);
     return found;
-  }, [people, indexed, world, country, div, query, position, sort]);
+  }, [people, indexed, world, country, div, query, position, sort, catalogue]);
   const roster = club ? world.roster(club) : [];
   const profile = club ? recruitmentProfile(club, roster) : null;
   const rating = club ? strength(roster) : null;
@@ -223,7 +225,8 @@ export function WorldBrowser({
             {badge(club)}
             <div>
               <h3>{club.name}</h3>
-              {club.country} · Division {club.division}
+              {club.country} ·{" "}
+              {club.division ? "Division " + club.division : tx("Academy")}
               <small>
                 {rating.stars} / 5 stars · Average age {rating.averageAge}
               </small>
@@ -292,25 +295,22 @@ export function WorldBrowser({
               <h3>
                 {world.year} / {String(world.year + 1).slice(-2)}
               </h3>
-              {tx("20 countries · 40 divisions")}
+              {regions.length} {tx("countries")} · {countries.length * 2}{" "}
+              {tx("divisions")} · {academies.length} {tx("academies")}
             </div>
-            {[...catalogue, ...academies].some((c) => c.name === home) && (
+            {catalogue.some((c) => c.name === home) && (
               <button
                 className="worldBack"
-                onClick={() =>
-                  select(
-                    [...catalogue, ...academies].find((c) => c.name === home),
-                  )
-                }
+                onClick={() => select(catalogue.find((c) => c.name === home))}
               >
                 {tx("My club ›")}
               </button>
             )}
           </div>
           <div className="worldTabs">
-            {["Clubs · 736", "Players · 18,400"].map((text, i) => (
+            {["Clubs", "Players"].map((text, i) => (
               <button
-                key={tx(text)}
+                key={text}
                 aria-pressed={people === !!i}
                 onClick={() => {
                   tab(!!i);
@@ -318,7 +318,13 @@ export function WorldBrowser({
                   go(0);
                 }}
               >
-                {tx(text)}
+                {tx(text)} ·{" "}
+                {(i
+                  ? catalogue.length * world.roster(catalogue[0]!).length
+                  : catalogue.length
+                ).toLocaleString(
+                  document.documentElement.lang === "tr" ? "tr-TR" : "en-IE",
+                )}
               </button>
             ))}
           </div>
@@ -344,7 +350,7 @@ export function WorldBrowser({
               }}
             >
               <option value="">{tx("All countries")}</option>
-              {countries.map((n) => (
+              {regions.map((n) => (
                 <option key={n} value={n}>
                   {tx(n)}
                 </option>
@@ -358,7 +364,8 @@ export function WorldBrowser({
                 go(0);
               }}
             >
-              <option value="">{tx("Both divisions")}</option>
+              <option value="">{tx("All levels")}</option>
+              <option value="0">{tx("Academy")}</option>
               <option value="1">{tx("Division 1")}</option>
               <option value="2">{tx("Division 2")}</option>
             </select>
@@ -400,7 +407,9 @@ export function WorldBrowser({
           <div className="spread worldCaption">
             <span>
               {pending
-                ? "Building squads · " + Math.floor((indexed / 736) * 100) + "%"
+                ? "Building squads · " +
+                  Math.floor((indexed / catalogue.length) * 100) +
+                  "%"
                 : results.length.toLocaleString("en-IE") + " results"}
             </span>
             <button
@@ -439,7 +448,10 @@ export function WorldBrowser({
                   <span>
                     {team.name}
                     <small>
-                      {team.country} · Division {team.division}
+                      {team.country} ·{" "}
+                      {team.division
+                        ? "Division " + team.division
+                        : tx("Academy")}
                     </small>
                   </span>
                   <small>

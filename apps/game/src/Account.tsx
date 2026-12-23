@@ -74,6 +74,16 @@ export function AccountPanel({
     [login, type] = useState("");
   const [confirm, ask] = useState(0);
   const alive = useRef(false);
+  const sequence = useRef(0);
+  const supported =
+    typeof CompressionStream !== "undefined" &&
+    typeof DecompressionStream !== "undefined";
+  const [checked, verify] = useState<{
+    owner: string;
+    slot: number;
+    rev: number;
+  }>();
+
   const registering = useRef(false);
   useEffect(() => {
     const dialog = document.querySelector("dialog");
@@ -102,6 +112,9 @@ export function AccountPanel({
   }, [key, tr]);
   const label = s.playerName.slice(0, 60) + " · " + gameDay(s.today, true);
   async function run(op: string, slot = 0) {
+    const call = ++sequence.current;
+    if (op === "verify" || op === "save" || op === "list") verify(undefined);
+    let uploaded = false;
     registering.current = op === "register";
     busy(true);
     say("");
@@ -121,16 +134,45 @@ export function AccountPanel({
       } else if (op === "logout") {
         await request(op);
         set({});
+        verify(undefined);
         show("");
         return;
       } else if (op === "save") {
-        const raw = new Blob([encode(s)]);
+        const snapshot = encode(s);
+        const raw = new Blob([snapshot]);
         if (raw.size > 8000000) throw 413;
         const data = await new Response(
           raw.stream().pipeThrough(new CompressionStream("gzip")),
         ).blob();
-        await request(op, account.owner, slot, rev, data, label);
-        say(t("Cloud backup saved.", "Bulut kaydı oluşturuldu."));
+        const result = await (
+          await request(op, account.owner, slot, rev, data, label)
+        ).json();
+        uploaded = true;
+        const returned = await request("load", account.owner, slot, result.rev);
+        const restored = await unpack(returned);
+        if (encode(restored) !== snapshot) throw 422;
+        verify({ owner: account.owner!, slot, rev: result.rev });
+        say(
+          t(
+            "Cloud backup saved and verified.",
+            "Bulut kaydı oluşturuldu ve doğrulandı.",
+          ),
+        );
+      } else if (op === "verify") {
+        const res = await request("load", account.owner, slot, rev);
+        try {
+          await unpack(res);
+        } catch {
+          throw 422;
+        }
+        verify({ owner: account.owner!, slot, rev });
+        say(
+          t(
+            "Backup verified. No local changes.",
+            "Kayıt doğrulandı. Yerel kariyer değişmedi.",
+          ),
+        );
+        return;
       } else if (op === "load" || op === "previous") {
         const res = await request(op, account.owner, slot, rev);
         let copy: Slot;
@@ -143,9 +185,20 @@ export function AccountPanel({
         return;
       }
       const res = await request("list");
-      set(await res.json());
+      const updated = await res.json();
+      if (call === sequence.current) set(updated);
     } catch (e) {
+      if (call !== sequence.current) return;
       if (e === 401) set({});
+      if (uploaded) {
+        say(
+          t(
+            "Upload accepted, but verification could not finish. Refresh and verify before switching devices.",
+            "Yükleme kabul edildi ancak doğrulama tamamlanamadı. Cihaz değiştirmeden önce yenile ve doğrula.",
+          ),
+        );
+        return;
+      }
       say(
         e === 401
           ? t(
@@ -178,8 +231,10 @@ export function AccountPanel({
                     ),
       );
     } finally {
-      registering.current = false;
-      busy(false);
+      if (call === sequence.current) {
+        registering.current = false;
+        busy(false);
+      }
     }
   }
   useEffect(() => {
@@ -208,6 +263,14 @@ export function AccountPanel({
       <div role="status">
         {pending ? t("Connecting…", "Bağlanıyor…") : note}
       </div>
+      {!supported && (
+        <p role="alert">
+          {t(
+            "Cloud transfers need a browser with gzip stream support. Use Save centre to export or import a file.",
+            "Bulut aktarımı gzip desteği gerektirir. Kayıt merkezinden dosya aktarabilirsin.",
+          )}
+        </p>
+      )}
       <fieldset disabled={pending}>
         {key ? (
           <>
@@ -316,7 +379,15 @@ export function AccountPanel({
                         )}
                   </small>
                   <h3>{row?.label ?? t("Empty slot", "Boş alan")}</h3>
-                  {confirm === i ? (
+                  {row &&
+                    checked?.owner === account.owner &&
+                    checked?.slot === i &&
+                    checked.rev === row.rev && (
+                      <p className="lime">
+                        {t("Verified", "Doğrulandı")} · v{row.rev}
+                      </p>
+                    )}
+                  {!supported ? null : confirm === i ? (
                     <>
                       <p>
                         {t(
@@ -342,6 +413,11 @@ export function AccountPanel({
                           ? t("Replace", "Değiştir")
                           : t("Save here", "Buraya kaydet")}
                       </button>
+                      {row && (
+                        <button onClick={() => run("verify", i)}>
+                          {t("Verify backup", "Kaydı doğrula")}
+                        </button>
+                      )}
                       {row?.oldLabel && (
                         <button onClick={() => run("previous", i)}>
                           {t("Previous copy", "Önceki kopya")} · {row.oldLabel}
