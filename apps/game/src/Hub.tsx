@@ -1,3 +1,5 @@
+import { storyText } from "./language.ts";
+
 import { unread } from "./mail.ts";
 import { displayDay } from "./calendar.ts";
 import { useState, useEffect } from "react";
@@ -146,7 +148,11 @@ type MailProps = Props & {
   review: (r: Report) => void;
 };
 function messages(s: Slot, coach: string) {
-  const news = (s.media?.feed ?? []).map((x, i) => ({ ...x, id: i }));
+  const news = (s.media?.feed ?? []).map((x, i) => ({
+    ...x,
+    text: storyText(x.text, x.channel),
+    id: i,
+  }));
   return [
     { channel: "Head coach", day: s.today, text: coach, id: -1, read: s.read },
     ...news,

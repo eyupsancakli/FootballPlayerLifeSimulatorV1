@@ -295,3 +295,135 @@ body .mailRow.reading {
     margin-bottom: 20px;
   }
 }
+#start label.languageSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+  margin: 0;
+  padding: 0 12px;
+  color: #fff;
+  cursor: pointer;
+  min-height: 44px;
+  right: auto;
+  inset-inline-end: clamp(12px, 4vw, 70px);
+}
+#start .languagePicker {
+  width: auto;
+  min-width: 94px;
+  min-height: 42px;
+  padding: 0 3px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font:
+    600 14px Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.languagePicker option,
+.language option {
+  background: #10232d;
+  color: #fff;
+}
+.languageSwitch:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+#start:has(.languageSwitch) {
+  padding-top: max(86px, 8vh);
+}
+#start .brand,
+#start .subtitle,
+.logo,
+.googleAction,
+.formPlot,
+.regen {
+  direction: ltr;
+}
+html[dir="rtl"] #start {
+  background-position: 45% center;
+}
+html[dir="rtl"] #start:before {
+  background: linear-gradient(270deg, #020b12de, transparent 90%);
+}
+html[dir="rtl"] #start .brand {
+  justify-content: flex-end;
+}
+html[dir="rtl"] .resume .crest {
+  margin-inline: auto 0;
+}
+html[dir="rtl"]
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    h1,
+    h2,
+    h3,
+    h4,
+    label,
+    p,
+    span,
+    small,
+    em,
+    b,
+    strong,
+    th,
+    td,
+    div,
+    aside,
+    section
+  ):not(.brand, .brand em, .logo, .logo *) {
+  font-family: Tahoma, Arial, sans-serif;
+  letter-spacing: normal;
+}
+html[dir="rtl"]
+  :is(
+    .menu .resume,
+    .option,
+    .mailRow,
+    .mailReader,
+    .bio,
+    .worldRow,
+    .saveitem,
+    th,
+    td
+  ) {
+  text-align: start;
+}
+html[dir="rtl"] :is(.menu button, #start .fpsGate h2, h2, h3) {
+  line-height: 1.45;
+}
+html[dir="rtl"] .languagePicker {
+  direction: rtl;
+}
+html:not([lang="en"]) .menu button {
+  height: auto;
+  overflow-wrap: anywhere;
+  padding-block: 9px;
+}
+html:not([lang="en"]) .menu button svg {
+  flex-shrink: 0;
+}
+html:not([lang="en"])
+  :is(.guestCard, .fpsGate, .portal, dialog)
+  :is(button, h2, h3, small) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  #start:has(.languageSwitch) {
+    padding-top: 68px;
+  }
+  #start:has(.languageSwitch) .subtitle {
+    margin-bottom: 26px;
+  }
+  html:not([lang="en"]) .menu button {
+    font-size: 18px;
+  }
+  html[dir="rtl"] .menu button {
+    font-size: 16px;
+  }
+}

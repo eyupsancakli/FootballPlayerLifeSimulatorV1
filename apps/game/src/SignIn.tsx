@@ -1,3 +1,5 @@
+import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
+import { tx, localeTag } from "./language.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { request } from "./Account.tsx";
 import "./fps.css";
@@ -55,10 +57,7 @@ export function SessionGate({
     [error, show] = useState(false),
     [busy, wait] = useState(false);
   const button = useRef<HTMLDivElement>(null);
-  const [tr, switchLang] = useState(
-    document.documentElement.lang === "tr" || localStorageSafe(),
-  );
-  const t = (a: string, b: string) => (tr ? b : a);
+  const lang = useLanguage();
   const serial = useRef(0);
   async function check() {
     const turn = ++serial.current;
@@ -141,7 +140,7 @@ export function SessionGate({
           size: "large",
           shape: "pill",
           text: "continue_with",
-          locale: tr ? "tr" : "en",
+          locale: localeTag(),
           width: 260,
         });
       })
@@ -151,32 +150,20 @@ export function SessionGate({
     return () => {
       live = false;
     };
-  }, [session?.clientId, session?.nonce, tr]);
+  }, [session?.clientId, session?.nonce, lang]);
   if (guest) return children(GUEST, exit);
   if (session?.owner && session.expires && session.expires > Date.now())
     return children(session.owner, exit);
   return (
     <div id="start" className="fpsLogin">
-      <button
-        className="languageSwitch"
-        onClick={() => {
-          try {
-            localStorage.setItem("xi.language", tr ? "en" : "tr");
-          } catch {}
-          switchLang(!tr);
-          location.reload();
-        }}
-      >
-        {tr ? "English" : "Türkçe"}
-      </button>
+      <LanguageMenu />
       <Brand />
       <section className="fpsGate">
-        <small>FPS27 / TEST · 0.22</small>
-        <h2>{t("Choose how to play", "Nasıl oynamak istersin?")}</h2>
+        <small>FPS27 / TEST · 0.23</small>
+        <h2>{tx("Choose how to play")}</h2>
         <p>
-          {t(
+          {tx(
             "Use the same Google account on every device to access your cloud saves.",
-            "Bulut kayıtlarına erişmek için her cihazda aynı Google hesabını kullan.",
           )}
         </p>
         <div
@@ -187,16 +174,10 @@ export function SessionGate({
         {(error || !session || !session.clientId || busy) && (
           <p role="status">
             {error
-              ? t(
-                  "Sign-in failed. Check your connection and try again.",
-                  "Giriş başarısız. Bağlantını kontrol et ve tekrar dene.",
-                )
+              ? tx("Sign-in failed. Check your connection and try again.")
               : !session || busy
-                ? t("Connecting…", "Bağlanıyor…")
-                : t(
-                    "Google sign-in is awaiting configuration.",
-                    "Google girişi yapılandırma bekliyor.",
-                  )}
+                ? tx("Connecting…")
+                : tx("Google sign-in is awaiting configuration.")}
           </p>
         )}
         {(error || (session && !session.clientId)) && (
@@ -207,11 +188,11 @@ export function SessionGate({
               void check();
             }}
           >
-            {t("Try again", "Tekrar dene")}
+            {tx("Try again")}
           </button>
         )}
         <button type="button" className="appleSoon" disabled>
-          Apple · {t("Coming soon", "Yakında")}
+          Apple · {tx("Coming soon")}
         </button>
         <div className="guestChoice">
           <button
@@ -223,23 +204,15 @@ export function SessionGate({
               play(true);
             }}
           >
-            {t("Play as Guest", "Misafir olarak oyna")}
+            {tx("Play as Guest")}
           </button>
           <p>
-            {t(
+            {tx(
               "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.",
-              "Tek kariyer, sınırsız sezon. Kayıt yalnızca bu tarayıcıda tutulur. İlerleyişini korumak için daha sonra giriş yap.",
             )}
           </p>
         </div>
       </section>
     </div>
   );
-}
-function localStorageSafe() {
-  try {
-    return localStorage.getItem("xi.language") === "tr";
-  } catch {
-    return false;
-  }
 }

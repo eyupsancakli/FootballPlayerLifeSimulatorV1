@@ -20,7 +20,8 @@ import {
   type Skill,
 } from "@fpls/simulator";
 import "./training.css";
-const title = (v: string) => v[0]!.toUpperCase() + v.slice(1);
+const title = (v: string) =>
+  tx(v) === v ? v[0]!.toUpperCase() + v.slice(1) : tx(v);
 const change = (v: number) =>
   Math.abs(v) < 0.005 ? "—" : (v > 0 ? "+" : "") + v.toFixed(2);
 const plans = Object.keys(routines) as Routine[];
@@ -141,7 +142,7 @@ export function TrainingPanel({
             <>
               <div className="trainingLine">
                 <h3>
-                  {tx("Weekly plan ·")} {planName(s)}
+                  {tx("Weekly plan ·")} {tx(planName(s))}
                 </h3>
                 <small>Next update · {displayDay(s.weekEnd)}</small>
               </div>

@@ -1,3 +1,5 @@
+import { LanguageMenu } from "./LanguageMenu.tsx";
+import { localeTag, countryName } from "./language.ts";
 import { SessionGate, Brand } from "./SignIn.tsx";
 import { markMail, unread } from "./mail.ts";
 import { GUEST, moveGuest, saveGuest, importPreviousDevice } from "./vault.ts";
@@ -148,7 +150,6 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
 
   const ui = usePreferences();
   const guest = owner === GUEST;
-  const t = (en: string, tr: string) => (ui.lang === "tr" ? tr : en);
   const [candidate, offer] = useState<Entry>();
   const [dismissed, dismiss] = useState("");
   useEffect(() => {
@@ -180,29 +181,21 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
         const cloud = await backupGuest(entry.slot, owner);
         notify(
           cloud
-            ? t(
-                "Career moved to your account. Cloud backup verified.",
-                "Kariyer hesabına taşındı. Bulut kaydı doğrulandı.",
-              )
-            : t(
+            ? tx("Career moved to your account. Cloud backup verified.")
+            : tx(
                 "Career moved to your account on this device. Cloud slots are full. Choose a slot in Account & cloud saves.",
-                "Kariyer bu cihazda hesabına taşındı. Bulut dolu. Hesap ve bulut kayıtlarından bir alan seç.",
               ),
         );
       } catch {
         notify(
-          t(
+          tx(
             "Career moved to your account on this device. Check your backup in Account & cloud saves before switching devices.",
-            "Kariyer bu cihazda hesabına taşındı. Cihaz değiştirmeden önce bulut kaydını kontrol et.",
           ),
         );
       }
     } catch {
       notify(
-        t(
-          "Transfer incomplete. Reload to check your careers and retry.",
-          "Aktarım tamamlanamadı. Kayıtlarını kontrol etmek için sayfayı yenile.",
-        ),
+        tx("Transfer incomplete. Reload to check your careers and retry."),
       );
     } finally {
       lock.current = false;
@@ -267,7 +260,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
   const board = s.top ? schedule(s) : undefined;
   const tie = board?.upcoming[0];
   const competition = board?.tier
-    ? board.club.country + " · Division " + board.tier
+    ? countryName(board.club.country) + " · " + tx("Division " + board.tier)
     : leagueLabel(career?.active.id);
   const rival =
     tie && board ? clubFor(other(tie, board.club.id))?.name : undefined;
@@ -303,12 +296,12 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
     issue = s.medical?.[0];
   const message =
     health !== "Fit" && issue
-      ? issue.name + " · " + health
+      ? issue.name + " · " + tx(health)
       : selection
-        ? status + " · " + assigned
+        ? tx(status) + " · " + assigned
         : conversation(s)
-          ? "The manager wants a word"
-          : "Team news on matchday · " + role;
+          ? tx("The manager wants a word")
+          : tx("Team news on matchday") + " · " + role;
 
   const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
   const [worldQuery, setWorldQuery] = useState("");
@@ -409,14 +402,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
   }
   function copy(slot: Slot) {
     if (guest && !emptyGuest) {
-      if (
-        window.confirm(
-          t(
-            "Replace your guest progress with this save?",
-            "Misafir kaydın bu kayıtla değiştirilsin mi?",
-          ),
-        )
-      )
+      if (window.confirm(tx("Replace your guest progress with this save?")))
         void enter({ ...slot, id: s.id }, "Save centre");
       return;
     }
@@ -517,9 +503,8 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
             emptyGuest ||
             !guest ||
             window.confirm(
-              t(
+              tx(
                 "Starting this career will replace your only guest save. Continue?",
-                "Bu kariyer tek misafir kaydının yerine geçecek. Devam edilsin mi?",
               ),
             )
           )
@@ -530,46 +515,50 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
   const guestOffer = candidate && (
     <div className="guestCard">
       <strong>
-        {t("Guest career found", "Misafir kariyeri bulundu")} ·{" "}
-        {candidate.slot.playerName}
+        {tx("Guest career found")} · {candidate.slot.playerName}
       </strong>
       <p>
         {displayDay(candidate.slot.today, true)} ·{" "}
-        {t(
+        {tx(
           "Move it to this account and back it up in a free cloud slot. Existing careers stay intact.",
-          "Bu hesaba taşı ve boş bulut alanına yedekle. Diğer kariyerlerin korunur.",
         )}
       </p>
       <button disabled={busy} onClick={() => transfer(candidate)}>
-        {t("Move my career", "Kariyerimi taşı")}
+        {tx("Move my career")}
       </button>
       <button disabled={busy} onClick={() => offer(undefined)}>
-        {t("Keep separate", "Ayrı tut")}
+        {tx("Keep separate")}
       </button>
     </div>
   );
   const targets = (
     [
       [
-        ui.lang === "tr"
-          ? goal.goals + " gol at"
-          : "Score " + goal.goals + " goals",
+        ui.lang !== "tr" && ui.lang !== "en"
+          ? tx("Goals") + " · " + goal.goals
+          : ui.lang === "tr"
+            ? goal.goals + " gol at"
+            : "Score " + goal.goals + " goals",
         s.goals,
         goal.goals,
       ],
       [
-        ui.lang === "tr"
-          ? goal.assists + " asist yap"
-          : "Provide " +
-            goal.assists +
-            (goal.assists === 1 ? " assist" : " assists"),
+        ui.lang !== "tr" && ui.lang !== "en"
+          ? tx("Assists") + " · " + goal.assists
+          : ui.lang === "tr"
+            ? goal.assists + " asist yap"
+            : "Provide " +
+              goal.assists +
+              (goal.assists === 1 ? " assist" : " assists"),
         s.assists,
         goal.assists,
       ],
       [
-        ui.lang === "tr"
-          ? goal.apps + " maça çık"
-          : "Play " + goal.apps + " matches",
+        ui.lang !== "tr" && ui.lang !== "en"
+          ? tx("Apps") + " · " + goal.apps
+          : ui.lang === "tr"
+            ? goal.apps + " maça çık"
+            : "Play " + goal.apps + " matches",
         s.apps ?? s.games,
         goal.apps,
       ],
@@ -580,21 +569,14 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
       {!hub ? (
         <div id="start" className={prefs.motion ? "" : "still"}>
           <div>
-            <button
-              className="languageSwitch"
-              onClick={() => ui.language(ui.lang === "en" ? "tr" : "en")}
-            >
-              {ui.lang === "en" ? "Türkçe" : "English"}
-            </button>
+            <LanguageMenu />
             <Brand />
           </div>
           {guestOffer}
           {guest && (
-            <div className="guestLabel">
-              {t("GUEST · THIS BROWSER ONLY", "MİSAFİR · YALNIZCA BU TARAYICI")}
-            </div>
+            <div className="guestLabel">{tx("GUEST · THIS BROWSER ONLY")}</div>
           )}
-          {busy && !hub && <p role="status">{t("Saving…", "Kaydediliyor…")}</p>}
+          {busy && !hub && <p role="status">{tx("Saving…")}</p>}
           <div className="menu" inert={busy}>
             <button onClick={() => setPanel("New career")}>
               <Icon i={9} />
@@ -622,9 +604,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
               }
             >
               <Icon i={4} />
-              {guest
-                ? t("Sign in with Google", "Google ile giriş yap")
-                : tx("Account & cloud saves")}
+              {guest ? tx("Sign in with Google") : tx("Account & cloud saves")}
             </button>
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
@@ -633,14 +613,14 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
           </div>
           {notice && (
             <div className="saveNotice" role="status">
-              {notice}
+              {tx(notice)}
             </div>
           )}
           <footer>
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 0.22   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.23   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -706,11 +686,13 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   ? tx("Season ends") + " · " + displayDay(fixture)
                   : matchday
                     ? tx("Matchday · 15:00")
-                    : ui.lang === "tr"
-                      ? "Maça " + (fixture - s.today) + " gün kaldı"
-                      : "Kick-off in " +
-                        (fixture - s.today) +
-                        (fixture - s.today === 1 ? " day" : " days")}
+                    : ui.lang !== "en" && ui.lang !== "tr"
+                      ? tx("Next match") + " · " + displayDay(fixture)
+                      : ui.lang === "tr"
+                        ? "Maça " + (fixture - s.today) + " gün kaldı"
+                        : "Kick-off in " +
+                          (fixture - s.today) +
+                          (fixture - s.today === 1 ? " day" : " days")}
             </span>
             <button
               className="saveShortcut"
@@ -747,7 +729,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
           </div>
           {notice && (
             <div className="saveNotice" role="status">
-              {notice}
+              {tx(notice)}
             </div>
           )}
           {!saved && (
@@ -759,13 +741,12 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
           {remind() && !panel && (
             <aside className="guestReminder">
               <span>
-                {t(
+                {tx(
                   "Your career is saved in this browser. Sign in to back it up.",
-                  "Kariyerin bu tarayıcıya kaydedildi. Yedeklemek için giriş yap.",
                 )}
               </span>
               <button disabled={!saved || busy} onClick={exit}>
-                {t("Save my career", "Kariyerimi kaydet")}
+                {tx("Save my career")}
               </button>
               <button
                 onClick={() => {
@@ -775,7 +756,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   } catch {}
                 }}
               >
-                {t("Maybe later", "Daha sonra")}
+                {tx("Maybe later")}
               </button>
             </aside>
           )}
@@ -789,7 +770,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   #{number} &nbsp; / &nbsp; {tx(String(role))}{" "}
                   {s.profile &&
                     " · " +
-                      s.profile.nation +
+                      countryName(s.profile.nation) +
                       " · " +
                       (s.profile.age + s.year - 2026)}
                 </em>
@@ -950,7 +931,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                       className="primary"
                       onClick={() => setPanel("League")}
                     >
-                      Final standings
+                      {tx("Final standings")}
                     </button>
                   </>
                 ) : (
@@ -979,7 +960,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                               ? " · " + tx("Away")
                               : " · " + tx("Home"))
                           : career
-                            ? clubs[0] + " · Home"
+                            ? clubs[0] + " · " + tx("Home")
                             : "Riverside Park, Dublin"}
                       </div>
                     </div>
@@ -1024,12 +1005,18 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 <div className="trend">
                   <strong>{average(form)}</strong>{" "}
                   {form.length
-                    ? ui.lang === "tr"
-                      ? "Son " + form.length + " maç ortalaması"
-                      : "Average · Last " +
+                    ? ui.lang !== "en" && ui.lang !== "tr"
+                      ? tx("Avg rating") +
+                        " · " +
                         form.length +
-                        " appearance" +
-                        (form.length > 1 ? "s" : "")
+                        " " +
+                        tx("Apps")
+                      : ui.lang === "tr"
+                        ? "Son " + form.length + " maç ortalaması"
+                        : "Average · Last " +
+                          form.length +
+                          " appearance" +
+                          (form.length > 1 ? "s" : "")
                     : tx("Awaiting debut")}
                 </div>
                 {form.length ? (
@@ -1106,9 +1093,9 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   onClick={() => openPanel(career ? "Manager" : "Inbox")}
                 >
                   <em>
-                    {tx("Head coach")} {s.read ? "" : " · New"}
+                    {tx("Head coach")} {s.read ? "" : " · " + tx("New")}
                   </em>
-                  <b>{ended ? "Season debrief" : message}</b>
+                  <b>{ended ? tx("Season debrief") : message}</b>
                   <span>›</span>
                 </button>
               </section>
@@ -1154,7 +1141,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   </button>
                 </div>
                 {ended ? (
-                  <p>All fixtures played.</p>
+                  <p>{tx("All fixtures played.")}</p>
                 ) : board ? (
                   board.upcoming.length ? (
                     board.upcoming.slice(0, 4).map((f) => {
@@ -1167,10 +1154,10 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                         >
                           <small>{displayDay(f.day)}</small>
                           <Crest i={Math.abs(id)} />
-                          {clubFor(id)?.name ?? "To be decided"}
+                          {clubFor(id)?.name ?? tx("To be decided")}
                           <small>
                             {f.cup ? tx("Cup") : tx("League")} ·{" "}
-                            {f.home === board.club.id ? "H" : "A"}
+                            {tx(f.home === board.club.id ? "H" : "A")}
                           </small>
                         </button>
                       );
@@ -1241,16 +1228,16 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                     onClick={() => openPanel("Training")}
                   >
                     <em>
-                      {planName(s)} · {trainingOf(s).focus}
+                      {tx(planName(s))} · {tx(trainingOf(s).focus)}
                     </em>
                     <b>
                       {ended
-                        ? "Review after Next season"
+                        ? tx("Review after Next season")
                         : health !== "Fit"
-                          ? "Recovery only"
+                          ? tx("Recovery only")
                           : s.trained
-                            ? "Session complete"
-                            : "Training available"}
+                            ? tx("Session complete")
+                            : tx("Training available")}
                     </b>
                     <span>›</span>
                   </button>
@@ -1280,33 +1267,23 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
           {panel === "Account & cloud saves" && guest && (
             <div className="guestCard">
               <strong>
-                {s.playerName} · {t("Guest", "Misafir")}
+                {s.playerName} · {tx("Guest")}
               </strong>
               <p>
                 {saved
-                  ? t(
+                  ? tx(
                       "Saved in this browser only. Clearing site data removes this career. Sign in, then choose Move my career to add it to your account.",
-                      "Yalnızca bu tarayıcıya kaydedildi. Site verilerini temizlersen kayıt silinir. Giriş yapıp Kariyerimi taşı seçeneğine bas.",
                     )
-                  : t(
-                      "Save failed. Export your career before leaving.",
-                      "Kayıt başarısız. Ayrılmadan önce kariyerini dışa aktar.",
-                    )}
+                  : tx("Save failed. Export your career before leaving.")}
               </p>
               <button disabled={busy || !saved} onClick={exit}>
-                {t("Continue with Google", "Google ile devam et")}
+                {tx("Continue with Google")}
               </button>
               <button onClick={download}>{tx("Export career ↓")}</button>
             </div>
           )}
           {panel === "Account & cloud saves" && !guest && (
-            <AccountPanel
-              owner={owner}
-              exit={exit}
-              s={s}
-              restore={copy}
-              tr={ui.lang === "tr"}
-            />
+            <AccountPanel owner={owner} exit={exit} s={s} restore={copy} />
           )}
           {panel === "All sections" && <Directory s={s} open={openPanel} />}
           {panel === "Inbox" && (
@@ -1334,7 +1311,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
           )}
           {(panel === "Load career" || panel === "Save centre") && (
             <>
-              {notice && <p role="status">{notice}</p>}
+              {notice && <p role="status">{tx(notice)}</p>}
               <button
                 className="option"
                 disabled={busy}
@@ -1347,18 +1324,20 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   <div className="saveInfo">
                     <h3>{s.playerName}</h3>
                     {displayDay(s.today, true)} · {s.apps ?? s.games}{" "}
-                    appearances
+                    {tx("Apps")}
                     <br />
-                    Seed {s.seed} · Engine {s.engineVersion} · Save v2
+                    {tx("Seed")} {s.seed} · {tx("Engine")} {s.engineVersion} ·
+                    v2
                     <br />
-                    Slot {s.id.slice(0, 6)} · Week {s.weeks + 1}
+                    {tx("Slot")} {s.id.slice(0, 6)} · {tx("Week")} {s.weeks + 1}
                     <small>
                       {busy
                         ? tx("Saving…")
                         : saved && current.stamp
-                          ? "Autosaved on this device · " +
-                            new Date(current.stamp).toLocaleString()
-                          : "Session only"}
+                          ? tx("Autosaved on this device") +
+                            " · " +
+                            new Date(current.stamp).toLocaleString(localeTag())
+                          : tx("Session only")}
                     </small>
                   </div>
                   <button
@@ -1370,9 +1349,8 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   </button>
                   <p>
                     {guest
-                      ? t(
+                      ? tx(
                           "Restoring a checkpoint replaces your guest progress.",
-                          "Kontrol noktasına dönmek mevcut ilerleyişin yerine geçer.",
                         )
                       : "Autosave follows every action. Loading a checkpoint or backup creates a separate career."}
                   </p>
@@ -1497,7 +1475,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 {season} · {competition}
               </p>
               {ended ? (
-                <p>All fixtures played.</p>
+                <p>{tx("All fixtures played.")}</p>
               ) : (
                 Array.from({ length: seasonLength - s.games }, (_, i) => (
                   <div className="line" key={i}>
@@ -1514,26 +1492,16 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 {competition} · {s.points[clubs.indexOf(panel)]} points
               </p>
               <button className="option" onClick={() => setPanel("League")}>
-                View league table
+                {tx("Table ›")}
               </button>
               <button className="option" onClick={() => setPanel("Fixtures")}>
-                View fixtures
+                {tx("Fixtures")}
               </button>
             </>
           )}
           {panel === "Settings" && (
             <>
-              <label className="line">
-                Language / Dil
-                <select
-                  className="language"
-                  value={ui.lang}
-                  onChange={(e) => ui.language(e.target.value)}
-                >
-                  <option value="en">English</option>
-                  <option value="tr">Türkçe</option>
-                </select>
-              </label>
+              <LanguageMenu settings />
               <label className="line">
                 {tx("Match sounds")}
                 <input
@@ -1562,7 +1530,7 @@ function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   {tx("Next career seed (optional)")}
                   <input
                     inputMode="numeric"
-                    placeholder="Random"
+                    placeholder={tx("Random")}
                     value={seedText}
                     onChange={(e) => {
                       if (

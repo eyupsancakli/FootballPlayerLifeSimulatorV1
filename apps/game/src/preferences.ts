@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { setLanguage } from "./language.ts";
+import { useLanguage } from "./LanguageMenu.tsx";
 function get(key: string) {
   try {
     return localStorage.getItem("xi." + key) ?? "";
@@ -44,7 +44,7 @@ export function cue(event: "goal" | "start" | "finish" | "notice") {
   }
 }
 export function usePreferences() {
-  const [lang, change] = useState(get("language") === "tr" ? "tr" : "en");
+  const lang = useLanguage();
   const [sound, audioChange] = useState(get("audio") === "yes"),
     [contrast, contrastChange] = useState(get("contrast") === "yes");
   useEffect(() => {
@@ -55,11 +55,7 @@ export function usePreferences() {
     lang,
     sound,
     contrast,
-    language(v: string) {
-      setLanguage(v);
-      change(v);
-      store("language", v);
-    },
+
     audio(v: boolean) {
       store("audio", v ? "yes" : "no");
       audioChange(v);

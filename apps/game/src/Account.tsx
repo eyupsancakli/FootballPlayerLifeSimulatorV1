@@ -1,3 +1,4 @@
+import { localeTag } from "./language.ts";
 import { useEffect, useState, useRef } from "react";
 import { encode, decode, type Slot } from "@fpls/simulator";
 import { tx, gameDay } from "./language.ts";
@@ -98,17 +99,14 @@ export async function backupGuest(s: Slot, owner: string) {
 export function AccountPanel({
   s,
   restore,
-  tr,
   owner,
   exit,
 }: {
   s: Slot;
   restore: (x: Slot) => void;
-  tr: boolean;
   owner: string;
   exit: () => void;
 }) {
-  const t = (en: string, tur: string) => (tr ? tur : en);
   const [account, set] = useState<Account>({ owner });
   const [pending, busy] = useState(true),
     [note, say] = useState(""),
@@ -145,9 +143,7 @@ export function AccountPanel({
           login.replace(/[\s-]/g, "").toLowerCase(),
         );
         type("");
-        say(
-          t("Previous cloud saves copied.", "Eski bulut kayıtları kopyalandı."),
-        );
+        say(tx("Previous cloud saves copied."));
       } else if (op === "logout") {
         await request(op, owner);
         try {
@@ -160,12 +156,7 @@ export function AccountPanel({
           uploaded = true;
         });
         verify({ owner: account.owner!, slot, rev: result.rev });
-        say(
-          t(
-            "Cloud backup saved and verified.",
-            "Bulut kaydı oluşturuldu ve doğrulandı.",
-          ),
-        );
+        say(tx("Cloud backup saved and verified."));
       } else if (op === "verify") {
         const res = await request("load", account.owner, slot, rev);
         try {
@@ -174,12 +165,7 @@ export function AccountPanel({
           throw 422;
         }
         verify({ owner: account.owner!, slot, rev });
-        say(
-          t(
-            "Backup verified. No local changes.",
-            "Kayıt doğrulandı. Yerel kariyer değişmedi.",
-          ),
-        );
+        say(tx("Backup verified. No local changes."));
         return;
       } else if (op === "load" || op === "previous") {
         const res = await request(op, account.owner, slot, rev);
@@ -202,53 +188,29 @@ export function AccountPanel({
         return;
       }
       if (op === "import") {
-        say(
-          t(
-            "Check your old key and make sure all cloud slots are empty.",
-            "Eski anahtarını ve bulut alanlarının boş olduğunu kontrol et.",
-          ),
-        );
+        say(tx("Check your old key and make sure all cloud slots are empty."));
         return;
       }
       if (uploaded) {
         say(
-          t(
+          tx(
             "Upload accepted, but verification could not finish. Refresh and verify before switching devices.",
-            "Yükleme kabul edildi ancak doğrulama tamamlanamadı. Cihaz değiştirmeden önce yenile ve doğrula.",
           ),
         );
         return;
       }
       say(
         e === 401
-          ? t(
-              "Check your key or sign in again.",
-              "Anahtarını kontrol et veya tekrar giriş yap.",
-            )
+          ? tx("Check your key or sign in again.")
           : e === 409
-            ? t(
-                "Cloud data changed. Refresh before continuing.",
-                "Bulut kaydı değişti. Devam etmeden önce yenile.",
-              )
+            ? tx("Cloud data changed. Refresh before continuing.")
             : e === 413
-              ? t(
-                  "Save too large. Export it from Save centre.",
-                  "Kayıt çok büyük. Kayıt merkezinden dışa aktar.",
-                )
+              ? tx("Save too large. Export it from Save centre.")
               : e === 422
-                ? t(
-                    "Incompatible save. Try the previous copy.",
-                    "Uyumsuz kayıt. Önceki sürümü dene.",
-                  )
+                ? tx("Incompatible save. Try the previous copy.")
                 : e === 429
-                  ? t(
-                      "Too many attempts. Try again in ten minutes.",
-                      "Çok fazla deneme. On dakika sonra tekrar dene.",
-                    )
-                  : t(
-                      "Cloud unavailable. Your local careers are unchanged.",
-                      "Buluta erişilemiyor. Yerel kayıtların değişmedi.",
-                    ),
+                  ? tx("Too many attempts. Try again in ten minutes.")
+                  : tx("Cloud unavailable. Your local careers are unchanged."),
       );
     } finally {
       if (call === sequence.current) {
@@ -270,38 +232,31 @@ export function AccountPanel({
         <h3>
           {account.owner
             ? "ID · " + account.owner.slice(0, 8)
-            : t("Play across devices", "Cihazlar arasında oyna")}
+            : tx("Play across devices")}
         </h3>
         <p>
-          {t(
+          {tx(
             "Local autosaves stay on this device. Upload a snapshot to continue elsewhere.",
-            "Otomatik kayıtlar bu cihazda kalır. Başka cihazda devam etmek için buluta kaydet.",
           )}
         </p>
       </div>
-      <div role="status">
-        {pending ? t("Connecting…", "Bağlanıyor…") : note}
-      </div>
+      <div role="status">{pending ? tx("Connecting…") : note}</div>
       {!supported && (
         <p role="alert">
-          {t(
+          {tx(
             "Cloud transfers need a browser with gzip stream support. Use Save centre to export or import a file.",
-            "Bulut aktarımı gzip desteği gerektirir. Kayıt merkezinden dosya aktarabilirsin.",
           )}
         </p>
       )}
       <fieldset disabled={pending}>
         <div className="spread">
-          <b>{t("On this device", "Bu cihazda")}</b>
-          <button onClick={() => run("logout")}>
-            {t("Sign out", "Çıkış yap")}
-          </button>
+          <b>{tx("On this device")}</b>
+          <button onClick={() => run("logout")}>{tx("Sign out")}</button>
         </div>
         <p>{label}</p>
         <p>
-          {t(
+          {tx(
             "Loading creates a separate local career. Local saves are kept separately for each account.",
-            "Yükleme ayrı bir yerel kariyer oluşturur. Yerel kayıtlar her hesap için ayrı saklanır.",
           )}
         </p>
         {[1, 2, 3].map((i) => {
@@ -309,54 +264,46 @@ export function AccountPanel({
           return (
             <section key={i}>
               <small>
-                {t("CLOUD", "BULUT")} / 0{i}{" "}
-                {row &&
-                  " · " +
-                    new Date(row.stamp).toLocaleString(tr ? "tr-TR" : "en-GB")}
+                {tx("CLOUD")} / 0{i}{" "}
+                {row && " · " + new Date(row.stamp).toLocaleString(localeTag())}
               </small>
-              <h3>{row?.label ?? t("Empty slot", "Boş alan")}</h3>
+              <h3>{row?.label ?? tx("Empty slot")}</h3>
               {row &&
                 checked?.owner === account.owner &&
                 checked?.slot === i &&
                 checked.rev === row.rev && (
                   <p className="lime">
-                    {t("Verified", "Doğrulandı")} · v{row.rev}
+                    {tx("Verified")} · v{row.rev}
                   </p>
                 )}
               {!supported ? null : confirm === i ? (
                 <>
                   <p>
-                    {t(
-                      "Replace this backup with",
-                      "Bu kaydın yerine geçecek kariyer",
-                    )}{" "}
-                    {label}?
+                    {tx("Replace this backup with")} {label}?
                   </p>
                   <button onClick={() => ask(0)}>{tx("Cancel")}</button>
                   <button onClick={() => run("save", i)}>
-                    {t("Confirm replacement", "Değişimi onayla")}
+                    {tx("Confirm replacement")}
                   </button>
                 </>
               ) : (
                 <>
                   {row && (
                     <button onClick={() => run("load", i)}>
-                      {t("Load a copy", "Kopya yükle")}
+                      {tx("Load a copy")}
                     </button>
                   )}
                   <button onClick={() => (row ? ask(i) : run("save", i))}>
-                    {row
-                      ? t("Replace", "Değiştir")
-                      : t("Save here", "Buraya kaydet")}
+                    {row ? tx("Replace") : tx("Save here")}
                   </button>
                   {row && (
                     <button onClick={() => run("verify", i)}>
-                      {t("Verify backup", "Kaydı doğrula")}
+                      {tx("Verify backup")}
                     </button>
                   )}
                   {row?.oldLabel && (
                     <button onClick={() => run("previous", i)}>
-                      {t("Previous copy", "Önceki kopya")} · {row.oldLabel}
+                      {tx("Previous copy")} · {row.oldLabel}
                     </button>
                   )}
                 </>
@@ -366,9 +313,7 @@ export function AccountPanel({
         })}
         {account.slots?.length === 0 && (
           <details>
-            <summary>
-              {t("Import older test account", "Eski test hesabını aktar")}
-            </summary>
+            <summary>{tx("Import older test account")}</summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -376,7 +321,7 @@ export function AccountPanel({
               }}
             >
               <label>
-                {t("Previous private key", "Önceki özel anahtar")}
+                {tx("Previous private key")}
                 <input
                   type="password"
                   autoComplete="off"
@@ -386,13 +331,11 @@ export function AccountPanel({
                   onChange={(e) => type(e.target.value)}
                 />
               </label>
-              <button>
-                {t("Copy old cloud saves", "Eski kayıtları kopyala")}
-              </button>
+              <button>{tx("Copy old cloud saves")}</button>
             </form>
           </details>
         )}
-        <button onClick={() => run("list")}>{t("Refresh", "Yenile")}</button>
+        <button onClick={() => run("list")}>{tx("Refresh")}</button>
       </fieldset>
     </div>
   );

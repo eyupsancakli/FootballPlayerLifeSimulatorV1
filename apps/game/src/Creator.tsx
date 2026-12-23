@@ -1,3 +1,4 @@
+import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
 import { FirstOffers } from "./FirstOffers.tsx";
 import {
@@ -257,7 +258,8 @@ export function Creator({
                   tx("Your player")}
               </h2>
               <small>
-                {nation || tx("Nationality pending")} {tx("· Age")} {age || "—"}
+                {countryName(nation) || tx("Nationality pending")} {tx("· Age")}{" "}
+                {age || "—"}
               </small>
             </div>
             <button className="roll" type="button" onClick={regen}>
@@ -364,9 +366,18 @@ export function Creator({
                       }}
                     >
                       <option value="">{tx("Select nationality")}</option>
-                      {countries.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
+                      {[...countries]
+                        .sort((a, b) =>
+                          countryName(a).localeCompare(
+                            countryName(b),
+                            localeTag(),
+                          ),
+                        )
+                        .map((c) => (
+                          <option key={c} value={c}>
+                            {countryName(c)}
+                          </option>
+                        ))}
                     </select>
                   </label>
                 </div>
@@ -375,7 +386,8 @@ export function Creator({
             {step === 1 && (
               <>
                 <p>
-                  {tx(modeFor(+age))} · {nation} {tx("· Age")} {age}
+                  {tx(modeFor(+age))} · {countryName(nation)} {tx("· Age")}{" "}
+                  {age}
                 </p>
                 {!mapped && (
                   <div className="fields">
@@ -390,19 +402,22 @@ export function Creator({
                       >
                         <option value="">{tx("Select league country")}</option>
                         {leagues.map((n) => (
-                          <option key={n}>{n}</option>
+                          <option key={n} value={n}>
+                            {countryName(n)}
+                          </option>
                         ))}
                       </select>
                     </label>
                     <small>
-                      Your nationality stays the same. Choose a starting league
-                      because this nationality has no offer route yet.
+                      {tx(
+                        "Choose a starting league. Your nationality stays the same.",
+                      )}
                     </small>
                   </div>
                 )}
                 <fieldset>
                   <legend>
-                    {tx("Position ·")} {positionNames[origin.position]}
+                    {tx("Position ·")} {tx(positionNames[origin.position])}
                   </legend>
                   <div className="positionGrid">
                     {roles.map((pos) => (
@@ -429,7 +444,7 @@ export function Creator({
                 <div className="fields">
                   {(["height", "weight"] as const).map((k) => (
                     <label key={k}>
-                      {k === "height" ? "Height (cm)" : "Weight (kg)"}
+                      {tx(k === "height" ? "Height (cm)" : "Weight (kg)")}
                       <input
                         required
                         type="number"

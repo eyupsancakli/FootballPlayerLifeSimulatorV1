@@ -455,4 +455,195 @@ export const turkish: Record<string, string> = {
   Rumour: "Transfer söylentisi",
   Supporter: "Taraftar",
   "Personal decisions": "Kişisel kararlar",
+  Language: "Dil",
+  Random: "Rastgele",
+  England: "İngiltere",
+  Scotland: "İskoçya",
+  Wales: "Galler",
+  "Northern Ireland": "Kuzey İrlanda",
+  "Choose a nationality and a starting age from 16 to 35.":
+    "Uyruk ve 16 ile 35 arasında bir yaş seç.",
+  "Choose a starting league. Your nationality stays the same.":
+    "Başlangıç ligi seç. Uyruğun aynı kalır.",
+  H: "İ",
+  A: "D",
+  New: "Yeni",
+  "Team news on matchday": "Maç günü kadro bilgisi",
+  Round: "Hafta",
+  Balanced: "Dengeli",
+  "Training available": "Antrenmana hazır",
+  "Session complete": "Antrenman tamamlandı",
+  "Recovery only": "Yalnızca toparlanma",
+  "Review after Next season": "Yeni sezonda gözden geçir",
+  "To be decided": "Henüz belli değil",
+  "Choose where to begin your football career.":
+    "Kariyerine nerede başlayacağını seç.",
+  Opportunities: "Fırsatlar",
+  "Development from age 16": "16 yaşından itibaren gelişim",
+  "Highest level at": "Zirve yaşı",
+  "Compare wages, academy quality and playing chances. Form, trust, fatigue and competition affect selection.":
+    "Maaşları, altyapıyı ve oynama şansını karşılaştır. Form, güven, yorgunluk ve rekabet kadro seçimini etkiler.",
+  "Local academy": "Yerel akademi",
+  "Big club": "Büyük kulüp",
+  "First division": "Birinci lig",
+  "Second division": "İkinci lig",
+  "Foreign club": "Yabancı kulüp",
+  "Step up": "Üst seviyeye çık",
+  "Step up abroad": "Yurt dışında yüksel",
+  "Star of the team": "Takımın yıldızı",
+  "Safe choice": "Güvenli seçim",
+  "Part-time contract": "Yarı zamanlı sözleşme",
+  "One-week trial": "Bir haftalık deneme",
+  "Bench at a big club": "Büyük kulüpte yedek",
+  "Join at": "Katılma yaşı",
+  "Review trial": "Denemeyi incele",
+  "Stay at a home club until 18.": "18 yaşına kadar ülkende oyna.",
+  "Move abroad now.": "Hemen yurt dışına çık.",
+  "Stay close to home.": "Evine yakın kal.",
+  "Limited minutes. A loan may help.":
+    "Süren kısıtlı. Kiralık gitmek faydalı olabilir.",
+  "Compete for a place.": "Forma için mücadele et.",
+  "Prioritise playing time.": "Oynama süresine öncelik ver.",
+  "Build experience in Division 2.": "İkinci ligde deneyim kazan.",
+  "Adapt to a new league.": "Yeni bir lige uyum sağla.",
+  "What a performance from {name}!": "{name} harika oynadı!",
+  "That’s the standard we want from {name}.":
+    "{name} için beklediğimiz seviye bu.",
+  "We need more from {name} next time.":
+    "Gelecek maçta {name} daha iyi oynamalı.",
+  "Hope we see {name} back on the pitch soon.":
+    "Umarım {name} yakında sahalara döner.",
+  "That dismissal hurt us. We need more discipline.":
+    "Kırmızı kart bize zarar verdi. Daha disiplinli olmalıyız.",
+  Table: "Puan durumu",
+  Upcoming: "Yaklaşan",
+  Rounds: "Haftalar",
+  "Domestic cup": "Ulusal kupa",
+  "Season history": "Sezon geçmişi",
+  Academies: "Akademiler",
+  Country: "Ülke",
+  Confirmed: "Onaylandı",
+  "Final match": "Son maç",
+  "Quarter-final": "Çeyrek final",
+  "Semi-final": "Yarı final",
+  Final: "Final",
+  "High expectations after a big move.":
+    "Büyük transfer sonrası beklentiler yüksek.",
+  "Prove yourself overseas.": "Yurt dışında kendini kanıtla.",
+  "The squad is built around you.": "Takım senin etrafında kuruluyor.",
+  "A familiar level of competition.": "Alışık olduğun rekabet seviyesi.",
+  "Keep your day job.": "Gündüz işine devam et.",
+  "Build match experience.": "Maç tecrübesi kazan.",
+  "Compete for a starting spot.": "İlk 11 için mücadele et.",
+  "Earn a 7.0 match rating to win the contract.":
+    "Sözleşme için maç puanın en az 7,0 olmalı.",
+  "Strong support from the fans.": "Güçlü taraftar desteği.",
+  "Chase a trophy with fewer minutes.": "Daha az süreyle kupa peşinde koş.",
+  "Higher wages, less exposure.": "Daha yüksek maaş, daha az görünürlük.",
+  "Begin your coaching journey.": "Antrenörlüğe adım at.",
+  "Choose your home academy": "Yerel akademini seç",
+  "Take the shot": "Şut çek",
+  "Find a teammate": "Pas ver",
+  "Trial match": "Deneme maçı",
+  "Choose how to finish the attack.": "Hücumu nasıl bitireceğini seç.",
+  "Trial passed. Your contract is ready.": "Denemeyi geçtin. Sözleşmen hazır.",
+  "The club declined. Return to your other offers.":
+    "Kulüp reddetti. Diğer tekliflere dön.",
+  Checkpoint: "Kontrol noktası",
+  "Previous autosave": "Önceki otomatik kayıt",
+  "Checkpoint saved.": "Kontrol noktası kaydedildi.",
+  "Loaded as a separate career.": "Ayrı bir kariyer olarak yüklendi.",
+  "Guest save loaded.": "Misafir kaydı yüklendi.",
+  "Session only": "Yalnızca bu oturum",
+  "Autosaved on this device": "Bu cihaza otomatik kaydedildi",
+  Seed: "Başlangıç kodu",
+  Engine: "Motor",
+  Slot: "Kayıt alanı",
+  "Career moved to your account. Cloud backup verified.":
+    "Kariyer hesabına taşındı. Bulut kaydı doğrulandı.",
+  "Career moved to your account on this device. Cloud slots are full. Choose a slot in Account & cloud saves.":
+    "Kariyer bu cihazda hesabına taşındı. Bulut dolu. Hesap ve bulut kayıtlarından bir alan seç.",
+  "Career moved to your account on this device. Check your backup in Account & cloud saves before switching devices.":
+    "Kariyer bu cihazda hesabına taşındı. Cihaz değiştirmeden önce bulut kaydını kontrol et.",
+  "Transfer incomplete. Reload to check your careers and retry.":
+    "Aktarım tamamlanamadı. Kayıtlarını kontrol etmek için sayfayı yenile.",
+  "Replace your guest progress with this save?":
+    "Misafir kaydın bu kayıtla değiştirilsin mi?",
+  "Starting this career will replace your only guest save. Continue?":
+    "Bu kariyer tek misafir kaydının yerine geçecek. Devam edilsin mi?",
+  "Guest career found": "Misafir kariyeri bulundu",
+  "Move it to this account and back it up in a free cloud slot. Existing careers stay intact.":
+    "Bu hesaba taşı ve boş bulut alanına yedekle. Diğer kariyerlerin korunur.",
+  "Move my career": "Kariyerimi taşı",
+  "Keep separate": "Ayrı tut",
+  "GUEST · THIS BROWSER ONLY": "MİSAFİR · YALNIZCA BU TARAYICI",
+  "Sign in with Google": "Google ile giriş yap",
+  "Your career is saved in this browser. Sign in to back it up.":
+    "Kariyerin bu tarayıcıya kaydedildi. Yedeklemek için giriş yap.",
+  "Save my career": "Kariyerimi kaydet",
+  "Maybe later": "Daha sonra",
+  Guest: "Misafir",
+  "Saved in this browser only. Clearing site data removes this career. Sign in, then choose Move my career to add it to your account.":
+    "Yalnızca bu tarayıcıya kaydedildi. Site verilerini temizlersen kayıt silinir. Giriş yapıp Kariyerimi taşı seçeneğine bas.",
+  "Save failed. Export your career before leaving.":
+    "Kayıt başarısız. Ayrılmadan önce kariyerini dışa aktar.",
+  "Continue with Google": "Google ile devam et",
+  "Restoring a checkpoint replaces your guest progress.":
+    "Kontrol noktasına dönmek mevcut ilerleyişin yerine geçer.",
+  "Previous cloud saves copied.": "Eski bulut kayıtları kopyalandı.",
+  "Cloud backup saved and verified.": "Bulut kaydı oluşturuldu ve doğrulandı.",
+  "Backup verified. No local changes.":
+    "Kayıt doğrulandı. Yerel kariyer değişmedi.",
+  "Check your old key and make sure all cloud slots are empty.":
+    "Eski anahtarını ve bulut alanlarının boş olduğunu kontrol et.",
+  "Upload accepted, but verification could not finish. Refresh and verify before switching devices.":
+    "Yükleme kabul edildi ancak doğrulama tamamlanamadı. Cihaz değiştirmeden önce yenile ve doğrula.",
+  "Check your key or sign in again.":
+    "Anahtarını kontrol et veya tekrar giriş yap.",
+  "Cloud data changed. Refresh before continuing.":
+    "Bulut kaydı değişti. Devam etmeden önce yenile.",
+  "Save too large. Export it from Save centre.":
+    "Kayıt çok büyük. Kayıt merkezinden dışa aktar.",
+  "Incompatible save. Try the previous copy.":
+    "Uyumsuz kayıt. Önceki sürümü dene.",
+  "Too many attempts. Try again in ten minutes.":
+    "Çok fazla deneme. On dakika sonra tekrar dene.",
+  "Cloud unavailable. Your local careers are unchanged.":
+    "Buluta erişilemiyor. Yerel kayıtların değişmedi.",
+  "Play across devices": "Cihazlar arasında oyna",
+  "Local autosaves stay on this device. Upload a snapshot to continue elsewhere.":
+    "Otomatik kayıtlar bu cihazda kalır. Başka cihazda devam etmek için buluta kaydet.",
+  "Connecting…": "Bağlanıyor…",
+  "Cloud transfers need a browser with gzip stream support. Use Save centre to export or import a file.":
+    "Bulut aktarımı gzip desteği gerektirir. Kayıt merkezinden dosya aktarabilirsin.",
+  "On this device": "Bu cihazda",
+  "Sign out": "Çıkış yap",
+  "Loading creates a separate local career. Local saves are kept separately for each account.":
+    "Yükleme ayrı bir yerel kariyer oluşturur. Yerel kayıtlar her hesap için ayrı saklanır.",
+  CLOUD: "BULUT",
+  "Empty slot": "Boş alan",
+  Verified: "Doğrulandı",
+  "Replace this backup with": "Bu kaydın yerine geçecek kariyer",
+  "Confirm replacement": "Değişimi onayla",
+  "Load a copy": "Kopya yükle",
+  Replace: "Değiştir",
+  "Save here": "Buraya kaydet",
+  "Verify backup": "Kaydı doğrula",
+  "Previous copy": "Önceki kopya",
+  "Import older test account": "Eski test hesabını aktar",
+  "Previous private key": "Önceki özel anahtar",
+  "Copy old cloud saves": "Eski kayıtları kopyala",
+  Refresh: "Yenile",
+  "Choose how to play": "Nasıl oynamak istersin?",
+  "Use the same Google account on every device to access your cloud saves.":
+    "Bulut kayıtlarına erişmek için her cihazda aynı Google hesabını kullan.",
+  "Sign-in failed. Check your connection and try again.":
+    "Giriş başarısız. Bağlantını kontrol et ve tekrar dene.",
+  "Google sign-in is awaiting configuration.":
+    "Google girişi yapılandırma bekliyor.",
+  "Try again": "Tekrar dene",
+  "Coming soon": "Yakında",
+  "Play as Guest": "Misafir olarak oyna",
+  "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.":
+    "Tek kariyer, sınırsız sezon. Kayıt yalnızca bu tarayıcıda tutulur. İlerleyişini korumak için daha sonra giriş yap.",
 };

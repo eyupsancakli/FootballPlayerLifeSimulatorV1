@@ -1,5 +1,5 @@
 import { displayDay } from "./calendar.ts";
-import { tx } from "./language.ts";
+import { tx, countryName } from "./language.ts";
 import { useMemo, useState } from "react";
 import {
   schedule,
@@ -16,7 +16,13 @@ import {
 import "./competitions.css";
 const name = (id: number) => clubFor(id)?.name ?? "To be decided";
 export function competitionName(f: Fixture) {
-  return (f.cup ? "Cup · " : "") + f.round;
+  return (
+    (f.cup ? tx("Cup") + " · " : "") +
+    tx(f.round).replace(
+      /^League · Round /,
+      tx("League") + " · " + tx("Round") + " ",
+    )
+  );
 }
 export function Competitions({
   slot,
@@ -85,16 +91,17 @@ export function Competitions({
             {calendar
               ? board.club.name
               : tab === "History"
-                ? "Season history"
+                ? tx("Season history")
                 : cup
-                  ? country + " Cup"
-                  : country +
-                    (academy ? " · Academies" : " · Division " + tier)}
+                  ? countryName(country) + " · " + tx("Cup")
+                  : countryName(country) +
+                    " · " +
+                    (academy ? tx("Academies") : tx("Division " + tier))}
           </h3>
         </div>
         {!calendar && tab !== "History" && (
           <select
-            aria-label="Country"
+            aria-label={tx("Country")}
             value={country}
             onChange={(e) => {
               choose(e.target.value);
@@ -103,7 +110,9 @@ export function Competitions({
             }}
           >
             {[...new Set([board.club.country, ...countries])].map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {countryName(c)}
+              </option>
             ))}
           </select>
         )}
@@ -178,8 +187,8 @@ export function Competitions({
                     {year}/{String(year + 1).slice(-2)} · {name(o.club)}
                   </b>
                   <p>
-                    {o.tier ? "Division " + o.tier : tx("Academy")} · #{o.rank}{" "}
-                    · {o.points} pts · {o.status}
+                    {o.tier ? tx("Division " + o.tier) : tx("Academy")} · #
+                    {o.rank} · {o.points} pts · {o.status}
                   </p>
                   League winners · {name(o.champion)}
                   <br />
@@ -207,7 +216,7 @@ export function Competitions({
               ))}
             {tab !== "Table" && (
               <select
-                aria-label="Round"
+                aria-label={tx("Round")}
                 value={active}
                 onChange={(e) => change(e.target.value)}
               >

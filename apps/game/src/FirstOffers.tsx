@@ -1,4 +1,4 @@
-import { tx } from "./language.ts";
+import { tx, countryName } from "./language.ts";
 import { useEffect, useRef, useMemo, useState } from "react";
 import {
   clubFor,
@@ -55,17 +55,17 @@ export function FirstOffers({
       <div className="introOffer">
         <div>
           <em>
-            {bio.mode} {tx("· Age")} {profile.age}
+            {tx(bio.mode)} {tx("· Age")} {profile.age}
           </em>
           <h2>{name}</h2>
           <span>
-            {profile.nation} · {positionNames[bio.position]} ·{" "}
-            {bio.foot === "Both" ? "Two-footed" : bio.foot + " foot"}
+            {countryName(profile.nation)} · {tx(positionNames[bio.position])} ·{" "}
+            {tx("Preferred foot")} · {tx(bio.foot)}
           </span>
         </div>
         <div>
           <strong>{offers.length}</strong>
-          <small>Opportunities</small>
+          <small>{tx("Opportunities")}</small>
         </div>
       </div>
       {bio.history.length > 0 && (
@@ -78,10 +78,12 @@ export function FirstOffers({
       {profile.age > 16 && (
         <details className="pathway">
           <summary>
-            Development from age 16 ·{" "}
+            {tx("Development from age 16")} ·{" "}
             {bio.mode === "Academy"
-              ? "Academy development"
-              : "Highest level at " + (16 + bio.development.indexOf(peak))}
+              ? tx("Academy")
+              : tx("Highest level at") +
+                " " +
+                (16 + bio.development.indexOf(peak))}
           </summary>
           <div className="historyBars">
             {bio.development.map((v, i) => (
@@ -100,9 +102,9 @@ export function FirstOffers({
             <button onClick={back}>{tx("‹ Edit player")}</button>
           </div>
           <p>
-            Compare weekly pay, academy quality and the chance of playing.
-            Playing chances are estimates. Form, trust, fatigue and squad
-            competition affect each team selection.
+            {tx(
+              "Compare wages, academy quality and playing chances. Form, trust, fatigue and competition affect selection.",
+            )}
           </p>
         </>
       ) : (
@@ -129,15 +131,17 @@ export function FirstOffers({
                 <em>{tx(o.kind)}</em>
                 <small>
                   {o.join > profile.age
-                    ? "Join at " + o.join
+                    ? tx("Join at") + " " + o.join
                     : tx("Available now")}
                 </small>
               </div>
               <h3>{c.name}</h3>
               <small>
-                {c.country} ·{" "}
-                {c.division ? "Division " + c.division : "Local academy"} ·{" "}
-                {o.years} {o.years === 1 ? "season" : "seasons"}
+                {countryName(c.country)} ·{" "}
+                {c.division
+                  ? tx("Division " + c.division)
+                  : tx("Local academy")}{" "}
+                · {tx("Season")} × {o.years}
               </small>
               <div className="terms">
                 {["Per week", "Playing chance", "Academy", "Reputation"].map(
@@ -158,10 +162,10 @@ export function FirstOffers({
                   ),
                 )}
               </div>
-              <p>{o.note}</p>
+              <p>{tx(o.note)}</p>
               {c.division !== 0 && (
                 <button className="inspectClub" onClick={() => view(c.id)}>
-                  {tx("Inspect squad ·")} {peers.length} at {origin.position} ›
+                  {tx("Inspect squad ·")} {peers.length} · {origin.position} ›
                 </button>
               )}
               {chosen &&
@@ -182,7 +186,7 @@ export function FirstOffers({
                   }}
                 >
                   {o.kind === "One-week trial"
-                    ? "Review trial"
+                    ? tx("Review trial")
                     : tx("Review offer")}
                 </button>
               )}
@@ -194,10 +198,9 @@ export function FirstOffers({
         <section className="signature">
           {delayed && (
             <>
-              <h3>Choose your home academy</h3>
+              <h3>{tx("Choose your home academy")}</h3>
               <p>
-                Play at home and earn the local wage until your move to{" "}
-                {team.name} at 18.
+                {tx("Stay at a home club until 18.")} → {team.name}
               </p>
               {offers
                 .filter((x) => x.kind !== "Foreign club")
@@ -209,7 +212,10 @@ export function FirstOffers({
                     onClick={() => stay(x)}
                   >
                     {clubFor(x.id)!.name}
-                    <em>{money(x.wage)}/wk</em>
+                    <em>
+                      {money(x.wage)}
+                      {tx("/week")}
+                    </em>
                   </button>
                 ))}
             </>
@@ -217,28 +223,25 @@ export function FirstOffers({
           {trial &&
             (!report ? (
               <>
-                <h3>Trial match · 87′ · 1 – 1</h3>
-                <p>
-                  One final opportunity to impress. Choose how to finish the
-                  attack.
-                </p>
+                <h3>{tx("Trial match")} · 87′ · 1 – 1</h3>
+                <p>{tx("Choose how to finish the attack.")}</p>
                 <button className="option" onClick={() => decide(false)}>
-                  Take the shot
+                  {tx("Take the shot")}
                 </button>
                 <button className="option" onClick={() => decide(true)}>
-                  Find a teammate
+                  {tx("Find a teammate")}
                 </button>
               </>
             ) : (
               <>
                 <h3>
-                  Full time · {report.home} – {report.away} · Rating{" "}
-                  {report.rating.toFixed(1)}
+                  {tx("Full time")} · {report.home} – {report.away} ·{" "}
+                  {tx("Rating")} {report.rating.toFixed(1)}
                 </h3>
                 <p>
                   {report.rating >= 7
-                    ? "Trial passed. Your contract is ready."
-                    : "The club declined. Return to your other offers."}
+                    ? tx("Trial passed. Your contract is ready.")
+                    : tx("The club declined. Return to your other offers.")}
                 </p>
               </>
             ))}
@@ -248,12 +251,14 @@ export function FirstOffers({
               <p>
                 {delayed
                   ? clubFor(interim!.id)!.name +
-                    " now → " +
+                    " → " +
                     team.name +
-                    " at 18"
+                    " · " +
+                    tx("Age") +
+                    " 18"
                   : team.name}{" "}
-                · {positionNames[origin.position]} ·{" "}
-                {money((interim ?? chosen).wage)} per week to start
+                · {tx(positionNames[origin.position])} ·{" "}
+                {money((interim ?? chosen).wage)} {tx("/week")}
               </p>
               <button
                 className="primary"

@@ -1,3 +1,4 @@
+import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
 import { ClubSeason, Compare } from "./Compare.tsx";
 import { useEffect, useState, useMemo, useRef } from "react";
@@ -55,7 +56,7 @@ function PlayerRow({
         {p.name}
         <small>
           {team ? team.name + " · " : ""}
-          {p.nation}
+          {countryName(p.nation)}
         </small>
       </span>
       <span>{p.age} yrs</span>
@@ -138,13 +139,24 @@ export function WorldBrowser({
             (!position || p.position === position) &&
             (!q ||
               fold(
-                [p.name, p.nation, team.name, team.country, p.position].join(
-                  " ",
-                ),
+                [
+                  p.name,
+                  p.nation,
+                  countryName(p.nation),
+                  team.name,
+                  team.country,
+                  countryName(team.country),
+                  p.position,
+                ].join(" "),
               ).includes(q))
           )
             found.push({ team, p });
-      } else if (!q || fold(team.name + " " + team.country).includes(q))
+      } else if (
+        !q ||
+        fold(
+          team.name + " " + team.country + " " + countryName(team.country),
+        ).includes(q)
+      )
         found.push({ team });
     }
     if (sort === "Rating") found.sort((a, b) => b.p!.rating - a.p!.rating);
@@ -184,10 +196,10 @@ export function WorldBrowser({
             {badge(club)}
             <div>
               <h3>{person.name}</h3>
-              {tx(String(person.position))} · {person.nation} {tx("· Age")}{" "}
-              {person.age}
+              {tx(String(person.position))} · {countryName(person.nation)}{" "}
+              {tx("· Age")} {person.age}
               <small>
-                {club.name} · {club.country}
+                {club.name} · {countryName(club.country)}
               </small>
             </div>
             <strong>{person.rating.toFixed(1)}</strong>
@@ -225,7 +237,7 @@ export function WorldBrowser({
             {badge(club)}
             <div>
               <h3>{club.name}</h3>
-              {club.country} ·{" "}
+              {countryName(club.country)} ·{" "}
               {club.division ? "Division " + club.division : tx("Academy")}
               <small>
                 {rating.stars} / 5 stars · Average age {rating.averageAge}
@@ -255,7 +267,7 @@ export function WorldBrowser({
           </div>
           <p>
             Recruitment · {Math.round(100 * club.localShare)}% domestic target ·
-            Typical base wage €{club.wageBase.toLocaleString("en-IE")}
+            Typical base wage €{club.wageBase.toLocaleString(localeTag())}
             {tx("/week")}
           </p>
           {profile && (
@@ -322,9 +334,7 @@ export function WorldBrowser({
                 {(i
                   ? catalogue.length * world.roster(catalogue[0]!).length
                   : catalogue.length
-                ).toLocaleString(
-                  document.documentElement.lang === "tr" ? "tr-TR" : "en-IE",
-                )}
+                ).toLocaleString(localeTag())}
               </button>
             ))}
           </div>
@@ -352,7 +362,7 @@ export function WorldBrowser({
               <option value="">{tx("All countries")}</option>
               {regions.map((n) => (
                 <option key={n} value={n}>
-                  {tx(n)}
+                  {countryName(n)}
                 </option>
               ))}
             </select>
@@ -381,7 +391,7 @@ export function WorldBrowser({
                 <option value="">{tx("All positions")}</option>
                 {roles.map((n) => (
                   <option key={n} value={n}>
-                    {tx(n)}
+                    {countryName(n)}
                   </option>
                 ))}
               </select>
@@ -398,7 +408,7 @@ export function WorldBrowser({
               {(people ? ["Rating", "Age"] : ["Reputation", "Academy"]).map(
                 (n) => (
                   <option key={n} value={n}>
-                    {tx(n)}
+                    {countryName(n)}
                   </option>
                 ),
               )}
@@ -410,7 +420,7 @@ export function WorldBrowser({
                 ? "Building squads · " +
                   Math.floor((indexed / catalogue.length) * 100) +
                   "%"
-                : results.length.toLocaleString("en-IE") + " results"}
+                : results.length.toLocaleString(localeTag()) + " results"}
             </span>
             <button
               onClick={() => {
@@ -448,7 +458,7 @@ export function WorldBrowser({
                   <span>
                     {team.name}
                     <small>
-                      {team.country} ·{" "}
+                      {countryName(team.country)} ·{" "}
                       {team.division
                         ? "Division " + team.division
                         : tx("Academy")}
