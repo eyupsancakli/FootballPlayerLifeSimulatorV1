@@ -22,7 +22,13 @@ export const base: Look = {
   color: 0,
   accessory: 0,
 };
-export function Avatar({ look: l }: { look: Look }) {
+export function Avatar({
+  look: l,
+  number = 9,
+}: {
+  look: Look;
+  number?: number;
+}) {
   const id = useId().replace(/[^a-z0-9]/gi, "");
   const ref = (key: string) => "url(#" + id + key + ")";
   const skin = styles.skin[l.skin],
@@ -158,7 +164,7 @@ export function Avatar({ look: l }: { look: Look }) {
           fontFamily="head"
           fontSize="39"
         >
-          9
+          {number}
         </text>
       </g>
       <path fill={skin} d="M104 69H136V89Q120 111 104 89Z" />

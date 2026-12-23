@@ -1,3 +1,10 @@
+import {
+  divisionOf,
+  prepare,
+  signBio,
+  type Origin,
+  type StartInfo,
+} from "./start.ts";
 import { ireland } from "./world.ts";
 import { fixtureDay, seasonLength, targetDay, type Speed } from "./calendar.ts";
 import { createCareer } from "./career.ts";
@@ -31,7 +38,8 @@ export const clubs = [
   "Liffey United",
 ];
 const irishClubs = ireland.map((c) => c.name);
-export function leagueOf(s: { databaseVersion: string }) {
+export function leagueOf(s: { databaseVersion: string; career?: StartInfo }) {
+  if (s.career) return divisionOf(s.career.active.id).map((c) => c.name);
   return s.databaseVersion === "preview-1" ? clubs : irishClubs;
 }
 export type Season = {
@@ -102,7 +110,7 @@ function generate(
     shots: shots.sort((a, b) => a.minute - b.minute),
   };
 }
-export type Report = ReturnType<typeof generate>;
+export type Report = ReturnType<typeof generate> & { clubId?: number };
 export function fresh(
   name: string,
   id: string,
@@ -117,6 +125,7 @@ export function fresh(
     rng: seed >>> 0,
     engineVersion,
     databaseVersion: version,
+    career: undefined as StartInfo | undefined,
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
     weeklyWage: 0,
@@ -225,15 +234,29 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     if (matchday) return s;
     if (ended) {
       const year = s.year + 1;
+      let career = s.career;
+      if (
+        career?.future &&
+        s.profile &&
+        s.profile.age + year - 2026 >= career.future.join
+      ) {
+        career = {
+          active: career.future,
+          signed: year,
+          bio: signBio(career.bio, career.future),
+        };
+      }
       return commit({
         ...calendarTo(s, fixtureDay(year, 0) - 3),
+        career,
+        weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
         history: [summary(s), ...s.history],
         year,
         today: fixtureDay(year, 0) - 3,
         until: 0,
         games: 0,
         ratings: [],
-        points: leagueOf(s).map(() => 0),
+        points: leagueOf({ ...s, career }).map(() => 0),
         goals: 0,
         assists: 0,
         energy: 100,
@@ -307,7 +330,10 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     const pts = home === away ? 1 : home > away ? 3 : 0;
     return commit({
       pending: null,
-      reports: [report, ...s.reports],
+      reports: [
+        s.career ? { ...report, clubId: s.career.active.id } : report,
+        ...s.reports,
+      ],
       games: s.games + 1,
       goals: s.goals + goals,
       assists: s.assists + assists,
@@ -321,4 +347,65 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       ),
     });
   }
+}
+
+export function signCareer(
+  name: string,
+  id: string,
+  seed: number,
+  profile: PlayerProfile,
+  origin: Origin,
+  offerId: number,
+  interimId?: number,
+  trialPass?: boolean,
+): Slot {
+  const { bio, offers, state } = prepare(
+    seed,
+    profile.age,
+    profile.nation,
+    origin,
+  );
+  const selected = offers.find((o) => o.id === offerId);
+  if (!selected) throw Error("Unknown offer");
+  const future = selected.join > profile.age ? selected : undefined;
+  const active = future
+    ? offers.find((o) => o.id === interimId && o.kind !== "Foreign club")
+    : selected;
+  if (!active) throw Error("Choose a home academy");
+  const career: StartInfo = {
+    bio: signBio(bio, active),
+    active: future ? { ...active, years: future.join - profile.age } : active,
+    future,
+    signed: 2026,
+  };
+  const slot: Slot = {
+    ...fresh(name, id, seed, profile),
+    career,
+    energy: 80,
+    rng: state,
+    weeklyWage: active.wage * 100,
+    points: divisionOf(active.id).map(() => 0),
+  };
+  if (active.kind === "One-week trial") {
+    if (trialPass === undefined) throw Error("Complete the trial first");
+    const trial = trialGame(slot, trialPass);
+    if (trial.reports[0]!.rating < 7) throw Error("Trial unsuccessful");
+    career.trialRating = trial.reports[0]!.rating;
+    slot.rng = trial.rng;
+  }
+  return slot;
+}
+// Use the same preview match decision without adding the trial to league totals.
+function trialGame(slot: Slot, pass: boolean) {
+  return step(
+    { ...slot, today: fixtureDay(2026, 0), pending: "moment" },
+    { kind: "play", pass },
+    0,
+  );
+}
+export function trialResult(state: number, pass: boolean) {
+  return trialGame(
+    { ...fresh("Trial", "trial", 0), rng: state, energy: 80 },
+    pass,
+  ).reports[0]!;
 }

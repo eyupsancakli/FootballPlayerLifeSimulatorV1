@@ -32,7 +32,7 @@ export function HubSearch({
     })),
     ...clubs.map((title) => ({
       title,
-      detail: "Club · Premier Division",
+      detail: "Club · Current league",
       panel: title,
     })),
   ];

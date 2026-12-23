@@ -200,7 +200,7 @@ export function WorldBrowser({
             </strong>
           </div>
           {home === club.name && (
-            <p className="lime">Your club · {player} · #9</p>
+            <p className="lime">Your club · {player}</p>
           )}
           <div className="worldRatings">
             {Object.entries({

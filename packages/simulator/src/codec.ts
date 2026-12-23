@@ -1,3 +1,4 @@
+import { validStart, clubFor, divisionOf } from "./start.ts";
 import {
   leagueOf,
   databaseVersion,
@@ -84,6 +85,10 @@ function validate(s: Slot) {
     throw Error("Invalid player");
   if (
     s.version !== 1 ||
+    (s.career !== undefined &&
+      (!s.profile ||
+        !validStart(s.career, s.profile.age, s.year) ||
+        s.weeklyWage !== s.career.active.wage * 100)) ||
     s.engineVersion !== engineVersion ||
     !["preview-1", databaseVersion].includes(s.databaseVersion) ||
     typeof s.id !== "string" ||
@@ -92,7 +97,11 @@ function validate(s: Slot) {
     !s.playerName.trim() ||
     !season(s) ||
     !list(s.history, season) ||
-    !list(s.reports, (r) => report(r, leagueOf(s).length)) ||
+    !list(s.reports, (r) =>
+      r.clubId === undefined
+        ? report(r, leagueOf(s).length)
+        : !!clubFor(r.clubId) && report(r, divisionOf(r.clubId).length),
+    ) ||
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||

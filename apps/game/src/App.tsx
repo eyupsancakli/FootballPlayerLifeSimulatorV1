@@ -32,7 +32,11 @@ import {
   createWorld,
   catalogue,
   summary,
-  fresh,
+  leagueLabel,
+  shirts,
+  positionNames,
+  money,
+  clubFor,
   demo,
   step,
   deadline,
@@ -137,6 +141,14 @@ export function App() {
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
   const clubs = leagueOf(s);
+  const career = s.career,
+    bio = career?.bio,
+    position = bio?.position ?? "ST",
+    number = shirts[position];
+  const competition = leagueLabel(career?.active.id);
+  const role = positionNames[position];
+  const message = career ? "Selected · " + role : "You’re starting up front";
+
   const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
   const [worldQuery, setWorldQuery] = useState("");
   const [startClub, setStartClub] = useState<number>();
@@ -256,7 +268,11 @@ export function App() {
   function openPanel(item: string) {
     if (lock.current) return;
     if (item === "Football world") return explore();
-    if (clubs.includes(item) && s.databaseVersion === "world-1")
+    if (
+      clubs.includes(item) &&
+      s.databaseVersion === "world-1" &&
+      catalogue.some((c) => c.name === item)
+    )
       return explore("", catalogue.find((c) => c.name === item)?.id);
     if (item === "Inbox") dispatch({ kind: "inbox" }, item);
     else setPanel(item);
@@ -265,26 +281,23 @@ export function App() {
   if (panel === "New career")
     return (
       <Creator
+        seedText={seedText}
         cancel={home}
-        start={(p) =>
-          enter(
-            fresh(
-              [p.first, p.last].join(" ").trim(),
-              crypto.randomUUID(),
-              seedText === ""
-                ? crypto.getRandomValues(new Uint32Array(1))[0]!
-                : Number(seedText),
-              p,
-            ),
-          )
-        }
+        start={(slot) => enter(slot)}
       />
     );
-  const targets = [
-    ["Score 20 goals", s.goals, 20],
-    ["Provide 10 assists", s.assists, 10],
-    ["Play 30 matches", s.games, 30],
-  ] as const;
+  const targets = (
+    [
+      ["Score 20 goals", s.goals, 20],
+      ["Provide 10 assists", s.assists, 10],
+      ["Play 30 matches", s.games, 30],
+    ] as const
+  ).filter(
+    (_, i) =>
+      i === 2 ||
+      (position !== "GK" &&
+        (i !== 0 || !["CB", "RB", "LB", "DM"].includes(position))),
+  );
   return (
     <>
       {!hub ? (
@@ -323,7 +336,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.6   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.7   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -423,11 +436,11 @@ export function App() {
           <main className="portal">
             <section id="hero" className="identity">
               <div className={s.profile ? "hubPortrait custom" : "hubPortrait"}>
-                {s.profile && <Avatar look={s.profile.look} />}
+                {s.profile && <Avatar number={number} look={s.profile.look} />}
               </div>
               <div className="bio">
                 <em>
-                  #9 &nbsp; / &nbsp; STRIKER{" "}
+                  #{number} &nbsp; / &nbsp; {role}{" "}
                   {s.profile &&
                     " · " +
                       s.profile.nation +
@@ -457,7 +470,11 @@ export function App() {
                     <b>
                       {
                         [
-                          Math.min(99, 78 + Math.floor(s.skill / 3)),
+                          Math.min(
+                            99,
+                            (bio ? Math.round(bio.rating * 5) : 78) +
+                              Math.floor(s.skill / 3),
+                          ),
                           s.energy + "%",
                           s.games,
                           s.goals,
@@ -470,6 +487,23 @@ export function App() {
                 ))}
               </div>
             </section>
+            {career && (
+              <button
+                className="signedBar"
+                onClick={() => openPanel("Player details")}
+              >
+                <em>
+                  {bio!.mode} · {career.active.kind}
+                </em>
+                <span>
+                  {money(career.active.wage)}/week
+                  {career.future
+                    ? " · " + clubFor(career.future.id)!.name + " at 18"
+                    : ""}
+                </span>
+                <b>Profile ›</b>
+              </button>
+            )}
             <div className="subnav">
               <b>Overview</b>
               <button className="worldLink" onClick={() => explore()}>
@@ -480,7 +514,9 @@ export function App() {
                   {name}
                 </button>
               ))}
-              <small>{season} · Premier Division</small>
+              <small>
+                {season} · {competition}
+              </small>
             </div>
             <div className="tiles">
               <section className="fixture">
@@ -525,7 +561,10 @@ export function App() {
                     <div>
                       <b>{displayDay(fixture)} · 15:00</b>
                       <div className="venue">
-                        <Icon i={7} /> Riverside Park, Dublin
+                        <Icon i={7} />{" "}
+                        {career
+                          ? clubs[0] + " · Home"
+                          : "Riverside Park, Dublin"}
                       </div>
                     </div>
                     <button
@@ -636,13 +675,13 @@ export function App() {
                 )}
                 <button className="coach" onClick={() => openPanel("Inbox")}>
                   <em>Head coach {s.read ? "" : " · New"}</em>
-                  <b>{ended ? "Season debrief" : "You’re starting up front"}</b>
+                  <b>{ended ? "Season debrief" : message}</b>
                   <span>›</span>
                 </button>
               </section>
               <section className="tableTile">
                 <div className="spread">
-                  <h2>Premier Division</h2>
+                  <h2>{competition}</h2>
                   <button className="link" onClick={() => openPanel("League")}>
                     Table ›
                   </button>
@@ -767,7 +806,7 @@ export function App() {
               initial={worldQuery}
               start={startClub}
               home={clubs[0]!}
-              player={s.playerName}
+              player={s.playerName + " · #" + number}
             />
           )}
           {(panel === "Load career" || panel === "Save centre") && (
@@ -861,15 +900,17 @@ export function App() {
                 <div>
                   {label(x)}
                   <small>
-                    {x.year} season · {x.games} apps · {x.goals} goals · Seed{" "}
-                    {x.seed} · {x.id.slice(0, 6)}
+                    {leagueOf(x)[0]} · {x.year} season · {x.games} apps ·{" "}
+                    {x.goals} goals · Seed {x.seed} · {x.id.slice(0, 6)}
                   </small>
                 </div>
               </button>
             ))}
           {panel === "Fixtures" && (
             <>
-              <p>{season} · Premier Division</p>
+              <p>
+                {season} · {competition}
+              </p>
               {ended ? (
                 <p>All fixtures played.</p>
               ) : (
@@ -884,7 +925,9 @@ export function App() {
           )}
           {clubs.includes(panel) && (
             <>
-              <p>Premier Division · {s.points[clubs.indexOf(panel)]} points</p>
+              <p>
+                {competition} · {s.points[clubs.indexOf(panel)]} points
+              </p>
               <button className="option" onClick={() => setPanel("League")}>
                 View league table
               </button>
@@ -1015,25 +1058,71 @@ export function App() {
           {!ended && panel === "Inbox" && (
             <>
               <p className="lime">Head coach · Matchday {s.games + 1}</p>
-              <h3>You’re starting up front</h3>
+              <h3>{message}</h3>
               <p>
-                {clubs[opponent]} leave space behind their fullbacks. Look for
-                the winger if the centre backs close you down.
+                {clubs[opponent]} are up next.{" "}
+                {position === "GK"
+                  ? "Stay alert for crosses and organise your defence."
+                  : "Keep communicating with your teammates and watch for space."}
               </p>
             </>
           )}
           {panel === "Player details" && (
             <>
-              <h3>{s.playerName} · #9</h3>
+              <h3>
+                {s.playerName} · #{number} · {role}
+              </h3>
               {s.profile && (
                 <>
                   <div style={{ height: 220 }}>
-                    <Avatar look={s.profile.look} />
+                    <Avatar number={number} look={s.profile.look} />
                   </div>
                   <p>
                     {s.profile.nation} · Starting age {s.profile.age}
                   </p>
                   <p className="lime">{s.profile.traits.join(" · ")}</p>
+                </>
+              )}
+              {career && bio && (
+                <>
+                  <h3>
+                    {bio.mode} · {clubs[0]}
+                  </h3>
+                  {bio.history.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                  <p>
+                    {bio.foot === "Both" ? "Two-footed" : bio.foot + " foot"} ·{" "}
+                    {bio.height} cm · {bio.weight} kg
+                    <br />
+                    {bio.childhood} · {bio.character} · {bio.build}
+                  </p>
+                  <p>
+                    {career.active.kind} · {money(career.active.wage)}/week
+                    <br />
+                    Initial agreement · {career.signed}–
+                    {career.signed + career.active.years}
+                    <br />
+                    Balance {money(s.balance / 100)}
+                  </p>
+                  {career.future && (
+                    <p>
+                      Moving to {clubFor(career.future.id)!.name} at 18 ·{" "}
+                      {money(career.future.wage)}/week
+                    </p>
+                  )}
+                  {career.trialRating && (
+                    <p>Trial rating · {career.trialRating.toFixed(1)}</p>
+                  )}
+                  <h3>Starting skills · /20</h3>
+                  <div className="worldSkills">
+                    {Object.entries(bio.attributes).map(([k, v]) => (
+                      <div key={k} className="spread">
+                        {k}
+                        <b>{v.toFixed(1)}</b>
+                      </div>
+                    ))}
+                  </div>
                 </>
               )}
               <p>Goal contributions · {s.goals + s.assists}</p>
@@ -1058,7 +1147,11 @@ export function App() {
 
           {panel === "Career stats" && (
             <>
-              <Stats clubs={clubs} seasons={[summary(s), ...s.history]} />
+              <Stats
+                competition={competition}
+                clubs={clubs}
+                seasons={[summary(s), ...s.history]}
+              />
               <button className="option" onClick={() => openPanel("Results")}>
                 Match history ›
               </button>

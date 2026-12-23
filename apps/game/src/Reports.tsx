@@ -1,19 +1,25 @@
 import { useState, useEffect } from "react";
 import { displayDay } from "./calendar.ts";
-import { type Season, type Report } from "@fpls/simulator";
+import {
+  divisionOf,
+  leagueLabel,
+  type Season,
+  type Report,
+} from "@fpls/simulator";
 export function Crest({ i = 0 }: { i?: number }) {
-  const color = [
-    "#bcfa39",
-    "#ff654b",
-    "#ffbc48",
-    "#50b2ff",
-    "#ba94ff",
-    "#f5efff",
-    "#55e5d4",
-    "#f280ab",
-    "#cdd978",
-    "#ea8956",
-  ][i];
+  const color =
+    [
+      "#bcfa39",
+      "#ff654b",
+      "#ffbc48",
+      "#50b2ff",
+      "#ba94ff",
+      "#f5efff",
+      "#55e5d4",
+      "#f280ab",
+      "#cdd978",
+      "#ea8956",
+    ][i] ?? "hsl(" + ((i * 137) % 360) + " 78% 68%)";
   return (
     <svg className="crest" aria-hidden="true" viewBox="0 0 80 90">
       <path fill={color} d="M4 10L40 2l36 8v34Q76 70 40 88 4 70 4 44Z" />
@@ -34,7 +40,7 @@ export function Crest({ i = 0 }: { i?: number }) {
         fontSize="12"
         textAnchor="middle"
       >
-        {i ? "FC" : "DR"}
+        {"FC"}
       </text>
     </svg>
   );
@@ -55,7 +61,9 @@ export function ResultRow({
     <button className="resultRow" onClick={open}>
       <small>{displayDay(r.day)}</small>
       <Crest i={r.opponent} />
-      <span>{clubs[r.opponent]}</span>
+      <span>
+        {r.clubId ? divisionOf(r.clubId)[r.opponent]?.name : clubs[r.opponent]}
+      </span>
       <b
         style={{
           color:
@@ -73,10 +81,12 @@ export function ResultRow({
   );
 }
 export function Stats({
+  competition,
   seasons,
   clubs,
 }: {
   clubs: string[];
+  competition: string;
   seasons: Season[];
 }) {
   const total = seasons.reduce(
@@ -90,7 +100,9 @@ export function Stats({
   );
   return (
     <>
-      <p>{clubs[0]} · Premier Division</p>
+      <p>
+        {clubs[0]} · {competition}
+      </p>
       <div className="seasonRows">
         <div>
           <span>Season</span>
@@ -139,6 +151,7 @@ export function Review({
   live: boolean;
   close: () => void;
 }) {
+  if (r.clubId) clubs = divisionOf(r.clubId).map((c) => c.name);
   const [minute, tick] = useState(live ? 0 : 90),
     [paused, pause] = useState(false),
     [rate, speed] = useState(1);
@@ -160,7 +173,7 @@ export function Review({
   return (
     <div className="review">
       <div className="competition">
-        Premier Division · {displayDay(r.day, true)}
+        {leagueLabel(r.clubId)} · {displayDay(r.day, true)}
       </div>
       <div className="duel">
         <div>
@@ -275,7 +288,7 @@ export function Review({
                 </span>
               </div>
             ))}
-            <small>0′ · Kick-off at Riverside Park</small>
+            <small>0′ · Kick-off · {clubs[0]}</small>
           </div>
         </div>
       </div>

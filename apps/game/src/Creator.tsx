@@ -1,12 +1,35 @@
+import { FirstOffers } from "./FirstOffers.tsx";
+import {
+  modeFor,
+  roles,
+  shirts,
+  positionNames,
+  feet,
+  builds,
+  characters,
+  childhoods,
+  pathsByNation,
+  canonical,
+  countries as leagues,
+  type Origin,
+  type Slot,
+} from "@fpls/simulator";
 import { useState } from "react";
 import { Avatar, base, styles, type Look } from "./Player.tsx";
 import { countries } from "./countries.ts";
 import "./creator.css";
 
-const stages = ["Identity", "Appearance", "Kit", "Personality"];
+const stages = [
+  "Identity",
+  "Football",
+  "Appearance",
+  "Kit",
+  "Personality",
+  "Offers",
+];
 const labels = {
   skin: "Skin tone",
-  body: "Body type",
+  body: "Body shape",
   hair: "Hairstyle",
   hairColor: "Hair colour",
   shirt: "Shirt type",
@@ -26,7 +49,7 @@ const questions = [
     answers: [
       ["Ask the coach for feedback", "Coachable"],
       ["Put in an extra session", "Driven"],
-      ["Encourage the starting striker", "Supportive"],
+      ["Encourage the starter", "Supportive"],
     ],
   },
   {
@@ -83,10 +106,12 @@ const names: Record<string, string[][]> = {
 const pick = (xs: string[]) => xs[Math.floor(Math.random() * xs.length)]!;
 export function Creator({
   cancel,
+  seedText,
   start,
 }: {
   cancel: () => void;
-  start: (data: Profile) => void;
+  seedText: string;
+  start: (slot: Slot) => void;
 }) {
   const [step, go] = useState(0),
     [first, F] = useState(""),
@@ -96,6 +121,58 @@ export function Creator({
     [look, set] = useState(base),
     [traits, T] = useState(["", "", ""]);
   const [error, warn] = useState("");
+  const [seed] = useState(() =>
+    seedText === ""
+      ? crypto.getRandomValues(new Uint32Array(1))[0]!
+      : Number(seedText),
+  );
+  const [origin, update] = useState<Origin>({
+    position: "ST",
+    foot: "Right",
+    childhood: "Street football",
+    character: "Professional",
+    build: "Explosive",
+    height: 178,
+    weight: 72,
+    base: "",
+  });
+  const mapped = pathsByNation[canonical(nation)];
+  const number = shirts[origin.position];
+  function options<K extends "foot" | "childhood" | "character" | "build">(
+    key: K,
+    title: string,
+    values: readonly Origin[K][],
+  ) {
+    return (
+      <fieldset>
+        <legend>{title}</legend>
+        <div className="choices">
+          {values.map((v) => (
+            <button
+              type="button"
+              key={v}
+              aria-pressed={origin[key] === v}
+              onClick={() => {
+                update({ ...origin, [key]: v });
+                if (key === "build")
+                  set({
+                    ...look,
+                    body:
+                      v === "Tall and strong"
+                        ? 2
+                        : v === "Endless engine"
+                          ? 0
+                          : 1,
+                  });
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
   function randomName() {
     const pool = names[nation] ?? names[pick(Object.keys(names))]!;
     let a = pick(pool[0]!),
@@ -172,187 +249,275 @@ export function Creator({
           </div>
         ))}
       </div>
-      <div className="bench">
-        <aside>
-          <div className="portrait">
-            <div className="kitNo">09</div>
-            <Avatar look={look} />
-          </div>
-          <div className="caption">
-            <h2>
-              {[first.trim(), last.trim()].join(" ").trim() || "Your player"}
-            </h2>
-            <small>
-              {nation || "Nationality pending"} · Age {age || "—"}
-            </small>
-          </div>
-          <button className="roll" type="button" onClick={regen}>
-            ⟳ &nbsp; Randomise look
-          </button>
-        </aside>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!first.trim()) {
-              warn("Enter a first name or use Random name.");
-              return;
-            }
-            if (
-              !nation ||
-              !Number.isInteger(Number(age)) ||
-              Number(age) < 16 ||
-              Number(age) > 35
-            ) {
-              warn("Choose a nationality and a starting age from 16 to 35.");
-              return;
-            }
-            if (step < 3) return change(step + 1);
-            if (traits.some((x) => !x))
-              return warn("Choose one answer for each question.");
-            start({
-              first: first.trim(),
-              last: last.trim(),
-              age: Number(age),
-              nation,
-              look,
-              traits,
-            });
+      {step === 5 ? (
+        <FirstOffers
+          seed={seed}
+          origin={origin}
+          profile={{
+            first: first.trim(),
+            last: last.trim(),
+            age: Number(age),
+            nation,
+            look,
+            traits,
           }}
-        >
-          <div className="spread">
-            <h2>
-              {
-                [
-                  "Create your player",
-                  "Player appearance",
-                  "Matchday kit",
-                  "Player personality",
-                ][step]
+          back={() => change(4)}
+          start={start}
+        />
+      ) : (
+        <div className="bench">
+          <aside>
+            <div className="portrait">
+              <div className="kitNo">{String(number).padStart(2, "0")}</div>
+              <Avatar look={look} number={number} />
+            </div>
+            <div className="caption">
+              <h2>
+                {[first.trim(), last.trim()].join(" ").trim() || "Your player"}
+              </h2>
+              <small>
+                {nation || "Nationality pending"} · Age {age || "—"}
+              </small>
+            </div>
+            <button className="roll" type="button" onClick={regen}>
+              ⟳ &nbsp; Randomise look
+            </button>
+          </aside>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!first.trim()) {
+                warn("Enter a first name or use Random name.");
+                return;
               }
-            </h2>
+              if (
+                !nation ||
+                !Number.isInteger(Number(age)) ||
+                Number(age) < 16 ||
+                Number(age) > 35
+              ) {
+                warn("Choose a nationality and a starting age from 16 to 35.");
+                return;
+              }
+              if (step === 1 && !mapped && !origin.base)
+                return warn("Choose where to begin your football career.");
+              if (step < 4) return change(step + 1);
+              if (traits.some((x) => !x))
+                return warn("Choose one answer for each question.");
+              change(5);
+            }}
+          >
+            <div className="spread">
+              <h2>
+                {
+                  [
+                    "Create your player",
+                    "Football background",
+                    "Player appearance",
+                    "Matchday kit",
+                    "Player personality",
+                  ][step]
+                }
+              </h2>
+              {step === 0 && (
+                <button type="button" className="link" onClick={randomName}>
+                  ⚄ &nbsp; Random name
+                </button>
+              )}
+            </div>
             {step === 0 && (
-              <button type="button" className="link" onClick={randomName}>
-                ⚄ &nbsp; Random name
-              </button>
+              <>
+                <p>
+                  {+age >= 16 && +age <= 35 && Number.isInteger(+age) ? (
+                    <em>{modeFor(+age)} · </em>
+                  ) : null}
+                  Your age and nationality shape your first offers.
+                </p>
+                <div className="fields">
+                  <label>
+                    First name
+                    <input
+                      type="text"
+                      required
+                      autoComplete="off"
+                      maxLength={20}
+                      value={first}
+                      placeholder="First name"
+                      onChange={(e) => {
+                        F(e.target.value);
+                        warn("");
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Surname <small>(optional)</small>
+                    <input
+                      type="text"
+                      maxLength={20}
+                      autoComplete="off"
+                      value={last}
+                      placeholder="Surname"
+                      onChange={(e) => L(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Starting age
+                    <input
+                      type="number"
+                      min={16}
+                      max={35}
+                      required
+                      value={age}
+                      onChange={(e) => A(e.target.value)}
+                    />
+                    <small>16 to 35 years</small>
+                  </label>
+                  <label>
+                    Nationality <small>(required)</small>
+                    <select
+                      value={nation}
+                      required
+                      onChange={(e) => N(e.target.value)}
+                    >
+                      <option value="">Select nationality</option>
+                      {countries.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </>
             )}
-          </div>
-          {step === 0 && (
-            <>
-              <p>Start your first season as Dublin Herons’ number 9.</p>
-              <div className="fields">
-                <label>
-                  First name
-                  <input
-                    type="text"
-                    required
-                    autoComplete="off"
-                    maxLength={20}
-                    value={first}
-                    placeholder="First name"
-                    onChange={(e) => {
-                      F(e.target.value);
-                      warn("");
-                    }}
-                  />
-                </label>
-                <label>
-                  Surname <small>(optional)</small>
-                  <input
-                    type="text"
-                    maxLength={20}
-                    autoComplete="off"
-                    value={last}
-                    placeholder="Surname"
-                    onChange={(e) => L(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Starting age
-                  <input
-                    type="number"
-                    min={16}
-                    max={35}
-                    required
-                    value={age}
-                    onChange={(e) => A(e.target.value)}
-                  />
-                  <small>16 to 35 years</small>
-                </label>
-                <label>
-                  Nationality <small>(required)</small>
-                  <select
-                    value={nation}
-                    required
-                    onChange={(e) => N(e.target.value)}
-                  >
-                    <option value="">Select nationality</option>
-                    {countries.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              {field("skin")}
-              {field("body")}
-              {field("hair")}
-              {field("hairColor")}
-            </>
-          )}
-          {step === 2 && (
-            <>
-              {field("shirt")}
-              {field("shorts")}
-              {field("boot")}
-              {field("color")}
-              {field("accessory")}
-            </>
-          )}
-          {step === 3 && (
-            <>
-              {questions.map(({ q, answers }, i) => (
-                <fieldset key={q}>
-                  <legend>{q}</legend>
-                  <div className="choices">
-                    {answers.map(([answer, trait]) => (
+            {step === 1 && (
+              <>
+                <p>
+                  {modeFor(+age)} · {nation} · Age {age}
+                </p>
+                {!mapped && (
+                  <div className="fields">
+                    <label>
+                      Football base
+                      <select
+                        required
+                        value={origin.base}
+                        onChange={(e) =>
+                          update({ ...origin, base: e.target.value })
+                        }
+                      >
+                        <option value="">Select league country</option>
+                        {leagues.map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <small>
+                      Your nationality stays the same. Choose a starting league
+                      because this nationality has no offer route yet.
+                    </small>
+                  </div>
+                )}
+                <fieldset>
+                  <legend>Position · {positionNames[origin.position]}</legend>
+                  <div className="positionGrid">
+                    {roles.map((pos) => (
                       <button
                         type="button"
-                        key={trait}
-                        aria-pressed={traits[i] === trait}
-                        onClick={() => {
-                          T(traits.map((x, j) => (i === j ? trait! : x)));
-                          warn("");
-                        }}
+                        key={pos}
+                        title={positionNames[pos]}
+                        aria-pressed={origin.position === pos}
+                        onClick={() => update({ ...origin, position: pos })}
                       >
-                        {answer}
+                        {pos}
                       </button>
                     ))}
                   </div>
+                  {mapped && (
+                    <small>Natural positions in this game · {mapped}</small>
+                  )}
                 </fieldset>
-              ))}
-              <p className="traits">
-                {traits.filter(Boolean).join(" · ") ||
-                  "Your answers shape the personality on your player profile."}
-              </p>
-            </>
-          )}
-          {error && <p role="alert">{error}</p>}
-          <div className="actions">
-            <button
-              type="button"
-              onClick={() => (step ? change(step - 1) : cancel())}
-            >
-              {step ? "Back" : "Cancel"}
-            </button>
-            <button className="primary" type="submit">
-              {step === 3 ? "Start career" : "Continue"}
-            </button>
-          </div>
-        </form>
-      </div>
+                {options("foot", "Preferred foot", feet)}
+                {options("childhood", "Childhood", childhoods)}
+                {options("build", "Physical profile", builds)}
+                <div className="fields">
+                  {(["height", "weight"] as const).map((k) => (
+                    <label key={k}>
+                      {k === "height" ? "Height (cm)" : "Weight (kg)"}
+                      <input
+                        required
+                        type="number"
+                        min={1}
+                        max={300}
+                        value={origin[k] || ""}
+                        onChange={(e) =>
+                          update({ ...origin, [k]: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
+            {step === 2 && (
+              <>
+                {field("skin")}
+                {field("body")}
+                {field("hair")}
+                {field("hairColor")}
+              </>
+            )}
+            {step === 3 && (
+              <>
+                {field("shirt")}
+                {field("shorts")}
+                {field("boot")}
+                {field("color")}
+                {field("accessory")}
+              </>
+            )}
+            {step === 4 && (
+              <>
+                {options("character", "Character", characters)}
+                {questions.map(({ q, answers }, i) => (
+                  <fieldset key={q}>
+                    <legend>{q}</legend>
+                    <div className="choices">
+                      {answers.map(([answer, trait]) => (
+                        <button
+                          type="button"
+                          key={trait}
+                          aria-pressed={traits[i] === trait}
+                          onClick={() => {
+                            T(traits.map((x, j) => (i === j ? trait! : x)));
+                            warn("");
+                          }}
+                        >
+                          {answer}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+                <p className="traits">
+                  {traits.filter(Boolean).join(" · ") ||
+                    "Your answers shape the personality on your player profile."}
+                </p>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <div className="actions">
+              <button
+                type="button"
+                onClick={() => (step ? change(step - 1) : cancel())}
+              >
+                {step ? "Back" : "Cancel"}
+              </button>
+              <button className="primary" type="submit">
+                {step === 4 ? "View offers" : "Continue"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

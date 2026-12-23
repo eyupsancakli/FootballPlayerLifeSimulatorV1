@@ -1,0 +1,226 @@
+.creator .steps {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.positionGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.positionGrid button {
+  border: 1px solid #364854;
+  border-radius: 7px;
+  background: #0a151d;
+  padding: 11px 0;
+  font: 19px head;
+}
+.positionGrid [aria-pressed="true"],
+.signature button.option[aria-pressed="true"] {
+  border: 1px solid var(--lime);
+  color: var(--lime);
+  background: #253924;
+}
+.bench fieldset + .fields {
+  margin-top: 20px;
+}
+main.offers {
+  max-width: 1060px;
+  width: 100%;
+  padding: 0 0 42px;
+}
+.introOffer,
+.offerTop,
+.signedBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.introOffer {
+  background:
+    repeating-linear-gradient(120deg, transparent 0 36px, #ffffff05 36px 38px),
+    linear-gradient(105deg, #0d2e39, #144953);
+  padding: 21px 26px;
+  border-radius: 14px;
+  border: 1px solid #345363;
+}
+.introOffer em,
+.offerGrid em {
+  font: 17px head;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.introOffer h2 {
+  font: 36px play;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.introOffer strong {
+  display: block;
+  text-align: center;
+  font: 36px play;
+  color: var(--lime);
+}
+.offerTop {
+  margin: 23px 0 6px;
+}
+.offerTop button,
+.inspectClub,
+.pathway summary {
+  color: #7fe4d8;
+  font-size: 14px;
+  cursor: pointer;
+}
+.offerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.offerGrid.picked {
+  grid-template-columns: 1fr;
+  margin-top: 12px;
+}
+.offers section {
+  background: #121f29;
+  border: 1px solid #304554;
+  padding: 21px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.offers section h3 {
+  margin: 15px 0 3px;
+  font: 26px head;
+}
+.terms {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 16px;
+}
+.terms > div {
+  background: #0b141e;
+  border-radius: 7px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.terms b {
+  display: block;
+  font: 22px head;
+  margin-top: 4px;
+}
+.terms small {
+  font-size: 12px;
+}
+.offers p {
+  font-size: 14px;
+  color: #c0cfd7;
+  line-height: 1.55;
+}
+.offers .primary {
+  font-size: 18px;
+  margin-top: 14px;
+  padding: 13px;
+}
+.inspectClub {
+  justify-content: flex-start;
+  min-height: 36px;
+  margin-top: auto;
+}
+.signature {
+  margin-top: 14px;
+}
+.signature .option {
+  margin-top: 8px;
+}
+.pathway {
+  padding: 14px 0;
+}
+.historyBars {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  overflow: auto;
+}
+.historyBars div {
+  flex: 1;
+  min-width: 16px;
+  text-align: center;
+}
+.historyBars i {
+  display: block;
+  background: linear-gradient(#bcfa39, #367779);
+  border-radius: 3px;
+}
+.signedBar {
+  width: 100%;
+  background: #102739;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+  margin-top: 6px;
+  text-align: left;
+}
+.signedBar b {
+  color: #78e6d6;
+  margin-left: auto;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .creator .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .creator .steps div {
+    padding: 7px 0;
+  }
+  .terms {
+    grid-template-columns: 1fr 1fr;
+  }
+  .signedBar {
+    font-size: 12px;
+    gap: 6px;
+    padding: 9px;
+  }
+  .signedBar span {
+    max-width: 42%;
+  }
+}
+@media (max-width: 700px) {
+  .offerGrid {
+    grid-template-columns: 100%;
+  }
+  .offers section,
+  .introOffer {
+    padding: 14px;
+  }
+  .introOffer h2 {
+    font-size: 24px;
+  }
+  .introOffer {
+    font-size: 13px;
+  }
+  .offerTop h2 {
+    font-size: 21px;
+  }
+  .creator .bench aside {
+    position: relative;
+  }
+  .creator .bench form {
+    margin-top: 10px;
+  }
+  .profileName {
+    overflow-wrap: anywhere;
+  }
+}
+.pastCareer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 10px;
+  padding: 14px 0;
+}
+.pastCareer small {
+  background: #13232f;
+  padding: 12px;
+  border-left: 3px solid #61cace;
+  color: #eef8fc;
+}
