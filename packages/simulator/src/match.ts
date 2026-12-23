@@ -1,3 +1,6 @@
+import { chooseTeam, type Sheet } from "./manager.ts";
+import { lines as units } from "./rules.ts";
+import { overall } from "./training.ts";
 import type { Slot } from "./engine.ts";
 import { divisionOf } from "./start.ts";
 import { createWorld, ireland, strength, type Club } from "./world.ts";
@@ -41,6 +44,7 @@ export type Shot = {
 };
 export type Incident = { minute: number; away: boolean; label: string };
 export type Detail = {
+  sheet?: Sheet;
   position: string;
   on: number;
   off: number;
@@ -85,7 +89,7 @@ export function match(
   opponent: number,
   pass?: boolean,
   world = createWorld(s.seed, s.year),
-  fixture?: { rival: Club; travel: boolean },
+  fixture?: { rival: Club; travel: boolean; cup?: boolean },
 ) {
   const roll = stream(s.rng),
     random = roll.random;
@@ -99,29 +103,48 @@ export function match(
   }
   const a = lines(clubs[0]!),
     b = lines(fixture?.rival ?? clubs[opponent]!);
+  const day = (random() - 0.5) * 0.4;
+  const draw = random();
+  const sheet = s.career
+    ? (s.sheet ?? chooseTeam(s, world, draw, fixture?.cup))
+    : undefined;
   const bio = s.career?.bio,
-    position = bio?.position ?? "ST",
+    position = sheet?.position ?? bio?.position ?? "ST",
     gk = position === "GK",
     back = ["LB", "CB", "RB", "DM"].includes(position),
     mid = ["CM", "AM"].includes(position);
   const trained = Math.floor(s.skill / 3) / 5;
   const level = a.power / 5,
     opp = b.power / 5,
-    ability = Math.min(20, (bio?.rating ?? level) + trained);
-  const day = (random() - 0.5) * 0.4;
-  const start =
-    random() <
-    sigmoid(
-      0.9 +
-        (ability - level) * 0.55 +
-        ((bio?.trust ?? 50) - 50) * 0.02 +
-        (bio?.natural ? 0.15 : 0),
+    ability = Math.min(
+      20,
+      (bio && position !== bio.position
+        ? overall(bio.attributes, position, bio.legs)
+        : (bio?.rating ?? level)) + trained,
     );
+  const start = sheet
+    ? sheet.status === "Starting XI"
+    : draw < sigmoid(0.9 + (ability - level) * 0.55);
+  const ready = sheet?.readiness ?? 0;
+  const subChance = gk
+    ? 0.06
+    : Math.min(
+        0.94,
+        Math.max(0.25, 0.74 + ready * 0.15 + ((bio?.trust ?? 50) - 50) * 0.003),
+      );
   const on = start
     ? 0
-    : random() < (gk ? 0.06 : 0.74)
-      ? 55 + Math.floor(random() * 26)
-      : 90;
+    : sheet && sheet.status !== "Bench"
+      ? 90
+      : random() < subChance
+        ? Math.min(
+            85,
+            Math.max(
+              46,
+              55 + Math.floor(random() * 26) - Math.round(ready * 6),
+            ),
+          )
+        : 90;
   const injury =
     on < 90 &&
     random() <
@@ -136,14 +159,51 @@ export function match(
   const off =
     injury || red
       ? on + 1 + Math.floor(random() * (89 - on))
-      : start && !gk && random() < 0.38
-        ? 60 + Math.floor(random() * 26)
+      : start && !gk && random() < Math.max(0.12, 0.38 - ready * 0.18)
+        ? Math.max(
+            46,
+            Math.min(
+              88,
+              60 + Math.floor(random() * 26) + Math.round(ready * 6),
+            ),
+          )
         : 90;
   const mins = off - on;
   const events: Incident[] = [];
   const event = (minute: number, label: string, away = false) =>
     events.push({ minute, label, away });
-  if (on && mins) event(on, "You came on");
+  let activeLines = a;
+  const players = sheet ? world.roster(clubs[0]!) : [];
+  const teammate = (ids: number[]) =>
+    players[ids.find((i) => players[i]?.position === position) ?? -1];
+  const replaced = sheet ? teammate(sheet.eleven) : undefined;
+  const replacement = sheet ? teammate(sheet.bench) : undefined;
+  if (on && mins)
+    event(on, replaced ? "You replaced " + replaced.name : "You came on");
+  if (sheet) {
+    const line = (group: readonly string[], active: boolean) => {
+      const ids = sheet.eleven.slice();
+      if (active && !start && replaced) ids[ids.indexOf(replaced.index)] = -1;
+      if (!active && start && replacement)
+        ids[ids.indexOf(-1)] = replacement.index;
+      const values = ids
+        .filter((i) =>
+          group.includes(i === -1 ? position : players[i]!.position),
+        )
+        .map((i) => (i === -1 ? ability : players[i]!.rating));
+      return Math.round(
+        (5 * values.reduce((sum, n) => sum + n, 0)) / values.length,
+      );
+    };
+    for (const key of ["attack", "midfield", "defence"] as const)
+      a[key] = line(units[key], false);
+    if (mins) {
+      const playing = { ...a };
+      for (const key of ["attack", "midfield", "defence"] as const)
+        playing[key] = line(units[key], true);
+      activeLines = playing;
+    }
+  }
   if (booked && !red)
     event(on + 1 + Math.floor(random() * mins), "Yellow card · You");
   if (off < 90)
@@ -153,7 +213,9 @@ export function match(
         ? "Red card · You"
         : injury
           ? "Knock · You came off"
-          : "You were substituted",
+          : replacement
+            ? replacement.name + " replaced you"
+            : "You were substituted",
     );
   for (const visitor of [false, true]) {
     for (let i = 0; i < 3; i++)
@@ -162,6 +224,7 @@ export function match(
     event(58 + Math.floor(random() * 25), "Substitution", visitor);
   }
   const detail: Detail = {
+    sheet,
     position,
     on,
     off,
@@ -218,21 +281,23 @@ export function match(
         Math.min(20, (bio?.attributes[k] ?? level) + trained),
         opp,
         state,
+        bio && position !== bio.position ? -0.1 : 0,
       );
+    const own = active ? activeLines : a;
     const moment = active && minute === key && !prompt;
     const visitor = moment
       ? back || gk
       : random() >
         actionChance(
           fixture?.travel ? 0.476 : 0.524,
-          a.midfield / 5,
+          own.midfield / 5,
           b.midfield / 5,
           red && minute > off ? -0.28 : 0,
         );
     detail.ball += visitor ? "0" : "1";
     if (!visitor) owned++;
-    const attack = visitor ? b : a,
-      defence = visitor ? a : b;
+    const attack = visitor ? b : own,
+      defence = visitor ? own : b;
     let mine = false,
       assist = false,
       prob = actionChance(0.095, attack.attack / 5, defence.defence / 5);
@@ -410,7 +475,9 @@ export function match(
       )
     : 0;
   detail.reason = !mins
-    ? "Unused substitute. The manager kept you on the bench."
+    ? sheet && sheet.status !== "Bench"
+      ? sheet.reason
+      : "Unused substitute. The manager kept you on the bench."
     : red
       ? "The dismissal left your side a player short."
       : detail.injury

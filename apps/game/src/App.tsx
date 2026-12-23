@@ -1,3 +1,5 @@
+import { Manager } from "./Manager.tsx";
+import { conversation } from "@fpls/simulator";
 import { TrainingPanel } from "./Training.tsx";
 import { trainingOf } from "@fpls/simulator";
 import { Competitions, competitionName } from "./Competitions.tsx";
@@ -184,9 +186,14 @@ export function App() {
     [s],
   );
   const moment = selection?.prompt;
+  const assigned = selection?.sheet?.position ?? position;
+  const status =
+    selection?.sheet?.status ?? (selection?.starting ? "Starting XI" : "Bench");
   const message = selection
-    ? (selection.starting ? "Starting XI" : "On the bench") + " · " + role
-    : "Team news on matchday · " + role;
+    ? status + " · " + assigned
+    : conversation(s)
+      ? "The manager wants a word"
+      : "Team news on matchday · " + role;
 
   const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
   const [worldQuery, setWorldQuery] = useState("");
@@ -313,7 +320,8 @@ export function App() {
       catalogue.some((c) => c.name === item)
     )
       return explore("", catalogue.find((c) => c.name === item)?.id);
-    if (item === "Inbox") dispatch({ kind: "inbox" }, item);
+    if (item === "Inbox" || item === "Manager")
+      dispatch({ kind: "inbox" }, item);
     else setPanel(item);
   }
   if (!entries.length) return <p role="status">Loading careers…</p>;
@@ -375,7 +383,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.10   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.11   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -548,6 +556,14 @@ export function App() {
               <button className="worldLink" onClick={() => explore()}>
                 World
               </button>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Manager")}
+                >
+                  Manager{!ended && !matchday && conversation(s) ? " •" : ""}
+                </button>
+              )}
               {["Fixtures", "Results", "Career stats"].map((name) => (
                 <button key={name} onClick={() => openPanel(name)}>
                   {name}
@@ -613,8 +629,7 @@ export function App() {
                     <div>
                       <b>
                         {displayDay(fixture)} · 15:00{" "}
-                        {selection &&
-                          (selection.starting ? "· Starting XI" : "· Bench")}
+                        {selection && "· " + status}
                       </b>
                       <div className="venue">
                         <Icon i={7} />{" "}
@@ -636,6 +651,14 @@ export function App() {
                       <Icon i={8} />
                       Simulate match
                     </button>
+                    {selection?.sheet && (
+                      <button
+                        className="link teamLink"
+                        onClick={() => openPanel("Manager")}
+                      >
+                        Manager · Selection details ›
+                      </button>
+                    )}
                     {matchday && moment && (
                       <button
                         className="link moment"
@@ -734,7 +757,10 @@ export function App() {
                     Play your first match to track your last five ratings here.
                   </p>
                 )}
-                <button className="coach" onClick={() => openPanel("Inbox")}>
+                <button
+                  className="coach"
+                  onClick={() => openPanel(career ? "Manager" : "Inbox")}
+                >
                   <em>Head coach {s.read ? "" : " · New"}</em>
                   <b>{ended ? "Season debrief" : message}</b>
                   <span>›</span>
@@ -1180,6 +1206,22 @@ export function App() {
                   <b>{p} pts</b>
                 </div>
               ))}
+          {panel === "Manager" && career && (
+            <Manager
+              s={s}
+              sheet={selection?.sheet}
+              world={world}
+              send={(yes) => dispatch({ kind: "respond", yes }, "Manager")}
+              busy={busy}
+              review={review}
+              train={() => openPanel("Training")}
+            />
+          )}
+          {panel === "Inbox" && career && (
+            <button className="option" onClick={() => openPanel("Manager")}>
+              Manager · Squad & playing time ›
+            </button>
+          )}
           {ended && panel === "Inbox" && (
             <p>The season has ended. See you in pre-season!</p>
           )}
@@ -1187,6 +1229,7 @@ export function App() {
             <>
               <p className="lime">Head coach · Matchday {s.games + 1}</p>
               <h3>{message}</h3>
+              {selection?.sheet && <p>{selection.sheet.reason}</p>}
               <p>
                 {rival ?? clubs[opponent]} are up next.{" "}
                 {position === "GK"
@@ -1282,9 +1325,9 @@ export function App() {
                       {prefs.odds && (
                         <em>
                           {Math.round(moment.odds[i]! * 100)}%{" "}
-                          {position === "GK"
+                          {assigned === "GK"
                             ? "stop"
-                            : ["CB", "LB", "RB", "DM"].includes(position)
+                            : ["CB", "LB", "RB", "DM"].includes(assigned)
                               ? "win duel"
                               : "goal"}
                         </em>
@@ -1294,7 +1337,10 @@ export function App() {
                 </>
               ) : (
                 <>
-                  <p>The manager has kept you on the bench.</p>
+                  <p>
+                    {selection?.sheet?.reason ??
+                      "The manager has kept you on the bench."}
+                  </p>
                   <button className="primary" onClick={() => play(false)}>
                     View result
                   </button>

@@ -277,13 +277,16 @@ export function Review({
       {d && (
         <div className="matchStatus">
           <b>{d.position}</b>{" "}
-          {d.on === 0
-            ? "Starting XI"
-            : minute <= d.on
-              ? done
-                ? "Unused substitute"
-                : "On the bench"
-              : "Came on · " + d.on + "′"}{" "}
+          {d.sheet &&
+          (d.sheet.status === "Not selected" || d.sheet.status === "Suspended")
+            ? d.sheet.status
+            : d.on === 0
+              ? "Starting XI"
+              : minute <= d.on
+                ? done
+                  ? "Unused substitute"
+                  : "On the bench"
+                : "Came on · " + d.on + "′"}{" "}
           {minute >= d.off &&
             d.off < 90 &&
             (d.red
@@ -314,6 +317,11 @@ export function Review({
       </div>
       {done && (
         <div className="verdict">
+          {d?.sheet && d.sheet.reason !== d.reason && (
+            <p>
+              <em>Selection</em> · {d.sheet.reason}
+            </p>
+          )}
           <em>Manager review</em> ·{" "}
           {d?.reason ??
             (mine >= 2

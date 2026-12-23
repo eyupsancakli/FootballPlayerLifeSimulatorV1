@@ -1,4 +1,11 @@
 import {
+  chooseTeam,
+  afterGame,
+  respond,
+  type Sheet,
+  type Staff,
+} from "./manager.ts";
+import {
   develop,
   perform,
   trainingWeek,
@@ -31,7 +38,7 @@ import {
   type Origin,
   type StartInfo,
 } from "./start.ts";
-import { ireland } from "./world.ts";
+import { createWorld, ireland } from "./world.ts";
 import { fixtureDay, seasonLength, targetDay, type Speed } from "./calendar.ts";
 import { createCareer } from "./career.ts";
 export type PlayerProfile = {
@@ -159,7 +166,7 @@ function venue(s: Slot) {
   const f = nextFixture(s);
   if (!f) return undefined;
   const id = s.career!.active.id;
-  return { travel: f.away === id, rival: clubFor(other(f, id))! };
+  return { cup: f.cup, travel: f.away === id, rival: clubFor(other(f, id))! };
 }
 export function previewMatch(s: Slot) {
   const { report, prompt } = match(
@@ -169,7 +176,11 @@ export function previewMatch(s: Slot) {
     undefined,
     venue(s),
   );
-  return { prompt, starting: report.detail!.on === 0 };
+  return {
+    sheet: report.detail!.sheet,
+    prompt,
+    starting: report.detail!.on === 0,
+  };
 }
 export function fresh(
   name: string,
@@ -186,6 +197,8 @@ export function fresh(
     rng: seed >>> 0,
     engineVersion,
     databaseVersion: version,
+    sheet: undefined as Sheet | undefined,
+    staff: undefined as Staff | undefined,
     career: undefined as StartInfo | undefined,
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
@@ -232,6 +245,7 @@ export const demo = {
 };
 
 export type Command =
+  | { kind: "respond"; yes: boolean }
   | { kind: "advance"; speed: Speed }
   | { kind: "plan"; plan: Routine; focus: Skill }
   | { kind: "session"; session: Session; focus: Skill }
@@ -291,6 +305,14 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "respond") {
+    if (matchday || ended) return s;
+    const dice = stream(rng);
+    const result = respond(s, cmd.yes, dice.random);
+    if (!result) return s;
+    rng = dice.state;
+    return commit(result);
+  }
   if (cmd.kind === "plan") {
     if (
       !s.career ||
@@ -347,6 +369,11 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       return commit({
         ...calendarTo(s, fixtureDay(year, 0) - 3, false),
         training: annual?.training,
+        sheet: undefined,
+        staff:
+          s.staff && career?.active.id === s.career?.active.id
+            ? { ...s.staff, asked: !!s.staff.remaining, note: undefined }
+            : undefined,
         top,
         career,
         weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
@@ -373,7 +400,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       });
     }
     const today = Math.min(fixture, until);
-    return syncTable(
+    const advanced = syncTable(
       commit({
         ...calendarTo(s, today),
         today,
@@ -381,6 +408,21 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         until,
       }),
     );
+    if (advanced.career && today === fixture && !seasonOver(advanced)) {
+      const dice = stream(advanced.rng);
+      dice.random(); // match day form
+      return {
+        ...advanced,
+        read: false,
+        sheet: chooseTeam(
+          advanced,
+          createWorld(s.seed, s.year),
+          dice.random(),
+          nextFixture(advanced)?.cup,
+        ),
+      };
+    }
+    return advanced;
   }
 
   if (!matchday) return s;
@@ -438,6 +480,8 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   }
   const after = Math.max(0, s.energy - Math.round((12 * duration) / 90));
   const played = commit({
+    sheet: undefined,
+    staff: d.sheet ? afterGame(s, d.sheet) : undefined,
     career,
     pending: null,
     reports: [report, ...s.reports],

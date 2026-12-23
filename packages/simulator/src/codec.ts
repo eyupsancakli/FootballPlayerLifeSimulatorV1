@@ -1,3 +1,5 @@
+import { validSheet } from "./manager.ts";
+import { roles } from "./world.ts";
 import { validTraining, validAttributes } from "./training.ts";
 import { validStart, clubFor, divisionOf } from "./start.ts";
 import {
@@ -60,6 +62,13 @@ function season(s: Season) {
 function validDetail(d: NonNullable<Report["detail"]>) {
   return (
     !!d &&
+    (d.sheet === undefined ||
+      (validSheet(d.sheet) &&
+        d.sheet.position === d.position &&
+        (d.sheet.status === "Starting XI") === (d.on === 0) &&
+        (d.sheet.status === "Bench" ||
+          d.sheet.status === "Starting XI" ||
+          d.on === 90))) &&
     int(d.on, 90) &&
     int(d.off, 90, d.on) &&
     typeof d.reason === "string" &&
@@ -186,6 +195,21 @@ function validate(s: Slot) {
     !Number.isFinite(s.energy) ||
     s.energy < 0 ||
     s.energy > 100 ||
+    (s.sheet !== undefined &&
+      (!s.career ||
+        !validSheet(s.sheet) ||
+        seasonOver(s) ||
+        s.today !== matchDate(s))) ||
+    (s.staff !== undefined &&
+      (!s.staff ||
+        !s.career ||
+        !int(s.staff.streak) ||
+        typeof s.staff.asked !== "boolean" ||
+        !int(s.staff.remaining, 5) ||
+        (s.staff.remaining > 0
+          ? !s.staff.cover || !roles.includes(s.staff.cover)
+          : s.staff.cover !== undefined) ||
+        (s.staff.note !== undefined && typeof s.staff.note !== "string"))) ||
     !int(s.skill) ||
     !int(s.weeks) ||
     !Number.isSafeInteger(s.balance) ||

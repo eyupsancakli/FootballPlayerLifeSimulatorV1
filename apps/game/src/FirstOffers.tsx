@@ -100,8 +100,8 @@ export function FirstOffers({
           </div>
           <p>
             Compare weekly pay, academy quality and the chance of playing.
-            Selection estimates are a preview until the manager simulation is
-            added.
+            Playing chances are estimates. Form, trust, fatigue and squad
+            competition affect each team selection.
           </p>
         </>
       ) : (
