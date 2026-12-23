@@ -5,3 +5,4 @@ export * from "./codec.ts";
 export * from "./world.ts";
 export * from "./start.ts";
 export * from "./competitions.ts";
+export * from "./training.ts";

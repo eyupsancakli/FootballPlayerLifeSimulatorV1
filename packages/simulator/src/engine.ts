@@ -1,4 +1,17 @@
 import {
+  develop,
+  perform,
+  trainingWeek,
+  trainingOf,
+  routines,
+  disciplines,
+  type Training,
+  type ReviewData,
+  type Session,
+  type Routine,
+  type Skill,
+} from "./training.ts";
+import {
   initialTop,
   members,
   schedule,
@@ -62,6 +75,7 @@ export function leagueOf(s: {
   return s.databaseVersion === "preview-1" ? clubs : irishClubs;
 }
 export type Season = {
+  progress?: ReviewData;
   outcome?: ReturnType<typeof finish>;
   apps?: number;
   year: number;
@@ -196,6 +210,7 @@ export function fresh(
     reports: [] as Report[],
     ratings: [] as number[],
     points: leagueOf({ databaseVersion: version }).map(() => 0),
+    training: undefined as Training | undefined,
     trained: false,
     skill: 0,
     read: false,
@@ -218,6 +233,8 @@ export const demo = {
 
 export type Command =
   | { kind: "advance"; speed: Speed }
+  | { kind: "plan"; plan: Routine; focus: Skill }
+  | { kind: "session"; session: Session; focus: Skill }
   | { kind: "train"; recovery: boolean }
   | { kind: "simulate" | "moment" | "inbox" | "cancel" }
   | { kind: "play"; pass: boolean };
@@ -248,10 +265,12 @@ export function opponentOf(s: Slot, offset = 0) {
 }
 // A monotonically increasing deadline prevents repeat payouts when changing speed.
 // Add weekly systems here as their balance rules are implemented.
-function calendarTo(s: Slot, today: number) {
+function calendarTo(s: Slot, today: number, active = true) {
   let { weeks, weekEnd, balance } = s;
   for (let day = s.today + 1; day <= today; day++) {
+    if (active) s = { ...s, energy: Math.min(100, s.energy + 2) };
     if (day === weekEnd) {
+      if (active) s = trainingWeek(s);
       balance += s.weeklyWage - s.weeklyCost;
       weeks++;
       weekEnd += 7;
@@ -272,7 +291,30 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (cmd.kind === "inbox") return s.read ? s : commit({ read: true });
   if (cmd.kind === "cancel") return s.pending ? commit({ pending: null }) : s;
   if (s.pending && cmd.kind !== "play") return s;
+  if (cmd.kind === "plan") {
+    if (
+      !s.career ||
+      ended ||
+      !Object.hasOwn(routines, cmd.plan) ||
+      !disciplines.includes(cmd.focus)
+    )
+      return s;
+    const t = trainingOf(s);
+    if (t.plan === cmd.plan && t.focus === cmd.focus) return s;
+    return commit({ training: { ...t, plan: cmd.plan, focus: cmd.focus } });
+  }
+  if (cmd.kind === "session") {
+    if (
+      !s.career ||
+      ended ||
+      !["Practice", "Weakest skill", "Rest"].includes(cmd.session)
+    )
+      return s;
+    const result = perform(s, cmd.session, cmd.focus);
+    return result ? commit(result) : s;
+  }
   if (cmd.kind === "train") {
+    if (s.career) return s;
     if (s.trained || (!cmd.recovery && s.energy < 10)) return s;
     return commit({
       trained: true,
@@ -286,7 +328,10 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     if (matchday) return s;
     if (ended) {
       const year = s.year + 1;
-      let career = s.career;
+      const dice = stream(rng);
+      const annual = s.career ? develop(s, dice.random()) : undefined;
+      rng = dice.state;
+      let career = annual?.career;
       if (
         career?.future &&
         s.profile &&
@@ -300,12 +345,17 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       }
       const top = s.top ? nextTop(s) : career ? initialTop() : undefined;
       return commit({
-        ...calendarTo(s, fixtureDay(year, 0) - 3),
+        ...calendarTo(s, fixtureDay(year, 0) - 3, false),
+        training: annual?.training,
         top,
         career,
         weeklyWage: career ? career.active.wage * 100 : s.weeklyWage,
         history: [
-          { ...summary(s), outcome: s.top ? finish(s) : undefined },
+          {
+            ...summary(s),
+            progress: annual?.review,
+            outcome: s.top ? finish(s) : undefined,
+          },
           ...s.history,
         ],
         year,
@@ -329,7 +379,6 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         today,
         pace: speed,
         until,
-        energy: Math.min(100, s.energy + 2 * (today - s.today)),
       }),
     );
   }
@@ -398,7 +447,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     assists: s.assists + assists,
     ratings: duration ? [...s.ratings, rating] : s.ratings,
     energy: Math.round(after * 0.9 + 8),
-    trained: false,
+    trained: s.career ? s.trained : false,
     read: false,
     points: s.top
       ? s.points
@@ -465,6 +514,7 @@ export function signCareer(
     slot.rng = trial.rng;
   }
   slot.top = initialTop();
+  slot.training = trainingOf(slot);
   return slot;
 }
 // Use the same preview match decision without adding the trial to league totals.

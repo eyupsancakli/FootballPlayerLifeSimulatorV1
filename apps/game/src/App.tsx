@@ -1,3 +1,5 @@
+import { TrainingPanel } from "./Training.tsx";
+import { trainingOf } from "@fpls/simulator";
 import { Competitions, competitionName } from "./Competitions.tsx";
 import { WorldBrowser } from "./WorldBrowser.tsx";
 import {
@@ -373,7 +375,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.9   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.10   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -512,7 +514,7 @@ export function App() {
                             (bio ? Math.round(bio.rating * 5) : 78) +
                               Math.floor(s.skill / 3),
                           ),
-                          s.energy + "%",
+                          +s.energy.toFixed(1) + "%",
                           s.apps ?? s.games,
                           s.goals,
                           s.assists,
@@ -859,6 +861,24 @@ export function App() {
                     Training ›
                   </button>
                 </div>
+                {career && (
+                  <button
+                    className="coach"
+                    onClick={() => openPanel("Training")}
+                  >
+                    <em>
+                      {trainingOf(s).plan} · {trainingOf(s).focus}
+                    </em>
+                    <b>
+                      {ended
+                        ? "Review after Next season"
+                        : s.trained
+                          ? "Session complete"
+                          : "Training available"}
+                    </b>
+                    <span>›</span>
+                  </button>
+                )}
                 {targets.map(([title, n, t]) => (
                   <div className="objective" key={title}>
                     <div className="spread">
@@ -1102,7 +1122,15 @@ export function App() {
               </button>
             </>
           )}
+          {panel === "Training" && career && (
+            <TrainingPanel
+              s={s}
+              busy={busy}
+              send={(cmd) => dispatch(cmd, "Training")}
+            />
+          )}
           {panel === "Training" &&
+            !career &&
             (s.trained ? (
               <p>
                 Session complete. Play your next match to unlock another
@@ -1214,19 +1242,25 @@ export function App() {
                   {career.trialRating && (
                     <p>Trial rating · {career.trialRating.toFixed(1)}</p>
                   )}
-                  <h3>Starting skills · /20</h3>
+                  <h3>Current skills · /20</h3>
                   <div className="worldSkills">
                     {Object.entries(bio.attributes).map(([k, v]) => (
                       <div key={k} className="spread">
                         {k}
-                        <b>{v.toFixed(1)}</b>
+                        <b>{v.toFixed(2)}</b>
                       </div>
                     ))}
                   </div>
                 </>
               )}
               <p>Goal contributions · {s.goals + s.assists}</p>
-              <p>Next overall rating · {s.skill % 3} / 3 drills</p>
+              {career ? (
+                <button className="option" onClick={() => setPanel("Training")}>
+                  Training & development ›
+                </button>
+              ) : (
+                <p>Next overall rating · {s.skill % 3} / 3 drills</p>
+              )}
             </>
           )}
           {panel === "Matchday" && (

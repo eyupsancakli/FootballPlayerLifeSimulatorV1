@@ -1,3 +1,4 @@
+import { validTraining, validAttributes } from "./training.ts";
 import { validStart, clubFor, divisionOf } from "./start.ts";
 import {
   leagueOf,
@@ -29,6 +30,17 @@ function list<T>(xs: T[], ok: (x: T) => boolean) {
 }
 function season(s: Season) {
   return (
+    (s.progress === undefined ||
+      (!!s.progress &&
+        validAttributes(s.progress.before) &&
+        validAttributes(s.progress.after) &&
+        validAttributes(s.progress.bonus, 0, 1) &&
+        Number.isFinite(s.progress.rating) &&
+        Number.isFinite(s.progress.startRating) &&
+        int(s.progress.starts, s.games) &&
+        int(s.progress.minutes, s.games * 90) &&
+        int(s.progress.weeks, 54) &&
+        int(s.progress.sessions, 55))) &&
     (!s.outcome ||
       (!!clubFor(s.outcome.club) &&
         !!clubFor(s.outcome.champion) &&
@@ -170,7 +182,10 @@ function validate(s: Slot) {
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||
-    !int(s.energy, 100) ||
+    (s.training !== undefined && (!s.career || !validTraining(s.training))) ||
+    !Number.isFinite(s.energy) ||
+    s.energy < 0 ||
+    s.energy > 100 ||
     !int(s.skill) ||
     !int(s.weeks) ||
     !Number.isSafeInteger(s.balance) ||

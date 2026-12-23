@@ -199,7 +199,7 @@ export function prepare(
     body: BODY[build],
     natural: pathsByNation[nation]?.split(" ").includes(position) ?? false,
     legs: m.legs - 7 * Math.max(0, age - 30),
-    bloom: m.bloom,
+    bloom: Number(m.bloom),
     peakEnd: m.peak_end,
     fame: Number(m.fame),
     trust: Number(m.trust),
@@ -463,6 +463,19 @@ export function validStart(c: StartInfo, age: number, year: number) {
     Number.isFinite(b.height) &&
     Number.isFinite(b.weight) &&
     Number.isFinite(b.rating) &&
+    [
+      b.durability,
+      b.potential,
+      b.legs,
+      b.care,
+      b.bloom,
+      b.injury,
+      b.morale,
+      b.focus,
+      b.trust,
+      b.teammates,
+      b.fame,
+    ].every(Number.isFinite) &&
     Array.isArray(b.development) &&
     b.development.length === age - 15 &&
     b.development.every(Number.isFinite) &&
