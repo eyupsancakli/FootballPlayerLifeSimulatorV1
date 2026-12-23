@@ -14,7 +14,14 @@ export function HubSearch({
   const items = [
     { title: name, detail: "Player details", panel: "Player details" },
     { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
-    ...["Training", "League", "Inbox", "Settings"].map((title) => ({
+    ...[
+      "Career stats",
+      "Results",
+      "Training",
+      "League",
+      "Inbox",
+      "Settings",
+    ].map((title) => ({
       title,
       detail: title === "Settings" ? "Game speed" : "Career Hub",
       panel: title,

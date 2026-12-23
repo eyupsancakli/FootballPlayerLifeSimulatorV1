@@ -30,52 +30,23 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createCareer } from "@fpls/simulator";
 import { loadCareer, saveCareer } from "./save.ts";
 
-const clubs = [
-  "Dublin Rovers",
-  "Kingston FC",
-  "Cork Athletic",
-  "Galway City",
-  "Northport",
-  "Liffey United",
-];
+import {
+  clubs,
+  Crest,
+  generate,
+  summary,
+  average,
+  Review,
+  Stats,
+  ResultRow,
+  type Report,
+  type Season,
+} from "./Reports.tsx";
+import "./portal.css";
 function Icon({ i }: { i: number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d={paths[i]} />
-    </svg>
-  );
-}
-function Crest({ i = 0 }: { i?: number }) {
-  const color = [
-    "#bcfa39",
-    "#ff654b",
-    "#ffbc48",
-    "#50b2ff",
-    "#ba94ff",
-    "#f5efff",
-  ][i];
-  return (
-    <svg className="crest" aria-hidden="true" viewBox="0 0 80 90">
-      <path fill={color} d="M4 10L40 2l36 8v34Q76 70 40 88 4 70 4 44Z" />
-      <path fill="#101b20" d="M8 13L40 6l32 7v31Q72 68 40 83 8 68 8 44Z" />
-      <path
-        fill={color}
-        d={
-          i
-            ? "M15 25l14 10 11-17 11 17 14-10-6 23H21zM22 52h36L40 73z"
-            : "M40 11l24 7v22L53 29l-13-5-13 5-11 11V18zM14 46l17-14 9 2 9-2 17 14-9 12-1-12-9 7 5 10-12 12-12-12 5-10-9-7-1 12z"
-        }
-      />
-      <text
-        x="40"
-        y={i ? 45 : 24}
-        fill="#101b20"
-        fontFamily="head"
-        fontSize="12"
-        textAnchor="middle"
-      >
-        {i ? "FC" : "DR"}
-      </text>
     </svg>
   );
 }
@@ -92,6 +63,8 @@ function fresh(name: string, id: string, profile?: Profile) {
     goals: 0,
     assists: 0,
     energy: 100,
+    history: [] as Season[],
+    reports: [] as Report[],
     ratings: [] as number[],
     points: clubs.map(() => 0),
     trained: false,
@@ -124,22 +97,28 @@ function initial() {
           Array.isArray(s.points),
       )
     )
-      return slots.map((x) =>
-        x.today != null
-          ? x
-          : {
-              ...x,
-              year: 2026 + Math.floor(x.games / seasonLength),
-              games: x.games % seasonLength,
-              today:
-                fixtureDay(
-                  2026 + Math.floor(x.games / seasonLength),
-                  x.games % seasonLength,
-                ) - 3,
-              until: 0,
-              pace: "Day" as Speed,
-            },
-      );
+      return slots
+        .map((x) => ({
+          ...x,
+          history: x.history ?? [],
+          reports: x.reports ?? [],
+        }))
+        .map((x) =>
+          x.today != null
+            ? x
+            : {
+                ...x,
+                year: 2026 + Math.floor(x.games / seasonLength),
+                games: x.games % seasonLength,
+                today:
+                  fixtureDay(
+                    2026 + Math.floor(x.games / seasonLength),
+                    x.games % seasonLength,
+                  ) - 3,
+                until: 0,
+                pace: "Day" as Speed,
+              },
+        );
   } catch {}
   const old = loadCareer();
   return old ? [fresh(old.playerName, "original"), demo] : [demo];
@@ -184,7 +163,11 @@ export function App() {
   const [hub, setHub] = useState(false);
   const [panel, setPanel] = useState("");
   const [saved, setSaved] = useState(true);
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<Report>();
+  function review(r: Report) {
+    setResult(r);
+    setPanel("Match report");
+  }
   const [prefs, setPrefs] = useState(() => {
     try {
       return {
@@ -217,10 +200,7 @@ export function App() {
     window.scrollTo(0, 0);
   }
   const opponent = 1 + ((s.games + 3) % 5);
-  const last = s.ratings.at(-1);
-  const avg = s.ratings.length
-    ? (s.ratings.reduce((a, b) => a + b, 0) / s.ratings.length).toFixed(1)
-    : "—";
+  const form = s.ratings.slice(-5);
   const [speed, changeSpeed] = useState<Speed>(() => {
     try {
       return (
@@ -245,6 +225,7 @@ export function App() {
       const year = s.year + 1;
       enter({
         ...s,
+        history: [summary(s), ...s.history],
         year,
         today: fixtureDay(year, 0) - 3,
         until: 0,
@@ -304,10 +285,22 @@ export function App() {
     goals: number,
     assists: number,
     rating: number,
+    keyMoment = false,
   ) {
+    const report = generate(
+      s.today,
+      opponent,
+      home,
+      away,
+      goals,
+      assists,
+      rating,
+      keyMoment,
+    );
     const pts = home === away ? 1 : home > away ? 3 : 0;
     enter({
       ...s,
+      reports: [report, ...s.reports],
       games: s.games + 1,
       goals: s.goals + goals,
       assists: s.assists + assists,
@@ -320,21 +313,8 @@ export function App() {
           p + (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
       ),
     });
-    setResult(
-      "Dublin Rovers " +
-        home +
-        " – " +
-        away +
-        " " +
-        clubs[opponent] +
-        " · Goals " +
-        goals +
-        " · Assists " +
-        assists +
-        " · Rating " +
-        rating,
-    );
-    setPanel("Full time");
+    setResult(report);
+    setPanel(keyMoment ? "Match report" : "Match centre");
   }
   const chance = (pass: boolean) =>
     Math.min(
@@ -345,11 +325,15 @@ export function App() {
     const win = Math.random() * 100 < chance(pass);
     const rating = win ? (pass ? 8.3 : 8.9) : 6.7;
     if (matchday)
-      record(win ? 2 : 1, 1, Number(win && !pass), Number(win && pass), rating);
+      record(
+        win ? 2 : 1,
+        1,
+        Number(win && !pass),
+        Number(win && pass),
+        rating,
+        true,
+      );
   }
-  const names = s.profile
-    ? [s.profile.first, s.profile.last]
-    : s.playerName.split(" ");
   if (panel === "New career")
     return (
       <Creator
@@ -361,7 +345,6 @@ export function App() {
         }
       />
     );
-  const longest = Math.max(...names.map((n) => n.length));
   const targets = [
     ["Score 20 goals", s.goals, 20],
     ["Provide 10 assists", s.assists, 10],
@@ -459,7 +442,9 @@ export function App() {
             </span>
             <button className="speed" onClick={() => setPanel("Settings")}>
               {speed}
-              {!ended && speed !== "Weekly" && until > fixture ? " · To " + displayDay(until) : ""}
+              {!ended && speed !== "Weekly" && until > fixture
+                ? " · To " + displayDay(until)
+                : ""}
             </button>
             <button
               className="primary advance"
@@ -474,189 +459,335 @@ export function App() {
               Browser storage unavailable. Progress lasts until reload.
             </p>
           )}
-          <main className="grid">
-            <section id="hero" className={s.profile ? "personal" : ""}>
-              {s.profile && <Avatar look={s.profile.look} />}
-              <div>
-                <div className="tag">
-                  #9 &nbsp; / &nbsp; STRIKER
-                  {s.profile && (
-                    <>
-                      <br />
-                      <small>
-                        {s.profile.nation} · Age {s.profile.age + s.year - 2026}
-                      </small>
-                    </>
-                  )}
-                </div>
-                <h1
-                  style={
-                    longest > 5
-                      ? {
-                          fontSize:
-                            "clamp(25px," +
-                            35 / longest +
-                            "vw," +
-                            440 / longest +
-                            "px)",
-                        }
-                      : {}
-                  }
-                >
-                  {names[0]}
-                  <br />
-                  {names.slice(1).join(" ")}
+
+          <main className="portal">
+            <section id="hero" className="identity">
+              <div className={s.profile ? "hubPortrait custom" : "hubPortrait"}>
+                {s.profile && <Avatar look={s.profile.look} />}
+              </div>
+              <div className="bio">
+                <em>
+                  #9 &nbsp; / &nbsp; STRIKER{" "}
+                  {s.profile &&
+                    " · " +
+                      s.profile.nation +
+                      " · " +
+                      (s.profile.age + s.year - 2026)}
+                </em>
+                <h1>
+                  <button onClick={() => openPanel("Player details")}>
+                    {s.playerName}
+                  </button>
                 </h1>
-                <div className="club flex">
+                <button onClick={() => openPanel(clubs[0]!)}>
                   <Crest /> Dublin Rovers
-                </div>
-              </div>
-              <div className="rate">
-                {Math.min(99, 78 + Math.floor(s.skill / 3))}
-                <span>OVR</span>
-              </div>
-              <div className="vitals">
-                <div className="flex">
-                  <Icon i={5} />
-                  Energy <b className="lime">{s.energy}%</b>
-                </div>
-                <div className="flex">
-                  <Icon i={6} />
-                  Form{" "}
-                  <b className="lime">
-                    {!last
-                      ? "Fresh"
-                      : last >= 8
-                        ? "Excellent"
-                        : last >= 7
-                          ? "Good"
-                          : "Average"}
-                  </b>
-                </div>
-              </div>
-            </section>
-            <section className="fixture">
-              <div className="spread">
-                <h2>
-                  {ended
-                    ? "Season complete"
-                    : matchday
-                      ? "Matchday"
-                      : "Next match"}
-                </h2>
-                <button className="link" onClick={() => setPanel("Fixtures")}>
-                  Fixtures
                 </button>
               </div>
-              {ended ? (
-                <>
-                  <h2>{season}</h2>
-                  <p>
-                    {s.games} matches · {s.points[0]} points
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() => setPanel("League")}
-                  >
-                    Final standings
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="teams">
-                    <div>
-                      <Crest />
-                      <h3>Dublin Rovers</h3>
-                    </div>
-                    <span className="vs">VS</span>
-                    <div>
-                      <Crest i={opponent} />
-                      <h3>{clubs[opponent]}</h3>
-                    </div>
-                  </div>
-                  <div>
-                    <b>{displayDay(fixture)} · 15:00</b>
-                    <div className="venue">
-                      <Icon i={7} /> Riverside Park, Dublin
-                    </div>
-                  </div>
-                  <button
-                    className="primary"
-                    disabled={!matchday}
-                    onClick={simulate}
-                  >
-                    <Icon i={8} />
-                    Simulate match
-                  </button>
-                  {matchday && (
-                    <button
-                      className="link moment"
-                      onClick={() => setPanel("Matchday")}
-                    >
-                      Play key moment
-                    </button>
-                  )}
-                </>
-              )}
-            </section>
-            <section>
-              <div className="spread">
-                <h2>Season stats</h2>
-                <button
-                  className="link"
-                  onClick={() => setPanel("Player details")}
-                >
-                  View details
-                </button>
-              </div>
-              <div className="stats">
-                {["Matches", "Goals", "Assists", "Avg. rating"].map((x, i) => (
-                  <div key={x}>
-                    <small>{x}</small>
-                    <b className={i === 3 ? "lime" : ""}>
-                      {[s.games, s.goals, s.assists, avg][i]}
+              <div className="metrics">
+                {[
+                  "Overall",
+                  "Energy",
+                  "Apps",
+                  "Goals",
+                  "Assists",
+                  "Avg rating",
+                ].map((label, i) => (
+                  <div key={label}>
+                    <small>{label}</small>
+                    <b>
+                      {
+                        [
+                          Math.min(99, 78 + Math.floor(s.skill / 3)),
+                          s.energy + "%",
+                          s.games,
+                          s.goals,
+                          s.assists,
+                          average(s.ratings),
+                        ][i]
+                      }
                     </b>
                   </div>
                 ))}
               </div>
-              <div className="spread form">
-                Recent form
-                <div className="flex">
-                  {!last
-                    ? "No matches yet"
-                    : s.ratings.slice(-5).map((x, i) => (
-                        <span key={i} className={x < 7 ? "low" : ""}>
-                          {x.toFixed(1)}
-                        </span>
-                      ))}
-                </div>
-              </div>
             </section>
-            <section>
-              <div className="spread">
-                <h2>Season goals</h2>
-                <span className="meta">{season}</span>
-              </div>
-              {targets.map(([title, n, t]) => (
-                <div key={title}>
-                  <div className="goal spread">
-                    {title}
-                    <b>
-                      <em>
-                        {n >= t ? "✓ " : ""}
-                        {n}
-                      </em>{" "}
-                      / {t}
-                    </b>
-                  </div>
-                  <div className="track">
-                    <div
-                      style={{ width: Math.min(100, (n / t) * 100) + "%" }}
-                    />
-                  </div>
-                </div>
+            <div className="subnav">
+              <b>Overview</b>
+              {["Fixtures", "Results", "Career stats"].map((name) => (
+                <button key={name} onClick={() => openPanel(name)}>
+                  {name}
+                </button>
               ))}
-            </section>
+              <small>{season} · Premier Division</small>
+            </div>
+            <div className="tiles">
+              <section className="fixture">
+                <div className="spread">
+                  <h2>
+                    {ended
+                      ? "Season complete"
+                      : matchday
+                        ? "Matchday"
+                        : "Next match"}
+                  </h2>
+                  <button className="link" onClick={() => setPanel("Fixtures")}>
+                    Fixtures
+                  </button>
+                </div>
+                {ended ? (
+                  <>
+                    <h2>{season}</h2>
+                    <p>
+                      {s.games} matches · {s.points[0]} points
+                    </p>
+                    <button
+                      className="primary"
+                      onClick={() => setPanel("League")}
+                    >
+                      Final standings
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="teams">
+                      <div>
+                        <Crest />
+                        <h3>Dublin Rovers</h3>
+                      </div>
+                      <span className="vs">VS</span>
+                      <div>
+                        <Crest i={opponent} />
+                        <h3>{clubs[opponent]}</h3>
+                      </div>
+                    </div>
+                    <div>
+                      <b>{displayDay(fixture)} · 15:00</b>
+                      <div className="venue">
+                        <Icon i={7} /> Riverside Park, Dublin
+                      </div>
+                    </div>
+                    <button
+                      className="primary"
+                      disabled={!matchday}
+                      onClick={simulate}
+                    >
+                      <Icon i={8} />
+                      Simulate match
+                    </button>
+                    {matchday && (
+                      <button
+                        className="link moment"
+                        onClick={() => setPanel("Matchday")}
+                      >
+                        Play key moment
+                      </button>
+                    )}
+                  </>
+                )}
+              </section>
+
+              <section className="performance">
+                <div className="spread">
+                  <h2>Player form</h2>
+                  <button
+                    className="link"
+                    onClick={() => openPanel("Career stats")}
+                  >
+                    Career stats ›
+                  </button>
+                </div>
+                <div className="trend">
+                  <strong>{average(form)}</strong>{" "}
+                  {form.length
+                    ? "Average · Last " +
+                      form.length +
+                      " appearance" +
+                      (form.length > 1 ? "s" : "")
+                    : "Awaiting debut"}
+                </div>
+                {form.length ? (
+                  <svg
+                    className="formPlot"
+                    viewBox="0 0 320 118"
+                    aria-label="Recent match ratings"
+                    role="img"
+                  >
+                    <defs>
+                      <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+                        <stop stopColor="#54dcca" stopOpacity=".4" />
+                        <stop offset="1" stopColor="#54dcca" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    {[26, 62, 98].map((y) => (
+                      <path
+                        key={y}
+                        d={"M12 " + y + "h296"}
+                        stroke="#354658"
+                        strokeDasharray="3 5"
+                      />
+                    ))}
+                    <polygon
+                      points={
+                        "18,116 " +
+                        form
+                          .map((n, i) => 18 + i * 71 + "," + (204 - n * 18))
+                          .join(" ") +
+                        " " +
+                        (18 + (form.length - 1) * 71) +
+                        ",116"
+                      }
+                      fill="url(#wash)"
+                      stroke="none"
+                    />
+                    <polyline
+                      points={form
+                        .map((n, i) => 18 + i * 71 + "," + (204 - n * 18))
+                        .join(" ")}
+                      stroke="#54dcca"
+                      strokeWidth="2.5"
+                    />
+                    {form.map((n, i) => (
+                      <g key={i}>
+                        <circle
+                          cx={18 + i * 71}
+                          cy={204 - n * 18}
+                          r="4"
+                          fill="#121e2a"
+                          stroke="#54dcca"
+                        />
+                        <text
+                          x={18 + i * 71}
+                          y={191 - n * 18}
+                          fill="white"
+                          stroke="none"
+                          textAnchor="middle"
+                        >
+                          {n.toFixed(1)}
+                        </text>
+                      </g>
+                    ))}
+                  </svg>
+                ) : (
+                  <p>
+                    Play your first match to track your last five ratings here.
+                  </p>
+                )}
+                <button className="coach" onClick={() => openPanel("Inbox")}>
+                  <em>Head coach {s.read ? "" : " · New"}</em>
+                  <b>{ended ? "Season debrief" : "You’re starting up front"}</b>
+                  <span>›</span>
+                </button>
+              </section>
+              <section className="tableTile">
+                <div className="spread">
+                  <h2>Premier Division</h2>
+                  <button className="link" onClick={() => openPanel("League")}>
+                    Table ›
+                  </button>
+                </div>
+                <div className="rank">
+                  <small>#</small>
+                  <small>Club</small>
+                  <small>Pl</small>
+                  <small>Pts</small>
+                </div>
+                {clubs
+                  .map((c, i) => ({ c, i, p: s.points[i] ?? 0 }))
+                  .sort((a, b) => b.p - a.p)
+                  .map(({ c, i, p }, j) => (
+                    <button
+                      onClick={() => openPanel(c)}
+                      key={c}
+                      className={"rank " + (!i ? "ours" : "")}
+                    >
+                      <span>{j + 1}</span>
+                      <span>
+                        <Crest i={i} />
+                        {c}
+                      </span>
+                      <span>{s.games}</span>
+                      <b>{p}</b>
+                    </button>
+                  ))}
+              </section>
+              <section>
+                <div className="spread">
+                  <h2>Schedule</h2>
+                  <button
+                    className="link"
+                    onClick={() => openPanel("Fixtures")}
+                  >
+                    All fixtures ›
+                  </button>
+                </div>
+                {ended ? (
+                  <p>All fixtures played.</p>
+                ) : (
+                  Array.from(
+                    { length: Math.min(4, seasonLength - s.games) },
+                    (_, i) => {
+                      const index = 1 + ((s.games + i + 3) % 5);
+                      return (
+                        <button
+                          key={i}
+                          className="upcoming"
+                          onClick={() => openPanel(clubs[index]!)}
+                        >
+                          <small>
+                            {displayDay(fixtureDay(s.year, s.games + i))}
+                          </small>
+                          <Crest i={index} />
+                          {clubs[index]}
+                          <small>15:00</small>
+                        </button>
+                      );
+                    },
+                  )
+                )}
+              </section>
+              <section>
+                <div className="spread">
+                  <h2>Recent results</h2>
+                  <button className="link" onClick={() => openPanel("Results")}>
+                    All results ›
+                  </button>
+                </div>
+                {!s.reports.length && (
+                  <p>
+                    Your next match report will appear here with highlights,
+                    team stats and feedback from your manager.
+                  </p>
+                )}
+                {s.reports.slice(0, 4).map((r) => (
+                  <ResultRow key={r.day} r={r} open={() => review(r)} />
+                ))}
+              </section>
+              <section>
+                <div className="spread">
+                  <h2>Season targets</h2>
+                  <button
+                    className="link"
+                    onClick={() => openPanel("Training")}
+                  >
+                    Training ›
+                  </button>
+                </div>
+                {targets.map(([title, n, t]) => (
+                  <div className="objective" key={title}>
+                    <div className="spread">
+                      {title}
+                      <em>
+                        {n} / {t}
+                      </em>
+                    </div>
+                    <div className="rail">
+                      <i
+                        style={{ width: Math.min(100, (n * 100) / t) + "%" }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </div>
           </main>
         </>
       )}
@@ -844,13 +975,42 @@ export function App() {
               ))}
             </>
           )}
-          {panel === "Full time" && (
+
+          {panel === "Career stats" && (
             <>
-              <p>{result}</p>
-              <button className="primary" onClick={close}>
-                Back to hub
+              <Stats seasons={[summary(s), ...s.history]} />
+              <button className="option" onClick={() => openPanel("Results")}>
+                Match history ›
               </button>
             </>
+          )}
+          {panel === "Results" && (
+            <>
+              <button
+                className="option"
+                onClick={() => openPanel("Career stats")}
+              >
+                Career stats ›
+              </button>
+              {!s.reports.length && <p>Reports start with your next match.</p>}
+              {s.reports.map((r, i) => (
+                <div key={r.day}>
+                  {(!i ||
+                    displayDay(s.reports[i - 1]!.day, true).slice(-4) !==
+                      displayDay(r.day, true).slice(-4)) && (
+                    <h3>{displayDay(r.day, true).slice(-4)}</h3>
+                  )}
+                  <ResultRow r={r} open={() => review(r)} />
+                </div>
+              ))}
+            </>
+          )}
+          {(panel === "Match centre" || panel === "Match report") && result && (
+            <Review
+              report={result}
+              live={panel === "Match centre"}
+              close={close}
+            />
           )}
         </Modal>
       )}
