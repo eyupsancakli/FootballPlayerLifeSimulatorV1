@@ -53,11 +53,15 @@ export function Transfers({
           </button>
         ))}
       </nav>
-      {sign ? (
+      {s.retired ? (
+        <aside>Retired · Contract history</aside>
+      ) : s.legacy?.farewell === s.year ? (
+        <aside>Farewell season · Contract talks are closed.</aside>
+      ) : sign ? (
         <aside>
           Signed · {sign.type} with {name(sign.id)} for {sign.years} yr ·{" "}
-          {money(sign.wage)}/week · {money(sign.bonus)} bonus. Select Next
-          season after your final match to register.
+          {money(sign.wage)}/week · {money(sign.bonus)} bonus. Start your next
+          season to register.
         </aside>
       ) : c.future ? (
         <aside>

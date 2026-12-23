@@ -20,6 +20,12 @@ export function HubSearch({
     ...(career
       ? [
           {
+            title: "Legacy",
+            detail:
+              "Career review · Retirement · Comeback · Timeline · Player-coach",
+            panel: "Career review",
+          },
+          {
             title: "International",
             detail: "National team · Caps · U21 · World Cup · Qualifiers",
             panel: "International",

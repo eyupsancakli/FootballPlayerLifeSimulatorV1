@@ -116,6 +116,7 @@ export const employer = (s: Slot) => s.market?.parent ?? s.career!;
 export const yearsLeft = (s: Slot) =>
   Math.max(0, employer(s).signed + employer(s).active.years - s.year);
 export const mustSign = (s: Slot) =>
+  s.legacy?.farewell !== s.year &&
   !!s.career &&
   !s.career.future &&
   !s.market?.agreed &&
@@ -164,6 +165,8 @@ export function permission(s: Slot, type: "Loan" | "Transfer") {
       );
 }
 export function blocked(s: Slot, type: RequestType) {
+  if (s.legacy?.farewell === s.year)
+    return "Farewell season · Contract talks are closed.";
   const m = marketOf(s);
   if (s.career?.future) return "Your move at 18 is already signed.";
   if (m.agreed) return "Next season’s agreement is signed.";
@@ -328,6 +331,7 @@ export function reviewDeadline(s: Slot, random: Random): Slot {
   };
 }
 export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
+  if (s.legacy?.farewell === s.year) return;
   if (!s.career) return;
   const m = marketOf(s),
     bio = { ...s.career.bio };

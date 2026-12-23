@@ -1,4 +1,14 @@
 import {
+  archive,
+  canReturn,
+  farewell,
+  returnOffer,
+  summerRole,
+  type Legacy,
+  type LegacyCommand,
+} from "./legacy.ts";
+import { publish } from "./media.ts";
+import {
   internationalDay,
   seasonAwards,
   type International,
@@ -254,6 +264,7 @@ export function fresh(
     balance: 0,
     market: undefined as Market | undefined,
     medical: undefined as Injury[] | undefined,
+    legacy: undefined as Legacy | undefined,
     international: undefined as International | undefined,
     media: undefined as Media | undefined,
     finance: undefined as Finance | undefined,
@@ -302,6 +313,7 @@ export const demo = {
 };
 
 export type Command =
+  | LegacyCommand
   | MediaCommand
   | FinanceCommand
   | LifeCommand
@@ -371,7 +383,20 @@ function calendarTo(s: Slot, today: number, active = true) {
   return { ...s, today, weeks, weekEnd };
 }
 export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
-  if (s.retired || expectedRevision !== s.revision) return s;
+  if (expectedRevision !== s.revision) return s;
+  if (s.retired) {
+    if (cmd.kind !== "legacy" || !canReturn(s)) return s;
+    if (cmd.action === "close")
+      return {
+        ...s,
+        legacy: { ...s.legacy, closed: true },
+        revision: s.revision + 1,
+      };
+    if (cmd.action !== "comeback") return s;
+    const prepared = returnOffer(s);
+    const back = step(prepared, { kind: "advance", speed: s.pace }, s.revision);
+    return back === prepared ? s : summerRole(back, "comeback");
+  }
   const fixture = matchDate(s),
     ended = seasonOver(s),
     matchday = !ended && fixture === s.today;
@@ -392,9 +417,28 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
     const [record, ...history] = s.medical!;
     return commit({ medical: [{ ...record!, plan: cmd.plan }, ...history] });
   }
+  if (cmd.kind === "legacy") {
+    if (
+      !ended ||
+      !s.career ||
+      ageOf(s) < 30 ||
+      farewell(s) ||
+      mustSign(s) ||
+      !["farewell", "coach"].includes(cmd.action)
+    )
+      return s;
+    const next = step(s, { kind: "advance", speed: s.pace }, s.revision);
+    if (
+      next === s ||
+      (cmd.action === "coach" &&
+        ["Player-coach", "Loan"].includes(next.career!.active.kind))
+    )
+      return s;
+    return summerRole(next, cmd.action);
+  }
   if (cmd.kind === "retire")
     return ended && s.career && ageOf(s) >= 30
-      ? mediaRetire(commit({ retired: true }))
+      ? mediaRetire(archive(commit({})))
       : s;
   if (cmd.kind === "finance") {
     const result = transact(s, cmd);
@@ -467,7 +511,8 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
       until = deadline(s, speed);
     if (matchday) return s;
     if (ended) {
-      if (mustSign(s)) return s;
+      if (mustSign(s) || (farewell(s) && s.legacy?.returned !== s.year + 1))
+        return s;
       const year = s.year + 1;
       const dice = stream(rng);
       const annual = s.career ? develop(s, dice.random()) : undefined;
@@ -653,7 +698,14 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
             (i === 0 ? pts : i === opponent ? (pts === 1 ? 1 : 3 - pts) : 1),
         ),
   });
-  const synced = coverMatch(syncTable(played));
+  let synced = coverMatch(syncTable(played));
+  if (farewell(s) && !nextFixture(synced))
+    synced = publish(
+      synced,
+      "Final match",
+      s.playerName +
+        " receives a standing ovation at the end of the farewell season.",
+    );
   if (synced.career && seasonOver(synced)) {
     const dice = stream(synced.rng);
     const reviewed = reviewDeadline(synced, dice.random);

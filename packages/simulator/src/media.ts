@@ -265,17 +265,22 @@ export function coverMatch(s: Slot): Slot {
     const pool = [
       ...(margin < 0 ? ["abuse"] : []),
       ...(!played &&
+      !(s.career.active.kind === "Player-coach" && s.games % 3 === 0) &&
       (d.sheet?.status === "Bench" || d.sheet?.status === "Not selected")
         ? ["bench"]
         : []),
       ...(r.goals + r.assists ? ["credit"] : []),
       ...(b.fame > 40 && s.weeklyWage ? ["film"] : []),
       ...(b.mode === "Academy" && s.year < 2029 ? ["academy"] : []),
-      ...(b.mode === "Last dance" ? ["farewell"] : []),
+      ...(b.mode === "Last dance" && s.legacy?.farewell !== s.year
+        ? ["farewell"]
+        : []),
       "hospital",
       "fight",
       "senior",
-      ...(!s.market?.agreed && !s.career.future ? ["transfer"] : []),
+      ...(!s.market?.agreed && !s.career.future && s.legacy?.farewell !== s.year
+        ? ["transfer"]
+        : []),
       "podcast",
       "sponsor",
       "captain",
@@ -298,7 +303,16 @@ export function coverMatch(s: Slot): Slot {
     m.pending = { id, key, day: s.today };
     m.recent = [{ match: id, key }, ...m.recent];
   }
-  let out = publish({ ...s, media: m }, "Match report", line + " · " + detail);
+  let out = publish(
+    { ...s, media: m },
+    "Match report",
+    line +
+      (s.legacy?.farewell === s.year && !r.fixture?.travel
+        ? " · Sold out"
+        : "") +
+      " · " +
+      detail,
+  );
   const reaction = !played
     ? "Hope we see " + s.playerName + " back on the pitch soon."
     : d.red

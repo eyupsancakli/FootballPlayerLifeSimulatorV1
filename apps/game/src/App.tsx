@@ -1,7 +1,9 @@
 import { International } from "./International.tsx";
 import { MediaPanel } from "./Media.tsx";
 import { Finance } from "./Finance.tsx";
-import { Life, CareerEnd } from "./Life.tsx";
+import { Legacy } from "./Legacy.tsx";
+import { farewell } from "@fpls/simulator";
+import { Life } from "./Life.tsx";
 import { planName, ageOf } from "@fpls/simulator";
 import { Medical } from "./Medical.tsx";
 import { condition, dates } from "@fpls/simulator";
@@ -329,8 +331,9 @@ export function App() {
   const prize = s.international?.awards[0];
   const season = s.year + " / " + String(s.year + 1).slice(-2);
   const until = deadline(s, speed);
+  const talkDue = !!career && ended && ageOf(s) >= 30;
   const advance = () =>
-    s.retired
+    s.retired || talkDue
       ? openPanel("Career review")
       : ended && mustSign(s)
         ? openPanel("Transfers")
@@ -410,7 +413,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season {season}</span>
-            <span>{saved ? "V 0.17   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.18   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -494,7 +497,7 @@ export function App() {
               disabled={matchday || busy}
               onClick={advance}
             >
-              {s.retired
+              {s.retired || talkDue
                 ? "Review"
                 : ended
                   ? mustSign(s)
@@ -601,12 +604,20 @@ export function App() {
               >
                 {s.retired
                   ? "Retired · View career summary"
-                  : "Season complete · Continue playing or retire"}
+                  : "Season complete · Retirement talk"}
                 <b>Career review ›</b>
               </button>
             )}
             <div className="subnav">
               <b>Overview</b>
+              {career && (
+                <button
+                  className="worldLink"
+                  onClick={() => openPanel("Career review")}
+                >
+                  Legacy
+                </button>
+              )}
               {career &&
                 ["International", "Awards"].map((t) => (
                   <button
@@ -702,6 +713,14 @@ export function App() {
                 onClick={() => openPanel("Media")}
               >
                 Media · New question <b>Respond ›</b>
+              </button>
+            )}
+            {farewell(s) && !ended && (
+              <button
+                className="signedBar"
+                onClick={() => openPanel("Career review")}
+              >
+                Farewell season · Home games sold out<b>Legacy ›</b>
               </button>
             )}
             <div className="tiles">
@@ -1059,7 +1078,7 @@ export function App() {
         </>
       )}
       {panel && (
-        <Modal key={panel} title={panel} close={close}>
+        <Modal key={panel + String(s.retired)} title={panel} close={close}>
           {panel === "Football world" && (
             <WorldBrowser
               world={world}
@@ -1342,17 +1361,14 @@ export function App() {
           {career && (panel === "International" || panel === "Awards") && (
             <International s={s} awards={panel === "Awards"} />
           )}
-          {career &&
-            ["Career stats", "Career review", "Inbox", "Fixtures"].includes(
-              panel,
-            ) && (
-              <button
-                className="option"
-                onClick={() => openPanel("International")}
-              >
-                International · Awards and records ›
-              </button>
-            )}
+          {career && ["Career stats", "Inbox", "Fixtures"].includes(panel) && (
+            <button
+              className="option"
+              onClick={() => openPanel("International")}
+            >
+              International · Awards and records ›
+            </button>
+          )}
           {panel === "Media" && career && (
             <MediaPanel
               s={s}
@@ -1360,16 +1376,15 @@ export function App() {
               send={(cmd) => dispatch(cmd, "Media")}
             />
           )}
-          {career &&
-            ["Inbox", "Player details", "Career review"].includes(panel) && (
-              <button className="option" onClick={() => openPanel("Media")}>
-                Media ·{" "}
-                {s.media?.pending
-                  ? "New question"
-                  : "Reputation and relationships"}{" "}
-                ›
-              </button>
-            )}
+          {career && ["Inbox", "Player details"].includes(panel) && (
+            <button className="option" onClick={() => openPanel("Media")}>
+              Media ·{" "}
+              {s.media?.pending
+                ? "New question"
+                : "Reputation and relationships"}{" "}
+              ›
+            </button>
+          )}
           {panel === "Finances" && career && (
             <Finance
               s={s}
@@ -1378,9 +1393,7 @@ export function App() {
             />
           )}
           {career &&
-            ["Player details", "Transfers", "Inbox", "Career review"].includes(
-              panel,
-            ) && (
+            ["Player details", "Transfers", "Inbox"].includes(panel) && (
               <button className="option" onClick={() => openPanel("Finances")}>
                 Finances · {money(s.balance / 100)} cash ›
               </button>
@@ -1393,13 +1406,25 @@ export function App() {
             />
           )}
           {panel === "Career review" && career && (
-            <CareerEnd
+            <Legacy
+              key={s.id + String(s.retired)}
               s={s}
-              busy={busy || s.retired}
-              send={() => dispatch({ kind: "retire" }, "Career review")}
+              busy={busy}
+              review={review}
+              number={number}
+              open={openPanel}
+              send={(cmd) =>
+                dispatch(
+                  cmd,
+                  cmd.kind === "retire" ||
+                    (cmd.kind === "legacy" && cmd.action === "close")
+                    ? "Career review"
+                    : "",
+                )
+              }
             />
           )}
-          {panel === "Career stats" && career && ended && ageOf(s) >= 30 && (
+          {panel === "Career stats" && career && (
             <button
               className="option"
               onClick={() => openPanel("Career review")}
@@ -1440,7 +1465,7 @@ export function App() {
           {panel === "Transfers" && career && (
             <Transfers
               s={s}
-              busy={busy || s.retired}
+              busy={busy || s.retired || farewell(s)}
               send={(cmd) => dispatch(cmd, "Transfers")}
             />
           )}

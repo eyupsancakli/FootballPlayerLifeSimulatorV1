@@ -1,12 +1,8 @@
 import { useState } from "react";
 import {
   ageOf,
-  caps,
-  honours,
   overLimit,
-  wealth,
   lifeOf,
-  lifeScore,
   activities,
   timeUsed,
   normalizePlan,
@@ -318,96 +314,6 @@ export function Life({
           </>
         )}
       </fieldset>
-    </div>
-  );
-}
-export function CareerEnd({
-  s,
-  busy,
-  send,
-}: {
-  s: Slot;
-  busy: boolean;
-  send: () => void;
-}) {
-  const [confirm, ask] = useState(false);
-  const b = s.career!.bio,
-    l = lifeOf(s),
-    all = [s, ...s.history],
-    apps = all.reduce((a, x) => a + (x.apps ?? x.games), 0);
-  const moves = [...(s.market?.history ?? [])].reverse(),
-    first = moves[0]?.from ?? s.career!.active.id;
-  let seasonsHome = 0,
-    club = first;
-  for (let year = 2026; year <= s.year; year++) {
-    club = moves.find((m) => m.year === year)?.to ?? club;
-    if (club === first) seasonsHome++;
-  }
-  const score = Math.round(
-    Math.min(
-      100,
-      trainingOf(s).peak * 2 + Math.min(30, apps / 15) + b.fame * 0.3,
-    ),
-  );
-  return (
-    <div className="life">
-      <header>
-        <small>
-          {s.playerName} · Age {ageOf(s)} · {all.length} seasons
-        </small>
-        <h3>{s.retired ? "Career complete" : "Season review"}</h3>
-        <p>
-          {apps} appearances · {all.reduce((a, x) => a + x.goals, 0)} goals ·{" "}
-          {all.reduce((a, x) => a + x.assists, 0)} assists
-        </p>
-        <b>
-          {caps(s, "Senior").apps} senior caps · {caps(s, "U21").apps} youth
-          caps · {honours(s).awards.length} honours
-          <br />
-          Net worth {money(wealth(s) / 100)} · Football {score}/100 · Life{" "}
-          {lifeScore(s)}/100
-        </b>
-        <small>
-          Football reflects peak ability, appearances and fame. Life reflects
-          relationships and balance.
-        </small>
-      </header>
-      {s.retired ? (
-        <article>
-          <h3>
-            {l.coaching >= 60
-              ? "Coach"
-              : b.fame >= 70
-                ? "TV star"
-                : wealth(s) > 2e9
-                  ? "Club owner"
-                  : seasonsHome >= 3
-                    ? "Hometown hero"
-                    : "Starting again"}
-          </h3>
-          Your career is archived. You can still review your results and
-          statistics.
-        </article>
-      ) : (
-        <>
-          <p>
-            {b.legs <= 20 ? "Doctor · Your body is exhausted. " : ""}
-            {b.morale < 40
-              ? "Family · We miss seeing you enjoy football. "
-              : ""}
-            You can keep playing by closing this panel and advancing, or retire
-            now. Retirement is permanent for this save, including any signed
-            move. Create a checkpoint first to keep another path.
-          </p>
-          <button
-            className="lifeSave"
-            disabled={busy}
-            onClick={() => (confirm ? send() : ask(true))}
-          >
-            {confirm ? "Confirm retirement" : "Retire now"}
-          </button>
-        </>
-      )}
     </div>
   );
 }

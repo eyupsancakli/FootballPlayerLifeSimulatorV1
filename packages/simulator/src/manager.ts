@@ -99,7 +99,9 @@ export function chooseTeam(
   const last = s.reports[0];
   const suspended = !!last?.detail?.red;
   const health = condition(s);
-  const rest = s.energy < 35 || health === "Injured";
+  const coaching =
+    s.career!.active.kind === "Player-coach" && s.games % 3 === 2;
+  const rest = coaching || s.energy < 35 || health === "Injured";
   const starts = !suspended && !rest && health === "Fit" && roll < chance;
   const reserve = limit(
     0.65 + (b.trust - 50) * 0.004 + readiness * 0.12 - (rank - 1) * 0.08,
@@ -157,7 +159,9 @@ export function chooseTeam(
         : suspended
           ? "Your red card rules you out for this fixture."
           : rest
-            ? "You need to recover. I’m resting you for this match."
+            ? coaching
+              ? "You’re on coaching duty for this match."
+              : "You need to recover. I’m resting you for this match."
             : starts
               ? s.staff?.cover
                 ? "I need you to cover " + pos + " today."
