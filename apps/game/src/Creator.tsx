@@ -238,7 +238,7 @@ export function Creator({
           </div>
           {step === 0 && (
             <>
-              <p>Start your first season as Dublin Rovers’ number 9.</p>
+              <p>Start your first season as Dublin Herons’ number 9.</p>
               <div className="fields">
                 <label>
                   First name

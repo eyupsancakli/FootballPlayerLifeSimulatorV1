@@ -1,3 +1,4 @@
+import { ireland } from "./world.ts";
 import { fixtureDay, seasonLength, targetDay, type Speed } from "./calendar.ts";
 import { createCareer } from "./career.ts";
 export type PlayerProfile = {
@@ -20,7 +21,7 @@ export type PlayerProfile = {
   >;
 };
 export const engineVersion = 1,
-  databaseVersion = "preview-1";
+  databaseVersion = "world-1";
 export const clubs = [
   "Dublin Rovers",
   "Kingston FC",
@@ -29,6 +30,10 @@ export const clubs = [
   "Northport",
   "Liffey United",
 ];
+const irishClubs = ireland.map((c) => c.name);
+export function leagueOf(s: { databaseVersion: string }) {
+  return s.databaseVersion === "preview-1" ? clubs : irishClubs;
+}
 export type Season = {
   year: number;
   games: number;
@@ -103,6 +108,7 @@ export function fresh(
   id: string,
   seed: number,
   profile?: PlayerProfile,
+  version: string = databaseVersion,
 ) {
   return {
     ...createCareer(name),
@@ -110,7 +116,7 @@ export function fresh(
     seed: seed >>> 0,
     rng: seed >>> 0,
     engineVersion,
-    databaseVersion,
+    databaseVersion: version,
     // Contract rates stay zero in the preview until a club supplies them. Amounts in cents.
     balance: 0,
     weeklyWage: 0,
@@ -132,7 +138,7 @@ export function fresh(
     history: [] as Season[],
     reports: [] as Report[],
     ratings: [] as number[],
-    points: clubs.map(() => 0),
+    points: leagueOf({ databaseVersion: version }).map(() => 0),
     trained: false,
     skill: 0,
     read: false,
@@ -140,8 +146,10 @@ export function fresh(
 }
 export type Slot = ReturnType<typeof fresh>;
 export const demo = {
-  ...fresh("Eren Kaya", "demo", 20261223),
+  ...fresh("Eren Kaya", "demo", 20261223, undefined, "preview-1"),
   games: 12,
+  weeks: 14,
+  weekEnd: fixtureDay(2026, 12) + 4,
   today: fixtureDay(2026, 12) - 3,
   goals: 8,
   assists: 4,
@@ -167,8 +175,8 @@ export function chance(s: Slot, pass: boolean) {
     Math.round((pass ? 81 : 60) + (s.energy - 90) * 0.45 + s.skill * 1.5),
   );
 }
-export function opponentOf(s: Slot) {
-  return 1 + ((s.games + 3) % 5);
+export function opponentOf(s: Slot, offset = 0) {
+  return 1 + ((s.games + offset + 3) % (leagueOf(s).length - 1));
 }
 // A monotonically increasing deadline prevents repeat payouts when changing speed.
 // Add weekly systems here as their balance rules are implemented.
@@ -225,7 +233,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         until: 0,
         games: 0,
         ratings: [],
-        points: clubs.map(() => 0),
+        points: leagueOf(s).map(() => 0),
         goals: 0,
         assists: 0,
         energy: 100,

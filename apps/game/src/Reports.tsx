@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { displayDay } from "./calendar.ts";
-import { clubs, type Season, type Report } from "@fpls/simulator";
+import { type Season, type Report } from "@fpls/simulator";
 export function Crest({ i = 0 }: { i?: number }) {
   const color = [
     "#bcfa39",
@@ -9,6 +9,10 @@ export function Crest({ i = 0 }: { i?: number }) {
     "#50b2ff",
     "#ba94ff",
     "#f5efff",
+    "#55e5d4",
+    "#f280ab",
+    "#cdd978",
+    "#ea8956",
   ][i];
   return (
     <svg className="crest" aria-hidden="true" viewBox="0 0 80 90">
@@ -38,7 +42,15 @@ export function Crest({ i = 0 }: { i?: number }) {
 export function average(r: number[]) {
   return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(2) : "—";
 }
-export function ResultRow({ r, open }: { r: Report; open: () => void }) {
+export function ResultRow({
+  r,
+  open,
+  clubs,
+}: {
+  clubs: string[];
+  r: Report;
+  open: () => void;
+}) {
   return (
     <button className="resultRow" onClick={open}>
       <small>{displayDay(r.day)}</small>
@@ -60,7 +72,13 @@ export function ResultRow({ r, open }: { r: Report; open: () => void }) {
     </button>
   );
 }
-export function Stats({ seasons }: { seasons: Season[] }) {
+export function Stats({
+  seasons,
+  clubs,
+}: {
+  clubs: string[];
+  seasons: Season[];
+}) {
   const total = seasons.reduce(
     (a, b) => ({
       games: a.games + b.games,
@@ -72,7 +90,7 @@ export function Stats({ seasons }: { seasons: Season[] }) {
   );
   return (
     <>
-      <p>Dublin Rovers · Premier Division</p>
+      <p>{clubs[0]} · Premier Division</p>
       <div className="seasonRows">
         <div>
           <span>Season</span>
@@ -112,10 +130,12 @@ export function Stats({ seasons }: { seasons: Season[] }) {
 }
 export function Review({
   report: r,
+  clubs,
   live,
   close,
 }: {
   report: Report;
+  clubs: string[];
   live: boolean;
   close: () => void;
 }) {

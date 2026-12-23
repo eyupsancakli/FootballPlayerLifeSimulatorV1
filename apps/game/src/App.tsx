@@ -1,3 +1,4 @@
+import { WorldBrowser } from "./WorldBrowser.tsx";
 import {
   fixtureDay,
   displayDay,
@@ -25,9 +26,11 @@ paths.push(
   "M2 7V4h7l3 3h10v13H2zM2 10h20",
   "M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 4h4v4H7zM14 10h4v4h-4zM7 16h4v4H7z",
 );
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import {
-  clubs,
+  leagueOf,
+  createWorld,
+  catalogue,
   summary,
   fresh,
   demo,
@@ -133,6 +136,16 @@ export function App() {
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const clubs = leagueOf(s);
+  const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
+  const [worldQuery, setWorldQuery] = useState("");
+  const [startClub, setStartClub] = useState<number>();
+  function explore(query = "", id?: number) {
+    setWorldQuery(query);
+    setStartClub(id);
+    setPanel("Football world");
+  }
+
   function close() {
     if (lock.current) return;
     if (panel === "Matchday" && s.pending) {
@@ -242,6 +255,9 @@ export function App() {
     dispatch({ kind: "play", pass }, "Match report");
   function openPanel(item: string) {
     if (lock.current) return;
+    if (item === "Football world") return explore();
+    if (clubs.includes(item) && s.databaseVersion === "world-1")
+      return explore("", catalogue.find((c) => c.name === item)?.id);
     if (item === "Inbox") dispatch({ kind: "inbox" }, item);
     else setPanel(item);
   }
@@ -307,7 +323,7 @@ export function App() {
           )}
           <footer>
             <span className="season">Season 2026/27</span>
-            <span>{saved ? "V 0.5   /   PREVIEW" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 0.6   /   PREVIEW" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -334,7 +350,12 @@ export function App() {
                   ),
                 )}
               </nav>
-              <HubSearch name={s.playerName} clubs={clubs} open={openPanel} />
+              <HubSearch
+                name={s.playerName}
+                clubs={clubs}
+                open={openPanel}
+                explore={explore}
+              />
               <button
                 className="gear"
                 onClick={() => setPanel("Settings")}
@@ -419,7 +440,7 @@ export function App() {
                   </button>
                 </h1>
                 <button onClick={() => openPanel(clubs[0]!)}>
-                  <Crest /> Dublin Rovers
+                  <Crest /> {clubs[0]}
                 </button>
               </div>
               <div className="metrics">
@@ -451,6 +472,9 @@ export function App() {
             </section>
             <div className="subnav">
               <b>Overview</b>
+              <button className="worldLink" onClick={() => explore()}>
+                World
+              </button>
               {["Fixtures", "Results", "Career stats"].map((name) => (
                 <button key={name} onClick={() => openPanel(name)}>
                   {name}
@@ -490,7 +514,7 @@ export function App() {
                     <div className="teams">
                       <div>
                         <Crest />
-                        <h3>Dublin Rovers</h3>
+                        <h3>{clubs[0]}</h3>
                       </div>
                       <span className="vs">VS</span>
                       <div>
@@ -664,7 +688,7 @@ export function App() {
                   Array.from(
                     { length: Math.min(4, seasonLength - s.games) },
                     (_, i) => {
-                      const index = 1 + ((s.games + i + 3) % 5);
+                      const index = opponentOf(s, i);
                       return (
                         <button
                           key={i}
@@ -697,7 +721,12 @@ export function App() {
                   </p>
                 )}
                 {s.reports.slice(0, 4).map((r) => (
-                  <ResultRow key={r.day} r={r} open={() => review(r)} />
+                  <ResultRow
+                    clubs={clubs}
+                    key={r.day}
+                    r={r}
+                    open={() => review(r)}
+                  />
                 ))}
               </section>
               <section>
@@ -732,6 +761,15 @@ export function App() {
       )}
       {panel && (
         <Modal key={panel} title={panel} close={close}>
+          {panel === "Football world" && (
+            <WorldBrowser
+              world={world}
+              initial={worldQuery}
+              start={startClub}
+              home={clubs[0]!}
+              player={s.playerName}
+            />
+          )}
           {(panel === "Load career" || panel === "Save centre") && (
             <>
               {notice && <p role="status">{notice}</p>}
@@ -837,7 +875,7 @@ export function App() {
               ) : (
                 Array.from({ length: seasonLength - s.games }, (_, i) => (
                   <div className="line" key={i}>
-                    <span>{clubs[1 + ((s.games + i + 3) % 5)]}</span>
+                    <span>{clubs[opponentOf(s, i)]}</span>
                     <small>{displayDay(fixtureDay(s.year, s.games + i))}</small>
                   </div>
                 ))
@@ -1020,7 +1058,7 @@ export function App() {
 
           {panel === "Career stats" && (
             <>
-              <Stats seasons={[summary(s), ...s.history]} />
+              <Stats clubs={clubs} seasons={[summary(s), ...s.history]} />
               <button className="option" onClick={() => openPanel("Results")}>
                 Match history ›
               </button>
@@ -1042,13 +1080,14 @@ export function App() {
                       displayDay(r.day, true).slice(-4)) && (
                     <h3>{displayDay(r.day, true).slice(-4)}</h3>
                   )}
-                  <ResultRow r={r} open={() => review(r)} />
+                  <ResultRow clubs={clubs} r={r} open={() => review(r)} />
                 </div>
               ))}
             </>
           )}
           {(panel === "Match centre" || panel === "Match report") && result && (
             <Review
+              clubs={clubs}
               report={result}
               live={panel === "Match centre"}
               close={close}

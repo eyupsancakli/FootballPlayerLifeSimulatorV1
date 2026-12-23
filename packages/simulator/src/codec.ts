@@ -1,5 +1,5 @@
 import {
-  clubs,
+  leagueOf,
   databaseVersion,
   engineVersion,
   fresh,
@@ -31,10 +31,10 @@ function season(s: Season) {
     list(s.ratings, (x) => Number.isFinite(x) && x >= 0 && x <= 10)
   );
 }
-function report(r: Report) {
+function report(r: Report, size: number) {
   return (
     int(r.day) &&
-    int(r.opponent, clubs.length - 1, 1) &&
+    int(r.opponent, size - 1, 1) &&
     int(r.home) &&
     int(r.away) &&
     int(r.goals) &&
@@ -85,14 +85,14 @@ function validate(s: Slot) {
   if (
     s.version !== 1 ||
     s.engineVersion !== engineVersion ||
-    s.databaseVersion !== databaseVersion ||
+    !["preview-1", databaseVersion].includes(s.databaseVersion) ||
     typeof s.id !== "string" ||
     !s.id ||
     typeof s.playerName !== "string" ||
     !s.playerName.trim() ||
     !season(s) ||
     !list(s.history, season) ||
-    !list(s.reports, report) ||
+    !list(s.reports, (r) => report(r, leagueOf(s).length)) ||
     !int(s.rng, 4294967295) ||
     !int(s.seed, 4294967295) ||
     !int(s.revision) ||
@@ -108,7 +108,7 @@ function validate(s: Slot) {
     !int(s.until, fixtureDay(s.year, seasonLength) + 40) ||
     !speeds.includes(s.pace) ||
     !list(s.points, (x) => int(x)) ||
-    s.points.length !== clubs.length ||
+    s.points.length !== leagueOf(s).length ||
     typeof s.read !== "boolean" ||
     typeof s.trained !== "boolean" ||
     !(
@@ -142,7 +142,7 @@ export function decode(text: string): Slot {
 }
 export function migrate(x: Slot) {
   const seed = checksum(x.id);
-  const base = fresh(x.playerName, x.id, seed);
+  const base = fresh(x.playerName, x.id, seed, undefined, "preview-1");
   const year = x.year ?? 2026 + Math.floor(x.games / seasonLength);
   const games = x.today == null ? x.games % seasonLength : x.games;
   const today = x.today ?? fixtureDay(year, games) - 3;

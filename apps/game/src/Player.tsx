@@ -36,7 +36,7 @@ export function Avatar({ look: l }: { look: Look }) {
       className="regen"
       viewBox="0 0 240 410"
       role="img"
-      aria-label="Generated footballer in Dublin Rovers kit"
+      aria-label="Generated footballer in club kit"
     >
       <defs>
         <linearGradient id={id + "kit"} x2="1" y2=".3">

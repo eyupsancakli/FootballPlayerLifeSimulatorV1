@@ -3,9 +3,11 @@ export function HubSearch({
   name,
   clubs,
   open,
+  explore,
 }: {
   name: string;
   clubs: string[];
+  explore: (query: string) => void;
   open: (item: string) => void;
 }) {
   const [query, update] = useState("");
@@ -15,6 +17,7 @@ export function HubSearch({
     { title: name, detail: "Player details", panel: "Player details" },
     { title: "Fixtures", detail: "Match calendar", panel: "Fixtures" },
     ...[
+      "Football world",
       "Save centre",
       "Career stats",
       "Results",
@@ -38,6 +41,12 @@ export function HubSearch({
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
+  function findWorld() {
+    input.current?.blur();
+    toggle(false);
+    update("");
+    explore(query.trim());
+  }
   function choose(panel: string) {
     input.current?.blur();
     toggle(false);
@@ -73,7 +82,10 @@ export function HubSearch({
           toggle(true);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && results[0]) choose(results[0].panel);
+          if (e.key === "Enter") {
+            if (results[0]) choose(results[0].panel);
+            else findWorld();
+          }
         }}
       />
       {visible && (
@@ -88,7 +100,11 @@ export function HubSearch({
               <small>{x.detail}</small>
             </button>
           ))}
-          {!results.length && <p>No results in this career.</p>}
+          {query.trim() && (
+            <button onMouseDown={(e) => e.preventDefault()} onClick={findWorld}>
+              Search football world<small>Clubs & players ›</small>
+            </button>
+          )}
         </div>
       )}
     </div>

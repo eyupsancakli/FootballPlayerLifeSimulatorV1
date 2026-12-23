@@ -2,3 +2,4 @@ export * from "./career.ts";
 export * from "./calendar.ts";
 export * from "./engine.ts";
 export * from "./codec.ts";
+export * from "./world.ts";
