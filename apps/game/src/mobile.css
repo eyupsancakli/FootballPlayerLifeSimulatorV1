@@ -190,3 +190,5 @@ html[data-keyboard] dialog[open] {
   overflow-y: auto;
   scroll-padding-block: 54px 10px;
 }
+
+dialog .line input[type="range"] { min-height: 44px; }

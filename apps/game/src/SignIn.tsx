@@ -1,3 +1,4 @@
+import {prepareInstall} from "./Install.tsx";
 import { parsePublic, localized, routes } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
 import { useLanguage } from "./LanguageMenu.tsx";
@@ -38,6 +39,7 @@ export function SessionGate({
       parsePublic(window.location.pathname)
     ) {
       window.history.replaceState(null, "", "/play");
+      prepareInstall();
       document.title = "Play FPS27 | Football Player Simulator 27";
       document
         .querySelector('meta[name="robots"]')
@@ -103,12 +105,15 @@ export function SessionGate({
     const logout = (e: StorageEvent) => {
       if (e.key === "fps.session") exit();
     };
+    const resume = (e: PageTransitionEvent) => { if (e.persisted) focus(); };
+    window.addEventListener("pageshow", resume);
     window.addEventListener("online", focus);
     window.addEventListener("storage", logout);
     document.addEventListener("visibilitychange", focus);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", focus);
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("online", focus);
       window.removeEventListener("storage", logout);
     };

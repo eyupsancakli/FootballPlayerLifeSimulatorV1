@@ -1,3 +1,4 @@
+import { installAssets } from "./install.mjs";
 import { guides } from "./src/Guides.tsx";
 import { isArticle } from "./src/sitePaths.ts";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -198,7 +199,7 @@ for (const [route, title] of Object.entries({
 })) {
   writeFileSync(
     out + "/" + route + ".html",
-    shell.replace(/<title>.*?<\/title>/, "<title>" + title + "</title>"),
+    (route === "play" && !live ? shell.replace("</head>",installAssets(out)+"</head>") : shell).replace(/<title>.*?<\/title>/, "<title>" + title + "</title>"),
   );
 }
 writeFileSync(

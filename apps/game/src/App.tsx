@@ -1,3 +1,4 @@
+import {Install} from "./Install.tsx";
 import { release } from "./release.ts";
 import { useCloudSync } from "./useCloudSync.ts";
 import { connectWorld, resetWorld } from "./worldBridge.ts";
@@ -1715,6 +1716,7 @@ export function Game({
             {panel === "Settings" && (
               <>
                 <LanguageMenu settings />
+                <Install />
                 <PlayConsent />
                 {hub && (
                   <div className="vTabs">

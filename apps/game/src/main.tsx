@@ -1,3 +1,4 @@
+import {prepareInstall} from "./Install.tsx";
 import { parsePublic } from "./sitePaths.ts";
 import { setLanguage } from "./language.ts";
 import { Site } from "./Site.tsx";
@@ -23,6 +24,7 @@ const Game = lazy(async () => {
 });
 import "./style.css";
 
+prepareInstall();
 const path = location.pathname.replace(/\/$/, "");
 const route = parsePublic(location.pathname);
 if (route) setLanguage(route.lang);

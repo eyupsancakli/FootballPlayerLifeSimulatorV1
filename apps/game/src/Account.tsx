@@ -162,6 +162,7 @@ export function AccountPanel({
         set(updated);
         if (op === "list") say("");
         if (
+          !sync.running &&
           sync.link &&
           updated.slots.find((x: Backup) => x.slot === sync.link!.slot)?.rev !==
             sync.link.rev
@@ -240,9 +241,12 @@ export function AccountPanel({
       )
         void run("list");
     }
+    const resume = (e: PageTransitionEvent) => { if (e.persisted) refresh(); };
+    window.addEventListener("pageshow", resume);
     window.addEventListener("online", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("online", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
