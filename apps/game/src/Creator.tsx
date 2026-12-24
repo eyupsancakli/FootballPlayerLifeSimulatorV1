@@ -1,3 +1,4 @@
+import { Flag } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
 import { FirstOffers } from "./FirstOffers.tsx";
@@ -258,6 +259,7 @@ export function Creator({
                   tx("Your player")}
               </h2>
               <small>
+                <Flag name={nation} />
                 {countryName(nation) || tx("Nationality pending")} {tx("· Age")}{" "}
                 {age || "—"}
               </small>
@@ -386,8 +388,8 @@ export function Creator({
             {step === 1 && (
               <>
                 <p>
-                  {tx(modeFor(+age))} · {countryName(nation)} {tx("· Age")}{" "}
-                  {age}
+                  {tx(modeFor(+age))} · <Flag name={nation} />
+                  {countryName(nation)} {tx("· Age")} {age}
                 </p>
                 {!mapped && (
                   <div className="fields">

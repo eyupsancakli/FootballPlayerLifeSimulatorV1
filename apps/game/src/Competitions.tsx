@@ -1,8 +1,9 @@
+import { Flag, Country, usePage } from "./Navigation.tsx";
 import { Cups } from "./Advanced.tsx";
-import { movement, line } from "@fpls/simulator";
+import { movement, line, places, titles } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
 import { tx, countryName } from "./language.ts";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   schedule,
   countrySeason,
@@ -29,21 +30,23 @@ export function competitionName(f: Fixture) {
 export function Competitions({
   slot,
   calendar,
+  continental,
   review,
   explore,
 }: {
   slot: Slot;
   calendar: boolean;
+  continental: boolean;
   review: (r: Report) => void;
   explore: (id: number) => void;
 }) {
   const board = schedule(slot),
     id = board.club.id;
-  const [country, choose] = useState(board.club.country);
-  const [tier, setTier] = useState(board.tier || 1);
-  const [tab, view] = useState(calendar ? "Calendar" : "Table");
-  const [filter, setFilter] = useState("Upcoming");
-  const [round, change] = useState("");
+  const [country, choose] = usePage("country", board.club.country);
+  const [tier, setTier] = usePage("tier", board.tier || 1);
+  const [tab, view] = usePage("roundTab", calendar ? "Calendar" : "Table");
+  const [filter, setFilter] = usePage("fixtureFilter", "Upcoming");
+  const [round, change] = usePage("round", "");
   const nation = useMemo(
     () =>
       country === board.club.country
@@ -80,18 +83,25 @@ export function Competitions({
           : "Awaiting draw";
   const champion = winner(nation.cup[nation.cup.length - 1]!);
   const academy = !countries.includes(country);
+  if (continental)
+    return slot.circuit ? (
+      <Cups s={slot} land={country} />
+    ) : (
+      <p>{tx("No results")}</p>
+    );
+  const started = league.rows.some((r) => r.played > 0);
   const tabs = calendar
     ? ["Upcoming", "Results", "Cup", "All"]
     : ["Table", "Rounds", "Domestic cup", "History"];
   return (
     <div className="competitions">
-      {slot.circuit && <Cups s={slot} land={country} />}
       <div className="compHeading">
         <div>
           <small>
             {tx("Season")} {slot.year}/{String(slot.year + 1).slice(-2)}
           </small>
           <h3>
+            <Flag size={36} name={calendar ? board.club.country : country} />
             {calendar
               ? board.club.name
               : tab === "History"
@@ -104,47 +114,59 @@ export function Competitions({
           </h3>
         </div>
         {!calendar && tab !== "History" && (
-          <select
-            aria-label={tx("Country")}
-            value={country}
-            onChange={(e) => {
-              choose(e.target.value);
-              setTier(1);
-              change("");
-            }}
-          >
-            {[...new Set([board.club.country, ...countries])].map((c) => (
-              <option key={c} value={c}>
-                {countryName(c)}
-              </option>
-            ))}
-          </select>
+          <div className="vSplit">
+            <Country
+              value={country}
+              items={[...new Set([board.club.country, ...countries])]}
+              choose={(c) => {
+                choose(c);
+                setTier(1);
+                change("");
+              }}
+            />
+            {!academy && !cup && (
+              <select
+                aria-label={tx("Division")}
+                value={tier}
+                onChange={(e) => {
+                  setTier(+e.target.value);
+                  change("");
+                }}
+              >
+                {[1, 2].map((n) => (
+                  <option key={n} value={n}>
+                    {tx("Division")} {n}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         )}
       </div>
-      <div className="compTabs">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            aria-pressed={t === (calendar ? filter : tab)}
-            onClick={() => {
-              if (calendar) setFilter(t);
-              else {
-                view(t);
-                change("");
-              }
-            }}
-          >
-            {tx(String(t))}
-          </button>
-        ))}
+      <div className="vSubfilter">
+        <select
+          aria-label={tx(calendar ? "Fixtures" : "Competition")}
+          value={calendar ? filter : tab}
+          onChange={(e) => {
+            if (calendar) setFilter(e.target.value);
+            else {
+              view(e.target.value);
+              change("");
+            }
+          }}
+        >
+          {tabs.map((t) => (
+            <option key={t} value={t}>
+              {tx(t)}
+            </option>
+          ))}
+        </select>
       </div>
       {calendar ? (
         <>
           <p>
-            {filter === "Cup"
-              ? cupStatus
-              : "H = home · A = away · Your score is shown first."}{" "}
-            Later cup ties appear as you qualify.
+            {filter === "Cup" ? cupStatus : "Your score is shown first."} Later
+            cup ties appear as you qualify.
           </p>
           {!visible.length && <p>No fixtures in this view.</p>}
           {visible.map((f) => {
@@ -161,7 +183,7 @@ export function Competitions({
                 onClick={() => (r ? review(r) : explore(rival))}
               >
                 <small>{displayDay(f.day)}</small>
-                <b>{travel ? "A" : "H"}</b>
+                <b>{tx(travel ? "Away" : "Home")}</b>
                 <span>
                   {name(rival)}
                   <small>{competitionName(f)}</small>
@@ -204,20 +226,6 @@ export function Competitions({
       ) : (
         <>
           <div className="compActions">
-            {!cup &&
-              !academy &&
-              [1, 2].map((n) => (
-                <button
-                  key={n}
-                  aria-pressed={tier === n}
-                  onClick={() => {
-                    setTier(n);
-                    change("");
-                  }}
-                >
-                  {tx("Division")} {n}
-                </button>
-              ))}
             {tab !== "Table" && (
               <select
                 aria-label={tx("Round")}
@@ -234,13 +242,11 @@ export function Competitions({
           </div>
           {tab === "Table" ? (
             <>
-              <p>
-                {!academy &&
-                  (count
-                    ? (tier === 1 ? "↓ " : "↑ ") + count + " · "
-                    : "Closed league · ")}
-                Ties use goal difference, goals scored, then club ID.
-              </p>
+              {!started && league.games.length > 0 && (
+                <p>
+                  {tx("Season starts")} · {displayDay(league.games[0]!.day)}
+                </p>
+              )}{" "}
               <div className="standings">
                 <div className="standing">
                   {[
@@ -265,7 +271,7 @@ export function Competitions({
                     className={
                       "standing " +
                       (r.id === id ? "ours " : "") +
-                      (academy
+                      (academy || !started
                         ? ""
                         : tier === 2 && i < count
                           ? "goingUp"
@@ -277,6 +283,7 @@ export function Competitions({
                   >
                     <span
                       className={
+                        started &&
                         slot.circuit &&
                         tier === 1 &&
                         line(slot.circuit, country, i + 1) !== undefined
@@ -296,6 +303,26 @@ export function Competitions({
                   </button>
                 ))}
               </div>
+              {started && !academy && (
+                <div className="vLegend">
+                  {!!count && (
+                    <span>
+                      {tier === 1
+                        ? "↓ " + tx("Relegation")
+                        : "↑ " + tx("Promotion")}{" "}
+                      · {count}
+                    </span>
+                  )}
+                  {tier === 1 &&
+                    slot.circuit &&
+                    places(slot.circuit, country).map(([id, n]) => (
+                      <span key={id} className={"zone z" + id}>
+                        {titles[Math.max(0, id)]}
+                        {id === -1 ? " · Play-off" : ""} · {n}
+                      </span>
+                    ))}
+                </div>
+              )}
             </>
           ) : (
             <>

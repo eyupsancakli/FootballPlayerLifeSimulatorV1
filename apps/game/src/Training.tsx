@@ -1,9 +1,10 @@
+import { usePage } from "./Navigation.tsx";
 import { School } from "./Advanced.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { planName, lifeOf, timeUsed, presets } from "@fpls/simulator";
 import { condition } from "@fpls/simulator";
-import { useState } from "react";
+
 import {
   trainingOf,
   participation,
@@ -31,18 +32,25 @@ const hints = [
   "More practice costs energy and raises injury risk.",
   "No extra practice. Keep your time free.",
 ];
-const tabs = ["This week", "Skills", "History"];
+
 export function TrainingPanel({
   s,
   send,
+  open,
+  coach,
   busy,
 }: {
   s: Slot;
+  open: (x: string) => void;
+  coach: (train: () => void) => React.ReactNode;
   send: (cmd: Command) => void;
   busy: boolean;
 }) {
-  const [tab, setTab] = useState(0),
-    [year, choose] = useState(s.history[0]?.year);
+  const tabs = s.academy
+    ? ["This week", "Skills", "Projects", "Coach", "History"]
+    : ["This week", "Skills", "History"];
+  const [tab, setTab] = usePage("training", 0),
+    [year, choose] = usePage("trainingYear", s.history[0]?.year);
   const t = trainingOf(s),
     b = s.career!.bio,
     ended = seasonOver(s);
@@ -51,7 +59,7 @@ export function TrainingPanel({
   const { starts, minutes } = participation(s);
   const archive = s.history.filter((x) => x.progress);
   const selected = archive.find((x) => x.year === year) ?? archive[0];
-  const previous = tab === 2 ? selected?.progress : undefined;
+  const previous = tabs[tab] === "History" ? selected?.progress : undefined;
   const before = previous?.before ?? t.baseline,
     after = previous?.after ?? b.attributes;
   const total = Object.values(t.points).reduce((a, v) => a + v, 0);
@@ -61,60 +69,46 @@ export function TrainingPanel({
   }
   const rows = (
     <div className="skillGrid">
-      {order.map((k) => {
-        const delta = after[k]! - before[k]!;
-        return (
-          <div key={k}>
-            <div className="skillName">
-              <span>
-                {title(k)} {main.includes(k) && <i>★</i>}
-              </span>
-              <b>{after[k]!.toFixed(2)}</b>
-              <small
-                className={
-                  delta < -0.005 ? "loss" : delta > 0.005 ? "gain" : ""
-                }
-              >
-                {change(delta)}
-              </small>
+      {order
+        .filter((k) => b.position === "GK" || String(k) !== "goalkeeping")
+        .map((k) => {
+          const delta = after[k]! - before[k]!;
+          return (
+            <div key={k}>
+              <div className="skillName">
+                <span>
+                  {title(k)} {main.includes(k) && <i>★</i>}
+                </span>
+                <b>{Math.round(after[k]! * 5)}</b>
+                <small
+                  className={
+                    delta < -0.005 ? "loss" : delta > 0.005 ? "gain" : ""
+                  }
+                >
+                  {Math.round(delta * 5) > 0 ? "+" : ""}
+                  {Math.round(delta * 5) || "—"}
+                </small>
+              </div>
+              <div className="rail">
+                <i
+                  style={{
+                    width: after[k]! * 5 + "%",
+                    background: main.includes(k) ? "var(--lime)" : "#52cec1",
+                  }}
+                />
+              </div>
             </div>
-            <div className="rail">
-              <i
-                style={{
-                  width: after[k]! * 5 + "%",
-                  background: main.includes(k) ? "var(--lime)" : "#52cec1",
-                }}
-              />
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
     </div>
   );
   const last = t.log[0];
   return (
     <div className="trainingPanel">
-      <div className="trainingHeader">
-        <div>
-          <small>
-            {b.position} {tx("· Age")} {ageOf(s)} · {s.year}/
-            {String(s.year + 1).slice(-2)}
-          </small>
-          <h3>{s.playerName}</h3>
-        </div>
-        <div>
-          <small>{tx("Energy")}</small>
-          <strong>{+s.energy.toFixed(1)}%</strong>
-        </div>
-        <div>
-          <small>{tx("Starts")}</small>
-          <strong>{starts}</strong>
-        </div>
-        <div>
-          <small>{tx("Minutes")}</small>
-          <strong>{minutes}</strong>
-        </div>
-      </div>
+      <p>
+        {b.position} · {tx("Energy")} {Math.round(s.energy)}% · {starts}{" "}
+        {tx("Starts")} · {minutes} {tx("Minutes")}
+      </p>{" "}
       {condition(s) !== "Fit" && (
         <p className="worked">
           Recovery only · Your weekly plan will resume automatically after full
@@ -132,7 +126,20 @@ export function TrainingPanel({
           </button>
         ))}
       </div>
-      {tab === 0 && s.academy && <School s={s} busy={busy} send={send} />}
+      {tabs[tab] === "Coach" && coach(() => setTab(0))}
+      {s.academy && (tab === 0 || tab === 2) && (
+        <School open={open} page={tab} s={s} busy={busy} send={send} />
+      )}
+      {tab === 0 && (!s.academy || ended) && (
+        <div className="vTabs">
+          <button onClick={() => open("Medical")}>
+            {tx("Health")} · {tx(condition(s))} ›
+          </button>
+          <button onClick={() => open("Personal life")}>
+            {tx("My time")} ›
+          </button>
+        </div>
+      )}
       {tab === 0 && !s.academy && !ended && (
         <button
           className="aceStart"
@@ -189,12 +196,16 @@ export function TrainingPanel({
                   disabled={busy}
                   onChange={(e) => plan(t.plan, e.target.value as Skill)}
                 >
-                  {order.map((k) => (
-                    <option key={k} value={k}>
-                      {title(k)} {main.includes(k) ? "★" : ""} ·{" "}
-                      {b.attributes[k]!.toFixed(2)} / 20
-                    </option>
-                  ))}
+                  {order
+                    .filter(
+                      (k) => b.position === "GK" || String(k) !== "goalkeeping",
+                    )
+                    .map((k) => (
+                      <option key={k} value={k}>
+                        {title(k)} {main.includes(k) ? "★" : ""} ·{" "}
+                        {Math.round(b.attributes[k]! * 5)} / 100
+                      </option>
+                    ))}
                 </select>
               </label>
               <p>
@@ -280,7 +291,7 @@ export function TrainingPanel({
       {tab === 1 && (
         <>
           <div className="trainingLine">
-            <h3>Current skills · /20</h3>
+            <h3>{tx("Skills")} · /100</h3>
             <small>★ Key for {b.position}</small>
           </div>
           <p>
@@ -288,6 +299,7 @@ export function TrainingPanel({
             update. Your overall rating gives more weight to key skills.
           </p>
           {rows}
+          {s.academy && <School page={1} s={s} busy={busy} send={send} />}
           {!s.academy && (
             <div className="worked">
               <b>
@@ -338,7 +350,7 @@ export function TrainingPanel({
           )}
         </>
       )}
-      {tab === 2 &&
+      {tabs[tab] === "History" &&
         (previous && selected ? (
           <>
             <div className="trainingLine">
@@ -357,8 +369,8 @@ export function TrainingPanel({
             </div>
             <div className="worked">
               <b>
-                Position rating · {previous.startRating.toFixed(2)} →{" "}
-                {previous.rating.toFixed(2)} / 20
+                Position rating · {Math.round(previous.startRating * 5)} →{" "}
+                {Math.round(previous.rating * 5)} / 100
               </b>
               <p>
                 {previous.starts} starts · {previous.minutes} minutes ·{" "}
@@ -394,7 +406,7 @@ export function TrainingPanel({
                         }}
                       />
                     </span>
-                    <b>{x.progress!.rating.toFixed(2)}</b>
+                    <b>{Math.round(x.progress!.rating * 5)}</b>
                   </button>
                 ))}
             </div>
@@ -405,10 +417,7 @@ export function TrainingPanel({
             {rows}
           </>
         ) : (
-          <p>
-            Choose Next season after your final fixture to see your first
-            development review.
-          </p>
+          <p>Your first development review comes after the last match.</p>
         ))}
     </div>
   );

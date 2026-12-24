@@ -1,8 +1,18 @@
+import { Talk } from "./Manager.tsx";
+import { usePage } from "./Navigation.tsx";
+import {
+  questions,
+  overLimit,
+  mediaQuestions,
+  trainingOf,
+  lifeOf,
+  type Command,
+} from "@fpls/simulator";
 import { storyText } from "./language.ts";
 
 import { unread } from "./mail.ts";
 import { displayDay } from "./calendar.ts";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   clubFor,
   condition,
@@ -83,7 +93,7 @@ export function Directory({ s, open }: Props) {
     </div>
   );
 }
-function actions(s: Slot) {
+export function actions(s: Slot) {
   if (!s.career || s.retired) return [];
   return [
     [condition(s) !== "Fit", "Medical", "Recovery update"],
@@ -143,6 +153,7 @@ type MailProps = Props & {
   coach: string;
   busy: boolean;
   selected: number | null;
+  send: (cmd: Command) => void;
   select: (id: number | null) => void;
   mark: (id: number | "all", read: boolean) => void;
   review: (r: Report) => void;
@@ -216,8 +227,9 @@ export function Inbox({
   s,
   open,
   coach,
-  selected,
-  select,
+  selected: initial,
+  send,
+  select: remember,
   mark,
   busy,
   review,
@@ -225,14 +237,83 @@ export function Inbox({
   const list = actions(s),
     rows = messages(s, coach),
     n = unread(s);
-  const [filter, set] = useState("All");
+  const [filter, set] = usePage("mailFilter", "All");
+  const [selected, choose] = usePage<number | null>("mail", initial);
+  const [before, snapshot] = useState<Slot>();
   const current = rows.find((m) => m.id === selected);
-  useEffect(() => {
-    if (selected !== null)
-      document
-        .querySelector(".mailReader")
-        ?.scrollIntoView?.({ block: "nearest" });
-  }, [selected]);
+  const pendingTasks = list.filter((x) =>
+    filter === "Life"
+      ? x.panel === "Personal life"
+      : filter === "Decisions"
+        ? !["Medical", "Finances"].includes(x.panel)
+        : filter === "All",
+  );
+  const pending =
+    selected === -2 && s.life?.pending !== undefined
+      ? questions[s.life.pending]
+      : undefined;
+  const press = selected === -3 ? s.media?.pending : undefined;
+  const question = press && mediaQuestions[press.key];
+  const manager = selected === -4 && !s.sheet && conversation(s);
+  const answer = (cmd: Command) => {
+    snapshot(s);
+    send(cmd);
+  };
+  const values = (a: Slot) => ({
+    Cash: a.balance / 100,
+    Energy: a.energy,
+    Trust: a.career?.bio.trust,
+    Morale: a.career?.bio.morale,
+    Fame: a.career?.bio.fame,
+    Family: lifeOf(a).family,
+    Friends: lifeOf(a).friends,
+    Balance: trainingOf(a).balance,
+    Fans: a.media?.fans,
+    Press: a.media?.press,
+    ...Object.fromEntries(
+      Object.entries(a.career?.bio.attributes ?? {}).map(([k, v]) => [
+        k,
+        Math.round(v * 5),
+      ]),
+    ),
+  });
+  const changes =
+    before && before !== s
+      ? Object.entries(values(s)).flatMap(([k, v]) => {
+          const prev = values(before)[k as keyof ReturnType<typeof values>];
+          return v !== undefined && prev !== undefined && prev !== v
+            ? [
+                tx(k) +
+                  " " +
+                  Number(prev.toFixed(2)) +
+                  " → " +
+                  Number(v.toFixed(2)),
+              ]
+            : [];
+        })
+      : [];
+  function select(id: number | null) {
+    if (id === null && window.history.state?.from === "Inbox") {
+      window.history.back();
+      return;
+    }
+    remember(null);
+    snapshot(undefined);
+    choose(id, id !== null && selected === null ? "Inbox" : undefined);
+  }
+  const next = rows.find((m) => !m.read && m.id !== selected);
+  const nextButton = next && (
+    <button
+      className="vLink"
+      disabled={busy}
+      onClick={() => {
+        select(next.id);
+        mark(next.id, true);
+      }}
+    >
+      {tx("Next new message")} ›
+    </button>
+  );
   const football = (c: string) =>
     [
       "Head coach",
@@ -246,10 +327,11 @@ export function Inbox({
     ].includes(c);
   const visible = rows.filter(
     (m) =>
-      filter === "All" ||
-      (filter === "Unread"
-        ? !m.read
-        : football(m.channel) === (filter === "Football")),
+      filter !== "Decisions" &&
+      (filter === "All" ||
+        (filter === "Unread"
+          ? !m.read
+          : football(m.channel) === (filter === "Football"))),
   );
   function target(m: (typeof rows)[number]) {
     if (m.id === -1)
@@ -269,7 +351,7 @@ export function Inbox({
     return r ? review(r) : open("Results");
   }
   return (
-    <div className="newsDesk">
+    <div className={"newsDesk" + (selected !== null ? " vReading" : "")}>
       <div className="spread mailToolbar">
         <b>
           {tx("Unread")} · {n}
@@ -278,20 +360,31 @@ export function Inbox({
           {tx("Mark all as read")}
         </button>
       </div>
-      {list.length > 0 && (
+      {pendingTasks.length > 0 && (
         <div className="mailTasks">
           <h3>
-            {tx("Needs attention")} · {list.length}
+            {tx("Needs attention")} · {pendingTasks.length}
           </h3>
-          {list.map((x) => (
-            <button key={x.title} onClick={() => open(x.panel)}>
+          {pendingTasks.map((x) => (
+            <button
+              key={x.title}
+              onClick={() =>
+                x.panel === "Personal life"
+                  ? select(-2)
+                  : x.panel === "Media"
+                    ? select(-3)
+                    : x.panel === "Manager"
+                      ? select(-4)
+                      : open(x.panel)
+              }
+            >
               {tx(x.panel)} · {tx(x.title)} ›
             </button>
           ))}
         </div>
       )}
       <div className="seg mailFilters">
-        {["All", "Unread", "Football", "Off the pitch"].map((x) => (
+        {["All", "Decisions", "Unread", "Football", "Life"].map((x) => (
           <button
             aria-pressed={x === filter}
             key={x}
@@ -304,6 +397,78 @@ export function Inbox({
           </button>
         ))}
       </div>
+      {selected !== null && selected < -1 && (
+        <article className="mailReader">
+          {pending ? (
+            <>
+              <h3>{pending[2]}</h3>
+              {[true, false].map((yes) => {
+                const effect = pending[yes ? 4 : 6];
+                return (
+                  <button
+                    className="option"
+                    disabled={
+                      busy ||
+                      !!(effect.skill && condition(s) !== "Fit") ||
+                      overLimit(s, effect)
+                    }
+                    key={String(yes)}
+                    onClick={() =>
+                      answer({
+                        kind: "life",
+                        action: "answer",
+                        id: s.life!.pending!,
+                        yes,
+                      })
+                    }
+                  >
+                    {pending[yes ? 3 : 5]}
+                  </button>
+                );
+              })}
+            </>
+          ) : press && question ? (
+            <>
+              <h3>{question.prompt}</h3>
+              {[question.a, question.b].map((x, i) => (
+                <button
+                  key={i}
+                  className="option"
+                  disabled={busy}
+                  onClick={() =>
+                    answer({ kind: "media", id: press.id, yes: i === 0 })
+                  }
+                >
+                  {x.label}
+                </button>
+              ))}
+            </>
+          ) : manager ? (
+            <>
+              <h3>{tx("The manager wants a word")}</h3>
+              <Talk
+                s={s}
+                busy={busy}
+                send={(yes) => answer({ kind: "respond", yes })}
+              />
+            </>
+          ) : (
+            <p role="status">
+              {tx("Done")} · {changes.join(" · ")}
+            </p>
+          )}
+          {nextButton}
+        </article>
+      )}
+      {selected === null && (
+        <article className="mailReader vSelect">
+          <h3>{tx("Inbox")}</h3>
+          <p>
+            {tx("Unread")} · {n}
+          </p>
+          {nextButton}
+        </article>
+      )}
       {current && (
         <article className="mailReader">
           <div className="spread">
@@ -312,6 +477,12 @@ export function Inbox({
           </div>
           <small>{displayDay(current.day, true)}</small>
           <p>{current.text}</p>
+          {nextButton}
+          {current.id === -1 && (
+            <button className="vLink" onClick={() => open("Training")}>
+              {tx("Training")} ›
+            </button>
+          )}
           <div className="spread">
             <button className="mailGo" onClick={() => link(current)}>
               {tx(target(current))} ›
@@ -342,15 +513,16 @@ export function Inbox({
             }}
           />
         ))}
-        {!visible.length && (
-          <p>
-            {tx(
-              filter === "Unread"
-                ? "All caught up"
-                : "No updates in this filter",
-            )}
-          </p>
-        )}
+        {!visible.length &&
+          !(filter === "Decisions" && pendingTasks.length) && (
+            <p>
+              {tx(
+                filter === "Unread"
+                  ? "All caught up"
+                  : "No updates in this filter",
+              )}
+            </p>
+          )}
       </div>
     </div>
   );

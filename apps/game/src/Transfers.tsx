@@ -1,3 +1,4 @@
+import { Flag } from "./Navigation.tsx";
 import { tx } from "./language.ts";
 import { useState } from "react";
 import {
@@ -209,7 +210,8 @@ export function Transfers({
               return (
                 <article key={d.id}>
                   <small>
-                    {d.type} · {club.country} ·{" "}
+                    {d.type} · <Flag name={club.country} />
+                    {club.country} ·{" "}
                     {division(club, s.top)
                       ? "Division " + division(club, s.top)
                       : tx("Academy")}

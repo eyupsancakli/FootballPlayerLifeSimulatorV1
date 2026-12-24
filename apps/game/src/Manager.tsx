@@ -1,7 +1,8 @@
+import { Flag, usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { condition } from "@fpls/simulator";
-import { useState } from "react";
+
 import {
   assessment,
   alternative,
@@ -38,7 +39,7 @@ export function Manager({
   busy: boolean;
   train: () => void;
 }) {
-  const [page, show] = useState(0);
+  const [page, show] = usePage("coachTab", 0);
   const b = s.career!.bio,
     staff = staffOf(s),
     ended = seasonOver(s);
@@ -71,10 +72,11 @@ export function Manager({
         <div key={i} className={"managerRow " + (i === -1 ? "ours" : "")}>
           <small>{ranking ? "#" + (n + 1) : (player?.position ?? pos)}</small>
           <span>
+            <Flag size={20} name={player?.nation ?? s.profile?.nation} alone />
             {player?.name ?? s.playerName}
             {i === -1 && " · You"}
           </span>
-          <b>{(player?.rating ?? ability).toFixed(1)}</b>
+          <b>{Math.round((player?.rating ?? ability) * 5)}</b>
         </div>
       );
     });
@@ -101,56 +103,20 @@ export function Manager({
         )}
         {staff.note && <p role="status">{staff.note}</p>}
       </div>
-      <div className="managerTabs">
-        {["Manager", "Team sheet", "Playing time"].map((title, i) => (
-          <button key={title} aria-pressed={i === page} onClick={() => show(i)}>
-            {tx(String(title))}
-          </button>
+      <select
+        aria-label={tx("Manager")}
+        value={page}
+        onChange={(e) => show(+e.target.value)}
+      >
+        {["Manager", "Team sheet", "Playing time"].map((x, i) => (
+          <option key={x} value={i}>
+            {tx(x)}
+          </option>
         ))}
-      </div>
+      </select>
       {page === 0 && (
         <>
-          {question && (
-            <div className="managerTalk">
-              {question === "minutes" ? (
-                <>
-                  <p>
-                    You’ve been named on the bench three times in a row. How do
-                    you respond?
-                  </p>
-                  <button disabled={busy} onClick={() => send(true)}>
-                    {tx("Talk to the manager")}
-                    <small>You could gain or lose trust.</small>
-                  </button>
-                  <button
-                    disabled={busy || s.energy < 8}
-                    onClick={() => send(false)}
-                  >
-                    {tx("Train harder")}
-                    <small>Build trust · −8 energy</small>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p>
-                    “Can you cover{" "}
-                    {positionNames[alternative[b.position]!]!.toLowerCase()} for
-                    our next five eligible fixtures?”
-                  </p>
-                  <button disabled={busy} onClick={() => send(true)}>
-                    {tx("Accept the role")}
-                    <small>
-                      Gain trust. Actions are harder while adapting.
-                    </small>
-                  </button>
-                  <button disabled={busy} onClick={() => send(false)}>
-                    {tx("Keep my position")}
-                    <small>Improve focus at a cost to trust.</small>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+          {question && <Talk s={s} busy={busy} send={send} />}
           <div className="managerMetrics">
             {[
               ["Trust", trustLabel(b.trust)],
@@ -179,7 +145,7 @@ export function Manager({
           )}
           <h3>Competition for {pos}</h3>
           <small>
-            Position rating out of 20 · Form, trust and fitness also affect
+            Position rating out of 100 · Form, trust and fitness also affect
             selection.
           </small>
           {list(depth, true)}
@@ -272,6 +238,56 @@ export function Manager({
               </button>
             );
           })}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Talk({
+  s,
+  busy,
+  send,
+}: {
+  s: Slot;
+  busy: boolean;
+  send: (yes: boolean) => void;
+}) {
+  const question = conversation(s),
+    b = s.career!.bio;
+  if (!question) return null;
+  return (
+    <div className="managerTalk">
+      {question === "minutes" ? (
+        <>
+          <p>
+            You’ve been named on the bench three times in a row. How do you
+            respond?
+          </p>
+          <button disabled={busy} onClick={() => send(true)}>
+            {tx("Talk to the manager")}
+            <small>You could gain or lose trust.</small>
+          </button>
+          <button disabled={busy || s.energy < 8} onClick={() => send(false)}>
+            {tx("Train harder")}
+            <small>Build trust · −8 energy</small>
+          </button>
+        </>
+      ) : (
+        <>
+          <p>
+            “Can you cover{" "}
+            {positionNames[alternative[b.position]!]!.toLowerCase()} for our
+            next five eligible fixtures?”
+          </p>
+          <button disabled={busy} onClick={() => send(true)}>
+            {tx("Accept the role")}
+            <small>Gain trust. Actions are harder while adapting.</small>
+          </button>
+          <button disabled={busy} onClick={() => send(false)}>
+            {tx("Keep my position")}
+            <small>Improve focus at a cost to trust.</small>
+          </button>
         </>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { interfaceText } from "./interfaceText.ts";
 import { turkish } from "./turkish.ts";
 import { columns, messages } from "./messages.ts";
 export const languages = {
@@ -54,6 +55,11 @@ export function setLanguage(value: string) {
 }
 export function tx(key: string): string {
   if (locale === "en") return key;
+  const overlay =
+    interfaceText.get(key)?.[
+      ["en", "es", "fr", "de", "ar", "it", "pt", "tr"].indexOf(locale)
+    ];
+  if (overlay) return overlay;
   if (locale === "tr") return Object.hasOwn(turkish, key) ? turkish[key]! : key;
   return Object.hasOwn(messages, key)
     ? (messages[key]![columns.indexOf(locale)] ?? key)

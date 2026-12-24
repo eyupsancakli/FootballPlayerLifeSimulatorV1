@@ -122,7 +122,7 @@ export function Compare({
                   : (left.attributes as Record<string, number>)[key]!;
               return (
                 <div key={key} className="compareRow">
-                  <b className={a > v ? "ahead" : ""}>{a.toFixed(1)}</b>
+                  <b className={a > v ? "ahead" : ""}>{Math.round(a * 5)}</b>
                   <div>
                     <span style={{ width: 5 * a + "%" }} />
                   </div>
@@ -130,7 +130,7 @@ export function Compare({
                   <div>
                     <span style={{ width: 5 * v + "%" }} />
                   </div>
-                  <b className={v > a ? "ahead" : ""}>{v.toFixed(1)}</b>
+                  <b className={v > a ? "ahead" : ""}>{Math.round(v * 5)}</b>
                 </div>
               );
             },

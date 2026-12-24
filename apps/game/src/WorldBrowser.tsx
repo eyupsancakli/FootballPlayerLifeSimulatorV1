@@ -1,3 +1,4 @@
+import { Flag, usePage } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
 import { ClubSeason, Compare } from "./Compare.tsx";
@@ -56,11 +57,12 @@ function PlayerRow({
         {p.name}
         <small>
           {team ? team.name + " · " : ""}
+          <Flag name={p.nation} />
           {countryName(p.nation)}
         </small>
       </span>
       <span>{p.age} yrs</span>
-      <strong>{p.rating.toFixed(1)}</strong>
+      <strong>{Math.round(p.rating * 5)}</strong>
       <span>›</span>
     </button>
   );
@@ -90,21 +92,28 @@ export function WorldBrowser({
       })),
     [top],
   );
-  const [club, select] = useState(catalogue.find((c) => c.id === start));
+  const [club, select] = usePage(
+    "club",
+    catalogue.find((c) => c.id === start),
+  );
   const [pin, setPin] = useState<Footballer>();
-  const [person, inspect] = useState<Footballer>();
-  const [people, tab] = useState(
+  const [person, inspect] = usePage<Footballer | undefined>(
+    "person",
+    undefined,
+  );
+  const [people, tab] = usePage(
+    "people",
     !!initial &&
       !catalogue.some((c) =>
         fold(c.name + " " + c.country).includes(fold(initial)),
       ),
   );
-  const [query, search] = useState(initial),
-    [country, region] = useState(""),
-    [div, division] = useState(""),
-    [position, role] = useState(""),
-    [page, go] = useState(0);
-  const [sort, order] = useState("Default");
+  const [query, search] = usePage("query", initial),
+    [country, region] = usePage("country", ""),
+    [div, division] = usePage("div", ""),
+    [position, role] = usePage("position", ""),
+    [page, go] = usePage("page", 0);
+  const [sort, order] = usePage("sort", "Default");
   const [indexed, count] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -172,6 +181,13 @@ export function WorldBrowser({
   const rating = club ? strength(roster) : null;
   const pending = people && indexed < catalogue.length;
   const back = () => {
+    if (
+      ["Football world", club?.name].includes(window.history.state?.from) &&
+      window.history.state?.from
+    ) {
+      window.history.back();
+      return;
+    }
     if (person) {
       inspect(undefined);
       return;
@@ -196,13 +212,14 @@ export function WorldBrowser({
             {badge(club)}
             <div>
               <h3>{person.name}</h3>
-              {tx(String(person.position))} · {countryName(person.nation)}{" "}
-              {tx("· Age")} {person.age}
+              {tx(String(person.position))} · <Flag name={person.nation} />
+              {countryName(person.nation)} {tx("· Age")} {person.age}
               <small>
-                {club.name} · {countryName(club.country)}
+                {club.name} · <Flag name={club.country} />
+                {countryName(club.country)}
               </small>
             </div>
-            <strong>{person.rating.toFixed(1)}</strong>
+            <strong>{Math.round(person.rating * 5)}</strong>
           </div>
           {s && (
             <Compare
@@ -213,21 +230,23 @@ export function WorldBrowser({
               select={setPin}
             />
           )}
-          <div className="worldCaption">{tx("Attributes · out of 20")}</div>
+          <div className="worldCaption">{tx("Skills") + " · /100"}</div>
           <div className="worldSkills">
-            {Object.entries(person.attributes).map(([skill, v]) => (
-              <div key={skill}>
-                <div className="spread">
-                  {tx(String(skill))}
-                  <b>{v.toFixed(1)}</b>
+            {Object.entries(person.attributes)
+              .filter(([k]) => person.position === "GK" || k !== "goalkeeping")
+              .map(([skill, v]) => (
+                <div key={skill}>
+                  <div className="spread">
+                    {tx(String(skill))}
+                    <b>{Math.round(v * 5)}</b>
+                  </div>
+                  <div className="rail">
+                    <i style={{ width: 5 * v + "%" }} />
+                  </div>
                 </div>
-                <div className="rail">
-                  <i style={{ width: 5 * v + "%" }} />
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
-          <button className="worldBack" onClick={() => inspect(undefined)}>
+          <button className="worldBack" onClick={back}>
             {tx("View full squad ›")}
           </button>
         </>
@@ -237,6 +256,7 @@ export function WorldBrowser({
             {badge(club)}
             <div>
               <h3>{club.name}</h3>
+              <Flag name={club.country} />
               {countryName(club.country)} ·{" "}
               {club.division ? "Division " + club.division : tx("Academy")}
               <small>
@@ -287,7 +307,7 @@ export function WorldBrowser({
                     <small>
                       {d.cover} back-up{d.cover > 1 ? "s" : ""}
                     </small>
-                    <b>{d.rating.toFixed(1)}</b>
+                    <b>{Math.round(d.rating * 5)}</b>
                   </div>
                 ))}
               </div>
@@ -297,7 +317,7 @@ export function WorldBrowser({
             {tx("Squad ·")} {roster.length} players · Rating / 20
           </div>
           {roster.map((p) => (
-            <PlayerRow key={p.id} p={p} show={() => inspect(p)} />
+            <PlayerRow key={p.id} p={p} show={() => inspect(p, club.name)} />
           ))}
         </>
       ) : (
@@ -313,7 +333,12 @@ export function WorldBrowser({
             {catalogue.some((c) => c.name === home) && (
               <button
                 className="worldBack"
-                onClick={() => select(catalogue.find((c) => c.name === home))}
+                onClick={() =>
+                  select(
+                    catalogue.find((c) => c.name === home),
+                    "Football world",
+                  )
+                }
               >
                 {tx("My club ›")}
               </button>
@@ -444,7 +469,7 @@ export function WorldBrowser({
                   p={p}
                   team={team}
                   show={() => {
-                    select(team);
+                    select(team, "Football world");
                     inspect(p);
                   }}
                 />
@@ -452,12 +477,13 @@ export function WorldBrowser({
                 <button
                   className="worldRow"
                   key={team.id}
-                  onClick={() => select(team)}
+                  onClick={() => select(team, "Football world")}
                 >
                   {badge(team)}
                   <span>
                     {team.name}
                     <small>
+                      <Flag name={team.country} />
                       {countryName(team.country)} ·{" "}
                       {team.division
                         ? "Division " + team.division

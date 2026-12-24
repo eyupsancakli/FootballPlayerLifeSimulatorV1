@@ -1,8 +1,9 @@
+import { Flag, usePage } from "./Navigation.tsx";
 import { Passport } from "./Advanced.tsx";
 import type { Command } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
-import { useState } from "react";
+
 import {
   caps,
   condition,
@@ -34,10 +35,13 @@ export function International({
   send?: (c: Command) => void;
   busy?: boolean;
 }) {
-  const [tab, choose] = useState(awards ? "Awards" : "National team");
+  const [tab, choose] = usePage(
+    "international",
+    awards ? "Awards" : "National team",
+  );
   const h = honours(s),
     current = currentCampaign(s);
-  const [year, change] = useState(s.year);
+  const [year, change] = usePage("intlYear", s.year);
   const c = h.campaigns.find((x) => x.year === year) ?? current;
   const { table, next, status } = draw(s, c),
     country = c.country ?? countryOf(s);
@@ -58,6 +62,7 @@ export function International({
     <div className="intl">
       <header>
         <small>
+          <Flag name={country} />
           {country.toUpperCase()} · {s.playerName}
         </small>
         <h3>
@@ -167,7 +172,10 @@ export function International({
                         key={r.name}
                         className={r.name === country ? "mine" : ""}
                       >
-                        <td>{r.name}</td>
+                        <td>
+                          <Flag name={r.name} />
+                          {r.name}
+                        </td>
                         <td>{r.played}</td>
                         <td>{r.gf - r.ga}</td>
                         <td>{r.pts}</td>
@@ -190,7 +198,9 @@ export function International({
                   {displayDay(g.day, true)} · {stageLabel(c, i)}
                 </small>
                 <h4>
-                  {country} {g.for}–{g.against} {g.opponent}
+                  <Flag name={country} />
+                  {country} {g.for}–{g.against} <Flag name={g.opponent} />
+                  {g.opponent}
                   {g.pens ? " (" + g.pens.join("–") + " pens)" : ""}
                 </h4>
                 <b>{g.role}</b>

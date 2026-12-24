@@ -1,3 +1,4 @@
+import { usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -36,9 +37,9 @@ export function Life({
     t = trainingOf(s),
     age = ageOf(s),
     q = l.pending === undefined ? undefined : questions[l.pending];
-  const [page, show] = useState(q ? 3 : 0),
+  const [page, show] = usePage("life", q ? 3 : 0),
     [level, setLevel] = useState(0),
-    [draft, set] = useState<number[]>();
+    [draft, set] = usePage<number[] | undefined>("draft", undefined);
   const time = draft ?? normalizePlan(l.time, !!p),
     left = 10 - time.reduce((a, b) => a + b, 0),
     used = timeUsed({ ...l, time });
@@ -46,10 +47,17 @@ export function Life({
     (sum, [name, h]) => sum + experts[name]!.cost[h.level]!,
     0,
   );
+  function allocate(plan: number[]) {
+    if (plan.reduce((n, x) => n + x, 0) === 10) {
+      if (plan.join() !== l.time.join())
+        send({ kind: "life", action: "plan", time: plan });
+      set(undefined);
+    } else set(plan);
+  }
   function edit(i: number, by: number) {
     const a = time.slice();
     a[i] = a[i]! + by;
-    set(a);
+    allocate(a);
   }
   return (
     <div className="life">
@@ -80,29 +88,28 @@ export function Life({
         </div>
       </header>
       <nav>
-        {["My week", "My people", "My team", "Questions" + (q ? " •" : "")].map(
-          (x, i) => (
-            <button key={x} aria-pressed={i === page} onClick={() => show(i)}>
-              {tx(x)}
-            </button>
-          ),
-        )}
+        {["My time", "My people", "My team", "Decisions"].map((x, i) => (
+          <button key={x} aria-pressed={i === page} onClick={() => show(i)}>
+            {tx(x)}
+            {q && i === 3 ? " •" : ""}
+          </button>
+        ))}
       </nav>
       <fieldset disabled={busy || s.retired}>
         {page === 0 && (
           <>
             <h4>
-              {tx("Weekly plan ·")} {left} points left
+              {tx("My time")} {left} points left
             </h4>
             <small>
-              Allocate 10 points. Presets fill the plan. Save to apply it on the
+              Allocate 10 points. Your full plan saves automatically for the
               next active week. Expert hours come out of your plan.
             </small>
             <div className="preset">
               {Object.entries(presets).map(([name, v]) => (
                 <button
                   key={name}
-                  onClick={() => set(normalizePlan(v, !!p))}
+                  onClick={() => allocate(normalizePlan(v, !!p))}
                   aria-pressed={normalizePlan(v, !!p).join() === time.join()}
                 >
                   {name}
@@ -136,16 +143,9 @@ export function Life({
                 </div>
               ),
             )}
-            <button
-              className="lifeSave"
-              disabled={!draft || !!left}
-              onClick={() => {
-                send({ kind: "life", action: "plan", time });
-                set(undefined);
-              }}
-            >
-              {draft ? "Save week" : "Plan saved"}
-            </button>
+            <small role="status">
+              {draft ? left + " / 10" : busy ? tx("Saving…") : tx("Saved")}
+            </small>
             <p>
               Rest under 3 drains energy. Extra training above 3 raises injury
               risk. Education builds your coaching badge. Football training
@@ -214,6 +214,7 @@ export function Life({
               {["Local", "Professional", "Elite"].map((x, i) => (
                 <option key={x} value={i}>
                   {tx(x)}
+                  {q && i === 3 ? " •" : ""}
                 </option>
               ))}
             </select>
@@ -246,7 +247,11 @@ export function Life({
                         send({ kind: "life", action: "hire", name, level })
                       }
                     >
-                      {block || "Hire · " + money(e.cost[level]! * 3)}
+                      {block === "Insufficient funds"
+                        ? tx("Shortfall") +
+                          " · " +
+                          money(Math.ceil(e.cost[level]! * 3 - s.balance / 100))
+                        : block || "Hire · " + money(e.cost[level]! * 3)}
                     </button>
                   )}
                 </article>

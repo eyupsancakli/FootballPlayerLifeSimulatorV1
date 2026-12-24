@@ -37,7 +37,12 @@ export function Medical({
   const bio = s.career!.bio;
   return (
     <div className="medical">
-      {s.academy && <Physical s={s} />}
+      {s.academy && (
+        <details open={!!active}>
+          <summary>{tx("Medical outlook")}</summary>
+          <Physical s={s} />
+        </details>
+      )}
       <article>
         <small>{displayDay(s.today, true)} · Club medical team</small>
         <h3>
@@ -79,7 +84,7 @@ export function Medical({
             ["Energy", Math.round(s.energy) + "%"],
             ["Last 7 days", minutes + " min"],
             [
-              "Risk / 90",
+              "Injury risk",
               state === "Injured"
                 ? "Out"
                 : s.academy
@@ -154,7 +159,7 @@ export function Medical({
             )}
           </p>
         ))}
-      {fixtures.length > 0 && (
+      {fixtures.length > 0 && !!active && (
         <>
           <h4>Fixture availability</h4>
           {fixtures.map((f) => (

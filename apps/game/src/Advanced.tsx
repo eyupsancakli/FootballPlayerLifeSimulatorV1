@@ -1,5 +1,9 @@
+import { Flag, usePage } from "./Navigation.tsx";
 import { useState } from "react";
 import {
+  clubFor,
+  condition,
+  lifeOf,
   type Slot,
   type Command,
   PRESETS,
@@ -59,11 +63,18 @@ export function Physical({ s }: { s: Slot }) {
     </section>
   );
 }
-export function School({ s, send, busy }: Props) {
+export function School({
+  s,
+  send,
+  busy,
+  page,
+  open,
+}: Props & { page: number; open?: (name: string) => void }) {
   const a = s.academy!,
     b = s.career!.bio,
     presets = PRESETS[b.position];
-  const [page, set] = useState(0),
+  const [expanded, expand] = useState(false);
+  const [editing, edit] = usePage("editing", -1),
     [choice, pick] = useState(""),
     [target, learn] = useState("");
   const setPlan = (sessions: string[], intensity: string) =>
@@ -82,22 +93,10 @@ export function School({ s, send, busy }: Props) {
   const j = a.project;
   return (
     <section className="ace">
-      <div className="aceBar">
-        <b>FPS27 / 2.0</b>
-        <span>
-          {tr(a.result || "Weekly plan")} · {a.minutes}′
-        </span>
-        <span>
-          {tr("Fatigue")} <b data-risk={light(a.tired)}>{tr(light(a.tired))}</b>
-        </span>
-      </div>
-      <div className="aceNav">
-        {["Weekly plan", "Body & mind", "Projects"].map((l, i) => (
-          <button key={i} aria-pressed={i === page} onClick={() => set(i)}>
-            {tr(l)}
-          </button>
-        ))}
-      </div>
+      <small>
+        {a.minutes ? a.minutes + "′" : tr("You have not played this week")} ·{" "}
+        {tr(light(a.tired))} {a.result && " · " + tr(a.result)}
+      </small>{" "}
       <fieldset disabled={busy || seasonOver(s)}>
         {page === 0 && (
           <>
@@ -116,77 +115,118 @@ export function School({ s, send, busy }: Props) {
                 ))}
               </div>
             )}
-            <div className="aceGrid">
-              <label>
-                {tr("Weekly plan")}
-                <select
-                  value={preset}
-                  onChange={(e) => {
-                    const [l, i] = presets[e.target.value];
-                    setPlan(l, i);
-                  }}
-                >
-                  {["Custom", ...Object.keys(presets)].map((k) => (
-                    <option disabled={k === "Custom"} key={k} value={k}>
-                      {tr(k)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {tr("Intensity")}
-                <select
-                  value={a.intensity}
-                  onChange={(e) => setPlan(a.sessions, e.target.value)}
-                >
-                  {Object.keys(INTENSITY).map((k) => (
-                    <option key={k} value={k}>
-                      {tr(k)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <h4>
-              {tr("My sessions")} · {displayDay(s.weekEnd)}
-            </h4>
-            <div className="aceGrid">
-              {a.sessions.map((v, i) => (
-                <label key={i}>
-                  0{i + 1}
-                  <select
-                    aria-label={tr("My sessions") + " " + (i + 1)}
-                    value={v}
-                    onChange={(e) =>
-                      setPlan(
-                        a.sessions.map((t, n) =>
-                          n === i ? e.target.value : t,
-                        ),
-                        a.intensity,
-                      )
-                    }
-                  >
-                    {Object.keys(SESSIONS).map((k) => (
-                      <option key={k} value={k}>
+
+            <div className="vWeekGrid">
+              <div>
+                <h3>{tr("Training plan")}</h3>
+                <div className="vPlans">
+                  {Object.keys(presets)
+                    .filter((k, i) => expanded || i < 3 || k === preset)
+                    .map((k, i) => (
+                      <button
+                        key={k}
+                        className={i >= 3 && k !== preset ? "extra" : ""}
+                        aria-pressed={preset === k}
+                        onClick={() => {
+                          setPlan(...(presets[k] as [string[], string]));
+                          edit(-1);
+                        }}
+                      >
                         {tr(k)}
-                      </option>
+                        {k === preset ? " ✓" : ""}
+                      </button>
                     ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <p>
-              {tr(
-                "Repeats weekly. Over 100 match minutes, only two personal sessions count. A project takes the last slot.",
-              )}
-            </p>
-            <h4>
-              {tr("Manager")} · {tr(teamPlan(s))}
-            </h4>
-            <div className="aceGrid">
-              {TEAM[teamPlan(s)].map((t: string) => (
-                <div key={t}>{tr(t)}</div>
-              ))}
+                  <button
+                    className="vLink"
+                    aria-expanded={expanded}
+                    onClick={() => expand(!expanded)}
+                  >
+                    {tr(expanded ? "Less" : "All plans")} {expanded ? "−" : "+"}
+                  </button>
+                </div>
+                <h3>
+                  {tr("My sessions")} · {displayDay(s.weekEnd)}
+                </h3>
+                <div className="vSessions">
+                  {a.sessions.map((v, i) => (
+                    <button
+                      key={i}
+                      aria-expanded={editing === i}
+                      onClick={() => edit(editing === i ? -1 : i)}
+                    >
+                      {tr(v)}
+                      <small>
+                        {Object.keys(SESSIONS[v].skills || {})
+                          .slice(0, 2)
+                          .map(tr)
+                          .join(" · ") || tr(SESSIONS[v].kind)}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                {editing >= 0 && (
+                  <div className="vPlans vChoices">
+                    {Object.keys(SESSIONS).map((k) => (
+                      <button
+                        key={k}
+                        aria-pressed={a.sessions[editing] === k}
+                        onClick={() => {
+                          setPlan(
+                            a.sessions.map((v, i) => (i === editing ? k : v)),
+                            a.intensity,
+                          );
+                          edit(-1);
+                        }}
+                      >
+                        {tr(k)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="vSplit">
+                  <h3>{tr("Intensity")}</h3>
+                  <div className="vTabs">
+                    {Object.keys(INTENSITY).map((k) => (
+                      <button
+                        key={k}
+                        aria-pressed={a.intensity === k}
+                        onClick={() => setPlan(a.sessions, k)}
+                      >
+                        {tr(k)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p>
+                  {tr(
+                    "Repeats weekly. Over 100 match minutes, only two personal sessions count. A project takes the last slot.",
+                  )}
+                </p>
+              </div>
+              <aside>
+                <h4>
+                  {tr("Manager")} · {tr(teamPlan(s))}
+                </h4>
+                <div className="aceGrid">
+                  {TEAM[teamPlan(s)].map((t: string) => (
+                    <div key={t}>{tr(t)}</div>
+                  ))}
+                </div>
+                {open && !seasonOver(s) && (
+                  <>
+                    <button className="option" onClick={() => open("Medical")}>
+                      {tr("Health")} · {tr(condition(s))} ›
+                    </button>
+                    <button
+                      className="option"
+                      onClick={() => open("Personal life")}
+                    >
+                      {tr("My time")} · {lifeOf(s).time[1]}/10{" "}
+                      {tr("Extra training")} ›
+                    </button>
+                  </>
+                )}
+              </aside>
             </div>
           </>
         )}
@@ -317,8 +357,8 @@ export function School({ s, send, busy }: Props) {
 export function Cups({ s, land }: { s: Slot; land: string }) {
   const c = s.circuit!,
     id = s.career!.active.id;
-  const [group, select] = useState("Europe");
-  const [year, change] = useState(s.year);
+  const [group, select] = usePage("region", "Europe");
+  const [year, change] = usePage("cupYear", s.year);
   const past = c.history.find((x) => x.year === year);
   const games = c.games.filter(
     (g) => g.day >= fixtureDay(year, 0) && g.day < fixtureDay(year + 1, 0),
@@ -327,15 +367,13 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
     (k) => (k.ids.length > 1 && k.ids.includes(id)) || k.playoff?.includes(id),
   );
   return (
-    <details
-      className="ace"
-      open={!!c.games[0] && s.today - c.games[0].day <= 6}
-    >
+    <details className="ace" open>
       <summary>
         {tr("Continental football")} · {tr("League rankings")}
       </summary>
       <h4>
-        {tr("Qualification")} · {countryName(land)}
+        {tr("Qualification")} · <Flag name={land} />
+        {countryName(land)}
       </h4>
       {places(c, land).map(([k, n]) =>
         n ? (
@@ -345,7 +383,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
           </p>
         ) : null,
       )}
-      <details>
+      <details open>
         <summary>{tr("League rankings")}</summary>
         <select
           aria-label={tr("League rankings")}
@@ -357,9 +395,10 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
           ))}
         </select>
         {ranks(c, group).map((k, i) => (
-          <div className="aceBar" key={k}>
+          <div className="aceBar" key={k} data-own={k === land}>
             <span>
-              {i + 1}. {countryName(k)}
+              {i + 1}. <Flag name={k} />
+              {countryName(k)}
             </span>
             <small>
               {places(c, k)
@@ -413,6 +452,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
           <small>
             {displayDay(g.day)} · {titles[g.cup]} · {g.stage}
             <br />
+            <Flag alone name={clubFor(g.opponent)?.country} />
             {cupTeam(g.opponent)}
           </small>
           <b>
@@ -436,7 +476,8 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
             : 0;
         return win ? (
           <p key={k.id}>
-            ★ {titles[k.id]} · {cupTeam(win)}
+            ★ {titles[k.id]} · <Flag alone name={clubFor(win)?.country} />
+            {cupTeam(win)}
           </p>
         ) : null;
       })}
@@ -454,8 +495,8 @@ export function Passport({ s, send, busy }: Props) {
   return (
     <details className="ace">
       <summary>
-        {tr("Second nationality")} · {countryName(c.country)}{" "}
-        {c.captain ? "★" : ""}
+        {tr("Second nationality")} · <Flag name={c.country} />
+        {countryName(c.country)} {c.captain ? "★" : ""}
       </summary>
       <div className="aceBar">
         <span>
@@ -501,8 +542,8 @@ export function Passport({ s, send, busy }: Props) {
                   send({ kind: "passport", action: "switch" });
               }}
             >
-              {tr("Represent")} · {countryName(c.second)}{" "}
-              {book.allowed && open ? "" : " 🔒"}
+              {tr("Represent")} · <Flag name={c.second} />
+              {countryName(c.second)} {book.allowed && open ? "" : " 🔒"}
             </button>
           )}
         </>
@@ -515,7 +556,8 @@ export function Passport({ s, send, busy }: Props) {
               send({ kind: "passport", action: "retire" });
           }}
         >
-          {tr("Retire")} · {countryName(c.country)}
+          {tr("Retire")} · <Flag name={c.country} />
+          {countryName(c.country)}
         </button>
       )}
       {c.retired && <p>{tr("Retired")}</p>}

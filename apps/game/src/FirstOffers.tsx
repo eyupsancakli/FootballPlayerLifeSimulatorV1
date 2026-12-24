@@ -1,3 +1,4 @@
+import { Flag } from "./Navigation.tsx";
 import { tx, countryName } from "./language.ts";
 import { useEffect, useRef, useMemo, useState } from "react";
 import {
@@ -59,6 +60,7 @@ export function FirstOffers({
           </em>
           <h2>{name}</h2>
           <span>
+            <Flag name={profile.nation} />
             {countryName(profile.nation)} · {tx(positionNames[bio.position])} ·{" "}
             {tx("Preferred foot")} · {tx(bio.foot)}
           </span>
@@ -137,6 +139,7 @@ export function FirstOffers({
               </div>
               <h3>{c.name}</h3>
               <small>
+                <Flag name={c.country} />
                 {countryName(c.country)} ·{" "}
                 {c.division
                   ? tx("Division " + c.division)
@@ -172,9 +175,10 @@ export function FirstOffers({
                 peers.map((p) => (
                   <div key={p.id} className="line">
                     <span>
-                      {p.name} · {p.age}
+                      <Flag name={p.nation} alone size={20} /> {p.name} ·{" "}
+                      {p.age}
                     </span>
-                    <b>{p.rating.toFixed(1)} / 20</b>
+                    <b>{Math.round(p.rating * 5)} / 100</b>
                   </div>
                 ))}
               {!chosen && (

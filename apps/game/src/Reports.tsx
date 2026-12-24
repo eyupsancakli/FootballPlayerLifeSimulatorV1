@@ -13,7 +13,7 @@ import {
 import { Crest } from "./Crest.tsx";
 export { Crest };
 export function average(r: number[]) {
-  return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(2) : "—";
+  return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : "—";
 }
 export function ResultRow({
   r,
@@ -30,7 +30,7 @@ export function ResultRow({
       <Crest i={r.opponent} />
       <span>
         {r.fixture
-          ? tx(r.fixture.travel ? "A" : "H") +
+          ? tx(r.fixture.travel ? "Away" : "Home") +
             " · " +
             (r.fixture.cup ? tx("Cup") + " · " : "") +
             clubFor(r.fixture.rival)?.name
@@ -51,6 +51,15 @@ export function ResultRow({
                 : "#ff868f",
         }}
       >
+        {r.fixture?.pens
+          ? r.fixture.pens[0] > r.fixture.pens[1]
+            ? "W"
+            : "L"
+          : r.home === r.away
+            ? "D"
+            : r.home > r.away
+              ? "W"
+              : "L"}{" "}
         {r.home} – {r.away}
         {r.fixture?.pens && (
           <small style={{ display: "block" }}>
@@ -211,12 +220,16 @@ export function Review({
   clubs,
   live,
   close,
+  impact,
+  next,
 }: {
   report: Report;
   clubs: string[];
   reading?: boolean;
   live: boolean;
   close: () => void;
+  impact?: string[];
+  next?: React.ReactNode;
 }) {
   if (r.clubId) clubs = divisionOf(r.clubId).map((c) => c.name);
   if (r.fixture) clubs[r.opponent] = clubFor(r.fixture.rival)!.name;
@@ -362,6 +375,19 @@ export function Review({
               "′"}
         </div>
       )}
+      {done && (
+        <section className="vRating">
+          <small>{tx("Rating")}</small>
+          <strong>{r.rating ? r.rating.toFixed(1) : "—"}</strong>
+          <div>
+            {impact?.map((t) => (
+              <b className={t.startsWith("-") ? "bad" : ""} key={t}>
+                {t}
+              </b>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="myNumbers">
         {["Minutes", "Goals", "Assists", "Rating"].map((l, i) => (
           <div key={l}>
@@ -497,8 +523,9 @@ export function Review({
           </div>
         </div>
       </div>
-      <button className="primary" onClick={close}>
-        {tx("Back to hub")}
+      {done && next}
+      <button className={done && next ? "option" : "primary"} onClick={close}>
+        {tx(next ? "Back to hub" : "Back")}
       </button>
     </div>
   );

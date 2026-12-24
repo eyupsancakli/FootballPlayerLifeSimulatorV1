@@ -1,3 +1,4 @@
+import { usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -114,7 +115,7 @@ export function Finance({
   busy: boolean;
   send: (c: FinanceCommand) => void;
 }) {
-  const [tab, view] = useState("Overview"),
+  const [tab, view] = usePage("money", "Overview"),
     [group, filter] = useState("Cars"),
     [review, choose] = useState<Item | number>();
   const f = financeOf(s),
@@ -161,20 +162,26 @@ export function Finance({
       {tab === "Overview" && (
         <>
           <h4>{s.retired ? "Final weekly pay" : "Weekly pay"}</h4>
-          {line("Gross salary", p.gross)}
-          {line("Agent commission", -p.agent)}
-          {line("Game tax · 45%", -p.tax)}
-          {line("Take-home pay", p.net)}
-          <div className="cashBar">
-            <i style={{ width: lifestyles[f.lifestyle].rate + "%" }} />
-          </div>
-          {line(
-            f.lifestyle + " · " + lifestyles[f.lifestyle].rate + "%",
-            -p.living,
-          )}
-          {line("After lifestyle", p.saved)}
-          {line("Experts · full weekly rate", -p.fees)}
-          {line("After recurring costs", p.saved - p.fees)}
+          {line(tx("Earned"), p.gross)}
+          {line(tx("Spent"), p.saved - p.fees - p.gross)}
+          {line(tx("Left"), p.saved - p.fees)}
+          <details>
+            <summary>{tx("Details")}</summary>
+            {line("Gross salary", p.gross)}
+            {line("Agent commission", -p.agent)}
+            {line("Game tax · 45%", -p.tax)}
+            {line("Take-home pay", p.net)}
+            <div className="cashBar">
+              <i style={{ width: lifestyles[f.lifestyle].rate + "%" }} />
+            </div>
+            {line(
+              f.lifestyle + " · " + lifestyles[f.lifestyle].rate + "%",
+              -p.living,
+            )}
+            {line("After lifestyle", p.saved)}
+            {line("Experts · full weekly rate", -p.fees)}
+            {line("After recurring costs", p.saved - p.fees)}
+          </details>
           <small>
             Experts charge during active weeks after prepayment. Positive cash
             earns 2% at season close.
@@ -216,7 +223,10 @@ export function Finance({
           {f.news.length > 0 && <p role="status">{f.news[0]}</p>}
         </>
       )}
-      {tab === "Shop" && (
+      {tab === "Shop" && ageOf(s) < 18 && (
+        <article>{tx("Opens when you are 18")}</article>
+      )}
+      {tab === "Shop" && ageOf(s) >= 18 && (
         <>
           <div className="bankChoices">
             {["Cars", "Property", "Investments"].map((x) => (
