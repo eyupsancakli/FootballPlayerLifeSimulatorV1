@@ -175,6 +175,7 @@ export const messages:Record<string,readonly [string,string,string,string,string
 "Training ›":["Entrenamiento ›","Entraînement ›","Training ›","التدريب ‹","Allenamento ›","Treino ›"],
 "Manager · Selection details ›":["Entrenador · Convocatoria ›","Coach · Sélection ›","Trainer · Aufstellung ›","المدرب · التشكيلة ‹","Allenatore · Convocazioni ›","Treinador · Convocatória ›"],
 "Saved":["Guardado","Sauvegardé","Gespeichert","محفوظ","Salvato","Guardado"],
+"Could not load players. Your save is unchanged. Press sign again to retry.":["No se pudieron cargar los jugadores. Tu partida sigue intacta. Vuelve a pulsar firmar.","Chargement des joueurs impossible. Sauvegarde intacte. Appuyez à nouveau sur Signer.","Spieler konnten nicht geladen werden. Spielstand unverändert. Erneut unterschreiben.","تعذّر تحميل اللاعبين. لم يتغير الحفظ. اضغط على التوقيع مجددًا.","Caricamento giocatori fallito. Salvataggio invariato. Premi di nuovo Firma.","Erro ao carregar jogadores. O jogo guardado permanece intacto. Prima Assinar novamente."],
 "Saving…":["Guardando…","Sauvegarde…","Speichern…","جارٍ الحفظ…","Salvataggio…","A guardar…"],
 "Unsaved":["Sin guardar","Non sauvegardé","Ungespeichert","غير محفوظ","Non salvato","Por guardar"],
 "Save checkpoint":["Guardar punto de control","Créer un point de reprise","Kontrollpunkt speichern","حفظ نقطة استعادة","Salva punto di controllo","Guardar ponto de controlo"],

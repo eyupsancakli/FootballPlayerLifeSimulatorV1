@@ -183,6 +183,7 @@ export const turkish: Record<string, string> = {
   "Training ›": "Antrenman ›",
   "Manager · Selection details ›": "Teknik direktör · Kadro detayları ›",
   Saved: "Kaydedildi",
+  "Could not load players. Your save is unchanged. Press sign again to retry.": "Oyuncular yüklenemedi. Kaydın değişmedi. Tekrar denemek için yeniden imzala.",
   "Saving…": "Kaydediliyor…",
   Unsaved: "Kaydedilmedi",
   "Save checkpoint": "Kayıt noktası oluştur",

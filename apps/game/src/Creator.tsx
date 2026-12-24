@@ -89,10 +89,14 @@ const randomCountries = countries.filter(
 export function Creator({
   cancel,
   seedText,
+  busy,
+  error: startError,
   start,
 }: {
   cancel: () => void;
   seedText: string;
+  busy: boolean;
+  error: string;
   start: (slot: Slot) => void;
 }) {
   const [step, go] = useState(0),
@@ -210,7 +214,7 @@ export function Creator({
     );
   }
   return (
-    <div className="creator">
+    <div className="creator" inert={busy}>
       <div className="spread creatorTop">
         <button
           type="button"
@@ -237,6 +241,8 @@ export function Creator({
       </div>
       {step === 5 ? (
         <FirstOffers
+          busy={busy}
+          error={startError}
           seed={seed}
           origin={origin}
           profile={{

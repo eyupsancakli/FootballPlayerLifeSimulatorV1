@@ -464,7 +464,9 @@ export function Game({
         resetWorld();
         setWorldError(true);
         notify(
-          "Football world could not load. Your previous save is unchanged. Reload to try again.",
+          created
+            ? "Could not load players. Your save is unchanged. Press sign again to retry."
+            : "Football world could not load. Your previous save is unchanged. Reload to try again.",
         );
         lock.current = false;
         setBusy(false);
@@ -894,6 +896,8 @@ export function Game({
   if (panel === "New career")
     return (
       <Creator
+        busy={busy}
+        error={notice}
         seedText={seedText}
         cancel={() => {
           playEvent(guest, "cancel");
@@ -985,6 +989,7 @@ export function Game({
             <button
               onClick={() => {
                 playEvent(guest, "setup");
+                notify("");
                 setPanel("New career");
               }}
             >

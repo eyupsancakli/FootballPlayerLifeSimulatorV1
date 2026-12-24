@@ -259,7 +259,7 @@ function squad(c) {
 }
 async function sync(m) {
   if (!S)
-    S = await fetch("/world_start.json").then((r) => {
+    S = await fetch("/world_start.json", { cache: "no-store", signal: globalThis.AbortSignal?.timeout?.(20000) }).then((r) => {
       if (!r.ok) throw Error("Database unavailable");
       return r.json();
     });

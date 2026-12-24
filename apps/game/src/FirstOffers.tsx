@@ -22,12 +22,16 @@ export function FirstOffers({
   profile,
   origin,
   back,
+  busy,
+  error,
   start,
 }: {
   seed: number;
   profile: Profile;
   origin: Origin;
   back: () => void;
+  busy: boolean;
+  error: string;
   start: (s: Slot) => void;
 }) {
   const { bio, offers, state } = useMemo(
@@ -264,7 +268,9 @@ export function FirstOffers({
                 · {tx(positionNames[origin.position])} ·{" "}
                 {money((interim ?? chosen).wage)} {tx("/week")}
               </p>
+              {!busy && error && <p role="alert">{tx(error)}</p>}
               <button
+                disabled={busy}
                 className="primary"
                 onClick={() =>
                   start(
@@ -281,7 +287,7 @@ export function FirstOffers({
                   )
                 }
               >
-                {tx("Sign & start career")}
+                {busy ? tx("Saving…") : tx("Sign & start career")}
               </button>
             </>
           )}
