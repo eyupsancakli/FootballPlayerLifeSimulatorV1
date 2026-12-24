@@ -24,10 +24,12 @@ import {
 } from "@fpls/simulator";
 import "./life.css";
 export function Life({
+  people,
   s,
   busy,
   send,
 }: {
+  people?: boolean;
   s: Slot;
   busy: boolean;
   send: (c: Command) => void;
@@ -46,8 +48,7 @@ export function Life({
     t = trainingOf(s),
     age = ageOf(s),
     q = l.pending === undefined ? undefined : questions[l.pending];
-  const [page, show] = usePage("life", 0),
-    [level, setLevel] = useState(0),
+  const [level, setLevel] = useState(0),
     [draft, set] = usePage<number[] | undefined>("draft", undefined);
   const time = draft ?? normalizePlan(l.time, !!p),
     left = 10 - time.reduce((a, b) => a + b, 0),
@@ -108,16 +109,8 @@ export function Life({
           ))}
         </div>
       </header>
-      <nav>
-        {["My time", "My people", "My team", "Decisions"].map((x, i) => (
-          <button key={x} aria-pressed={i === page} onClick={() => show(i)}>
-            {tx(x)}
-            {q && i === 3 ? " •" : ""}
-          </button>
-        ))}
-      </nav>
       <fieldset disabled={busy || s.retired}>
-        {page === 0 && (
+        {!people && (
           <>
             <h4>
               {tx("My time")} {left} points left
@@ -174,7 +167,7 @@ export function Life({
             </p>
           </>
         )}
-        {page === 1 && (
+        {people && (
           <>
             <h4>People & education</h4>
             <p>
@@ -216,7 +209,7 @@ export function Life({
             </article>
           </>
         )}
-        {page === 2 && (
+        {people && (
           <>
             <h4>
               {money(s.balance / 100)} available · {money(cost)}
@@ -280,7 +273,7 @@ export function Life({
             })}
           </>
         )}
-        {page === 3 && (
+        {!people && (
           <>
             <h4>{tx("Life journal")}</h4>
             {s.stories?.box

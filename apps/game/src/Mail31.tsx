@@ -254,9 +254,12 @@ export function Mail31({
                     className="option"
                     disabled={busy}
                     key={i}
-                    onClick={() =>
-                      save(storiesAfter(s, { id: x.id, day: x.day, choice: i }))
-                    }
+                    onClick={() => {
+                      pick(x.day + "-" + x.id + "-");
+                      save(
+                        storiesAfter(s, { id: x.id, day: x.day, choice: i }),
+                      );
+                    }}
                   >
                     {local(l.answers[i])}
                   </button>
@@ -411,19 +414,29 @@ export function Mail31({
       Number(!!b.need) - Number(!!a.need) ||
       (a.need ? (a.due ?? Infinity) - (b.due ?? Infinity) : b.day - a.day),
   );
-  const current = rows.find((x) => x.id === active),
-    pending = rows.filter((x) => x.need),
+  const pending = rows.filter((x) => x.need);
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.innerWidth > 760,
+  );
+  useEffect(() => {
+    const resize = () => setWide(window.innerWidth > 760);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  const current =
+      rows.find((x) => x.id === active) ??
+      (wide && !response ? (pending[0] ?? rows[0]) : undefined),
     next =
       pending.find((x) => x !== current) ??
       rows.find((x) => x !== current && x.unread);
   function view(x: Row) {
     answered("");
-    pick(x.id, !active ? "Inbox" : undefined);
+    pick(x.id, !wide && !active ? "Inbox" : undefined);
     if (x.unread) x.read?.();
   }
   const visible = rows.filter(
     (x) =>
-      filter === "All" ||
+      filter !== "To answer" ||
       filter === x.group ||
       (filter === "To answer" && x.need),
   );
@@ -442,16 +455,17 @@ export function Mail31({
       <div className={"inbox31 " + (active ? "reading31" : "")}>
         <section>
           <div className="tabs31">
-            {["All", "To answer", "Home", "Team", "Body", "Career"].map((k) => (
+            {["To answer", "All"].map((k) => (
               <button
                 key={k}
                 aria-pressed={filter === k}
                 onClick={() => {
+                  answered("");
                   change(k);
                   pick("");
                 }}
               >
-                {tx(k)}
+                {tx(k)} {k === "All" ? rows.length : pending.length}
               </button>
             ))}
           </div>
@@ -460,7 +474,7 @@ export function Mail31({
               key={x.id}
               disabled={busy}
               onClick={() => view(x)}
-              className={"letter31 " + (active === x.id ? "current31" : "")}
+              className={"letter31 " + (current === x ? "current31" : "")}
             >
               <small>{gameDay(x.day)}</small>
               <b>
@@ -478,7 +492,13 @@ export function Mail31({
           {!visible.length && tx("All caught up")}
         </section>
         <article>
-          <button className="vLink" onClick={() => pick("")}>
+          <button
+            className="vLink listBack34"
+            onClick={() => {
+              answered("");
+              pick("");
+            }}
+          >
             ‹ {tx("Inbox")}
           </button>
           {current ? (
@@ -502,7 +522,7 @@ export function Mail31({
                   ))}
             </>
           ) : (
-            <p>{response || tx("Select a message")}</p>
+            <p>{response || tx(wide ? "All caught up" : "Select a message")}</p>
           )}
           {next && (
             <button

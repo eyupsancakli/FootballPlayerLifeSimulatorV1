@@ -167,11 +167,15 @@ export function TrainingPanel({
             <>
               <div className="trainingLine">
                 <h3>
-                  {tx("Weekly plan ·")} {tx(planName(s))}
+                  {tx("Training plan") + " ·"} {tx(planName(s))}
                 </h3>
                 <small>Next update · {displayDay(s.weekEnd)}</small>
               </div>
-              <div className="trainingPlans">
+              <div
+                className="trainingPlans"
+                role="group"
+                aria-label={tx("Training plan")}
+              >
                 {plans.map((p, i) => (
                   <button
                     key={p}
@@ -271,6 +275,9 @@ export function TrainingPanel({
                               : "Weakest skill · " + title(skill)}
                         </span>
                         <small>
+                          {!rest &&
+                            !reason &&
+                            tx("Improves") + " " + title(skill) + " · "}
                           {reason ||
                             (rest
                               ? "Up to +12 energy · −3 focus"

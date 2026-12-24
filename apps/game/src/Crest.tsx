@@ -32,7 +32,13 @@ export function Crest({
       className="crest"
       width={size}
       height={size}
-      style={{ verticalAlign: "middle", objectFit: "contain" }}
+      style={{
+        width: size,
+        height: size,
+        flexShrink: 0,
+        verticalAlign: "middle",
+        objectFit: "contain",
+      }}
       src={cache.get(key)}
     />
   );

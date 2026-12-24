@@ -1,3 +1,4 @@
+import { Crest } from "./Crest.tsx";
 import { Flag } from "./Navigation.tsx";
 import { tx, countryName } from "./language.ts";
 import { useEffect, useRef, useMemo, useState } from "react";
@@ -39,6 +40,7 @@ export function FirstOffers({
     [seed, profile.age, profile.nation, origin],
   );
   const world = useMemo(() => createWorld(seed, 2026), [seed]);
+  const [highlight, highlightClub] = useState<number>();
   const [chosen, select] = useState<Offer>();
   const [interim, stay] = useState<Offer>();
   const [inspect, view] = useState<number>();
@@ -132,7 +134,10 @@ export function FirstOffers({
             ? world.roster(c).filter((p) => p.position === origin.position)
             : [];
           return (
-            <section key={c.id}>
+            <section
+              key={c.id}
+              className={highlight === o.id || chosen ? "chosen34" : ""}
+            >
               <div className="spread">
                 <em>{tx(o.kind)}</em>
                 <small>
@@ -141,14 +146,16 @@ export function FirstOffers({
                     : tx("Available now")}
                 </small>
               </div>
-              <h3>{c.name}</h3>
+              <h3>
+                <Crest i={c.id} size={48} /> {c.name}
+              </h3>
               <small>
                 <Flag name={c.country} />
                 {countryName(c.country)} ·{" "}
                 {c.division
                   ? tx("Division " + c.division)
                   : tx("Local academy")}{" "}
-                · {tx("Season")} × {o.years}
+                · {tx("Contract for {n} years").replace("{n}", String(o.years))}
               </small>
               <div className="terms">
                 {["Per week", "Playing chance", "Academy", "Reputation"].map(
@@ -160,8 +167,16 @@ export function FirstOffers({
                           [
                             money(o.wage),
                             o.chance + "%",
-                            c.academy + "/99",
-                            c.reputation + "/100",
+                            tx(
+                              c.academy < 35
+                                ? "Low"
+                                : c.academy < 55
+                                  ? "Fair"
+                                  : c.academy < 75
+                                    ? "Good"
+                                    : "Great",
+                            ),
+                            c.reputation,
                           ][i]
                         }
                       </b>
@@ -169,7 +184,21 @@ export function FirstOffers({
                   ),
                 )}
               </div>
-              <p>{tx(o.note)}</p>
+              <p>
+                {tx(
+                  o.join > profile.age
+                    ? "You must wait until {n} to join."
+                    : o.chance >= 60
+                      ? "Strong chance of playing time."
+                      : o.chance < 25
+                        ? "Competition for places is high."
+                        : c.academy >= 55
+                          ? "Good academy for development."
+                          : c.academy < 35
+                            ? "Limited academy facilities."
+                            : o.note,
+                ).replace("{n}", String(o.join))}
+              </p>
               {c.division !== 0 && (
                 <button className="inspectClub" onClick={() => view(c.id)}>
                   {tx("Inspect squad ·")} {peers.length} · {origin.position} ›
@@ -187,15 +216,22 @@ export function FirstOffers({
                 ))}
               {!chosen && (
                 <button
-                  className="primary"
+                  className={highlight === o.id ? "primary" : "option"}
+                  aria-pressed={highlight === o.id}
                   onClick={() => {
+                    if (highlight !== o.id) {
+                      highlightClub(o.id);
+                      return;
+                    }
                     select(o);
                     window.scrollTo(0, 0);
                   }}
                 >
-                  {o.kind === "One-week trial"
-                    ? tx("Review trial")
-                    : tx("Review offer")}
+                  {highlight !== o.id
+                    ? tx("Choose")
+                    : o.kind === "One-week trial"
+                      ? tx("Review trial")
+                      : tx("Review offer")}
                 </button>
               )}
             </section>

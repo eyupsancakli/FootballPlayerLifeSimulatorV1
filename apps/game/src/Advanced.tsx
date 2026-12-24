@@ -138,9 +138,15 @@ export function School({
                     >
                       {tr(v)}
                       <small>
+                        {Object.keys(SESSIONS[v].skills || {}).length > 0 &&
+                          tr("Improves") + " "}
                         {Object.keys(SESSIONS[v].skills || {})
                           .slice(0, 2)
-                          .map(tr)
+                          .map((k) =>
+                            String(tr(k)).replace(/^./u, (x) =>
+                              x.toLocaleUpperCase(),
+                            ),
+                          )
                           .join(" · ") || tr(SESSIONS[v].kind)}
                       </small>
                     </button>

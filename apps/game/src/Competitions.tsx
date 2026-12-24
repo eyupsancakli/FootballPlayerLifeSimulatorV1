@@ -1,9 +1,9 @@
 import { Crest } from "./Crest.tsx";
-import { Flag, Country, usePage } from "./Navigation.tsx";
+import { Country, usePage } from "./Navigation.tsx";
 import { Cups } from "./Advanced.tsx";
 import { movement, line, places, titles } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
-import { tx, countryName } from "./language.ts";
+import { tx } from "./language.ts";
 import { useMemo } from "react";
 import {
   schedule,
@@ -45,7 +45,7 @@ export function Competitions({
     id = board.club.id;
   const [country, choose] = usePage("country", board.club.country);
   const [tier, setTier] = usePage("tier", board.tier || 1);
-  const [tab, view] = usePage("roundTab", calendar ? "Calendar" : "Table");
+  const [tab, view] = usePage("roundTab", "Table");
   const [filter, setFilter] = usePage("fixtureFilter", "Upcoming");
   const [round, change] = usePage("round", "");
   const nation = useMemo(
@@ -97,23 +97,6 @@ export function Competitions({
   return (
     <div className="competitions">
       <div className="compHeading">
-        <div>
-          <small>
-            {tx("Season")} {slot.year}/{String(slot.year + 1).slice(-2)}
-          </small>
-          <h3>
-            <Flag size={36} name={calendar ? board.club.country : country} />
-            {calendar
-              ? board.club.name
-              : tab === "History"
-                ? tx("Season history")
-                : cup
-                  ? countryName(country) + " · " + tx("Cup")
-                  : countryName(country) +
-                    " · " +
-                    (academy ? tx("Academies") : tx("Division " + tier))}
-          </h3>
-        </div>
         {!calendar && tab !== "History" && (
           <div className="vSplit">
             <Country
@@ -143,25 +126,25 @@ export function Competitions({
             )}
           </div>
         )}
-      </div>
-      <div className="vSubfilter">
-        <select
-          aria-label={tx(calendar ? "Fixtures" : "Competition")}
-          value={calendar ? filter : tab}
-          onChange={(e) => {
-            if (calendar) setFilter(e.target.value);
-            else {
-              view(e.target.value);
-              change("");
-            }
-          }}
-        >
-          {tabs.map((t) => (
-            <option key={t} value={t}>
-              {tx(t)}
-            </option>
-          ))}
-        </select>
+        <div className="vSubfilter">
+          <select
+            aria-label={tx(calendar ? "Fixtures" : "Competition")}
+            value={calendar ? filter : tab}
+            onChange={(e) => {
+              if (calendar) setFilter(e.target.value);
+              else {
+                view(e.target.value);
+                change("");
+              }
+            }}
+          >
+            {tabs.map((t) => (
+              <option key={t} value={t}>
+                {tx(t)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {calendar ? (
         <>
@@ -262,7 +245,25 @@ export function Competitions({
                     "GD",
                     "Pts",
                   ].map((h) => (
-                    <small key={h}>{h}</small>
+                    <small
+                      title={tx(
+                        (
+                          {
+                            P: "Matches",
+                            W: "Wins",
+                            D: "Draws",
+                            L: "Losses",
+                            GF: "Goals for",
+                            GA: "Goals against",
+                            GD: "Goal difference",
+                            Pts: "Points",
+                          } as Record<string, string>
+                        )[h] ?? h,
+                      )}
+                      key={h}
+                    >
+                      {tx(h)}
+                    </small>
                   ))}
                 </div>
                 {league.rows.map((r, i) => (

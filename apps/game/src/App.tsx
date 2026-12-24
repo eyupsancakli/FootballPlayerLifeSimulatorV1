@@ -1,4 +1,6 @@
-import {Install} from "./Install.tsx";
+import { jump34 } from "./advance34.ts";
+import { letterText } from "@fpls/simulator";
+
 import { release } from "./release.ts";
 import { useCloudSync } from "./useCloudSync.ts";
 import { connectWorld, resetWorld } from "./worldBridge.ts";
@@ -118,6 +120,7 @@ import "./portal.css";
 import "./ui3.css";
 import "./mobile.css";
 import "./overhaul.css";
+import "./ui34.css";
 import {
   Broadcast,
   AudioSettings,
@@ -164,16 +167,24 @@ function Modal({
   }, []);
   if (inline)
     return (
-      <main className="vPage">
-        <button id="close" className="vLink" onClick={close}>
-          ‹ {labelOf(from)}
-        </button>
-        <div className="vSplit">
-          <h2 tabIndex={-1}>{labelOf(title)}</h2>
-          {["Matchday", "Match centre", "Match report"].includes(title) && (
-            <GameMenu screen={title + " · " + context} onToggle={onToggle} />
+      <main className={"vPage" + (title === "Match centre" ? " live34" : "")}>
+        {![
+          "Training",
+          "League",
+          "Personal life",
+          "Inbox",
+          "Match centre",
+        ].includes(title) &&
+          !(title === "Match report" && from === "Match centre") && (
+            <button id="close" className="vLink" onClick={close}>
+              ‹ {labelOf(from)}
+            </button>
           )}
-        </div>
+        {title !== "Match centre" && (
+          <div className="vSplit">
+            <h2 tabIndex={-1}>{labelOf(title)}</h2>
+          </div>
+        )}
         {children}
       </main>
     );
@@ -368,10 +379,17 @@ export function Game({
         c: clubFor(r.id)!.name,
         i: clubs.indexOf(clubFor(r.id)!.name),
         p: r.pts,
+        gd: r.gf - r.ga,
         played: r.played,
       }))
     : clubs
-        .map((c, i) => ({ c, i, p: s.points[i] ?? 0, played: s.games }))
+        .map((c, i) => ({
+          c,
+          i,
+          p: s.points[i] ?? 0,
+          played: s.games,
+          gd: "–",
+        }))
         .sort((a, b) => b.p - a.p);
   const firstRank = board
     ? Math.min(Math.max(0, board.rank - 3), Math.max(0, ranked.length - 5))
@@ -397,7 +415,7 @@ export function Game({
     health !== "Fit" && issue
       ? issue.name + " · " + tx(health)
       : selection
-        ? tx(status) + " · " + assigned
+        ? tx(status) + ". " + tx(positionNames[assigned] ?? assigned) + "."
         : conversation(s)
           ? tx("The manager wants a word")
           : tx("Team news on matchday") + " · " + role;
@@ -584,21 +602,7 @@ export function Game({
       next.today > s.today &&
       s.year === next.year
     ) {
-      recap([
-        displayDay(s.today) + " – " + displayDay(next.today),
-        tx("Energy") +
-          " " +
-          Math.round(s.energy) +
-          "% → " +
-          Math.round(next.energy) +
-          "%",
-        tx("Balance") +
-          " " +
-          money(Math.round(s.balance / 100)) +
-          " → " +
-          money(Math.round(next.balance / 100)),
-        ...(next.academy?.result ? [tr(next.academy.result)] : []),
-      ]);
+      summarize(next);
     } else if (!destination || next.reports !== s.reports) recap(undefined);
     void enter(next, destination);
   }
@@ -644,6 +648,83 @@ export function Game({
     window.scrollTo(0, 0);
   }
   const opponent = opponentOf(s);
+  function summarize(next: Slot) {
+    const level = (x: Slot) =>
+      Math.min(
+        99,
+        (x.career ? Math.round(x.career.bio.rating * 5) : 78) +
+          Math.floor(x.skill / 3),
+      );
+    const diff = (label: string, a: string | number, b: string | number) =>
+      a === b ? [] : [tx(label) + " " + a + " → " + b];
+    const weeks = (next.training?.weeks ?? 0) - (s.training?.weeks ?? 0);
+    recap([
+      displayDay(s.today) + " – " + displayDay(next.today),
+      ...diff("Overall", level(s), level(next)),
+      ...diff(
+        "Energy",
+        Math.round(s.energy) + "%",
+        Math.round(next.energy) + "%",
+      ),
+      ...diff(
+        "Balance",
+        money(Math.round(s.balance / 100)),
+        money(Math.round(next.balance / 100)),
+      ),
+      ...(weeks > 0 ? [tx("Training") + " × " + weeks] : []),
+      ...(next.academy?.result && next.academy.result !== s.academy?.result
+        ? [tr(next.academy.result)]
+        : []),
+      ...(next.stories?.box ?? []).flatMap((x) => {
+        if (
+          !x.auto ||
+          s.stories?.box.some((y) => y.id === x.id && y.day === x.day && y.auto)
+        )
+          return [];
+        const q = letterText(next, x);
+        return q
+          ? [
+              tx("Decided without you") +
+                " · " +
+                q.text +
+                " → " +
+                (q.answers[x.choice!] ?? x.reaction),
+            ]
+          : [];
+      }),
+    ]);
+  }
+  const [smart, auto] = useState(() => {
+    try {
+      return localStorage.getItem("fps.event34") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const stopJump = useRef(false);
+  const [jumping, jumpingNow] = useState(false);
+  async function jump() {
+    if (lock.current) return;
+    lock.current = true;
+    stopJump.current = false;
+    setBusy(true);
+    jumpingNow(true);
+    let next = s;
+    try {
+      next = await jump34(s, () => stopJump.current || document.hidden);
+    } catch {
+      notify("Could not advance. Your previous save is intact.");
+      return;
+    } finally {
+      lock.current = false;
+      setBusy(false);
+      jumpingNow(false);
+    }
+    if (next !== s) {
+      summarize(next);
+      await enter(next);
+    }
+  }
   const [speed, changeSpeed] = useState<Speed>(() => {
     try {
       return (
@@ -668,7 +749,9 @@ export function Game({
       ? openPanel("Career review")
       : ended && mustSign(s)
         ? openPanel("Transfers")
-        : dispatch({ kind: "advance", speed });
+        : smart && !ended && career
+          ? void jump()
+          : dispatch({ kind: "advance", speed });
   const lastClick = useRef(-Infinity);
   const pendingView = watching(s);
   const live = panel === "Match centre" && pendingView;
@@ -752,7 +835,11 @@ export function Game({
             )
           : matchday
             ? tx("Watch the match")
-            : displayDay(until);
+            : smart && career
+              ? fixture === s.today + 1 && !calendarOnly
+                ? displayDay(fixture) + " · " + tx("Match day")
+                : tx("To the next event")
+              : displayDay(until);
   const coach = ended
     ? tx(s.retired ? "Playing career ended." : "Season complete")
     : calendarOnly
@@ -796,9 +883,15 @@ export function Game({
         return back();
       return showMail(null);
     }
+    if (item === "Personal life") setLifeTab(0);
     if (item === "Manager") dispatch({ kind: "inbox" }, item);
     else setPanel(item);
   }
+  const [lifeTab, setLifeTab] = useState(0);
+  useEffect(() => {
+    if (panel === "Personal life")
+      setLifeTab(window.history.state?.view?.life34 ?? 0);
+  }, [panel, serial]);
   const tasks = actions(s);
   const letters = pending31(s);
   const needs =
@@ -808,26 +901,28 @@ export function Game({
     tasks.filter((a) => ["Personal life", "Media", "Manager"].includes(a.panel))
       .length;
   const news = unread(s) + unread31(s);
-  const count = needs + news;
+  const count = needs;
   const expiring = letters.filter(
     (x) => x.due < (matchday ? (board?.upcoming[1]?.day ?? until) : until),
   ).length;
-  const section = ["Training", "Manager"].includes(panel)
-    ? "Training"
-    : [
-          "League",
-          "Football world",
-          "International",
-          "Awards",
-          "Fixtures",
-          "Results",
-        ].includes(panel)
-      ? "League"
-      : ["Personal life", "Media", "Finances", "Transfers"].includes(panel)
-        ? "Personal life"
-        : panel === "Inbox"
-          ? "Inbox"
-          : "";
+  const section =
+    window.history.state?.area ??
+    (["Training", "Manager"].includes(panel)
+      ? "Training"
+      : [
+            "League",
+            "Football world",
+            "International",
+            "Awards",
+            "Fixtures",
+            "Results",
+          ].includes(panel)
+        ? "League"
+        : ["Personal life", "Media", "Finances", "Transfers"].includes(panel)
+          ? "Personal life"
+          : panel === "Inbox"
+            ? "Inbox"
+            : "");
   const recent = s.reports
     .filter((r) => r.day >= fixtureDay(s.year, 0))
     .slice(0, 3);
@@ -852,7 +947,7 @@ export function Game({
       <div>
         <h1>{s.playerName}</h1>
         <div>
-          {nationalities.map((n) => (
+          {nationalities.slice(0, 1).map((n) => (
             <span key={n}>
               <Flag name={n} />
               {countryName(n)}{" "}
@@ -861,6 +956,11 @@ export function Game({
           · {role} {s.profile && " · " + ageOf(s)}
         </div>
         <div>
+          {nationalities.length > 1 && (
+            <small>
+              {tx("Also eligible for")} {countryName(nationalities[1]!)}.{" "}
+            </small>
+          )}
           {clubs[0]} {career && " · " + money(career.active.wage) + tx("/week")}
         </div>
         {panel !== "Player details" && (
@@ -870,29 +970,25 @@ export function Game({
         )}
       </div>
       <div className="metrics">
-        {["Overall", "Energy", "Apps", "Goals", "Assists", "Avg rating"].map(
-          (label, i) => (
-            <div key={label}>
-              <small>{tx(String(label))}</small>
-              <b>
-                {
-                  [
-                    Math.min(
-                      99,
-                      (bio ? Math.round(bio.rating * 5) : 78) +
-                        Math.floor(s.skill / 3),
-                    ),
-                    +s.energy.toFixed(0) + "%",
-                    s.apps ?? s.games,
-                    s.goals,
-                    s.assists,
-                    average(s.ratings),
-                  ][i]
-                }
-              </b>
-            </div>
-          ),
-        )}
+        {["Overall", "Energy", "Goals", "Avg rating"].map((label, i) => (
+          <div key={label}>
+            <small>{tx(String(label))}</small>
+            <b>
+              {
+                [
+                  Math.min(
+                    99,
+                    (bio ? Math.round(bio.rating * 5) : 78) +
+                      Math.floor(s.skill / 3),
+                  ),
+                  +s.energy.toFixed(0) + "%",
+                  s.goals,
+                  average(s.ratings),
+                ][i]
+              }
+            </b>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -1041,7 +1137,7 @@ export function Game({
         </div>
       ) : (
         <>
-          <div className="vShell">
+          <div className={live ? "vShell playing34" : "vShell"}>
             <div className="vBar">
               <div>
                 <button
@@ -1082,22 +1178,28 @@ export function Game({
                 </button>
                 <button
                   className="go31"
-                  disabled={busy}
+                  disabled={busy && !jumping}
                   onClick={(e) => {
                     e.currentTarget.blur();
+                    if (jumping) {
+                      stopJump.current = true;
+                      return;
+                    }
                     go();
                   }}
                 >
                   <b>
                     {tx(
-                      live
-                        ? "Skip"
-                        : ended && !talkDue && !s.retired && !mustSign(s)
-                          ? "New season"
-                          : "Continue",
+                      jumping
+                        ? "Stop"
+                        : live
+                          ? "Skip"
+                          : ended && !talkDue && !s.retired && !mustSign(s)
+                            ? "New season"
+                            : "Continue",
                     )}
                   </b>
-                  <span>{dest}</span>
+                  <span aria-live="polite">{busy ? tx("Saving…") : dest}</span>
                 </button>
               </div>
             </div>
@@ -1140,11 +1242,6 @@ export function Game({
                     {week.map((line, i) => (
                       <span key={i}>{line}</span>
                     ))}
-                    {s.stories?.box.some((x) => x.auto && !x.read) && (
-                      <button onClick={() => openPanel("Inbox")}>
-                        {tx("Decided without you")}
-                      </button>
-                    )}
                   </section>
                 )}
                 <div className="vGrid">
@@ -1196,7 +1293,7 @@ export function Game({
                             clubs[0]
                           )}
                         </strong>
-                        <span>–</span>
+                        <span>vs</span>
                         <strong>
                           {s.living &&
                           tie &&
@@ -1327,10 +1424,12 @@ export function Game({
                         </small>
                       </button>
                     )}
-                    <button onClick={() => showMail(null)}>
-                      {tx("Inbox")} · {news} {tx("Unread")} ›
-                      <small>{message}</small>
-                    </button>
+                    {news > 0 && (
+                      <button onClick={() => showMail(null)}>
+                        {tx("Inbox")} · {news} {tx("Unread")} ›
+                        <small>{message}</small>
+                      </button>
+                    )}
                   </section>
                   <section>
                     <div className="vSplit">
@@ -1345,15 +1444,19 @@ export function Game({
                         {tx("Full table")} ›
                       </button>
                     </div>
-                    <div className="vTable">
+                    <div className="vTable homeTable34">
                       <span>#</span>
                       <span>{tx("Club")}</span>
-                      <span>P</span>
+                      <span title={tx("Matches")}>P</span>
+                      <span title={tx("Goal difference")}>GD</span>
                       <span>{tx("Pts")}</span>
                     </div>
                     {ranked.slice(firstRank, firstRank + 5).map((r, i) => (
                       <button
-                        className={"vTable" + (r.c === clubs[0] ? " vOwn" : "")}
+                        className={
+                          "vTable homeTable34" +
+                          (r.c === clubs[0] ? " vOwn" : "")
+                        }
                         key={r.c}
                         onClick={() => openPanel(r.c)}
                       >
@@ -1365,6 +1468,7 @@ export function Game({
                           {r.c}
                         </span>
                         <span>{r.played}</span>
+                        <span>{r.gd}</span>
                         <b>{r.p}</b>
                       </button>
                     ))}
@@ -1413,7 +1517,7 @@ export function Game({
                       {tx("All fixtures ›")}
                     </button>
                   </section>
-                  <section>
+                  <section className="targets34">
                     <h3>{tx("Season targets")}</h3>
                     {targets.map(([title, n, t]) => (
                       <div key={title} className="vTarget">
@@ -1541,7 +1645,9 @@ export function Game({
                     <div className="saveInfo">
                       <h3>{s.playerName}</h3>
                       {displayDay(s.today, true)} · {s.apps ?? s.games}{" "}
-                      {tx("Apps")}
+                      {tx(
+                        (s.apps ?? s.games) === 1 ? "Match" : "Matches",
+                      ).toLowerCase()}
                       <br />
                       {tx("Seed")} {s.seed} · {tx("Engine")} {s.engineVersion} ·
                       v2
@@ -1591,7 +1697,12 @@ export function Game({
                             {tx(String(label))}
                             <small>
                               {displayDay(slot.today, true)} ·{" "}
-                              {slot.apps ?? slot.games} apps
+                              {slot.apps ?? slot.games}{" "}
+                              {tx(
+                                (slot.apps ?? slot.games) === 1
+                                  ? "Match"
+                                  : "Matches",
+                              ).toLowerCase()}
                             </small>
                           </button>
                         ),
@@ -1657,13 +1768,21 @@ export function Game({
                   className="option saveitem"
                   onClick={() => enter(x)}
                 >
-                  <Crest i={career?.active.id} size={52} />
+                  {x.profile && (
+                    <span className="face34">
+                      <Avatar
+                        club={x.career?.active.id}
+                        number={shirts[x.career?.bio.position ?? "ST"]}
+                        look={x.profile.look}
+                      />
+                    </span>
+                  )}
+                  <Crest i={x.career?.active.id ?? -1} size={28} />
                   <div>
                     {label(x)}
                     <small>
-                      {leagueOf(x)[0]} · {x.year} season · {x.apps ?? x.games}{" "}
-                      apps · {x.goals} goals · Seed {x.seed} ·{" "}
-                      {x.id.slice(0, 6)}
+                      {leagueOf(x)[0]} · {tx("Age")} {ageOf(x)} · {tx("Season")}{" "}
+                      {x.year}/{String(x.year + 1).slice(-2)}
                     </small>
                   </div>
                 </button>
@@ -1716,8 +1835,7 @@ export function Game({
             {panel === "Settings" && (
               <>
                 <LanguageMenu settings />
-                <Install />
-                <PlayConsent />
+                <AudioSettings />
                 {hub && (
                   <div className="vTabs">
                     <button onClick={() => openPanel("Account & cloud saves")}>
@@ -1744,7 +1862,7 @@ export function Game({
                     </button>
                   </div>
                 )}
-                <AudioSettings />
+
                 {hub && s.career && s.profile && <QuestionPreview s={s} />}
                 <label className="line">
                   {tx("High contrast")}
@@ -1785,8 +1903,17 @@ export function Game({
                   {tx("Game speed")}
                   <select
                     className="speedSelect"
-                    value={speed}
+                    value={smart ? "event" : speed}
                     onChange={(e) => {
+                      const isEvent = e.target.value === "event";
+                      auto(isEvent);
+                      try {
+                        localStorage.setItem(
+                          "fps.event34",
+                          isEvent ? "on" : "off",
+                        );
+                      } catch {}
+                      if (isEvent) return;
                       const pace = e.target.value as Speed;
                       changeSpeed(pace);
                       try {
@@ -1794,9 +1921,10 @@ export function Game({
                       } catch {}
                     }}
                   >
+                    <option value="event">{tx("To the next event")}</option>
                     {speeds.map((v) => (
                       <option key={v} value={v}>
-                        {tx(v)}
+                        {tx(v === "Day" ? "One day at a time" : v)}
                       </option>
                     ))}
                   </select>
@@ -1820,6 +1948,7 @@ export function Game({
                     />
                   </label>
                 ))}
+                <PlayConsent />
                 <button className="primary" onClick={close}>
                   {tx("Done")}
                 </button>
@@ -1921,15 +2050,6 @@ export function Game({
                 send={(cmd) => dispatch(cmd, "Media")}
               />
             )}
-            {career && panel === "Personal life" && (
-              <button className="option" onClick={() => openPanel("Media")}>
-                {tx("Media")} ·{" "}
-                {s.media?.pending
-                  ? tx("New question")
-                  : tx("Reputation and relationships")}{" "}
-                ›
-              </button>
-            )}
             {panel === "Finances" && career && (
               <Finance
                 s={s}
@@ -1937,24 +2057,47 @@ export function Game({
                 send={(cmd) => dispatch(cmd, "Finances")}
               />
             )}
-            {career && ["Personal life", "Transfers"].includes(panel) && (
-              <button className="option" onClick={() => openPanel("Finances")}>
-                {tx("Finances")} · {money(Math.round(s.balance / 100))} ›
-              </button>
-            )}
             {panel === "Personal life" && career && (
               <>
-                <button
-                  className="vLink"
-                  onClick={() => openPanel("Transfers")}
-                >
-                  {tx("Transfers")} ›
-                </button>
-                <Life
-                  s={s}
-                  busy={busy || s.retired}
-                  send={(cmd) => dispatch(cmd, "Personal life")}
+                <Tabs
+                  names={["My week", "People", "Money", "Media", "Contract"]}
+                  value={lifeTab}
+                  choose={(n) => {
+                    setLifeTab(n);
+                    const h = window.history;
+                    h.replaceState(
+                      { ...h.state, view: { ...h.state?.view, life34: n } },
+                      "",
+                    );
+                  }}
                 />
+                {lifeTab < 2 ? (
+                  <Life
+                    people={lifeTab === 1}
+                    s={s}
+                    busy={busy || s.retired}
+                    send={(cmd) => dispatch(cmd, "Personal life")}
+                  />
+                ) : lifeTab === 2 ? (
+                  <Finance
+                    s={s}
+                    busy={busy}
+                    send={(cmd) => dispatch(cmd, "Personal life")}
+                  />
+                ) : lifeTab === 3 ? (
+                  <MediaPanel
+                    s={s}
+                    busy={busy || s.retired}
+                    send={(cmd) => dispatch(cmd, "Personal life")}
+                  />
+                ) : (
+                  <Transfers
+                    open={openPanel}
+                    s={s}
+                    busy={busy || s.retired || farewell(s)}
+                    send={(cmd) => dispatch(cmd, "Personal life")}
+                  />
+                )}
               </>
             )}
             {panel === "Career review" && career && (
@@ -2164,35 +2307,62 @@ function LeaguePage({
   explore: (n: number) => void;
   send: (c: Command) => void;
 }) {
-  const [tab, set] = usePage("league", calendar ? 1 : 0);
+  const [savedTab, set] = usePage("league", calendar ? 1 : 0);
+  const tab = calendar ? 1 : savedTab;
+  const area = tab === 5 ? 2 : tab === 6 ? 3 : tab >= 4 ? 1 : 0;
+  const sections = ["Competitions", "Players", "Transfers", "Prizes"];
+  const modes = [
+    "Table",
+    "Your matches",
+    "Continental",
+    "National teams",
+    ...sections32,
+    "Search",
+    "Continental · World",
+  ];
+  const views =
+    area === 0 ? [0, 1, 2, 3, ...(ready ? [10] : [])] : [4, 8, 7, 9];
   return (
     <>
-      <div className="vSplit">
-        <Tabs
-          names={[
-            "Table",
-            "Your matches",
-            "Continental",
-            "National teams",
-            ...(ready ? sections32 : []),
-          ]}
-          value={tab}
-          choose={set}
-        />
-        <button className="vLink" onClick={() => open("Football world")}>
-          {tx("Football world")} ›
-        </button>
-      </div>
-      {ready && (tab === 2 || tab >= 4) && (
+      {!calendar && (
+        <>
+          <Tabs
+            names={ready ? sections : sections.slice(0, 1)}
+            value={area}
+            choose={(i) => set([0, 4, 5, 6][i]!)}
+          />
+          {area < 2 && (
+            <div className="filters34">
+              <select
+                aria-label={tx(sections[area]!)}
+                value={tab}
+                onChange={(e) => set(+e.target.value)}
+              >
+                {views.map((i) => (
+                  <option key={i} value={i}>
+                    {tx(i === 0 ? "League" : modes[i]!)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </>
+      )}
+      {tab >= 4 && !ready && <p role="status">{tx("Connecting…")}</p>}
+      {ready && tab >= 4 && (
         <Living
           key={tab}
-          mode={sections32[tab - 4] ?? "Continental"}
+          mode={
+            tab === 9
+              ? "Football world"
+              : (sections32[tab - 4] ?? "Continental")
+          }
           open={open}
           s={s}
           save={save}
         />
       )}
-      {ready && tab >= 4 ? null : tab === 3 && s.career ? (
+      {tab >= 4 ? null : tab === 3 && s.career ? (
         <International s={s} busy={busy} send={send} awards={false} />
       ) : (
         <Competitions

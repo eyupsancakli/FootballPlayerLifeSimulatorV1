@@ -150,10 +150,9 @@
   /* one colour that is always visible on the dark screen and on the pitch */
   const PITCH = "#14402e",
     ok = (c) => lum(c) > 0.09 && dist(c, PITCH) > 150;
-  function visible(c) {
-    const a = c.colors.find(ok);
-    return a || mix(c.colors[0], "#ffffff", 0.55);
-  }
+const sat=h=>{const v=rgb(h);return Math.max(...v)-Math.min(...v)};
+/* a dark club colour (claret, navy) is made lighter, so the shirt stays the club's first colour. Black shirts use the second colour */
+function visible(c){const f=c.colors[0];if(ok(f))return f;if(sat(f)>60)for(const t of[.12,.2,.28,.36])if(ok(mix(f,"#ffffff",t)))return mix(f,"#ffffff",t);return c.colors.find(ok)||mix(f,"#ffffff",.55)}
   function kits(h, a) {
     const H = visible(h),
       ring = (c, m) => {
@@ -163,7 +162,7 @@
           (near ? "#f4f7fa" : "#07111b")
         );
       },
-      L = [...a.colors.filter(ok), "#f4f7fa", "#ffd23f", "#8fd0ff"],
+      L = [visible(a),...a.colors.filter(ok), "#f4f7fa", "#ffd23f", "#8fd0ff"],
       A =
         L.find((x) => dist(x, H) > 210) ||
         L.sort((x, y) => dist(y, H) - dist(x, H))[0];
@@ -192,7 +191,7 @@
     return r.json();
   };
   const mode =
-    location.hostname === "test.footballplayersimulator.com" ? "nick" : "safe";
+    "safe";
   const code = (c) =>
     mode === "nick"
       ? c.code

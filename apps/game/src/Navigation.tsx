@@ -1,3 +1,4 @@
+import { countryCode } from "./language.ts";
 import {
   Component,
   type ReactNode,
@@ -25,10 +26,38 @@ export const labelOf = (name: string) =>
           "Career",
       );
 export function usePage<T>(key: string, initial: T) {
+  const remembered =
+    [
+      "league",
+      "roundTab",
+      "tier",
+      "country",
+      "scope32",
+      "kind32",
+      "news32",
+      "fixtureFilter",
+      "young32",
+      "cup32",
+      "life",
+      "training",
+    ].includes(key) &&
+    typeof window !== "undefined" &&
+    window.history.state?.career &&
+    window.history.state?.p !== "Fixtures";
+  const storeKey = () => "fps34." + window.history.state?.career + "." + key;
+  function previous() {
+    try {
+      if (remembered) {
+        const v = JSON.parse(sessionStorage.getItem(storeKey()) ?? "null");
+        if (typeof v === typeof initial && v !== null) return v as T;
+      }
+    } catch {}
+    return initial;
+  }
   const [value, set] = useState<T>(() =>
     typeof window === "undefined"
       ? initial
-      : (window.history.state?.view?.[key] ?? initial),
+      : (window.history.state?.view?.[key] ?? previous()),
   );
   function update(v: T, nested?: string) {
     const h = window.history;
@@ -38,6 +67,10 @@ export function usePage<T>(key: string, initial: T) {
       window.scrollTo(0, 0);
     }
     h.replaceState({ ...h.state, view: { ...h.state?.view, [key]: v } }, "");
+    if (remembered)
+      try {
+        sessionStorage.setItem(storeKey(), JSON.stringify(v));
+      } catch {}
     set(v);
   }
   return [value, update] as const;
@@ -84,7 +117,19 @@ export function useNavigation(
       "",
     );
     history.pushState(
-      { career: id, p, from: panel, view: {} },
+      {
+        career: id,
+        p,
+        from: panel,
+        view: {},
+        area: ["League", "Training", "Personal life", "Inbox"].includes(p)
+          ? p
+          : /^(Club|Player)\/|^(Settings|Account & cloud saves|Load career|Save centre)$/.test(
+                p,
+              )
+            ? (h().area ?? panel)
+            : undefined,
+      },
       "",
       "#" + encodeURIComponent(p),
     );
@@ -136,8 +181,16 @@ export function Flag({
     name === "United States" ? "USA" : name === "Türkiye" ? "Turkey" : name
   ];
   if (!file) {
-    console.warn("Missing flag", name);
-    return alone ? <>{countryName(name)}</> : null;
+    const code = countryCode(name);
+    return code ? (
+      <span className="vFlag" title={countryName(name)}>
+        {Array.from(code, (c) =>
+          String.fromCodePoint(c.charCodeAt(0) + 127397),
+        ).join("")}
+      </span>
+    ) : alone ? (
+      <>{countryName(name)}</>
+    ) : null;
   }
   return (
     <img
@@ -229,14 +282,15 @@ export function Country({
       }}
     >
       <button
+        type="button"
         aria-expanded={open}
         onClick={() => {
           type("");
           set(!open);
         }}
       >
-        <Flag name={value} />
-        {countryName(value)} ⌄
+        {value && <Flag name={value} />}
+        {value ? countryName(value) : tx("Select nationality")} ⌄
       </button>
       {open && (
         <section>
@@ -253,6 +307,7 @@ export function Country({
           />
           {options.map((c) => (
             <button
+              type="button"
               key={c}
               onClick={() => {
                 choose(c);

@@ -1,5 +1,5 @@
 import { Character31 } from "./Mail31.tsx";
-import { Flag } from "./Navigation.tsx";
+import { Flag, Country } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
 import { FirstOffers } from "./FirstOffers.tsx";
@@ -83,7 +83,20 @@ export type Profile = {
   look: Look;
   traits: string[];
 };
-const randomCountries = countries.filter(
+const playable = countries.filter(
+  (c) =>
+    ![
+      "Antarctica",
+      "Bouvet Island",
+      "United Kingdom",
+      "Heard & McDonald Islands",
+      "South Georgia & South Sandwich Islands",
+      "U.S. Outlying Islands",
+      "French Southern Territories",
+      "British Indian Ocean Territory",
+    ].includes(c),
+);
+const randomCountries = playable.filter(
   (c) => pathsByNation[canonical(c)] && identityFor(c, () => 0),
 );
 export function Creator({
@@ -374,31 +387,22 @@ export function Creator({
                     />
                     <small>{tx("16 to 35 years")}</small>
                   </label>
-                  <label>
+                  <div className="nationality34">
                     {tx("Nationality")} <small>{tx("(required)")}</small>
-                    <select
+                    <Country
                       value={nation}
-                      required
-                      onChange={(e) => {
-                        N(e.target.value);
+                      items={[...playable].sort((a, b) =>
+                        countryName(a).localeCompare(
+                          countryName(b),
+                          localeTag(),
+                        ),
+                      )}
+                      choose={(c) => {
+                        N(c);
                         update({ ...origin, base: "" });
                       }}
-                    >
-                      <option value="">{tx("Select nationality")}</option>
-                      {[...countries]
-                        .sort((a, b) =>
-                          countryName(a).localeCompare(
-                            countryName(b),
-                            localeTag(),
-                          ),
-                        )
-                        .map((c) => (
-                          <option key={c} value={c}>
-                            {countryName(c)}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
+                    />
+                  </div>
                 </div>
               </>
             )}

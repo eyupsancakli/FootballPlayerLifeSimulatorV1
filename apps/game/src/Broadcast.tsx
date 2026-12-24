@@ -91,6 +91,13 @@ export function AudioSettings() {
   );
 }
 type Match = NonNullable<ReturnType<typeof broadcast>>;
+function amount(n: number, k: string) {
+  return (
+    n +
+    " " +
+    tx(n === 1 ? k : k === "Pass" ? "Passes" : k + "s").toLocaleLowerCase()
+  );
+}
 function stats(m: Match, events: Play[], possession: number, final: boolean) {
   const values = sides.map((side) => {
     const es = events.filter((e) => e.team === side),
@@ -140,32 +147,34 @@ function stats(m: Match, events: Play[], possession: number, final: boolean) {
               "Offsides",
             ]
           : []),
-      ].map((k, i) => {
-        const a = values[0]![i]!,
-          b = values[1]![i]!,
-          fmt = (n: number) =>
-            k === "Expected goals"
-              ? n.toFixed(2)
-              : n + (k === "Possession" || k === "Pass accuracy" ? "%" : "");
-        return (
-          <div key={k} className="stat31">
-            <div className="vSplit">
-              <b>{fmt(a)}</b>
-              {tx(k)}
-              <b>{fmt(b)}</b>
+      ]
+        .slice(0, final ? undefined : 3)
+        .map((k, i) => {
+          const a = values[0]![i]!,
+            b = values[1]![i]!,
+            fmt = (n: number) =>
+              k === "Expected goals"
+                ? n.toFixed(2)
+                : n + (k === "Possession" || k === "Pass accuracy" ? "%" : "");
+          return (
+            <div key={k} className="stat31">
+              <div className="vSplit">
+                <b>{fmt(a)}</b>
+                {tx(k)}
+                <b>{fmt(b)}</b>
+              </div>
+              <div style={{ background: a + b ? m.away.color : "#354452" }}>
+                <div
+                  style={{
+                    height: 5,
+                    width: (100 * a) / (a + b || 1) + "%",
+                    background: m.home.color,
+                  }}
+                />
+              </div>
             </div>
-            <div style={{ background: a + b ? m.away.color : "#354452" }}>
-              <div
-                style={{
-                  height: 5,
-                  width: (100 * a) / (a + b || 1) + "%",
-                  background: m.home.color,
-                }}
-              />
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
     </section>
   );
 }
@@ -285,6 +294,7 @@ export function Broadcast({
     [paused, pause] = useState(false),
     [rate, speed] = useState(1),
     [full, mode] = useState(get("mode") === "full");
+  const [replay, watch] = useState<number>();
   const [failed, fail] = useState(false),
     end = useRef(finish);
   end.current = finish;
@@ -308,7 +318,8 @@ export function Broadcast({
     refresh();
   }
   useEffect(() => {
-    if (!canvas.current || (!live && tab !== 0)) return;
+    if (!canvas.current || (!live && (tab !== 0 || replay === undefined)))
+      return;
     const key = checkpoint(s);
     let done = false,
       last = -1,
@@ -336,6 +347,10 @@ export function Broadcast({
         )
       )
         return;
+      if (live && ["1", "2", "4"].includes(e.key)) {
+        speed(Number(e.key));
+        v.current?.speed(Number(e.key));
+      }
       if (e.key.toLowerCase() === "m") mute();
       if (
         live &&
@@ -388,10 +403,7 @@ export function Broadcast({
           a.play();
         }
       } else {
-        const i = m.events.findIndex((e) => e.type === "goal"),
-          j = i < 0 ? m.events.findIndex((e) => e.xg != null) : i;
-        if (j >= 0) a.replay(j);
-        else a.draw();
+        a.replay(replay!);
       }
     } catch {
       fail(true);
@@ -410,7 +422,7 @@ export function Broadcast({
       window.removeEventListener("keydown", keys);
       window.removeEventListener("pagehide", persist);
     };
-  }, [m, live, tab]);
+  }, [m, live, tab, replay]);
   const visible: Play[] = live
     ? tick && v.current
       ? v.current.ev.filter((e: any) => e.done)
@@ -419,13 +431,31 @@ export function Broadcast({
   const goals = visible.filter((e) => e.type === "goal"),
     minute = live ? Math.floor(v.current?.clock ?? 0) : 90,
     d = r.detail!;
-  const event = (e: Play) =>
-    [
-      Math.floor(e.min) + "′",
-      tx(e.type),
-      m.players[e.player]?.short,
-      e.type === "goal" && e.assist ? " · " + m.players[e.assist]?.short : "",
-    ].join(" ");
+  const event = (e: Play) => {
+    const actor = m.players[e.player]?.short || m[e.team].name;
+    const text = (
+      {
+        goal: "Goal by {p}",
+        save: "Shot by {p}, saved",
+        miss: "{p} misses",
+        red: "Red card for {p}",
+        yellow: "Yellow card for {p}",
+        sub: "{p} goes off",
+      } as Record<string, string>
+    )[e.type];
+    return (
+      <span className="event34">
+        <b>{Math.floor(e.min)}′</b> <Crest i={m[e.team].clubId} />{" "}
+        <span>
+          {text ? tx(text).replace("{p}", actor) : actor + " · " + tx(e.type)}
+          {e.assist && e.type === "goal"
+            ? " (" + tx("Assist") + " · " + m.players[e.assist]?.short + ")"
+            : ""}
+          {e.on ? " · " + m.players[e.on]?.short : ""}.
+        </span>
+      </span>
+    );
+  };
   const touches = (d.touches ?? []).filter(
     (n) => (n > 100 ? n - 100 : Math.abs(n)) <= minute,
   );
@@ -495,21 +525,22 @@ export function Broadcast({
         <>
           <b>
             {Math.max(0, Math.min(minute, d.off) - d.on)}′ ·{" "}
-            {goals.filter((e) => e.player === "you").length} {tx("Goals")} ·{" "}
-            {goals.filter((e) => e.assist === "you").length} {tx("Assists")}
+            {amount(goals.filter((e) => e.player === "you").length, "Goal")} ·{" "}
+            {amount(goals.filter((e) => e.assist === "you").length, "Assist")}
           </b>
           {live && (
             <p>
-              {attacks.length} {tx("Shots")} · {passes.length} {tx("Passes")}
+              {amount(attacks.length, "Shot")} · {amount(passes.length, "Pass")}
             </p>
           )}
           {!live && (
             <p>
-              {attacks.length} {tx("Shots")} · {d.completed}/{d.passes}{" "}
-              {tx("Passes")} · {d.tackles} {tx("Tackles")} ·{" "}
+              {amount(attacks.length, "Shot")} · {d.completed}/{d.passes}{" "}
+              {tx(d.passes === 1 ? "Pass" : "Passes").toLowerCase()} ·{" "}
+              {amount(d.tackles, "Tackle")} ·{" "}
               {d.position === "GK"
-                ? d.saves + " " + tx("Saves")
-                : d.chances + " " + tx("Chances")}
+                ? amount(d.saves, "Save")
+                : amount(d.chances, "Chance")}
             </p>
           )}
         </>
@@ -532,7 +563,7 @@ export function Broadcast({
       <section className="score31">
         <div className="row31">
           {[
-            <b key="h" style={{ color: m.home.color }}>
+            <b key="h">
               <Crest i={m.home.clubId} size={40} />{" "}
               {!live && s.living && m.home.clubId > 0 ? (
                 <button
@@ -561,7 +592,7 @@ export function Broadcast({
                   : ""}
               </small>
             </strong>,
-            <b key="a" style={{ color: m.away.color }}>
+            <b key="a">
               {!live && s.living && m.away.clubId > 0 ? (
                 <button
                   className="clubLink32"
@@ -616,7 +647,10 @@ export function Broadcast({
               <button
                 aria-pressed={tab === i}
                 key={x}
-                onClick={() => setTab(i)}
+                onClick={() => {
+                  watch(undefined);
+                  setTab(i);
+                }}
               >
                 {tx(x)}
               </button>
@@ -625,9 +659,18 @@ export function Broadcast({
         </div>
       )}
       {(live || tab === 0) && (
-        <div className="pair31 watch31">
+        <div className={live ? "pair31 watch31" : "overview34"}>
           <section>
-            {pitch}
+            {live
+              ? pitch
+              : replay !== undefined && (
+                  <div className="replay34">
+                    {pitch}
+                    <button onClick={() => watch(undefined)}>
+                      {tx("Close")}
+                    </button>
+                  </div>
+                )}
             {live ? (
               <>
                 <div className="tabs31">
@@ -679,7 +722,12 @@ export function Broadcast({
               </>
             ) : (
               <>
-                <h3>{tx("Goals and big chances")}</h3>
+                <h3>{tx("Big moments")}</h3>
+                {!m.events.some(
+                  (e) =>
+                    e.xg != null &&
+                    (e.type === "goal" || e.xg >= 0.12 || e.player === "you"),
+                ) && <p>{tx("No big moments")}</p>}
                 {m.events.map(
                   (e, i) =>
                     e.xg != null &&
@@ -691,8 +739,13 @@ export function Broadcast({
                         <button
                           onClick={() => {
                             audio31("start", m.own === "home");
-                            v.current?.replay(i);
-                            canvas.current?.scrollIntoView({ block: "center" });
+                            if (replay === i) v.current?.replay(i);
+                            else watch(i);
+                            requestAnimationFrame(() =>
+                              canvas.current?.scrollIntoView({
+                                block: "center",
+                              }),
+                            );
                           }}
                         >
                           {tx("Watch again")}
@@ -717,16 +770,16 @@ export function Broadcast({
                   .map(([id, p]) => (
                     <div key={id} className="row31">
                       <span>
-                        <Flag name={p.nat} /> {link(p)}
+                        <Crest i={m[p.team].clubId} /> {link(p)}
                       </span>
                       <b>{m.metrics[id]!.rating.toFixed(1)}</b>
                     </div>
                   ))}
               </section>
             )}
-            {stats(m, visible, possession, !live)}
+            {live && stats(m, visible, possession, false)}
             {live && (
-              <section>
+              <section className="recent34">
                 <h3>{tx("What happened")}</h3>
                 {visible
                   .slice()
@@ -859,7 +912,7 @@ export function Broadcast({
       )}
       {!live && tab === 2 && (
         <div className="pair31">
-          {stats(m, visible, possession, !live)}
+          {stats(m, visible, possession, true)}
           <section>
             <h3>{tx("Shots")}</h3>
             <svg

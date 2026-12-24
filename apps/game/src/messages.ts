@@ -290,18 +290,6 @@ Professional|Profesional|Professionnel|Profi|محترف|Professionista|Profissio
 Leader|Líder|Leader|Anführer|قائد|Leader|Líder|Lider
 Quiet|Reservado|Discret|Ruhig|هادئ|Riservato|Reservado|Sessiz
 Showman|Espectacular|Spectaculaire|Showman|استعراضي|Showman|Espetacular|Şovmen
-You’re left out of the starting XI. What do you do?|No estás en el once titular. ¿Qué haces?|Tu n’es pas titulaire. Que fais-tu ?|Du stehst nicht in der Startelf. Was tust du?|لست في التشكيلة الأساسية. ماذا تفعل؟|Non sei titolare. Cosa fai?|Ficaste fora do onze inicial. O que fazes?|İlk 11’e alınmadın. Ne yaparsın?
-Ask the coach for feedback|Pido consejo al entrenador|Je demande conseil au coach|Den Trainer um Feedback bitten|أطلب رأي المدرب|Chiedo consigli al tecnico|Peço conselhos ao treinador|Hocaya neyi geliştirmem gerektiğini sorarım
-Put in an extra session|Hago una sesión extra|Je fais une séance de plus|Eine Extraschicht einlegen|أتدرب حصة إضافية|Faccio una seduta in più|Faço um treino extra|Ek antrenman yaparım
-Encourage the starter|Animo al titular|J’encourage le titulaire|Den Stammspieler anfeuern|أشجع اللاعب الأساسي|Incoraggio il titolare|Apoio o titular|Yerime oynayanı desteklerim
-It’s the last minute. Who takes the penalty?|Último minuto. ¿Quién tira el penalti?|Dernière minute. Qui tire le penalty ?|Letzte Minute. Wer schießt den Elfmeter?|الدقيقة الأخيرة. من يسدد ركلة الجزاء؟|Ultimo minuto. Chi tira il rigore?|Último minuto. Quem marca o penálti?|Son dakika. Penaltıyı kim kullanacak?
-I step up|Lo tiro yo|Je le tire|Ich trete an|أتقدم للتسديد|Tiro io|Eu avanço|Ben kullanırım
-I trust our usual taker|Confío en el lanzador habitual|Je fais confiance au tireur habituel|Ich vertraue dem üblichen Schützen|أثق بالمسدد المعتاد|Mi fido del rigorista|Confio no marcador habitual|Her zamanki penaltıcımıza güvenirim
-I ask who feels ready|Pregunto quién se siente preparado|Je demande qui se sent prêt|Ich frage, wer bereit ist|أسأل من يشعر بالاستعداد|Chiedo chi se la sente|Pergunto quem está pronto|Kimin hazır olduğunu sorarım
-Two clubs offer you a contract. What matters most?|Dos clubes te ofrecen contrato. ¿Qué importa más?|Deux clubs te proposent un contrat. Ta priorité ?|Zwei Vertragsangebote. Was zählt am meisten?|عرضان من ناديين. ما الأهم؟|Due club ti offrono un contratto. Cosa conta di più?|Dois clubes oferecem contrato. O que importa mais?|İki kulüpten teklif aldın. En önemli kriterin ne?
-Regular first-team minutes|Minutos en el primer equipo|Jouer régulièrement en équipe première|Regelmäßige Einsätze im Profiteam|اللعب بانتظام مع الفريق الأول|Giocare spesso in prima squadra|Jogar regularmente na equipa principal|A takımda düzenli süre
-A club close to home|Un club cerca de casa|Un club près de chez moi|Ein Verein in der Nähe|نادٍ قريب من المنزل|Un club vicino a casa|Um clube perto de casa|Evime yakın bir kulüp
-A chance to win trophies|Ganar títulos|Gagner des titres|Chancen auf Titel|فرصة للفوز بالألقاب|Vincere trofei|Ganhar troféus|Kupa kazanma şansı
 View offers|Ver ofertas|Voir les offres|Angebote ansehen|عرض العروض|Vedi offerte|Ver propostas|Teklifleri gör
 Choose your first club|Elige tu primer club|Choisis ton premier club|Wähle deinen ersten Verein|اختر ناديك الأول|Scegli il primo club|Escolhe o primeiro clube|İlk kulübünü seç
 ‹ Edit player|‹ Editar jugador|‹ Modifier le joueur|‹ Spieler bearbeiten|› تعديل اللاعب|‹ Modifica giocatore|‹ Editar jogador|‹ Oyuncuyu düzenle

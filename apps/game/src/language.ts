@@ -55,6 +55,10 @@ export function setLanguage(value: string) {
 }
 export function tx(key: string): string {
   if (locale === "en") return key;
+  const extra = (globalThis as any).fpsIdentity?.text?.[key]?.[
+    Object.keys(languages).indexOf(locale)
+  ];
+  if (typeof extra === "string") return extra;
   const overlay =
     interfaceText.get(key)?.[
       ["en", "es", "fr", "de", "ar", "it", "pt", "tr"].indexOf(locale)
@@ -82,8 +86,8 @@ const codes: Record<string, string> = {
 };
 let display: Intl.DisplayNames | undefined;
 let last = "";
-export function countryName(name: string) {
-  if (locale === "en" || typeof Intl.DisplayNames === "undefined") return name;
+export function countryCode(name: string) {
+  if (typeof Intl.DisplayNames === "undefined") return "";
   if (!display || last !== locale) {
     if (!display) {
       const english = new Intl.DisplayNames("en", {
@@ -100,9 +104,11 @@ export function countryName(name: string) {
     display = new Intl.DisplayNames(localeTag(), { type: "region" });
     last = locale;
   }
-  return Object.hasOwn(codes, name)
-    ? (display.of(codes[name]!) ?? name)
-    : tx(name);
+  return Object.hasOwn(codes, name) ? codes[name] : "";
+}
+export function countryName(name: string) {
+  if (locale === "en" || typeof Intl.DisplayNames === "undefined") return name;
+  return countryCode(name) ? (display!.of(codes[name]!) ?? name) : tx(name);
 }
 export function storyText(text: string, channel: string) {
   if (locale === "en") return text;

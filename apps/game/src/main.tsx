@@ -1,13 +1,24 @@
-import {prepareInstall} from "./Install.tsx";
+import { prepareInstall } from "./Install.tsx";
 import { parsePublic } from "./sitePaths.ts";
 import { setLanguage } from "./language.ts";
 import { Site } from "./Site.tsx";
+import { api } from "./feedbackApi.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import { SessionGate } from "./SignIn.tsx";
 import { tx } from "./language.ts";
 import { loadIdentity } from "./identity33.ts";
+const Review = lazy(async () => {
+  const allowed = await api("reviewer", {}).then(
+    (r) => r.admin === true,
+    () => false,
+  );
+  return {
+    default: () =>
+      allowed ? <Site support="admin" /> : <a href="/play">FPS 27</a>,
+  };
+});
 const Game = lazy(async () => {
   try {
     await loadIdentity();
@@ -34,7 +45,9 @@ createRoot(document.getElementById("root")!).render(
     {path === "/report" ? (
       <Site support="report" />
     ) : path === "/admin-reports" ? (
-      <Site support="admin" />
+      <Suspense fallback={null}>
+        <Review />
+      </Suspense>
     ) : page ? (
       <Site page={page} />
     ) : (

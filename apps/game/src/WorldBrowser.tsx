@@ -1,3 +1,4 @@
+import { Crest } from "./Crest.tsx";
 import { useForeground } from "./mobile.ts";
 import { Flag, usePage } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
@@ -26,18 +27,7 @@ const fold = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/ı/g, "i")
     .replace(/türkiye|turkiye/g, "turkey");
-const badge = (c: Club) => (
-  <span
-    className="worldBadge"
-    style={{ background: "hsl(" + ((c.id * 137) % 360) + " 55% 36%)" }}
-  >
-    {c.name
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 3)}
-  </span>
-);
+const badge = (c: Club) => <Crest i={c.id} size={32} />;
 const regions = [
   ...new Set([...countries, ...academies.map((c) => c.country)]),
 ].sort();
@@ -340,7 +330,7 @@ export function WorldBrowser({
             </details>
           )}
           <div className="worldCaption">
-            {tx("Squad ·")} {roster.length} players · Rating / 20
+            {tx("Squad ·")} {roster.length} players · {tx("Rating")} / 100
           </div>
           {roster.map((p) => (
             <PlayerRow key={p.id} p={p} show={() => inspect(p, club.name)} />
