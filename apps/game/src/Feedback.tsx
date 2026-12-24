@@ -1,3 +1,4 @@
+import { release } from "./release.ts";
 import { loadIdentity } from "./identity33.ts";
 import { Engagement } from "./Engagement.tsx";
 import { Players } from "./Players.tsx";
@@ -69,7 +70,7 @@ export function Feedback({
   const diagnostics =
     include && !contact
       ? [
-          "FPS27 16.10",
+          "FPS27 " + release,
           document.documentElement.lang,
           screen.slice(0, 250),
           dimensions,

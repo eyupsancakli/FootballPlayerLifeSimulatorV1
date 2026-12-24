@@ -40,7 +40,7 @@
   font-size: 16px;
   user-select: all;
 }
-.accountXI button:not(.primary, .option) {
+.accountXI button:not(.primary):not(.option) {
   min-height: 44px;
   background: #263f46;
   color: #effbf9;
@@ -56,3 +56,12 @@
 .accountXI button:disabled {
   opacity: 0.55;
 }
+.accountXI [role="status"]:not(:empty) {
+  padding: 10px 12px;
+  margin-block: 10px;
+  background: #152b33;
+  border-inline-start: 3px solid currentColor;
+  border-radius: 5px;
+}
+.accountXI fieldset:disabled { opacity: .75; }
+.accountXI button { max-width: 100%; }

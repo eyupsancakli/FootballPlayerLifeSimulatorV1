@@ -1,7 +1,10 @@
 import { localeTag } from "./language.ts";
 import { useEffect, useState, useRef } from "react";
-import { maxBackupBytes, restoreSave } from "./careerRuntime.ts";
-import { encode, type Slot } from "@fpls/simulator";
+import { NewerSave } from "./careerRuntime.ts";
+import { readBackup, upload } from "./cloudBackup.ts";
+import { release } from "./release.ts";
+import type { useCloudSync } from "./useCloudSync.ts";
+import { type Slot } from "@fpls/simulator";
 import { tx, gameDay } from "./language.ts";
 import "./account.css";
 
@@ -12,55 +15,14 @@ type Backup = {
   stamp: number;
   oldLabel?: string;
 };
-type Account = { owner?: string; slots?: Backup[]; key?: string };
+type Account = {
+  expires?: number;
+  owner?: string;
+  slots?: Backup[];
+  key?: string;
+};
 import { request, temporaryFailure } from "./request.ts";
 export { request };
-async function unpack(r: Response, expected?: string) {
-  if (!r.body) throw 422;
-  const reader = r.body
-    .pipeThrough(new DecompressionStream("gzip"))
-    .getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  const chunks: string[] = [];
-  let size = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBackupBytes) throw 422;
-      chunks.push(decoder.decode(value, { stream: true }));
-    }
-    chunks.push(decoder.decode());
-    const text = chunks.join("");
-    if (expected !== undefined && text !== expected) throw 422;
-    return restoreSave(text);
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-}
-async function upload(
-  s: Slot,
-  owner: string,
-  slot: number,
-  rev: number,
-  label: string,
-  onUpload: () => void,
-) {
-  const snapshot = encode(s);
-  const raw = new Blob([snapshot]);
-  if (raw.size > maxBackupBytes) throw 413;
-  const data = await new Response(
-    raw.stream().pipeThrough(new CompressionStream("gzip")),
-  ).blob();
-  const result = await (
-    await request("save", owner, slot, rev, data, label)
-  ).json();
-  onUpload();
-  const returned = await request("load", owner, slot, result.rev);
-  await unpack(returned, snapshot);
-  return result;
-}
 export async function backupGuest(s: Slot, owner: string, listing?: Account) {
   const account: Account =
     listing ?? (await (await request("list", owner)).json());
@@ -78,11 +40,13 @@ export async function backupGuest(s: Slot, owner: string, listing?: Account) {
   return true;
 }
 export function AccountPanel({
+  sync,
   s,
   restore,
   owner,
   exit,
 }: {
+  sync: ReturnType<typeof useCloudSync>;
   s: Slot;
   restore: (x: Slot) => void;
   owner: string;
@@ -92,6 +56,12 @@ export function AccountPanel({
   const [pending, busy] = useState(true),
     [note, say] = useState(""),
     [login, type] = useState("");
+  const [recovery, recover] = useState<{ copy: Slot; slot: number }>();
+  const [linked, offer] = useState<{
+    slot: number;
+    rev: number;
+    snapshot: Slot;
+  }>();
   const [confirm, ask] = useState(0);
   const alive = useRef(false);
   const sequence = useRef(0);
@@ -109,10 +79,12 @@ export function AccountPanel({
   async function run(op: string, slot = 0) {
     const call = ++sequence.current;
     verify(undefined);
+    recover(undefined);
+    offer(undefined);
     let uploaded = false;
 
     busy(true);
-    say("");
+    say(op === "save" ? tx("Saving…") : tx("Connecting…"));
     ask(0);
     const rev = account.slots?.find((x) => x.slot === slot)?.rev ?? 0;
     try {
@@ -136,49 +108,68 @@ export function AccountPanel({
       } else if (op === "save") {
         const result = await upload(s, owner, slot, rev, label, () => {
           uploaded = true;
+          say(tx("Checking cloud copy…"));
         });
+        sync.stop();
         verify({ owner: account.owner!, slot, rev: result.rev });
         say(tx("Cloud backup saved and verified."));
-      } else if (op === "verify" || op === "verifyPrevious") {
-        const previous = op === "verifyPrevious";
-        const res = await request(
-          previous ? "previous" : "load",
-          account.owner,
+        offer({ slot, rev: result.rev, snapshot: s });
+        if (result.stamp) {
+          const slots = account.slots ?? [];
+          const old = slots.find((x) => x.slot === slot);
+          set({
+            ...account,
+            slots: [
+              ...slots.filter((x) => x.slot !== slot),
+              {
+                slot,
+                label,
+                stamp: result.stamp,
+                rev: result.rev,
+                oldLabel: old?.label,
+              },
+            ],
+          });
+          return;
+        }
+      } else if (
+        ["load", "previous", "verify", "verifyPrevious"].includes(op)
+      ) {
+        const previous = op === "previous" || op === "verifyPrevious";
+        const row = account.slots?.find((x) => x.slot === slot);
+        const { copy, fallback } = await readBackup(
+          owner,
           slot,
           rev,
+          previous,
+          !!row?.oldLabel,
         );
-        try {
-          await unpack(res);
-        } catch (error) {
-          if (
-            error instanceof Error &&
-            ["TimeoutError", "AbortError"].includes(error.name)
-          )
-            throw error;
-          throw 422;
-        }
-        verify({ owner: account.owner!, slot, rev, previous });
-        say(tx("Backup verified. No local changes."));
-        return;
-      } else if (op === "load" || op === "previous") {
-        const res = await request(op, account.owner, slot, rev);
-        let copy: Slot;
-        try {
-          copy = await unpack(res);
-        } catch (error) {
-          if (
-            error instanceof Error &&
-            ["TimeoutError", "AbortError"].includes(error.name)
-          )
-            throw error;
-          throw 422;
-        }
-        if (alive.current && call === sequence.current) restore(copy);
+        if (!alive.current || call !== sequence.current) return;
+        if (fallback) {
+          recover({ copy, slot });
+          say(tx("Previous copy verified. Load it separately?"));
+        } else if (op === "load" || op === "previous") {
+          restore(copy);
+          say("");
+        } else say(tx("Backup verified. No local changes."));
+        verify({ owner, slot, rev, previous: previous || fallback });
         return;
       }
       const res = await request("list", owner);
       const updated = await res.json();
-      if (call === sequence.current) set(updated);
+      if (updated.owner !== owner || !Array.isArray(updated.slots)) throw 409;
+      if (call === sequence.current) {
+        set(updated);
+        if (op === "list") say("");
+        if (
+          sync.link &&
+          updated.slots.find((x: Backup) => x.slot === sync.link!.slot)?.rev !==
+            sync.link.rev
+        ) {
+          sync.stop();
+          say(tx("Cloud data changed. Refresh before continuing."));
+        }
+      }
     } catch (e) {
       if (call !== sequence.current) return;
       if (e === 401 || (e === 409 && op === "list")) {
@@ -198,7 +189,11 @@ export function AccountPanel({
         say(tx("Check your old key and make sure all cloud slots are empty."));
         return;
       }
-      if (uploaded) {
+      if (e instanceof NewerSave) {
+        say(tx("Update FPS27 to open this backup."));
+        return;
+      }
+      if (uploaded && e !== 409) {
         say(
           tx(
             "Upload accepted, but verification could not finish. Refresh and verify before switching devices.",
@@ -233,10 +228,34 @@ export function AccountPanel({
       sequence.current++;
     };
   }, []);
+  useEffect(() => {
+    function refresh() {
+      if (
+        !pending &&
+        !sync.running &&
+        !confirm &&
+        !recovery &&
+        !login &&
+        !document.hidden
+      )
+        void run("list");
+    }
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  });
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (wasRunning.current && !sync.running) void run("list");
+    wasRunning.current = sync.running;
+  }, [sync.running]);
   return (
     <div className="accountXI">
       <div className="cloudBanner">
-        <small>FPS27 / TEST</small>
+        <small>FPS27 {release} / TEST</small>
         <h3>
           {account.owner
             ? "ID · " + account.owner.slice(0, 8)
@@ -248,7 +267,39 @@ export function AccountPanel({
           )}
         </p>
       </div>
-      <div role="status">{pending ? tx("Connecting…") : note}</div>
+      {account.expires && (
+        <small>
+          {tx("Session ends")} ·{" "}
+          {new Date(account.expires).toLocaleString(localeTag())}
+        </small>
+      )}
+      <div role="status" aria-live="polite">
+        {note || (pending ? tx("Connecting…") : sync.status)}
+      </div>
+      {sync.link && (
+        <button disabled={sync.running || pending} onClick={sync.stop}>
+          {tx("Stop auto backup")} · {sync.link.slot}
+        </button>
+      )}
+      {recovery && (
+        <section>
+          <b>
+            {tx("Previous copy")} · {recovery.copy.playerName} ·{" "}
+            {gameDay(recovery.copy.today, true)}
+          </b>
+          <button onClick={() => restore(recovery.copy)}>
+            {tx("Load a copy")}
+          </button>
+          <button
+            onClick={() => {
+              recover(undefined);
+              say("");
+            }}
+          >
+            {tx("Cancel")}
+          </button>
+        </section>
+      )}
       {!supported && (
         <p role="alert">
           {tx(
@@ -256,7 +307,7 @@ export function AccountPanel({
           )}
         </p>
       )}
-      <fieldset disabled={pending}>
+      <fieldset disabled={pending || sync.running || !!recovery}>
         <div className="spread">
           <b>{tx("On this device")}</b>
           <button onClick={() => run("logout")}>{tx("Sign out")}</button>
@@ -278,7 +329,10 @@ export function AccountPanel({
                 <small>
                   {tx("CLOUD")} / 0{i}{" "}
                   {row &&
-                    " · " + new Date(row.stamp).toLocaleString(localeTag())}
+                    " · v" +
+                      row.rev +
+                      " · " +
+                      new Date(row.stamp).toLocaleString(localeTag())}
                 </small>
                 <h3>{row?.label ?? tx("Empty slot")}</h3>
                 {row &&
@@ -290,6 +344,20 @@ export function AccountPanel({
                       {tx("Verified")} · v
                       {checked.previous ? row.rev - 1 : row.rev}
                     </p>
+                  )}
+                {linked?.slot === i &&
+                  linked.snapshot === s &&
+                  !sync.link &&
+                  row?.rev === linked.rev && (
+                    <button
+                      onClick={() => {
+                        sync.start(i, linked.rev);
+                        say("");
+                        offer(undefined);
+                      }}
+                    >
+                      {tx("Auto backup this career for this session")}
+                    </button>
                   )}
                 {!supported ? null : confirm === i ? (
                   <>
@@ -308,7 +376,10 @@ export function AccountPanel({
                         {tx("Load a copy")}
                       </button>
                     )}
-                    <button onClick={() => (row ? ask(i) : run("save", i))}>
+                    <button
+                      disabled={!!sync.link}
+                      onClick={() => (row ? ask(i) : run("save", i))}
+                    >
                       {row ? tx("Replace") : tx("Save here")}
                     </button>
                     {row && (

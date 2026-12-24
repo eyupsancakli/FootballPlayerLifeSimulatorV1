@@ -1,3 +1,5 @@
+import { release } from "./release.ts";
+import { useCloudSync } from "./useCloudSync.ts";
 import { connectWorld, resetWorld } from "./worldBridge.ts";
 import { Living, sections32 } from "./Living.tsx";
 import { playEvent, usePlaySession } from "./playEvents.ts";
@@ -346,6 +348,7 @@ export function Game({
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
   const clubs = leagueOf(s);
   const career = s.career,
@@ -1032,7 +1035,7 @@ export function Game({
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "UI 3.1   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? release + " / TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -1110,6 +1113,11 @@ export function Game({
             {notice && (
               <div className="saveNotice" role="status">
                 {tx(notice)}
+              </div>
+            )}
+            {sync.status && (
+              <div className="saveNotice" role="status">
+                {sync.status}
               </div>
             )}
             {offline && (
@@ -1466,7 +1474,13 @@ export function Game({
               </div>
             )}
             {panel === "Account & cloud saves" && !guest && (
-              <AccountPanel owner={owner} exit={exit} s={s} restore={copy} />
+              <AccountPanel
+                sync={sync}
+                owner={owner}
+                exit={exit}
+                s={s}
+                restore={copy}
+              />
             )}
             {panel === "All sections" && <Directory s={s} open={openPanel} />}
             {panel === "Inbox" && (

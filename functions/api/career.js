@@ -452,7 +452,7 @@ async function handle({ request, env }) {
     }
     if (op === "list") {
       const rows = await sql(listSlots, owner).all();
-      return reply({ owner, slots: rows.results });
+      return reply({ owner, expires: session.expires, slots: rows.results });
     }
     const slots = url.searchParams.getAll("slot"),
       revisions = url.searchParams.getAll("rev");
@@ -521,7 +521,7 @@ async function handle({ request, env }) {
             owner,
             Date.now(),
           ).run();
-    return result.meta.changes === 1 ? reply({ rev: rev + 1 }) : fail(409);
+    return result.meta.changes === 1 ? reply({ rev: rev + 1, stamp: now }) : fail(409);
   } catch {
     return fail(503);
   }
