@@ -35,6 +35,7 @@ const urls = [...file("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(
 );
 const languages = ["en", "es", "fr", "de", "ar", "it", "pt", "tr"];
 assert.equal(new Set(urls).size, urls.length);
+const sitemap = new Set(urls);
 const counts = new Map(languages.map((code) => [code, 0]));
 for (const url of urls) {
   const { pathname, origin: host } = new URL(url);
@@ -58,8 +59,35 @@ for (const url of urls) {
   );
   assert(page.includes('<link rel="canonical" href="' + url + '"'), url);
   assert.equal(page.includes('name="robots" content="noindex'), !live, url);
-  for (const tag of [...languages, "x-default"])
-    assert(page.includes('hreflang="' + tag + '"'), url);
+  const alternatives = [
+    ...page.matchAll(
+      /<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g,
+    ),
+  ];
+  assert.equal(alternatives.length, languages.length + 1, url);
+  const local = code === "en" ? pathname : pathname.slice(code.length + 1);
+  for (const tag of [...languages, "x-default"]) {
+    const target =
+      origin + (tag === "en" || tag === "x-default" ? "" : "/" + tag) + local;
+    assert(sitemap.has(target), target);
+    assert(
+      alternatives.some(([, lang, href]) => lang === tag && href === target),
+      url + " " + tag,
+    );
+  }
+  assert.equal((page.match(/rel="canonical"/g) || []).length, 1, url);
+  if (!live || pathname !== "/")
+    assert(!page.includes('name="google-site-verification"'), url);
+  if (live && pathname === "/" && process.env.GOOGLE_SITE_VERIFICATION)
+    assert(
+      page.includes(
+        'name="google-site-verification" content="' +
+          process.env.GOOGLE_SITE_VERIFICATION +
+          '"',
+      ),
+    );
+  if (live)
+    assert(!page.includes("https://test.footballplayersimulator.com/"), url);
 }
 for (const count of counts.values())
   assert(count >= 17 && count === counts.get("en"));

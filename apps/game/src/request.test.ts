@@ -61,3 +61,30 @@ it("honours a maintenance pause without a second request", async () => {
   await expect(request("list")).rejects.toThrow("Cloud temporarily paused");
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+it.each([200, 405])(
+  "retries a rejected session once with second status %i",
+  async (status) => {
+    vi.useFakeTimers();
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 405 }))
+      .mockResolvedValue(new Response("", { status }));
+    vi.stubGlobal("fetch", fetch);
+    const result =
+      status === 200
+        ? expect(request("session")).resolves.toHaveProperty("ok", true)
+        : expect(request("session")).rejects.toBe(405);
+    await vi.runAllTimersAsync();
+    await result;
+    expect(fetch).toHaveBeenCalledTimes(2);
+  },
+);
+it.each(["google", "save", "logout", "import"])(
+  "never retries a rejected %s operation",
+  async (op) => {
+    const fetch = vi.fn().mockResolvedValue(new Response("", { status: 405 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(request(op)).rejects.toBe(405);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  },
+);

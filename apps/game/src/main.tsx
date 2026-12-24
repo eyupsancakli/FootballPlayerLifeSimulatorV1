@@ -32,11 +32,23 @@ mq35?.addEventListener?.("change", apply35);
 const Review = lazy(async () => {
   const allowed = await api("reviewer", {}).then(
     (r) => r.admin === true,
-    () => false,
+    () => null,
   );
   return {
     default: () =>
-      allowed ? <Site support="admin" /> : <a href="/play">FPS 27</a>,
+      allowed ? (
+        <Site support="admin" />
+      ) : (
+        <main role="status">
+          <p>
+            {allowed === null
+              ? "Unable to check access. Please retry."
+              : "Reviewer sign-in required."}
+          </p>
+          <a href="/play">FPS 27</a>
+          <button onClick={() => location.reload()}>{tx("Try again")}</button>
+        </main>
+      ),
   };
 });
 const Game = lazy(async () => {

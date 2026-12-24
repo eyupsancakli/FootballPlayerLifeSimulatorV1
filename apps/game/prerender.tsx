@@ -24,6 +24,8 @@ const origin = live
   ? "https://footballplayersimulator.com"
   : "https://test.footballplayersimulator.com";
 const verification = live ? process.env.GOOGLE_SITE_VERIFICATION : "";
+if (verification && !/^[a-zA-Z0-9_-]{10,256}$/.test(verification))
+  throw Error("Set GOOGLE_SITE_VERIFICATION to the content value only");
 const shell = readFileSync(out + "/index.html", "utf8");
 const escape = (s: string) =>
   s

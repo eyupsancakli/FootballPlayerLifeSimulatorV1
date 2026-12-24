@@ -80,11 +80,11 @@ export function paused(config, op) {
 
 export async function overview(config, sql, reply, now) {
   const summary = await sql(
-    "SELECT (SELECT count(*) FROM players) AS accounts,(SELECT count(*) FROM backups INDEXED BY backup_summary) AS slots,(SELECT count(*) FROM sessions WHERE expires>?) AS sessions,(SELECT count(*) FROM tickets WHERE status='New') AS newReports, (SELECT count(*) FROM tickets WHERE kind='bug' AND status NOT IN ('Closed','Resolved')) AS openBugs, (SELECT count(*) FROM backups INDEXED BY backup_summary WHERE oldLabel IS NOT NULL) AS recoverable" +
+    "SELECT (SELECT count(*) FROM players) AS accounts,(SELECT count(*) FROM backups INDEXED BY backup_summary) AS slots,(SELECT count(*) FROM sessions WHERE expires>?) AS sessions,(SELECT count(*) FROM tickets WHERE status='New') AS newReports, (SELECT count(*) FROM tickets WHERE kind='bug' AND status NOT IN ('Closed','Resolved')) AS openBugs, (SELECT count(*) FROM backups INDEXED BY backup_summary WHERE oldLabel IS NOT NULL) AS recoverable, (SELECT count(*) FROM backups WHERE rev<1 OR data IS NULL OR length(data)<20 OR (rev>1 AND (prior IS NULL OR length(prior)<20))) AS suspectSlots, (SELECT max(stamp) FROM backups) AS lastUpload, (SELECT min(created) FROM tickets WHERE status='New') AS oldestNew" +
       (config.stage === "test"
         ? ", " +
           gate +
-          " AS restricted, (SELECT count(*) FROM beta_invites WHERE expires>?) AS invited, (SELECT count(*) FROM tickets WHERE subject LIKE '[Beta 16.15.5 %') AS pilotReports, (SELECT count(*) FROM backups WHERE rev<1 OR length(coalesce(data,''))<20 OR (rev>1 AND length(coalesce(prior,''))<20)) AS suspectSlots"
+          " AS restricted, (SELECT count(*) FROM beta_invites WHERE expires>?) AS invited, (SELECT count(*) FROM tickets WHERE subject LIKE '[Beta 16.15.5 %') AS pilotReports"
         : ""),
     now,
     ...(config.stage === "test" ? [now] : []),

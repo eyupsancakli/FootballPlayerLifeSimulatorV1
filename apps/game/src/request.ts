@@ -53,8 +53,10 @@ export async function request(
       if (
         error instanceof CloudPause ||
         attempt !== 0 ||
-        !replayable.has(op) ||
-        !temporaryFailure(error) ||
+        // A 405 at startup means the static edge rejected the session POST.
+        // Never repeat an ambiguous login, upload, or lost session response.
+        (!(op === "session" && error === 405 && body == null) &&
+          (!replayable.has(op) || !temporaryFailure(error))) ||
         globalThis.navigator?.onLine === false
       )
         throw error;
