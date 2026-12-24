@@ -144,3 +144,14 @@ try {
 } finally {
   Date.now = clock;
 }
+
+// External navigation can omit the strict cookie. Never trust a return URL.
+import {onRequest as statsPage} from "../functions/admin/stats.js";
+const redirect=await statsPage({
+ request:new Request("https://test.footballplayersimulator.com/admin/stats?next=https://example.com"),
+ env:{CAREERS_TEST:{}},
+ next(){throw Error("No dashboard without owner verification")}
+});
+assert.equal(redirect.status,303);
+assert.equal(redirect.headers.get("location"),"/play?admin=stats");
+assert.match(redirect.headers.get("cache-control"),/no-store/);

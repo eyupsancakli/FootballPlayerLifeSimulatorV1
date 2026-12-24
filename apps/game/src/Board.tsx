@@ -281,12 +281,26 @@ function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
 }
 export default function Board({
   owner,
+  signOut,
   close,
 }: {
   owner?: string;
+  signOut?: () => void;
   close?: () => void;
 }) {
   const admin = !owner;
+  const [denied, deny] = useState(false);
+  async function switchAccount() {
+    try {
+      await api("logout", {});
+      try {
+        localStorage.setItem("fps.session", crypto.randomUUID());
+      } catch {}
+      signOut?.();
+    } catch {
+      fail("Could not sign out. Check your connection and try again.");
+    }
+  }
   const [data, set] = useState<Snapshot>(),
     [error, fail] = useState("");
   const [revision, reload] = useState(0);
@@ -298,16 +312,20 @@ export default function Board({
       void send(admin ? "stats" : "list").then(
         (r) => {
           if (n === seq) {
+            if (admin && location.pathname === "/play")
+              history.replaceState(null, "", "/admin/stats");
+            deny(false);
             set(r);
             fail("");
           }
         },
         (e) => {
           if (n === seq) {
+            deny(e === 403);
             set(undefined);
             fail(
               e === 403
-                ? "Owner sign-in required."
+                ? "This Google account does not have owner access. Sign out of FPS 27 and use the owner account."
                 : "Unable to refresh. Retrying automatically.",
             );
           }
@@ -334,7 +352,12 @@ export default function Board({
         <h1>{admin ? "Player statistics" : "Player board"}</h1>
       </header>
       {!data ? (
-        <p role="status">{error || "Connecting…"}</p>
+        <section>
+          <p role="status">{error || "Connecting…"}</p>
+          {admin && denied && (
+            <button onClick={switchAccount}>Sign out and change account</button>
+          )}
+        </section>
       ) : (
         <>
           <section className="totals">

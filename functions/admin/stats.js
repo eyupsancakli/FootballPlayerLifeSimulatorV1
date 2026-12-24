@@ -21,10 +21,12 @@ export async function onRequest({ request, env, next }) {
       },
     }),
   });
+  // SameSite=Strict can omit an existing session on an external navigation.
+  // Recheck on our own origin without relaxing the cookie or accepting a return URL.
   if (!auth.ok || !(await auth.json()).admin)
-    return new Response(
-      "Owner sign-in required. Sign in at /play and return here.",
-      { status: 403, headers },
-    );
+    return new Response(null, {
+      status: 303,
+      headers: { ...headers, Location: "/play?admin=stats" },
+    });
   return next();
 }

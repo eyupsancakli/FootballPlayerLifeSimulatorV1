@@ -27,7 +27,9 @@ export function Brand() {
 export function SessionGate({
   children,
   auth = browserAuth,
+  ownerOnly = false,
 }: {
+  ownerOnly?: boolean;
   auth?: AuthProvider;
   children: (owner: string, exit: () => void) => ReactNode;
 }) {
@@ -199,79 +201,93 @@ export function SessionGate({
   if (guest) return children(GUEST, exit);
   if (session?.owner && activeSession(session, Date.now()))
     return landing ? <Site /> : children(session.owner, exit);
-  return (
-    <Site>
-      <section className="fpsGate">
-        <h2>{tx("Choose how to play")}</h2>
-        <p>
-          {tx(
-            "Use the same Google account on every device to access your cloud saves.",
-          )}
-        </p>
-        <div
-          ref={button}
-          className="googleAction"
-          hidden={!session?.clientId || busy || !!error}
-        />
-        {(error || !session || !session.clientId || busy) && (
-          <p role="status">
-            {error === "invite"
-              ? tx("New accounts need a beta invitation.")
-              : error === "locked"
-                ? tx("Cloud access suspended. Contact FPS27 support.")
-                : error
-                  ? tx("Sign-in failed. Check your connection and try again.")
-                  : !session || busy
-                    ? tx("Connecting…")
-                    : tx("Google sign-in is awaiting configuration.")}
-          </p>
-        )}
-        {(error || (session && !session.clientId)) && (
-          <button
-            onClick={() => {
-              show(false);
-              set(undefined);
-              void check();
-            }}
-          >
-            {tx("Try again")}
-          </button>
-        )}
-        <button type="button" className="appleSoon" disabled>
-          Apple · {tx("Coming soon")}
-        </button>
-        <div className="guestChoice">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              serial.current++;
-              set(undefined);
-              enterGame();
-              play(true);
-            }}
-          >
-            {tx("Play as Guest")}
-          </button>
-          <p>
-            {tx(
-              "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.",
+  const form = (
+    <section className="fpsGate">
+      <h2>{ownerOnly ? "Player statistics" : tx("Choose how to play")}</h2>
+      <p>
+        {ownerOnly
+          ? "Sign in with the FPS 27 owner’s Google account to open your private dashboard."
+          : tx(
+              "Use the same Google account on every device to access your cloud saves.",
             )}
-          </p>
-        </div>
-        <div className="legalNav">
-          {(["policy", "terms", "contact"] as const).map((k) => (
-            <a
-              key={k}
-              href={localized(routes[k])}
-              target="_blank"
-              rel="noopener noreferrer"
+      </p>
+      <div
+        ref={button}
+        className="googleAction"
+        hidden={!session?.clientId || busy || !!error}
+      />
+      {(error || !session || !session.clientId || busy) && (
+        <p role="status">
+          {error === "invite"
+            ? tx("New accounts need a beta invitation.")
+            : error === "locked"
+              ? tx("Cloud access suspended. Contact FPS27 support.")
+              : error
+                ? tx("Sign-in failed. Check your connection and try again.")
+                : !session || busy
+                  ? tx("Connecting…")
+                  : tx("Google sign-in is awaiting configuration.")}
+        </p>
+      )}
+      {(error || (session && !session.clientId)) && (
+        <button
+          onClick={() => {
+            show(false);
+            set(undefined);
+            void check();
+          }}
+        >
+          {tx("Try again")}
+        </button>
+      )}
+      {ownerOnly ? (
+        <a href="/play">‹ Back to game</a>
+      ) : (
+        <>
+          <button type="button" className="appleSoon" disabled>
+            Apple · {tx("Coming soon")}
+          </button>
+          <div className="guestChoice">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                serial.current++;
+                set(undefined);
+                enterGame();
+                play(true);
+              }}
             >
-              {t(k)}
-            </a>
-          ))}
-        </div>
-      </section>
-    </Site>
+              {tx("Play as Guest")}
+            </button>
+            <p>
+              {tx(
+                "One career, unlimited seasons. Saved only in this browser. Sign in later to keep your progress.",
+              )}
+            </p>
+          </div>
+        </>
+      )}
+      <div className="legalNav">
+        {(["policy", "terms", "contact"] as const).map((k) => (
+          <a
+            key={k}
+            href={localized(routes[k])}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t(k)}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+  return ownerOnly ? (
+    <div id="start">
+      <Brand />
+      {form}
+    </div>
+  ) : (
+    <Site>{form}</Site>
   );
 }
