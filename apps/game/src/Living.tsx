@@ -831,7 +831,7 @@ export function Living({
               <h2>
                 {tx("Season")} {year(r.year)}
               </h2>
-              {s.playerName} · {board.club.name} · #{board.rank}
+              {s.playerName} · <Team35 id={board.club.id} /> · #{board.rank}
             </div>
             {metrics({
               Matches: s.apps ?? s.games,
@@ -888,7 +888,7 @@ export function Living({
           </h2>
           <p>
             {tx("Contract")} · {s.career!.signed + s.career!.active.years} ·{" "}
-            {board.club.name}
+            <Team35 id={board.club.id} />
           </p>
           <p>
             {tx("Season")} {year(s.year + 2)} · {tx(board.status)}

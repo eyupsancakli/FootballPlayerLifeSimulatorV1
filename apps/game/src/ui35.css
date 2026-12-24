@@ -869,3 +869,130 @@ body .vPage .players35 button.link32 {
     grid-column: span 2;
   }
 }
+
+/* Keep the career card and navigation readable when device appearance changes. */
+html[data-theme] #hero3.vIdentity {
+  background: var(--card);
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme] #hero3 .metrics > div {
+  background: transparent;
+  color: var(--tx);
+}
+html[data-theme] #hero3 .metrics b {
+  color: var(--tx);
+}
+html[data-theme] #hero3 .metrics small {
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell {
+  background: var(--bg);
+  color: var(--tx);
+  color-scheme: light;
+  --lime: var(--acc);
+  --line: #c3ced7;
+  --muted: var(--mut);
+  --aqua: var(--teal);
+}
+html[data-theme="light"][data-contrast="high"] .vShell {
+  --line: #4a5c6a;
+}
+html[data-theme="light"] .vShell .vBar nav button b,
+html[data-theme="light"] .vShell .vBar .go31,
+html[data-theme="light"] .vShell .primary {
+  background: #b4ee2e;
+  color: #101c27;
+}
+html[data-theme="light"] .vShell .vBar .vBrand i {
+  color: var(--acc);
+}
+html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+  box-shadow: inset 0 -3px var(--acc);
+}
+@media (max-width: 760px) {
+  html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+    box-shadow: inset 0 3px var(--acc);
+  }
+}
+
+html[data-theme="light"] .vShell .vBar,
+html[data-theme="light"] .vShell .vBar nav {
+  background: var(--top);
+  border-color: var(--line);
+}
+html[data-theme="light"] .vShell .vBar nav button {
+  border-color: transparent;
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+  color: var(--tx);
+}
+@media (max-width: 760px) {
+  html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+    border-color: transparent;
+  }
+}
+html[data-theme="light"] .vShell .vBar .vBrand,
+html[data-theme="light"] .vShell .vBar button.vSettings,
+html[data-theme="light"] .vShell .vHome .vGrid > section,
+html[data-theme="light"] .vShell .vHome .vGrid .vTasks button,
+html[data-theme="light"] .vShell .vHome .vGrid h3,
+html[data-theme="light"] .vShell .vHome .vReason b,
+html[data-theme="light"] .vShell .vHome .vTarget b,
+html[data-theme="light"] .vShell .vHome .vTable,
+html[data-theme="light"] .vShell .vHome .recap31 {
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme="light"] .vShell .vBar small,
+html[data-theme="light"] .vShell .vHome small,
+html[data-theme="light"] .vShell .vHome .vReason {
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell .vHome .vReason {
+  background: var(--raise);
+  border-inline-start-color: var(--teal);
+}
+html[data-theme="light"] .vShell .vHome .recap31 {
+  border-inline-start-color: var(--teal);
+}
+html[data-theme="light"] .vShell .vHome .vGrid > section {
+  background: var(--card);
+}
+html[data-theme="light"] .vShell .vHome .vGrid .vTable.vOwn {
+  background: var(--pick);
+  color: var(--acc) !important;
+}
+html[data-theme="light"] .vShell .vHome .vTable.vOwn span {
+  color: inherit;
+}
+html[data-theme="light"] .vShell .vHome .vLink {
+  color: var(--teal);
+}
+html[data-theme="light"] .vShell progress {
+  accent-color: var(--acc);
+  background: var(--line);
+}
+html[data-theme="light"] .vShell progress::-webkit-progress-bar {
+  background: var(--line);
+}
+html[data-theme="light"] .vShell progress::-webkit-progress-value {
+  background: var(--acc);
+}
+html[data-theme="light"] .vShell progress::-moz-progress-bar {
+  background: var(--acc);
+}
+
+html[data-theme] .vShell .vBar button:focus-visible,
+html[data-theme] #hero3 button:focus-visible {
+  outline: 2px solid var(--teal) !important;
+  outline-offset: -3px;
+}
+body #hero3 .identity41 h1 button {
+  min-height: 44px;
+  min-width: 44px;
+}
+html[data-theme] #hero3 .passport35 button:hover {
+  background: var(--raise);
+}

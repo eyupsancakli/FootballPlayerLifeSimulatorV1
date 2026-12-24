@@ -315,7 +315,7 @@ main.vPage {
 }
 .vIdentity .metrics b {
   font: 700 28px "Barlow Condensed";
-  color: #f1f6fa;
+  color: var(--tx);
 }
 .vFlag {
   display: inline-block;
@@ -1114,9 +1114,6 @@ progress::-webkit-progress-value {
 }
 .vBar nav b {
   margin-inline-start: 4px;
-}
-.vIdentity .metrics b {
-  color: #f1f6fa !important;
 }
 .vPage .newsDesk {
   width: 100%;

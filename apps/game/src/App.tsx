@@ -2191,7 +2191,7 @@ export function Game({
                   {career && bio && (
                     <>
                       <h3>
-                        {bio.mode} · {clubs[0]}
+                        {bio.mode} · <Team35 id={career.active.id} />
                       </h3>
                       {bio.history.map((line) => (
                         <p key={line}>{line}</p>
@@ -2215,7 +2215,7 @@ export function Game({
                       </p>
                       {career.future && (
                         <p>
-                          Moving to {clubFor(career.future.id)!.name} at 18 ·{" "}
+                          Moving to <Team35 id={career.future.id} /> at 18 ·{" "}
                           {money(career.future.wage)}
                           {tx("/week")}
                         </p>

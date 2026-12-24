@@ -1,3 +1,4 @@
+import { Team35 } from "./Shared35.tsx";
 import { Flag, usePage } from "./Navigation.tsx";
 import { useState } from "react";
 import {
@@ -506,7 +507,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
             {displayDay(g.day)} · {titles[g.cup]} · {g.stage}
             <br />
             <Flag alone name={clubFor(g.opponent)?.country} />
-            {cupTeam(g.opponent)}
+            <Team35 id={g.opponent} name={cupTeam(g.opponent)} />
           </small>
           <b>
             {g.gf}–{g.ga}
@@ -530,7 +531,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
         return win ? (
           <p key={k.id}>
             ★ {titles[k.id]} · <Flag alone name={clubFor(win)?.country} />
-            {cupTeam(win)}
+            <Team35 id={win} name={cupTeam(win)} />
           </p>
         ) : null;
       })}

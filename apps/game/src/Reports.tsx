@@ -1,5 +1,5 @@
 import { usePage } from "./Navigation.tsx";
-import { Fixture35 } from "./Shared35.tsx";
+import { Fixture35, Team35 } from "./Shared35.tsx";
 import { useForeground } from "./mobile.ts";
 import { matchSeason, seasonLabel, selectedReports } from "./results.ts";
 import { cue } from "./preferences.ts";
@@ -92,7 +92,7 @@ export function ResultHistory({
             {(!i || matchSeason(rows[i - 1]!.day) !== y) && (
               <h3>
                 {seasonLabel(y)} ·{" "}
-                {r.clubId ? clubFor(r.clubId)?.name : clubs[0]}
+                {r.clubId ? <Team35 id={r.clubId} /> : clubs[0]}
               </h3>
             )}
             <ResultRow clubs={clubs} r={r} open={() => review(r)} />

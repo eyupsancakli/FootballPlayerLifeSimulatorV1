@@ -5,7 +5,6 @@ import "./match_sound.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   broadcast,
-  clubFor,
   schedule,
   sides,
   type Slot,
@@ -215,12 +214,16 @@ function Round({ s, r }: { s: Slot; r: Report }) {
               ([g.home, g.away].includes(board.club.id) ? "mine31" : "")
             }
           >
-            <span>{clubFor(g.home)?.name}</span>
+            <span>
+              <Team35 id={g.home} />
+            </span>
             <b>
               {g.score?.join(" – ") ?? "–"}{" "}
               {g.pens && "(" + g.pens.join("–") + ")"}
             </b>
-            <span>{clubFor(g.away)?.name}</span>
+            <span>
+              <Team35 id={g.away} />
+            </span>
           </div>
         ))}
       </section>
@@ -234,7 +237,7 @@ function Round({ s, r }: { s: Slot; r: Report }) {
               key={p.id}
             >
               <span>
-                {i + 1}　{clubFor(p.id)?.name}
+                {i + 1}　<Team35 id={p.id} />
               </span>
               <span>
                 {shift !== 0 && (shift > 0 ? "▲" : "▼") + Math.abs(shift)}
