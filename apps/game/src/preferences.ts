@@ -49,6 +49,7 @@ export function usePreferences() {
     [contrast, contrastChange] = useState(get("contrast") === "yes");
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dataset.contrast = contrast ? "high" : "normal";
     document.documentElement.classList.toggle("highContrast", contrast);
   }, [lang, contrast]);
   return {

@@ -1,5 +1,9 @@
+import { Team35 } from "./Shared35.tsx";
+import { choice35 } from "./advance34.ts";
+import { Pager35 } from "./Shared35.tsx";
+import { buckets35 } from "./buckets35.ts";
 import { useStoryLanguage } from "./StoryLanguage.tsx";
-import { catalogue, identity31, ageOf, roles } from "@fpls/simulator";
+import { clubFor, catalogue, identity31, ageOf, roles } from "@fpls/simulator";
 import { countries } from "./countries.ts";
 import { useState, useEffect } from "react";
 import {
@@ -106,10 +110,17 @@ export function Mail31({
   open,
   mark,
 }: Props) {
+  const [folder, fold] = usePage("bucket35", 0),
+    [index, page] = usePage("mailPage35", 0);
   const t = s.stories;
   const [ready, loaded] = useState(false),
     [active, pick] = usePage<string>("letter", ""),
-    [filter, change] = usePage("folder", "All");
+    [filter, change] = usePage<string>(
+      "folder",
+      s.today === s.media?.start35 || choice35(s) === s.today + 1
+        ? "All"
+        : "To answer",
+    );
   const [traits, choose] = useState(t?.traits ?? []),
     [festival, set] = useState(t?.festival ?? "None");
   useEffect(() => {
@@ -159,6 +170,14 @@ export function Mail31({
     if (t)
       save({ ...s, revision: s.revision + 1, stories: { ...t, ...updates } });
   };
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.innerWidth > 760,
+  );
+  useEffect(() => {
+    const resize = () => setWide(window.innerWidth > 760);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
   if (t?.setup)
     rows.push({
       id: "traits",
@@ -199,7 +218,8 @@ export function Mail31({
     });
   if (ready)
     for (const { x, l } of letters) {
-      if (!l) continue;
+      if (!l || (x.choice !== undefined && x.day < (s.media?.start35 ?? 0)))
+        continue;
       const need = x.choice === undefined;
       const prior = x.previous
         ? letters.find(
@@ -265,8 +285,10 @@ export function Mail31({
                   </button>
                 ))}
                 <p>
-                  {tx("Answer by")} {gameDay(x.due)} ·{" "}
-                  {tx("After that, it is decided without you.")}
+                  {x.due === s.today
+                    ? tx("Answer today")
+                    : tx("Answer by") + " " + gameDay(x.due)}{" "}
+                  · {tx("After that, it is decided without you.")}
                 </p>
               </>
             ) : x.choice !== -1 ? (
@@ -295,6 +317,34 @@ export function Mail31({
   ) {
     rows.push({ id, from, group, text, need: true, day: s.today, body });
   }
+  for (const offer of s.market?.offers ?? [])
+    rows.push({
+      id: "offer35" + offer.id,
+      from: tx("Transfers"),
+      day: s.today,
+      group: "Career",
+      text:
+        tx("Review offers") + " · " + (clubFor(offer.id)?.name ?? offer.type),
+      body: (
+        <button className="option" onClick={() => open("Transfers")}>
+          {tx("Review offers")} ›
+        </button>
+      ),
+    });
+  const decision = choice35(s);
+  if (decision && decision <= s.today + 7)
+    rows.unshift({
+      id: "choice35",
+      from: tx("International"),
+      day: s.today,
+      group: "Career",
+      text: tx("A senior match could affect your national team choice."),
+      body: (
+        <button className="option" onClick={() => open("International")}>
+          {tx("Can play for")} ›
+        </button>
+      ),
+    });
   if (q)
     legacy(
       "academy",
@@ -363,28 +413,41 @@ export function Mail31({
       tx("The manager wants a word"),
       <Talk s={s} busy={busy} send={(yes) => act({ kind: "respond", yes })} />,
     );
-  rows.push({
-    id: "-1",
-    from: tx("Head coach"),
-    day: s.today,
-    group: "Team",
-    text: coach,
-    unread: !s.read,
-    read: () => mark(-1, true),
-    body: (
-      <button onClick={() => open(s.career ? "Manager" : "Fixtures")}>
-        {tx("View")} ›
-      </button>
-    ),
-  });
+  if (
+    s.today !== s.media?.start35 &&
+    !(
+      coach === tx("The manager wants a word") &&
+      rows.some((x) => x.id === "manager")
+    )
+  )
+    rows.push({
+      id: "-1",
+      from: tx("Head coach"),
+      day: s.today,
+      group: "Team",
+      text: coach,
+      unread: !s.read,
+      read: () => mark(-1, true),
+      body: (
+        <button onClick={() => open(s.career ? "Manager" : "Fixtures")}>
+          {tx("View")} ›
+        </button>
+      ),
+    });
   s.media?.feed.forEach((v, i) => {
+    if (
+      rows.some(
+        (x) => x.day === v.day && x.text === storyText(v.text, v.channel),
+      )
+    )
+      return;
     const r = s.reports.find((r) => r.day === v.day);
     rows.push({
       id: String(i),
       day: v.day,
       from: tx(v.channel),
       group: "Career",
-      text: storyText(v.text, v.channel),
+      text: tx(storyText(v.text, v.channel)),
       unread:
         !v.read && !v.channel.includes("match") && v.channel !== "Match report",
       read: () => mark(i, true),
@@ -415,17 +478,12 @@ export function Mail31({
       (a.need ? (a.due ?? Infinity) - (b.due ?? Infinity) : b.day - a.day),
   );
   const pending = rows.filter((x) => x.need);
-  const [wide, setWide] = useState(
-    () => typeof window !== "undefined" && window.innerWidth > 760,
-  );
-  useEffect(() => {
-    const resize = () => setWide(window.innerWidth > 760);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
+  const groups = buckets35(rows, s.today);
+  const list = filter === "To answer" ? pending : (groups[folder] ?? []);
+  const p35 = Math.max(0, Math.min(index, Math.ceil(list.length / 6) - 1));
   const current =
       rows.find((x) => x.id === active) ??
-      (wide && !response ? (pending[0] ?? rows[0]) : undefined),
+      (wide && !response ? list[p35 * 6] : undefined),
     next =
       pending.find((x) => x !== current) ??
       rows.find((x) => x !== current && x.unread);
@@ -434,12 +492,7 @@ export function Mail31({
     pick(x.id, !wide && !active ? "Inbox" : undefined);
     if (x.unread) x.read?.();
   }
-  const visible = rows.filter(
-    (x) =>
-      filter !== "To answer" ||
-      filter === x.group ||
-      (filter === "To answer" && x.need),
-  );
+  const visible = list.slice(p35 * 6, p35 * 6 + 6);
   return (
     <>
       <div className="vSplit">
@@ -462,34 +515,76 @@ export function Mail31({
                 onClick={() => {
                   answered("");
                   change(k);
+                  page(0);
+                  fold(0);
                   pick("");
                 }}
               >
-                {tx(k)} {k === "All" ? rows.length : pending.length}
+                {tx(k === "All" ? "All messages" : k)}{" "}
+                {k === "All" ? "" : pending.length}
               </button>
             ))}
           </div>
-          {visible.map((x) => (
-            <button
-              key={x.id}
-              disabled={busy}
-              onClick={() => view(x)}
-              className={"letter31 " + (current === x ? "current31" : "")}
-            >
-              <small>{gameDay(x.day)}</small>
-              <b>
-                {x.need ? "🟡 " : x.unread ? "🟢 " : ""}
-                {x.from}
-              </b>
-              <span>{x.text}</span>
-              {x.need && x.due && (
-                <em>
-                  {tx("Answer by")} {gameDay(x.due)}
-                </em>
+          {(filter === "To answer"
+            ? [""]
+            : ["This week", "A week ago", "A month ago"]
+          ).map((label, i) => (
+            <div key={i}>
+              {label && (
+                <button
+                  className="fold35"
+                  aria-expanded={folder === i}
+                  onClick={() => {
+                    fold(folder === i ? -1 : i);
+                    page(0);
+                    pick("");
+                    answered("");
+                  }}
+                >
+                  {folder === i ? "▾" : "▸"} {tx(label)}{" "}
+                  <b>{groups[i]?.length}</b>
+                </button>
               )}
-            </button>
+              {(!label || i === folder) && (
+                <>
+                  {visible.map((x) => (
+                    <button
+                      key={x.id}
+                      disabled={busy}
+                      onClick={() => view(x)}
+                      className={
+                        "letter31 " + (current === x ? "current31" : "")
+                      }
+                    >
+                      <small>{gameDay(x.day)}</small>
+                      <b>
+                        {x.need ? "🟡 " : x.unread ? "🟢 " : ""}
+                        {x.from}
+                      </b>
+                      <span>{x.text}</span>
+                      {x.need && x.due && (
+                        <em>
+                          {x.due === s.today
+                            ? tx("Answer today")
+                            : tx("Answer by") + " " + gameDay(x.due)}
+                        </em>
+                      )}
+                    </button>
+                  ))}
+                  {!visible.length && tx("All caught up")}
+                  <Pager35
+                    page={p35}
+                    total={Math.ceil(list.length / 6)}
+                    set={(n) => {
+                      page(n);
+                      pick("");
+                      answered("");
+                    }}
+                  />
+                </>
+              )}
+            </div>
           ))}
-          {!visible.length && tx("All caught up")}
         </section>
         <article>
           <button
@@ -511,15 +606,7 @@ export function Mail31({
               {s.living &&
                 catalogue
                   .filter((c) => current.text.includes(c.name))
-                  .map((c) => (
-                    <button
-                      key={c.id}
-                      className="vLink"
-                      onClick={() => open("Club/" + c.id)}
-                    >
-                      {c.name} ›
-                    </button>
-                  ))}
+                  .map((c) => <Team35 key={c.id} id={c.id} />)}
             </>
           ) : (
             <p>{response || tx(wide ? "All caught up" : "Select a message")}</p>
@@ -528,9 +615,16 @@ export function Mail31({
             <button
               className="vLink"
               disabled={busy}
-              onClick={() => view(next)}
+              onClick={() => {
+                if (next.need) {
+                  change("To answer");
+                  page(Math.floor(pending.indexOf(next) / 6));
+                }
+                view(next);
+              }}
             >
-              {tx(next.need ? "Next question" : "Next new message")} ›
+              {tx(next.need ? "Next question" : "Next new message")}{" "}
+              {next.need ? pending.length : ""} ›
             </button>
           )}
         </article>

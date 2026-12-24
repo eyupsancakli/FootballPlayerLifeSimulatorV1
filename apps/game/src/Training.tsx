@@ -7,7 +7,6 @@ import { condition } from "@fpls/simulator";
 
 import {
   trainingOf,
-  participation,
   disciplines,
   routines,
   sessionEffect,
@@ -56,7 +55,7 @@ export function TrainingPanel({
     ended = seasonOver(s);
   const main = roleSkills(b.position);
   const order = [...main, ...disciplines.filter((k) => !main.includes(k))];
-  const { starts, minutes } = participation(s);
+
   const archive = s.history.filter((x) => x.progress);
   const selected = archive.find((x) => x.year === year) ?? archive[0];
   const previous = tabs[tab] === "History" ? selected?.progress : undefined;
@@ -105,10 +104,6 @@ export function TrainingPanel({
   const last = t.log[0];
   return (
     <div className="trainingPanel">
-      <p>
-        {b.position} · {tx("Energy")} {Math.round(s.energy)}% · {starts}{" "}
-        {tx("Starts")} · {minutes} {tx("Minutes")}
-      </p>{" "}
       {condition(s) !== "Fit" && (
         <p className="worked">
           Recovery only · Your weekly plan will resume automatically after full

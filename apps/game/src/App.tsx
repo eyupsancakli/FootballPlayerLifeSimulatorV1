@@ -1,4 +1,13 @@
-import { jump34 } from "./advance34.ts";
+import { Install } from "./Install.tsx";
+import {
+  Team35,
+  Clubs35,
+  Passport35,
+  Fixture35,
+  Settings35,
+  Group35,
+} from "./Shared35.tsx";
+import { choice35, jump34 } from "./advance34.ts";
 import { letterText } from "@fpls/simulator";
 
 import { release } from "./release.ts";
@@ -121,6 +130,7 @@ import "./ui3.css";
 import "./mobile.css";
 import "./overhaul.css";
 import "./ui34.css";
+import "./ui35.css";
 import {
   Broadcast,
   AudioSettings,
@@ -787,6 +797,30 @@ export function Game({
         "Summer",
       );
     }
+    const due = pending31(s).filter((x) => x.due === s.today).length;
+    if (
+      due &&
+      !window.confirm(
+        due + " · " + tx("Answer today") + " — " + tx("Continue anyway?"),
+      )
+    ) {
+      openPanel("Inbox");
+      return;
+    }
+    const decision = choice35(s);
+    if (
+      !matchday &&
+      decision &&
+      decision <= (smart ? s.today + 1 : until) &&
+      !window.confirm(
+        tx("A senior match could affect your national team choice.") +
+          " " +
+          tx("Continue anyway?"),
+      )
+    ) {
+      openPanel("Inbox");
+      return;
+    }
     if (!matchday) return advance();
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
@@ -926,13 +960,6 @@ export function Game({
   const recent = s.reports
     .filter((r) => r.day >= fixtureDay(s.year, 0))
     .slice(0, 3);
-  const nationalities = Array.from(
-    new Set(
-      [s.circuit?.country || s.profile?.nation, s.circuit?.second].filter(
-        (x): x is string => !!x,
-      ),
-    ),
-  );
   const identity = (
     <section id="hero3" className="vIdentity">
       {s.profile && (
@@ -947,21 +974,7 @@ export function Game({
       <div>
         <h1>{s.playerName}</h1>
         <div>
-          {nationalities.slice(0, 1).map((n) => (
-            <span key={n}>
-              <Flag name={n} />
-              {countryName(n)}{" "}
-            </span>
-          ))}{" "}
-          · {role} {s.profile && " · " + ageOf(s)}
-        </div>
-        <div>
-          {nationalities.length > 1 && (
-            <small>
-              {tx("Also eligible for")} {countryName(nationalities[1]!)}.{" "}
-            </small>
-          )}
-          {clubs[0]} {career && " · " + money(career.active.wage) + tx("/week")}
+          {role} {s.profile && " · " + ageOf(s)}{" "}
         </div>
         {panel !== "Player details" && (
           <button className="vLink" onClick={() => openPanel("Player details")}>
@@ -990,6 +1003,7 @@ export function Game({
           </div>
         ))}
       </div>
+      {career && <Passport35 s={s} open={openPanel} />}
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
@@ -1070,7 +1084,7 @@ export function Game({
     ] as const
   ).filter(([, , t]) => t > 0);
   return (
-    <>
+    <Clubs35.Provider value={(n) => explore("", n)}>
       {!hub ? (
         <div id="start" className={prefs.motion ? "" : "still"}>
           <div>
@@ -1152,7 +1166,11 @@ export function Game({
                     (name) => (
                       <button
                         key={name}
-                        aria-current={section === name ? "page" : undefined}
+                        aria-current={
+                          panel !== "Settings" && section === name
+                            ? "page"
+                            : undefined
+                        }
                         onClick={() =>
                           s.pending
                             ? close()
@@ -1171,6 +1189,7 @@ export function Game({
                 <small>{date}</small>
                 <button
                   aria-label={tx("Settings")}
+                  aria-pressed={panel === "Settings"}
                   className={"vSettings " + (guest ? "dot31" : "")}
                   onClick={() => openPanel("Settings")}
                 >
@@ -1199,7 +1218,15 @@ export function Game({
                             : "Continue",
                     )}
                   </b>
-                  <span aria-live="polite">{busy ? tx("Saving…") : dest}</span>
+                  <span aria-live="polite">
+                    {busy
+                      ? tx("Saving…")
+                      : !live && letters.some((x) => x.due === s.today)
+                        ? letters.filter((x) => x.due === s.today).length +
+                          " · " +
+                          tx("Answer today")
+                        : dest}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1280,45 +1307,28 @@ export function Game({
                               : "ltr",
                         }}
                       >
-                        <Crest i={career?.active.id} size={52} />
                         <strong>
-                          {s.living && career && career.active.id > 0 ? (
-                            <button
-                              className="clubLink32"
-                              onClick={() => explore("", career.active.id)}
-                            >
-                              {clubs[0]}
-                            </button>
-                          ) : (
-                            clubs[0]
-                          )}
+                          <Team35
+                            size={48}
+                            id={career?.active.id ?? 0}
+                            name={clubs[0]}
+                          />
                         </strong>
                         <span>vs</span>
                         <strong>
-                          {s.living &&
-                          tie &&
-                          career &&
-                          other(tie, career.active.id) > 0 ? (
-                            <button
-                              className="clubLink32"
-                              onClick={() =>
-                                explore("", other(tie, career.active.id))
-                              }
-                            >
-                              {rival}
-                            </button>
-                          ) : (
-                            (rival ?? clubs[opponent])
-                          )}
-                        </strong>
-                        <Crest
-                          i={tie && career ? other(tie, career.active.id) : 0}
-                          size={52}
-                        />
+                          <Team35
+                            size={48}
+                            id={
+                              tie && career ? other(tie, career.active.id) : 0
+                            }
+                            name={rival ?? clubs[opponent]}
+                          />
+                        </strong>{" "}
                       </div>
                     ) : (
                       <h2>
-                        {clubs[0]} · {s.games} {tx("Matches")}
+                        <Team35 id={career?.active.id ?? 0} name={clubs[0]} /> ·{" "}
+                        {s.games} {tx("Matches")}
                       </h2>
                     )}
                     <div
@@ -1485,30 +1495,26 @@ export function Game({
                         {tx(recent.length ? "Results" : "Fixtures")} ›
                       </button>
                     </div>
-                    {recent.map((r) => (
-                      <ResultRow
-                        key={r.day}
-                        r={r}
-                        clubs={clubs}
-                        open={() => review(r)}
-                      />
-                    ))}
+                    {recent.length > 0 && <h4>{tx("Played")}</h4>}
+                    {recent
+                      .slice()
+                      .reverse()
+                      .map((r) => (
+                        <ResultRow
+                          key={r.day}
+                          r={r}
+                          clubs={clubs}
+                          open={() => review(r)}
+                        />
+                      ))}
+                    {!!board?.upcoming.length && <h4>{tx("Next")}</h4>}
                     {board?.upcoming.slice(0, 5 - recent.length).map((f) => (
-                      <button
-                        className="vMatch"
+                      <Fixture35
                         key={f.day}
-                        onClick={() => openPanel("Fixtures")}
-                      >
-                        <small>{displayDay(f.day)}</small>
-                        <span>
-                          <Crest i={Math.abs(other(f, board.club.id))} />
-                          {clubFor(other(f, board.club.id))?.name ??
-                            tx("To be decided")}
-                          <small>
-                            {tx(f.home === board.club.id ? "Home" : "Away")}
-                          </small>
-                        </span>
-                      </button>
+                        day={f.day}
+                        id={other(f, board.club.id)}
+                        away={f.home !== board.club.id}
+                      />
                     ))}
                     <button
                       className="vLink"
@@ -1604,7 +1610,7 @@ export function Game({
             {s.living &&
               !worldError &&
               (/^(Club|Player)\//.test(panel) ||
-                panel === "Football world" ||
+                (panel === "Football world" && !((startClub ?? 0) < 0)) ||
                 panel === "Prizes" ||
                 panel === "Transfers and news" ||
                 panel === "End of the season" ||
@@ -1619,17 +1625,18 @@ export function Game({
                   go={() => go()}
                 />
               )}
-            {panel === "Football world" && (!s.living || worldError) && (
-              <WorldBrowser
-                s={s}
-                world={world}
-                top={s.top}
-                initial={worldQuery}
-                start={startClub}
-                home={clubs[0]!}
-                player={s.playerName + " · #" + number}
-              />
-            )}
+            {panel === "Football world" &&
+              (!s.living || worldError || (startClub ?? 0) < 0) && (
+                <WorldBrowser
+                  s={s}
+                  world={world}
+                  top={s.top}
+                  initial={worldQuery}
+                  start={startClub}
+                  home={clubs[0]!}
+                  player={s.playerName + " · #" + number}
+                />
+              )}
             {(panel === "Load career" || panel === "Save centre") && (
               <>
                 {notice && <p role="status">{tx(notice)}</p>}
@@ -1834,121 +1841,150 @@ export function Game({
             )}
             {panel === "Settings" && (
               <>
-                <LanguageMenu settings />
-                <AudioSettings />
-                {hub && (
-                  <div className="vTabs">
-                    <button onClick={() => openPanel("Account & cloud saves")}>
-                      {tx("Account & cloud saves")}
-                    </button>
-                    <button onClick={() => openPanel("Load career")}>
-                      {tx("Load career")}
-                    </button>
-                    <button onClick={home}>{tx("Main menu")}</button>
-                    <GameMenu open={openPanel} home={home} />
-                  </div>
-                )}
-                {hub && (
-                  <div className="vSplit">
-                    <SaveStatus busy={busy} saved={saved} offline={offline} />
-                    <button
-                      onClick={() =>
-                        openPanel(
-                          guest ? "Account & cloud saves" : "Save centre",
-                        )
-                      }
-                    >
-                      {tx("Back up")}
-                    </button>
-                  </div>
-                )}
-
-                {hub && s.career && s.profile && <QuestionPreview s={s} />}
-                <label className="line">
-                  {tx("High contrast")}
-                  <input
-                    type="checkbox"
-                    checked={ui.contrast}
-                    onChange={(e) => ui.high(e.target.checked)}
-                  />
-                </label>
-                {hub ? (
-                  <button
-                    className="option"
-                    onClick={() => setPanel("Save centre")}
-                  >
-                    {tx("Save centre ›")}
-                  </button>
-                ) : (
-                  <label className="seedInput">
-                    {tx("Next career seed (optional)")}
-                    <input
-                      inputMode="numeric"
-                      placeholder={tx("Random")}
-                      value={seedText}
-                      onChange={(e) => {
-                        if (
-                          /^\d{0,10}$/.test(e.target.value) &&
-                          Number(e.target.value) <= 4294967295
-                        )
-                          chooseSeed(e.target.value);
-                      }}
-                    />
-                    <small>
-                      {tx("Use the same seed and choices to replay a career.")}
-                    </small>
-                  </label>
-                )}
-                <label className="line">
-                  {tx("Game speed")}
-                  <select
-                    className="speedSelect"
-                    value={smart ? "event" : speed}
-                    onChange={(e) => {
-                      const isEvent = e.target.value === "event";
-                      auto(isEvent);
-                      try {
-                        localStorage.setItem(
-                          "fps.event34",
-                          isEvent ? "on" : "off",
-                        );
-                      } catch {}
-                      if (isEvent) return;
-                      const pace = e.target.value as Speed;
-                      changeSpeed(pace);
-                      try {
-                        localStorage.setItem("xi.speed", pace);
-                      } catch {}
-                    }}
-                  >
-                    <option value="event">{tx("To the next event")}</option>
-                    {speeds.map((v) => (
-                      <option key={v} value={v}>
-                        {tx(v === "Day" ? "One day at a time" : v)}
-                      </option>
+                <Settings35
+                  reset={() => {
+                    ui.high(false);
+                    setPrefs({ ...prefs, motion: true });
+                    try {
+                      localStorage.setItem("xi.motion", "true");
+                    } catch {}
+                  }}
+                >
+                  <>
+                    <label className="line">
+                      {tx("High contrast")}
+                      <input
+                        type="checkbox"
+                        checked={ui.contrast}
+                        onChange={(e) => ui.high(e.target.checked)}
+                      />
+                    </label>
+                    {(["motion"] as const).map((k) => (
+                      <label key={k} className="line">
+                        {tx("Menu animations")}
+                        <input
+                          type="checkbox"
+                          checked={prefs[k]}
+                          onChange={(e) => {
+                            setPrefs({ ...prefs, [k]: e.target.checked });
+                            try {
+                              localStorage.setItem(
+                                "xi." + k,
+                                String(e.target.checked),
+                              );
+                            } catch {}
+                          }}
+                        />
+                      </label>
                     ))}
-                  </select>
-                </label>
-                <p>{tx("Continue")} · Space</p>
-                {(["motion"] as const).map((k) => (
-                  <label key={k} className="line">
-                    {tx("Menu animations")}
-                    <input
-                      type="checkbox"
-                      checked={prefs[k]}
-                      onChange={(e) => {
-                        setPrefs({ ...prefs, [k]: e.target.checked });
-                        try {
-                          localStorage.setItem(
-                            "xi." + k,
-                            String(e.target.checked),
-                          );
-                        } catch {}
-                      }}
-                    />
-                  </label>
-                ))}
-                <PlayConsent />
+                  </>
+                  <Group35 title="Sound">
+                    <AudioSettings />
+                  </Group35>
+                  <Group35 title="Game">
+                    <LanguageMenu settings />
+                    <label className="line">
+                      {tx("Game speed")}
+                      <select
+                        className="speedSelect"
+                        value={smart ? "event" : speed}
+                        onChange={(e) => {
+                          const isEvent = e.target.value === "event";
+                          auto(isEvent);
+                          try {
+                            localStorage.setItem(
+                              "fps.event34",
+                              isEvent ? "on" : "off",
+                            );
+                          } catch {}
+                          if (isEvent) return;
+                          const pace = e.target.value as Speed;
+                          changeSpeed(pace);
+                          try {
+                            localStorage.setItem("xi.speed", pace);
+                          } catch {}
+                        }}
+                      >
+                        <option value="event">{tx("To the next event")}</option>
+                        {speeds.map((v) => (
+                          <option key={v} value={v}>
+                            {tx(v === "Day" ? "One day at a time" : v)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>
+                      {tx("Keyboard shortcut")} · Space → {tx("Continue")}
+                    </p>
+                    {hub && s.career && s.profile && <QuestionPreview s={s} />}
+                  </Group35>
+                  <Group35 title="Career">
+                    {hub ? (
+                      <>
+                        <div className="vSplit">
+                          <SaveStatus
+                            busy={busy}
+                            saved={saved}
+                            offline={offline}
+                          />
+                          <button
+                            onClick={() =>
+                              openPanel(
+                                guest ? "Account & cloud saves" : "Save centre",
+                              )
+                            }
+                          >
+                            {tx("Back up")}
+                          </button>
+                        </div>
+                        <div className="vTabs">
+                          <button onClick={() => openPanel("Load career")}>
+                            {tx("Load career")}
+                          </button>
+                          <button onClick={() => openPanel("Save centre")}>
+                            {tx("Save centre ›")}
+                          </button>
+                          <button onClick={home}>{tx("Main menu")}</button>
+                        </div>
+                      </>
+                    ) : (
+                      <label className="seedInput">
+                        {tx("Next career seed (optional)")}
+                        <input
+                          inputMode="numeric"
+                          placeholder={tx("Random")}
+                          value={seedText}
+                          onChange={(e) => {
+                            if (
+                              /^\d{0,10}$/.test(e.target.value) &&
+                              Number(e.target.value) <= 4294967295
+                            )
+                              chooseSeed(e.target.value);
+                          }}
+                        />
+                        <small>
+                          {tx(
+                            "Use the same seed and choices to replay a career.",
+                          )}
+                        </small>
+                      </label>
+                    )}
+                  </Group35>
+                  <Group35 title="Account and privacy">
+                    {hub && (
+                      <>
+                        <button
+                          onClick={() => openPanel("Account & cloud saves")}
+                        >
+                          {tx("Account & cloud saves")}
+                        </button>
+                        <GameMenu open={openPanel} home={home} />
+                      </>
+                    )}
+                    <Install />
+                    <PlayConsent />
+                  </Group35>
+                </Settings35>
                 <button className="primary" onClick={close}>
                   {tx("Done")}
                 </button>
@@ -2281,7 +2317,7 @@ export function Game({
           </Modal>
         </ScreenBoundary>
       )}
-    </>
+    </Clubs35.Provider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
 import "./match_sound.js";
@@ -64,6 +65,7 @@ export function AudioSettings() {
           {tx(["Sound", "Crowd", "Whistle and ball"][i]!)}
           <input
             type="checkbox"
+            disabled={k !== "on" && !opts.on}
             checked={opts[k]}
             onChange={() => {
               toggle(k);
@@ -76,6 +78,7 @@ export function AudioSettings() {
         {tx("Volume")} {Math.round(opts.volume * 100)}%
         <input
           type="range"
+          disabled={!opts.on}
           min="0"
           max="100"
           value={Math.round(opts.volume * 100)}
@@ -564,17 +567,7 @@ export function Broadcast({
         <div className="row31">
           {[
             <b key="h">
-              <Crest i={m.home.clubId} size={40} />{" "}
-              {!live && s.living && m.home.clubId > 0 ? (
-                <button
-                  className="clubLink32"
-                  onClick={() => open("Club/" + m.home.clubId)}
-                >
-                  {m.home.name}
-                </button>
-              ) : (
-                m.home.name
-              )}
+              <Team35 id={m.home.clubId} name={m.home.name} size={40} />
             </b>,
             <strong key="s">
               {sides
@@ -593,17 +586,7 @@ export function Broadcast({
               </small>
             </strong>,
             <b key="a">
-              {!live && s.living && m.away.clubId > 0 ? (
-                <button
-                  className="clubLink32"
-                  onClick={() => open("Club/" + m.away.clubId)}
-                >
-                  {m.away.name}
-                </button>
-              ) : (
-                m.away.name
-              )}{" "}
-              <Crest i={m.away.clubId} size={40} />
+              <Team35 id={m.away.clubId} name={m.away.name} size={40} />
             </b>,
           ]}
         </div>

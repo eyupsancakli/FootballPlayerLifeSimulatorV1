@@ -261,7 +261,10 @@ function squad(c) {
 }
 async function sync(m) {
   if (!S)
-    S = await fetch("/world_start.json", { cache: "no-store", signal: globalThis.AbortSignal?.timeout?.(20000) }).then((r) => {
+    S = await fetch("/world_start.json", {
+      cache: "no-store",
+      signal: globalThis.AbortSignal?.timeout?.(20000),
+    }).then((r) => {
       if (!r.ok) throw Error("Database unavailable");
       return r.json();
     });
@@ -542,13 +545,16 @@ function view(q) {
           .sort((a, b) => b.y - a.y || b.best - a.best)
           .slice(0, 100),
       };
+    const local35 = (id) =>
+      w.clubs[id]?.c === country && w.clubs[id]?.d === division;
     if (group === "New talents")
       return {
         players: list(
           w.fresh
             .map((x) => w.p[x.id])
-            .filter(Boolean)
+            .filter((p) => p && (q.global35 || local35(p.c)))
             .sort((a, b) => b.r - a.r),
+          Infinity,
         ),
       };
     if (group === "Free agents")
@@ -557,8 +563,11 @@ function view(q) {
       return {
         players: list(
           w.p
-            .filter((p) => p?.c && p.y === w.year + 1)
+            .filter(
+              (p) => p?.c && p.y === w.year + 1 && (q.global35 || local35(p.c)),
+            )
             .sort((a, b) => b.r - a.r),
+          Infinity,
         ),
       };
     const selected = deals.filter((t) =>
@@ -569,7 +578,7 @@ function view(q) {
         : group === "Your club"
           ? t.f === q.own || t.to === q.own
           : group === "Country"
-            ? w.clubs[t.to].c === country || w.clubs[t.f]?.c === country
+            ? local35(t.to) || local35(t.f)
             : group === "Last season"
               ? t.t >= utc(w.year - 1, 6, 1) && t.t < utc(w.year, 6, 1)
               : t.t >= utc(w.year - 1, 6, 1),

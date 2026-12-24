@@ -1,3 +1,4 @@
+import { Pager35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
 import { getClub } from "./identity33.ts";
 import { useEffect, useState } from "react";
@@ -19,12 +20,13 @@ export const sections32 = [
   "Following",
   "Team of the season",
 ];
-const euro = (locale: string) => new Intl.NumberFormat(locale, {
-  style: "currency",
-  currency: "EUR",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+const euro = (locale: string) =>
+  new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
 const currencies = new Map<string, Intl.NumberFormat>();
 function money(n: number) {
   const language = localeTag();
@@ -136,7 +138,11 @@ export function Living({
     [desc, flip] = usePage("desc32", false);
   const [tick, retry] = useState(0),
     [res, set] = useState<any>();
+  const [global35, globalSet] = usePage("global35", false),
+    [showSearch, show] = usePage("show35" + mode, false),
+    [cursor, turn] = usePage("cursor35" + mode, "");
   const query = JSON.stringify({
+    global35,
     mode,
     player,
     club,
@@ -182,7 +188,7 @@ export function Living({
         <Crest i={id} /> {clubFor(id)?.name ?? "–"}
       </button>
     ) : id ? (
-      getClub(id)?.name
+      <Team35 id={id} name={getClub(id)?.name} />
     ) : (
       tx("Free agent")
     );
@@ -249,7 +255,7 @@ export function Living({
             {who(t.p, t.n)}
             <br />
             {team(t.f)} → {team(t.to)} ·{" "}
-            {new Date(t.t).toLocaleDateString(localeTag(), {timeZone:"UTC"})}
+            {new Date(t.t).toLocaleDateString(localeTag(), { timeZone: "UTC" })}
           </div>
           <b>{money(t.fee)}</b>
         </div>
@@ -346,7 +352,11 @@ export function Living({
               {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
               <h3>{tx("Prizes")}</h3>
               {p.aw.map((x: any[], i: number) => (
-                <p key={i}>{x.map(v => typeof v === "string" ? tx(v) : v).join(" · ")}</p>
+                <p key={i}>
+                  {x
+                    .map((v) => (typeof v === "string" ? tx(v) : v))
+                    .join(" · ")}
+                </p>
               ))}
               <h3>{tx("Transfers")}</h3>
               {moves(
@@ -628,8 +638,12 @@ export function Living({
                 {line("Last annual result", money(info.result))}
                 {line("Closing balance", money(info.cash))}
                 {line("Construction", money(info.build))}
-                {info.adjustment !== 0 && info.adjustment != null &&
-                  line("Ownership and debt adjustments", money(info.adjustment))}
+                {info.adjustment !== 0 &&
+                  info.adjustment != null &&
+                  line(
+                    "Ownership and debt adjustments",
+                    money(info.adjustment),
+                  )}
               </section>
             )}
           </>
@@ -819,7 +833,11 @@ export function Living({
               </h2>
               {s.playerName} · {board.club.name} · #{board.rank}
             </div>
-            {metrics({ Matches: s.apps ?? s.games, Goals: s.goals, Assists: s.assists })}
+            {metrics({
+              Matches: s.apps ?? s.games,
+              Goals: s.goals,
+              Assists: s.assists,
+            })}
             <button onClick={go}>{tx("Summer")} ›</button>
           </section>
           {awards()}
@@ -845,7 +863,9 @@ export function Living({
             <h3>{tx("Champions")}</h3>
             {r.champions
               .filter((a: any[]) => a[0] === country || a[1] === 1)
-              .map(([k, t, i]: any[]) => line(countryName(k) + " · " + t, team(i)))}
+              .map(([k, t, i]: any[]) =>
+                line(countryName(k) + " · " + t, team(i)),
+              )}
             {["up", "down"].map((k) => (
               <p key={k}>
                 {k === "up" ? "↑" : "↓"}{" "}
@@ -904,9 +924,36 @@ export function Living({
       );
     if (text.trim().length < 2 && prizes) return awards();
     const players = d.players ?? [];
+    const key =
+      JSON.stringify([
+        mode,
+        group,
+        scope,
+        kind,
+        young,
+        text,
+        global35,
+        country,
+        tier,
+        cup,
+      ]) + "|";
+    const count = Math.ceil(
+      Math.max(
+        players.length,
+        d.clubs?.length || 0,
+        d.gone?.length || 0,
+        d.deals?.length || 0,
+      ) / 8,
+    );
+    const page = cursor.startsWith(key)
+      ? Math.max(0, Math.min(count - 1, Number(cursor.slice(key.length))))
+      : 0;
+    const start = page * 8,
+      ranked = mode === "Best players" || mode === "Football world";
+
     return (
       <section>
-        {d.clubs?.map((i: number) => (
+        {d.clubs?.slice(start, start + 8).map((i: number) => (
           <div className="row32" key={i}>
             {team(i)}
           </div>
@@ -916,13 +963,36 @@ export function Living({
             <h3>
               {d.count} {tx("Transfers")} · {money(d.sum)}
             </h3>
-            {moves(d.deals)}
+            {moves(d.deals.slice(start, start + 8))}
           </>
         )}
-        {d.gone?.map((x: any) =>
-          line(x.y + " · " + x.n, who(x.id, x.n, x.nat)),
+        {d.gone
+          ?.slice(start, start + 8)
+          .map((x: any) => line(x.y + " · " + x.n, who(x.id, x.n, x.nat)))}
+        {news && group === "Expiring" && !text && (
+          <p>
+            {tx("Contracts that end soon")} · {s.year + 1}
+          </p>
         )}
-        {players.map((x: any, i: number) => {
+        {players.length > 0 && (
+          <div className="players35 head35">
+            {[
+              "Player",
+              "Position",
+              "Age",
+              "Club",
+              "Level",
+              ranked && !text
+                ? kind === "clean"
+                  ? "Clean sheets"
+                  : kind[0]!.toUpperCase() + kind.slice(1)
+                : "Value",
+            ].map((k) => (
+              <span key={k}>{tx(k)}</span>
+            ))}
+          </div>
+        )}
+        {players.slice(start, start + 8).map((x: any) => {
           const a =
             scope === "Cup"
               ? x.ct
@@ -939,28 +1009,27 @@ export function Living({
             } as any
           )[kind];
           return (
-            <div className={"row32" + (x.me ? " key32" : "")} key={x.id}>
-              <span>{i + 1}</span>
-              <div style={{ flex: 1 }}>
-                {who(x.id, x.n, x.nat)}
-                <br />
-                <small>
-                  {x.pos} · {x.a} · {team(x.c)}
-                </small>
-              </div>
+            <div
+              className={"row32 players35" + (x.me ? " key32" : "")}
+              key={x.id}
+            >
+              <span>{who(x.id, x.n, x.nat)}</span>
+              <span>{tx(x.pos)}</span>
+              <span>{x.a}</span>
+              <span>{team(x.c)}</span>
+              <b>{x.level}</b>
               <b>
-                {(mode === "Best players" || mode === "Football world") && !text
+                {ranked && !text
                   ? score
                   : mode === "Team of the season"
                     ? avg(x.st)
-                    : x.level + " · " + money(x.value)}
+                    : money(x.value)}
               </b>
             </div>
           );
         })}
-        {!players.length && !d.clubs?.length && !d.deals && !d.gone?.length && (
-          <p>{tx("No results")}</p>
-        )}
+        <Pager35 page={page} total={count} set={(n) => turn(key + n)} />
+        {!count && <p>{tx("No results")}</p>}
       </section>
     );
   }
@@ -968,77 +1037,129 @@ export function Living({
   return (
     <div className="living">
       {find && (
-        <input
-          type="search"
-          aria-label={tx("Search a player or a club")}
-          placeholder={tx("Search a player or a club")}
-          value={text}
-          onChange={(e) => search(e.target.value)}
-        />
-      )}
-      {find && text.trim().length < 2 && mode !== "Following" && (
         <>
-          <div className="controls32">
-            <Flag name={country} />
-            <select
-              aria-label={tx("Country")}
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-            >
-              {countries.map((k) => (
-                <option key={k} value={k}>
-                  {countryName(k)}
-                </option>
-              ))}
-            </select>
-            {tabs(["1", "2"], String(tier), (x) => setTier(+x))}{" "}
-            {tx("Division")}
-          </div>
-          {news ? (
-            tabs(
-              [
-                "Biggest transfers",
-                "Country",
-                "Your club",
-                "Following",
-                "Last season",
-                "Retired",
-                "New talents",
-                "Free agents",
-                "Expiring",
-              ],
-              group,
-              setGroup,
-            )
-          ) : prizes ? (
-            <button onClick={() => open("Football world")}>
-              {tx("Best players")} ›
-            </button>
-          ) : (
-            mode !== "Team of the season" && (
+          <div className="controls32 filters35">
+            {!text.trim() && mode !== "Following" && (
               <>
-                {tabs(
-                  ["Goals", "Assists", "Rating", "Clean sheets", "Value"],
-                  kind === "clean"
-                    ? "Clean sheets"
-                    : kind[0]!.toUpperCase() + kind.slice(1),
-                  (k) => setKind(k.split(" ")[0]!.toLowerCase()),
+                {news ? (
+                  <select
+                    aria-label={tx("Transfers")}
+                    value={group}
+                    onChange={(e) => setGroup(e.target.value)}
+                  >
+                    {[
+                      "Biggest transfers",
+                      "Country",
+                      "Your club",
+                      "Following",
+                      "Last season",
+                      "Retired",
+                      "New talents",
+                      "Free agents",
+                      "Expiring",
+                    ].map((k) => (
+                      <option key={k} value={k}>
+                        {tx(k === "Expiring" ? "Contracts that end soon" : k)}
+                      </option>
+                    ))}
+                  </select>
+                ) : prizes || mode === "Team of the season" ? null : (
+                  <>
+                    <select
+                      aria-label={tx("Best players")}
+                      value={kind}
+                      onChange={(e) => setKind(e.target.value)}
+                    >
+                      {[
+                        "Goals",
+                        "Assists",
+                        "Rating",
+                        "Clean sheets",
+                        "Value",
+                      ].map((k) => (
+                        <option key={k} value={k.split(" ")[0]!.toLowerCase()}>
+                          {tx(k)}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={tx("League")}
+                      value={scope}
+                      onChange={(e) => setScope(e.target.value)}
+                    >
+                      {["League", "Continent", "World", "Cup"].map((k) => (
+                        <option key={k} value={k}>
+                          {tx(k)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      aria-pressed={young}
+                      onClick={() => setYoung(!young)}
+                    >
+                      U21
+                    </button>
+                    {scope === "Cup" &&
+                      d?.cups &&
+                      tabs(d.cups, d.cups[cup], (k) =>
+                        setCup(d.cups.indexOf(k)),
+                      )}
+                  </>
                 )}
-                <div className="controls32">
-                  {tabs(
-                    ["League", "Continent", "World", "Cup"],
-                    scope,
-                    setScope,
-                  )}
-                  <button aria-pressed={young} onClick={() => setYoung(!young)}>
-                    U21
-                  </button>
-                </div>
-                {scope === "Cup" &&
-                  d?.cups &&
-                  tabs(d.cups, d.cups[cup], (k) => setCup(d.cups.indexOf(k)))}
+                {(news
+                  ? ["Expiring", "Country", "New talents"].includes(group)
+                  : prizes ||
+                    mode === "Team of the season" ||
+                    scope === "League" ||
+                    scope === "Continent") && (
+                  <select
+                    aria-label={tx("Country")}
+                    value={
+                      global35 && news && group !== "Country"
+                        ? "*"
+                        : country + "|" + tier
+                    }
+                    onChange={(e) => {
+                      const [c, t] = e.target.value.split("|");
+                      globalSet(c === "*");
+                      if (c !== "*") {
+                        setCountry(c!);
+                        setTier(Number(t));
+                      }
+                    }}
+                  >
+                    {news && group !== "Country" && (
+                      <option value="*">{tx("World")}</option>
+                    )}
+                    {countries.flatMap((k) =>
+                      [1, 2].map((n) => (
+                        <option key={k + n} value={k + "|" + n}>
+                          {countryName(k)} · {tx("Division")} {n}
+                        </option>
+                      )),
+                    )}
+                  </select>
+                )}
               </>
-            )
+            )}
+            <button
+              aria-expanded={showSearch || !!text}
+              onClick={() => {
+                show(!showSearch && !text);
+                search("");
+              }}
+            >
+              {tx(showSearch || text ? "Close" : "Search")}
+            </button>
+          </div>
+          {(showSearch || text) && (
+            <input
+              type="search"
+              aria-label={tx("Search a player or a club")}
+              placeholder={tx("Search a player or a club")}
+              value={text}
+              onChange={(e) => search(e.target.value)}
+            />
           )}
         </>
       )}

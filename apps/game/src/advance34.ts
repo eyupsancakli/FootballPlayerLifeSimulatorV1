@@ -1,4 +1,8 @@
 import {
+  campaignDay,
+  currentCampaign,
+  capBook,
+  draw,
   matchDate,
   seasonOver,
   pending31,
@@ -8,9 +12,26 @@ import {
   type Slot,
 } from "@fpls/simulator";
 
+export function choice35(s: Slot) {
+  if (
+    !s.circuit?.second ||
+    s.circuit.switched ||
+    s.circuit.retired ||
+    !s.career ||
+    !s.top ||
+    !capBook(s).allowed
+  )
+    return;
+  const c = currentCampaign(s);
+  if (c.level !== "Senior" || c.title === "Friendly" || !draw(s, c).next)
+    return;
+  const day = campaignDay(c, c.games.length);
+  return day > s.today ? day : undefined;
+}
 export function stop34(a: Slot, b: Slot) {
   const date = new Date(b.today * 86400000);
   return (
+    choice35(b) === b.today + 1 ||
     b.today <= a.today ||
     b.year !== a.year ||
     b.today >= matchDate(b) ||

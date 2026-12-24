@@ -1,9 +1,11 @@
+import { Pager35 } from "./Shared35.tsx";
 import { useStoryLanguage } from "./StoryLanguage.tsx";
 import { usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
 import {
+  condition,
   ageOf,
   letterText,
   lifeOf,
@@ -37,7 +39,7 @@ export function Life({
   const { local } = useStoryLanguage(
     (s.stories?.box ?? [])
       .filter((x) => x.choice != null && x.choice >= 0)
-      .slice(0, 12)
+
       .flatMap((x) => {
         const line = letterText(s, x);
         return [line?.sender, line?.answers[x.choice!], x.reaction];
@@ -69,6 +71,27 @@ export function Life({
     a[i] = a[i]! + by;
     allocate(a);
   }
+  const [month35, monthSet] = usePage("month35", 0),
+    [index, pageSet] = usePage("journal35", 0);
+  const entries = [
+    ...(s.media?.journal35 ?? []),
+    ...(s.stories?.box ?? [])
+      .filter((x) => x.choice !== undefined && x.choice >= 0)
+      .map((x) => ({
+        day: x.day,
+        channel: local(letterText(s, x)?.sender),
+        text:
+          local(letterText(s, x)?.answers[x.choice!]) +
+          " · " +
+          local(x.reaction),
+      })),
+  ].sort((a, b) => b.day - a.day);
+  const month = (n: number) => new Date(n * 86400000).toISOString().slice(0, 7);
+  const months = Array.from(new Set(entries.map((x) => month(x.day))));
+  const pos = Math.max(0, Math.min(month35, months.length - 1)),
+    current = entries.filter((x) => month(x.day) === months[pos]),
+    total = Math.ceil(current.length / 5),
+    pg = Math.max(0, Math.min(index, total - 1));
   return (
     <div className="life">
       <header>
@@ -112,59 +135,109 @@ export function Life({
       <fieldset disabled={busy || s.retired}>
         {!people && (
           <>
-            <h4>
-              {tx("My time")} {left} points left
-            </h4>
-            <small>
-              Allocate 10 points. Your full plan saves automatically for the
-              next active week. Expert hours come out of your plan.
-            </small>
-            <div className="preset">
-              {Object.entries(presets).map(([name, v]) => (
-                <button
-                  key={name}
-                  onClick={() => allocate(normalizePlan(v, !!p))}
-                  aria-pressed={normalizePlan(v, !!p).join() === time.join()}
-                >
-                  {name}
-                </button>
-              ))}
+            <div className="grid35">
+              <div>
+                <section>
+                  <h3>1 · {tx("How do you want to live?")}</h3>
+                  <div className="cards35">
+                    {Object.entries(presets).map(([name, v], i) => (
+                      <button
+                        key={name}
+                        onClick={() => allocate(normalizePlan(v, !!p))}
+                        aria-pressed={
+                          normalizePlan(v, !!p).join() === time.join()
+                        }
+                      >
+                        {tx(name)}
+                        <small>
+                          {tx(
+                            ["Rest", "Extra training", "Family", "Friends"][
+                              i
+                            ] ?? name,
+                          )}{" "}
+                          · {normalizePlan(v, !!p)[[0, 1, 2, 4][i] ?? 0]}/10
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <h3>2 · {tx("Your 10 points for the week")}</h3>
+                  <p>
+                    {left
+                      ? left + " / 10"
+                      : tx("Take one away before adding another")}
+                  </p>
+                  {activities.map((name, i) =>
+                    i === 3 && !p ? null : (
+                      <div className="timeControl" key={name}>
+                        <span>
+                          {tx(name)}
+                          <small>
+                            {tx(
+                              [
+                                "Energy",
+                                "Training",
+                                "Family",
+                                "Partner",
+                                "Friends",
+                                "Coaching badge",
+                              ][i]!,
+                            )}
+                          </small>
+                          {time[i] !== used[i] && (
+                            <small>After experts · {used[i]}</small>
+                          )}
+                        </span>
+                        <button
+                          aria-label={"Reduce " + name}
+                          onClick={() => edit(i, -1)}
+                          disabled={!time[i]}
+                        >
+                          −
+                        </button>
+                        <b>{time[i]}</b>
+                        <button
+                          aria-label={"Increase " + name}
+                          onClick={() => edit(i, 1)}
+                          disabled={!left}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ),
+                  )}
+                  <small role="status">
+                    {draft
+                      ? left + " / 10"
+                      : busy
+                        ? tx("Saving…")
+                        : tx("Saved")}
+                  </small>
+                </section>
+              </div>
+              <aside>
+                <section>
+                  <h3>{tx("This week")}</h3>
+                  {time[0]! < 3 && (
+                    <p className="warn35">{tx("Rest under 3 drains energy")}</p>
+                  )}
+                  {time[1]! > 3 && (
+                    <p className="warn35">
+                      {tx("Extra training above 3 raises injury risk")}
+                    </p>
+                  )}
+                  {condition(s) !== "Fit" && <p>{tx("Recovery")}</p>}
+                  <p>
+                    {tx("Extra training")} · {used[1]} / 10
+                  </p>
+                  <small>
+                    {tx("Next week")} · {draft ? tx("My time") : tx("Saved")}
+                  </small>
+                  {l.news[0] && <p>{l.news[0]}</p>}
+                </section>
+              </aside>
             </div>
-            {activities.map((name, i) =>
-              i === 3 && !p ? null : (
-                <div className="timeControl" key={name}>
-                  <span>
-                    {name}
-                    {time[i] !== used[i] && (
-                      <small>After experts · {used[i]}</small>
-                    )}
-                  </span>
-                  <button
-                    aria-label={"Reduce " + name}
-                    onClick={() => edit(i, -1)}
-                    disabled={!time[i]}
-                  >
-                    −
-                  </button>
-                  <b>{time[i]}</b>
-                  <button
-                    aria-label={"Increase " + name}
-                    onClick={() => edit(i, 1)}
-                    disabled={!left}
-                  >
-                    +
-                  </button>
-                </div>
-              ),
-            )}
-            <small role="status">
-              {draft ? left + " / 10" : busy ? tx("Saving…") : tx("Saved")}
-            </small>
-            <p>
-              Rest under 3 drains energy. Extra training above 3 raises injury
-              risk. Education builds your coaching badge. Football training
-              pauses during recovery.
-            </p>
           </>
         )}
         {people && (
@@ -273,25 +346,47 @@ export function Life({
             })}
           </>
         )}
-        {!people && (
-          <>
-            <h4>{tx("Life journal")}</h4>
-            {s.stories?.box
-              .filter((x) => x.choice !== undefined && x.choice >= 0)
-              .slice(0, 12)
-              .map((x) => (
-                <p key={x.id + "-" + x.day}>
-                  {displayDay(x.day)} · {local(letterText(s, x)?.sender)} ·{" "}
-                  {local(letterText(s, x)?.answers[x.choice!])} ·{" "}
-                  {local(x.reaction)}
-                </p>
-              ))}
-            {l.news.map((x, i) => (
-              <p key={i}>{x}</p>
-            ))}
-          </>
-        )}
       </fieldset>
+      {!people && (
+        <section className="journal35">
+          <h3>{tx("Life journal")}</h3>
+          <nav className="pager35">
+            <button
+              disabled={pos + 1 >= months.length}
+              onClick={() => {
+                monthSet(pos + 1);
+                pageSet(0);
+              }}
+            >
+              ‹
+            </button>
+            {current.length
+              ? new Date(current[0]!.day * 86400000).toLocaleDateString(
+                  document.documentElement.lang || "en",
+                  { month: "long", year: "numeric", timeZone: "UTC" },
+                )
+              : tx("No results")}
+            <button
+              disabled={!pos}
+              onClick={() => {
+                monthSet(pos - 1);
+                pageSet(0);
+              }}
+            >
+              ›
+            </button>
+          </nav>
+          {current.slice(pg * 5, pg * 5 + 5).map((x, i) => (
+            <p key={i}>
+              <small>
+                {displayDay(x.day)} · {tx(x.channel)}
+              </small>
+              {x.text}
+            </p>
+          ))}
+          <Pager35 page={pg} total={total} set={pageSet} />
+        </section>
+      )}
     </div>
   );
 }

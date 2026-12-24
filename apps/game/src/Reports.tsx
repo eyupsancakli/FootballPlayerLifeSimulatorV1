@@ -1,3 +1,5 @@
+import { usePage } from "./Navigation.tsx";
+import { Fixture35 } from "./Shared35.tsx";
 import { useForeground } from "./mobile.ts";
 import { matchSeason, seasonLabel, selectedReports } from "./results.ts";
 import { cue } from "./preferences.ts";
@@ -25,51 +27,19 @@ export function ResultRow({
   r: Report;
   open: () => void;
 }) {
+  const id =
+    r.fixture?.rival ??
+    (r.clubId ? divisionOf(r.clubId)[r.opponent]?.id : 0) ??
+    0;
   return (
-    <button className="resultRow" onClick={open}>
-      <small>{displayDay(r.day)}</small>
-      <Crest i={r.fixture?.rival} />
-      <span>
-        {r.fixture
-          ? tx(r.fixture.travel ? "Away" : "Home") +
-            " · " +
-            (r.fixture.cup ? tx("Cup") + " · " : "") +
-            clubFor(r.fixture.rival)?.name
-          : r.clubId
-            ? divisionOf(r.clubId)[r.opponent]?.name
-            : clubs[r.opponent]}
-      </span>
-      <b
-        style={{
-          color: r.fixture?.pens
-            ? r.fixture.pens[0] > r.fixture.pens[1]
-              ? "var(--lime)"
-              : "#ff868f"
-            : r.home === r.away
-              ? "#ffcd76"
-              : r.home > r.away
-                ? "var(--lime)"
-                : "#ff868f",
-        }}
-      >
-        {r.fixture?.pens
-          ? r.fixture.pens[0] > r.fixture.pens[1]
-            ? "W"
-            : "L"
-          : r.home === r.away
-            ? "D"
-            : r.home > r.away
-              ? "W"
-              : "L"}{" "}
-        {r.home} – {r.away}
-        {r.fixture?.pens && (
-          <small style={{ display: "block" }}>
-            pens {r.fixture.pens.join("–")}
-          </small>
-        )}
-      </b>
-      <strong>{r.rating ? r.rating.toFixed(1) : "—"}</strong> ›
-    </button>
+    <Fixture35
+      id={id}
+      day={r.day}
+      name={clubFor(id)?.name ?? clubs[r.opponent]}
+      away={r.fixture?.travel}
+      r={r}
+      open={open}
+    />
   );
 }
 export function ResultHistory({
@@ -82,8 +52,8 @@ export function ResultHistory({
   review: (r: Report) => void;
 }) {
   const years = [...new Set(reports.map((r) => matchSeason(r.day)))];
-  const [year, change] = useState(years[0] ?? 0),
-    [comp, set] = useState("All");
+  const [year, change] = usePage("reportYear35", years[0] ?? 0),
+    [comp, set] = usePage("comp35", "All");
   if (!reports.length)
     return <p>{tx("Reports start with your next match.")}</p>;
   const rows = selectedReports(reports, year, comp);

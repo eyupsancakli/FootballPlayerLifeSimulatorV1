@@ -88,95 +88,12 @@ Review|Revisar|Bilan|Rückblick|مراجعة|Riepilogo|Rever|İncele
 Next season|Próxima temporada|Saison suivante|Nächste Saison|الموسم القادم|Prossima stagione|Próxima época|Yeni sezon
 Contract|Contrato|Contrat|Vertrag|العقد|Contratto|Contrato|Sözleşme
 Matchday|Día de partido|Jour de match|Spieltag|يوم المباراة|Giornata|Dia de jogo|Maç günü
-Matchday · 15:00|Partido · 15:00|Match · 15:00|Spieltag · 15:00|المباراة · 15:00|Partita · 15:00|Jogo · 15:00|Maç günü · 15:00
-Season complete|Temporada completada|Saison terminée|Saison beendet|اكتمل الموسم|Stagione conclusa|Época concluída|Sezon tamamlandı
-Simulate match|Simular partido|Simuler le match|Spiel simulieren|محاكاة المباراة|Simula partita|Simular jogo|Maçı simüle et
-Play key moment|Jugar momento clave|Jouer le moment clé|Schlüsselszene spielen|العب اللحظة الحاسمة|Gioca il momento chiave|Jogar momento decisivo|Kritik anı oyna
-Next match|Próximo partido|Prochain match|Nächstes Spiel|المباراة القادمة|Prossima partita|Próximo jogo|Sıradaki maç
-Match centre|Centro del partido|Centre du match|Spielzentrum|مركز المباراة|Centro partita|Centro de jogo|Maç merkezi
-Match report|Informe del partido|Rapport du match|Spielbericht|تقرير المباراة|Rapporto partita|Relatório do jogo|Maç raporu
-Next highlight|Siguiente jugada|Action suivante|Nächste Szene|اللقطة التالية|Azione successiva|Próximo lance|Sonraki pozisyon
-Skip to result »|Ir al resultado »|Voir le résultat »|Zum Ergebnis »|تخطي إلى النتيجة «|Vai al risultato »|Ver resultado »|Sonuca geç »
-Pause|Pausa|Pause|Pause|إيقاف مؤقت|Pausa|Pausa|Duraklat
-Resume|Reanudar|Reprendre|Fortsetzen|متابعة|Riprendi|Retomar|Devam
 Full time|Final|Fin du match|Abpfiff|نهاية المباراة|Fine partita|Fim do jogo|Maç sonu
-× speed|× velocidad|× vitesse|× Tempo|× السرعة|× velocità|× velocidade|× hız
-Goal|Gol|But|Tor|هدف|Gol|Golo|Gol
 Your save|Tu parada|Ton arrêt|Deine Parade|تصديك|La tua parata|A tua defesa|Kurtarışın
-You created a chance|Creaste una ocasión|Tu as créé une occasion|Chance vorbereitet|صنعت فرصة|Hai creato un’occasione|Criaste uma oportunidade|Pozisyon yarattın
-You scored|Marcaste|Tu as marqué|Du hast getroffen|سجلت هدفًا|Hai segnato|Marcaste|Gol attın
-Goal · Your assist|Gol · Tu asistencia|But · Ta passe décisive|Tor · Deine Vorlage|هدف · بتمريرتك|Gol · Tuo assist|Golo · A tua assistência|Gol · Asist senin
-Chance missed|Ocasión fallada|Occasion manquée|Chance vergeben|فرصة ضائعة|Occasione persa|Oportunidade perdida|Fırsat kaçtı
-Your shot saved|Pararon tu disparo|Ton tir est arrêté|Dein Schuss wurde gehalten|تصدى الحارس لتسديدتك|Tiro parato|Remate defendido|Şutun kurtarıldı
-You shot wide|Disparaste fuera|Tu as tiré à côté|Du hast vorbeigeschossen|سددت خارج المرمى|Hai tirato fuori|Remataste para fora|Şutun dışarı gitti
-Shot saved|Disparo detenido|Tir arrêté|Schuss gehalten|تصدٍّ|Tiro parato|Remate defendido|Kurtarış
-0′ · Kick-off ·|0′ · Inicio ·|0′ · Coup d’envoi ·|0′ · Anpfiff ·|0′ · البداية ·|0′ · Calcio d’inizio ·|0′ · Início ·|0′ · Başlama vuruşu ·
-Back to hub|Volver al inicio|Retour à l’accueil|Zurück zur Übersicht|العودة للرئيسية|Torna alla home|Voltar ao início|Kariyere dön
-Selection|Convocatoria|Sélection|Aufstellung|التشكيلة|Convocazione|Convocatória|Kadro seçimi
-Manager review|Evaluación del entrenador|Avis du coach|Trainerurteil|تقييم المدرب|Giudizio del tecnico|Avaliação do treinador|Teknik direktör yorumu
-Team stats|Estadísticas del equipo|Stats de l’équipe|Teamstatistik|إحصائيات الفريق|Statistiche squadra|Estatísticas da equipa|Takım istatistikleri
-Match timeline|Cronología|Fil du match|Spielverlauf|أحداث المباراة|Cronaca|Cronologia|Maç akışı
-Shots|Tiros|Tirs|Schüsse|التسديدات|Tiri|Remates|Şut
-Saves|Paradas|Arrêts|Paraden|التصديات|Parate|Defesas|Kurtarış
-Tackles|Entradas|Tacles|Zweikämpfe|التدخلات|Contrasti|Desarmes|Top kapma
-Chances created|Ocasiones creadas|Occasions créées|Chancen kreiert|الفرص المصنوعة|Occasioni create|Oportunidades criadas|Yaratılan fırsat
-Passes|Pases|Passes|Pässe|التمريرات|Passaggi|Passes|Pas
-Possession|Posesión|Possession|Ballbesitz|الاستحواذ|Possesso|Posse|Topa sahip olma
-On target|A puerta|Cadrés|Aufs Tor|على المرمى|In porta|À baliza|İsabetli
-Minutes|Minutos|Minutes|Minuten|الدقائق|Minuti|Minutos|Dakika
-Starting XI|Once inicial|Onze titulaire|Startelf|التشكيلة الأساسية|Titolari|Onze inicial|İlk 11
-Unused substitute|Suplente sin jugar|Remplaçant non utilisé|Ohne Einsatz|بديل لم يشارك|Riserva non utilizzata|Suplente não utilizado|Oynamadı
-On the bench|En el banquillo|Sur le banc|Auf der Bank|على الدكة|In panchina|No banco|Yedek
-Not selected|No convocado|Non retenu|Nicht nominiert|خارج القائمة|Non convocato|Não convocado|Kadro dışı
-Injured|Lesionado|Blessé|Verletzt|مصاب|Infortunato|Lesionado|Sakat
-Suspended|Sancionado|Suspendu|Gesperrt|موقوف|Squalificato|Suspenso|Cezalı
-Bench|Banquillo|Banc|Bank|البدلاء|Panchina|Banco|Yedek
 Home|Local|Domicile|Heim|على أرضنا|Casa|Casa|İç saha
 Away|Visitante|Extérieur|Auswärts|خارج أرضنا|Trasferta|Fora|Deplasman
-Cup|Copa|Coupe|Pokal|الكأس|Coppa|Taça|Kupa
-Career|Carrera|Carrière|Karriere|المسيرة|Carriera|Carreira|Kariyer
-All|Todo|Tout|Alle|الكل|Tutto|Tudo|Tümü
-Competition|Competición|Compétition|Wettbewerb|البطولة|Competizione|Competição|Organizasyon
-All seasons|Todas las temporadas|Toutes les saisons|Alle Saisons|كل المواسم|Tutte le stagioni|Todas as épocas|Tüm sezonlar
-Career history|Trayectoria|Parcours|Karriereverlauf|سجل المسيرة|Storico carriera|Percurso|Kariyer geçmişi
-Match history|Historial de partidos|Historique des matchs|Spielhistorie|سجل المباريات|Storico partite|Histórico de jogos|Maç geçmişi
-Match history ›|Historial de partidos ›|Historique des matchs ›|Spielhistorie ›|سجل المباريات ‹|Storico partite ›|Histórico de jogos ›|Maç geçmişi ›
-Last 10 appearances · Select a bar for the report|Últimos 10 partidos · Pulsa una barra para ver el informe|10 derniers matchs · Sélectionne une barre pour le rapport|Letzte 10 Einsätze · Balken für Bericht wählen|آخر 10 مشاركات · اختر عمودًا لعرض التقرير|Ultime 10 presenze · Seleziona una barra per il rapporto|Últimos 10 jogos · Seleciona uma barra para ver o relatório|Son 10 maç · Rapor için bir sütun seç
-No appearances in this selection.|Sin partidos disputados.|Aucun match joué.|Keine Einsätze.|لا مشاركات هنا.|Nessuna presenza.|Sem participações.|Bu seçimde oynanan maç yok.
-Opponent|Rival|Adversaire|Gegner|الخصم|Avversario|Adversário|Rakip
-G+A / 90|G+A / 90|B+PD / 90|T+V / 90|مساهمات / 90|G+A / 90|G+A / 90|G+A / 90
-Compare with|Comparar con|Comparer à|Vergleichen mit|مقارنة مع|Confronta con|Comparar com|Karşılaştır
-Pin player|Fijar jugador|Épingler|Spieler merken|تثبيت اللاعب|Fissa giocatore|Fixar jogador|Oyuncuyu sabitle
-Pinned|Fijado|Épinglé|Gemerkt|مثبت|Fissato|Fixado|Sabitlendi
-Unpin|Desfijar|Détacher|Lösen|إلغاء التثبيت|Rimuovi|Desafixar|Sabitlemeyi kaldır
-Clear|Borrar|Effacer|Löschen|مسح|Cancella|Limpar|Temizle
-Overall|General|Général|Gesamt|التقييم العام|Generale|Geral|Genel
-Energy|Energía|Énergie|Energie|الطاقة|Energia|Energia|Enerji
-Apps|PJ|MJ|Sp.|مشاركات|Pres.|Jogos|Maç
 Goals|Goles|Buts|Tore|الأهداف|Gol|Golos|Gol
-Assists|Asistencias|Passes décisives|Vorlagen|التمريرات الحاسمة|Assist|Assistências|Asist
-Ast|As.|PD|Vorl.|صناعة|Ass.|Ass.|Asist
-Avg|Med.|Moy.|Ø|معدل|Med.|Méd.|Ort.
-Avg rating|Nota media|Note moyenne|Ø Note|متوسط التقييم|Voto medio|Nota média|Puan ort.
-Rating|Nota|Note|Note|التقييم|Voto|Nota|Puan
-Player form|Forma|Forme|Form|المستوى|Forma|Forma|Oyuncu formu
-Career stats ›|Estadísticas ›|Statistiques ›|Karrierestatistik ›|إحصائيات المسيرة ‹|Statistiche ›|Estatísticas ›|İstatistikler ›
-Play your first match to track your last five ratings here.|Juega tu primer partido para ver tus últimas cinco notas.|Joue ton premier match pour suivre tes cinq dernières notes.|Spiele dein erstes Spiel, um deine letzten fünf Noten zu sehen.|العب مباراتك الأولى لتتابع آخر خمسة تقييمات.|Gioca la prima partita per vedere gli ultimi cinque voti.|Joga a primeira partida para veres as últimas cinco notas.|Son beş maç puanını görmek için ilk maçını oyna.
-Awaiting debut|Sin debutar|En attente de débuts|Vor dem Debüt|بانتظار الظهور الأول|In attesa del debutto|À espera da estreia|İlk maç bekleniyor
-Head coach|Entrenador|Entraîneur|Cheftrainer|المدرب|Allenatore|Treinador|Teknik direktör
-Table ›|Clasificación ›|Classement ›|Tabelle ›|الترتيب ‹|Classifica ›|Classificação ›|Puan durumu ›
 Club|Club|Club|Verein|النادي|Club|Clube|Kulüp
-Pl|PJ|MJ|Sp.|لعب|PG|J|O
-Pts|Pts|Pts|Pkt.|نقاط|Pt|Pts|P
-Schedule|Calendario|Calendrier|Termine|الجدول|Calendario|Calendário|Takvim
-All fixtures ›|Todos los partidos ›|Tous les matchs ›|Alle Spiele ›|كل المباريات ‹|Tutte le partite ›|Todos os jogos ›|Tüm fikstür ›
-Recent results|Últimos resultados|Résultats récents|Letzte Ergebnisse|أحدث النتائج|Ultimi risultati|Resultados recentes|Son sonuçlar
-All results ›|Todos los resultados ›|Tous les résultats ›|Alle Ergebnisse ›|كل النتائج ‹|Tutti i risultati ›|Todos os resultados ›|Tüm sonuçlar ›
-Your next match report will appear here with highlights, team stats and feedback from your manager.|Aquí verás las mejores jugadas, estadísticas y comentarios del entrenador tras el partido.|Retrouve ici les temps forts, les statistiques et l’avis du coach après ton prochain match.|Nach dem nächsten Spiel findest du hier Highlights, Teamstatistiken und die Meinung des Trainers.|سيظهر هنا تقرير مباراتك القادمة مع أبرز اللقطات وإحصائيات الفريق ورأي المدرب.|Qui troverai le azioni chiave, le statistiche e il parere del tecnico dopo la prossima partita.|Aqui verás os destaques, estatísticas e comentários do treinador após o próximo jogo.|Bir sonraki maçın özeti, takım istatistikleri ve teknik direktörün yorumu burada görünecek.
-Season targets|Objetivos de temporada|Objectifs de saison|Saisonziele|أهداف الموسم|Obiettivi stagionali|Objetivos da época|Sezon hedefleri
-Training ›|Entrenamiento ›|Entraînement ›|Training ›|التدريب ‹|Allenamento ›|Treino ›|Antrenman ›
-Manager · Selection details ›|Entrenador · Convocatoria ›|Coach · Sélection ›|Trainer · Aufstellung ›|المدرب · التشكيلة ‹|Allenatore · Convocazioni ›|Treinador · Convocatória ›|Teknik direktör · Kadro detayları ›
-Saved|Guardado|Sauvegardé|Gespeichert|محفوظ|Salvato|Guardado|Kaydedildi
 Could not load players. Your save is unchanged. Press sign again to retry.|No se pudieron cargar los jugadores. Tu partida sigue intacta. Vuelve a pulsar firmar.|Chargement des joueurs impossible. Sauvegarde intacte. Appuyez à nouveau sur Signer.|Spieler konnten nicht geladen werden. Spielstand unverändert. Erneut unterschreiben.|تعذّر تحميل اللاعبين. لم يتغير الحفظ. اضغط على التوقيع مجددًا.|Caricamento giocatori fallito. Salvataggio invariato. Premi di nuovo Firma.|Erro ao carregar jogadores. O jogo guardado permanece intacto. Prima Assinar novamente.|Oyuncular yüklenemedi. Kaydın değişmedi. Tekrar denemek için yeniden imzala.
 Saving…|Guardando…|Sauvegarde…|Speichern…|جارٍ الحفظ…|Salvataggio…|A guardar…|Kaydediliyor…
 Unsaved|Sin guardar|Non sauvegardé|Ungespeichert|غير محفوظ|Non salvato|Por guardar|Kaydedilmedi
@@ -219,34 +136,7 @@ academies|academias|académies|Akademien|أكاديميات|accademie|academias|
 Attributes · out of 20|Atributos · sobre 20|Attributs · sur 20|Attribute · von 20|المهارات · من 20|Attributi · su 20|Atributos · em 20|Özellikler · 20 üzerinden
 View full squad ›|Ver plantilla ›|Voir l’effectif ›|Gesamter Kader ›|عرض الفريق ‹|Vedi rosa ›|Ver plantel ›|Tüm kadro ›
 Squad ·|Plantilla ·|Effectif ·|Kader ·|الفريق ·|Rosa ·|Plantel ·|Kadro ·
-Power|Potencia|Puissance|Stärke|القوة|Potenza|Potência|Güç
-Attack|Ataque|Attaque|Angriff|الهجوم|Attacco|Ataque|Hücum
-Defence|Defensa|Défense|Abwehr|الدفاع|Difesa|Defesa|Savunma
-Midfield|Centro del campo|Milieu|Mittelfeld|الوسط|Centrocampo|Meio-campo|Orta saha
-Squad|Plantilla|Effectif|Kader|الفريق|Rosa|Plantel|Kadro
-Reputation|Reputación|Réputation|Ruf|السمعة|Reputazione|Reputação|İtibar
-Academy|Academia|Académie|Akademie|الأكاديمية|Accademia|Academia|Akademi
 Age|Edad|Âge|Alter|العمر|Età|Idade|Yaş
-pace|velocidad|vitesse|Tempo|السرعة|velocità|velocidade|Hız
-finishing|definición|finition|Abschluss|الإنهاء|finalizzazione|finalização|Bitiricilik
-passing|pase|passe|Passspiel|التمرير|passaggi|passe|Pas
-dribbling|regate|dribble|Dribbling|المراوغة|dribbling|drible|Top sürme
-tackling|entradas|tacle|Zweikampf|الافتكاك|contrasti|desarme|Top kapma
-positioning|colocación|placement|Stellungsspiel|التمركز|posizionamento|posicionamento|Pozisyon alma
-strength|fuerza|force|Kraft|القوة|forza|força|Güç
-stamina|resistencia|endurance|Ausdauer|التحمل|resistenza|resistência|Dayanıklılık
-heading|cabeceo|jeu de tête|Kopfball|الرأسيات|colpo di testa|cabeceamento|Kafa vuruşu
-composure|calma|sang-froid|Ruhe|الهدوء|freddezza|calma|Soğukkanlılık
-flair|creatividad|créativité|Kreativität|الإبداع|estro|criatividade|Yaratıcılık
-goalkeeping|portería|gardien|Torwartspiel|حراسة المرمى|parate|guarda-redes|Kalecilik
-Identity|Identidad|Identité|Identität|الهوية|Identità|Identidade|Kimlik
-Football|Fútbol|Football|Fußball|كرة القدم|Calcio|Futebol|Futbol
-Appearance|Aspecto|Apparence|Aussehen|المظهر|Aspetto|Aparência|Görünüm
-Kit|Equipación|Tenue|Trikot|الطقم|Divisa|Equipamento|Forma
-Personality|Personalidad|Personnalité|Persönlichkeit|الشخصية|Personalità|Personalidade|Kişilik
-Offers|Ofertas|Offres|Angebote|العروض|Offerte|Propostas|Teklifler
-Create your player|Crea tu jugador|Crée ton joueur|Spieler erstellen|أنشئ لاعبك|Crea il tuo giocatore|Cria o teu jogador|Oyuncunu oluştur
-Football background|Trayectoria futbolística|Parcours footballistique|Fußballerischer Werdegang|الخلفية الكروية|Percorso calcistico|Percurso no futebol|Futbol geçmişi
 Player appearance|Aspecto del jugador|Apparence du joueur|Aussehen|مظهر اللاعب|Aspetto del giocatore|Aparência do jogador|Oyuncu görünümü
 Matchday kit|Equipación de partido|Tenue de match|Spielkleidung|طقم المباراة|Divisa da gara|Equipamento de jogo|Maç forması
 Player personality|Personalidad del jugador|Personnalité du joueur|Persönlichkeit|شخصية اللاعب|Personalità del giocatore|Personalidade do jogador|Oyuncu kişiliği
@@ -354,74 +244,6 @@ Experts|Expertos|Experts|Experten|الخبراء|Esperti|Especialistas|Uzmanlar
 Shop|Tienda|Boutique|Shop|المتجر|Negozio|Loja|Mağaza
 Assets|Activos|Biens|Besitz|الأصول|Beni|Bens|Varlıklar
 Statements|Extractos|Relevés|Auszüge|الكشوف|Estratti|Extratos|Hesap hareketleri
-Breakthrough|Revelación|Révélation|Durchbruch|الانطلاقة|Rivelazione|Revelação|Çıkış
-Prime time|Plenitud|Apogée|Blütezeit|القمة|Apice|Auge|Zirve
-Late bloomer|Talento tardío|Éclosion tardive|Spätstarter|تألق متأخر|Talento tardivo|Talento tardio|Geç gelişen
-Last dance|Último baile|Dernière danse|Letzter Tanz|الرقصة الأخيرة|Ultimo ballo|Última dança|Son dans
-/ week|/ semana|/ semaine|/ Woche|/ أسبوع|/ settimana|/ semana|/ hafta
-/week|/semana|/semaine|/Woche|/أسبوع|/settimana|/semana|/hafta
-· Age|· Edad|· Âge|· Alter|· العمر|· Età|· Idade|· Yaş
-View result|Ver resultado|Voir le résultat|Ergebnis ansehen|عرض النتيجة|Vedi risultato|Ver resultado|Sonucu gör
-Overview|Resumen|Aperçu|Übersicht|نظرة عامة|Panoramica|Resumo|Genel bakış
-Your player|Tu jugador|Ton joueur|Dein Spieler|لاعبك|Il tuo giocatore|O teu jogador|Oyuncun
-Nationality pending|Nacionalidad pendiente|Nationalité à choisir|Nationalität offen|لم تحدد الجنسية|Nazionalità da scegliere|Nacionalidade por escolher|Uyruk seçilmedi
-Random name|Nombre aleatorio|Nom aléatoire|Zufallsname|اسم عشوائي|Nome casuale|Nome aleatório|Rastgele isim
-Randomise look|Aspecto aleatorio|Apparence aléatoire|Zufälliges Aussehen|مظهر عشوائي|Aspetto casuale|Aparência aleatória|Rastgele görünüm
-Your answers shape the personality on your player profile.|Tus respuestas definen la personalidad del jugador.|Tes réponses définissent la personnalité du joueur.|Deine Antworten prägen die Persönlichkeit deines Spielers.|تحدد إجاباتك شخصية اللاعب.|Le risposte definiscono la personalità del giocatore.|As respostas definem a personalidade do jogador.|Cevapların oyuncunun kişiliğini belirler.
-Choose one answer for each question.|Elige una respuesta por pregunta.|Choisis une réponse par question.|Wähle eine Antwort pro Frage.|اختر إجابة لكل سؤال.|Scegli una risposta per ogni domanda.|Escolhe uma resposta por pergunta.|Her soruya bir cevap seç.
-Enter a first name or use Random name.|Escribe un nombre o usa Nombre aleatorio.|Saisis un prénom ou utilise Nom aléatoire.|Vorname eingeben oder Zufallsname wählen.|أدخل اسمًا أو اختر اسمًا عشوائيًا.|Inserisci un nome o usa Nome casuale.|Introduz um nome ou usa Nome aleatório.|Adını gir veya rastgele bir isim seç.
-Available now|Disponible ahora|Disponible|Jetzt verfügbar|متاح الآن|Disponibile ora|Disponível agora|Hemen katıl
-Hometown club|Club local|Club local|Heimatverein|نادي المدينة|Club locale|Clube local|Memleket takımı
-Money league|Liga rica|Ligue lucrative|Finanzstarke Liga|دوري الأثرياء|Lega ricca|Liga rica|Yüksek maaşlı lig
-First team chance|Oportunidad en el primer equipo|Chance en équipe première|Profichance|فرصة في الفريق الأول|Occasione in prima squadra|Oportunidade na equipa principal|A takım fırsatı
-Big club squad|Plantilla de élite|Grand club|Topverein|فريق كبير|Grande club|Grande clube|Büyük kulüp kadrosu
-Regular starter|Titular habitual|Titulaire régulier|Stammspieler|أساسي دائم|Titolare fisso|Titular habitual|Düzenli ilk 11
-Player-coach|Jugador-entrenador|Entraîneur-joueur|Spielertrainer|لاعب ومدرب|Allenatore-giocatore|Jogador-treinador|Oyuncu-antrenör
-Lean|Delgado|Mince|Schlank|نحيف|Snello|Magro|İnce
-Athletic|Atlético|Athlétique|Athletisch|رياضي|Atletico|Atlético|Atletik
-Powerful|Potente|Puissant|Kräftig|قوي|Robusto|Forte|Güçlü
-Fade|Degradado|Dégradé|Übergang|متدرج|Sfumatura|Degradê|Geçişli
-Curls|Rizos|Boucles|Locken|مجعد|Ricci|Caracóis|Kıvırcık
-Quiff|Tupé|Banane|Tolle|مرفوع|Ciuffo|Poupa|Kabarık
-Buzz cut|Rapado|Coupe courte|Kurzschnitt|قصير جدًا|Corto|Muito curto|Kısa kesim
-Bun|Moño|Chignon|Dutt|كعكة|Chignon|Coque|Topuz
-Shaved|Afeitado|Rasé|Rasiert|محلوق|Rasato|Rapado|Kazınmış
-Short sleeve|Manga corta|Manches courtes|Kurzarm|كم قصير|Maniche corte|Manga curta|Kısa kollu
-Long sleeve|Manga larga|Manches longues|Langarm|كم طويل|Maniche lunghe|Manga comprida|Uzun kollu
-Base layer|Camiseta interior|Sous-maillot|Unterhemd|قميص داخلي|Sottomaglia|Camisola interior|İçlik
-Short|Corto|Court|Kurz|قصير|Corti|Curto|Kısa
-Regular|Normal|Normal|Normal|عادي|Normali|Normal|Normal
-Long|Largo|Long|Lang|طويل|Lunghi|Comprido|Uzun
-Low cut|Bajas|Basses|Niedrig|منخفض|Basse|Baixas|Bileksiz
-High top|Altas|Montantes|Hoch|مرتفع|Alte|Altas|Bilekli
-Laceless|Sin cordones|Sans lacets|Schnürsenkellos|بلا أربطة|Senza lacci|Sem atacadores|Bağcıksız
-None|Ninguno|Aucun|Keine|لا شيء|Nessuno|Nenhum|Yok
-Wrist tape|Cinta de muñeca|Bande au poignet|Handgelenkband|شريط المعصم|Fascia da polso|Fita de pulso|Bileklik
-Headband|Cinta para el pelo|Bandeau|Stirnband|عصابة رأس|Fascia per capelli|Fita de cabelo|Saç bandı
-Gloves|Guantes|Gants|Handschuhe|قفازات|Guanti|Luvas|Eldiven
-My week|Mi semana|Ma semaine|Meine Woche|أسبوعي|La mia settimana|A minha semana|Haftam
-My people|Mi gente|Mes proches|Mein Umfeld|المقربون|I miei cari|Os meus|Yakınlarım
-My team|Mi equipo|Mon équipe|Mein Team|فريقي|La mia squadra|A minha equipa|Ekibim
-Questions|Preguntas|Questions|Fragen|الأسئلة|Domande|Perguntas|Sorular
-Match calendar|Calendario de partidos|Calendrier des matchs|Spielkalender|جدول المباريات|Calendario partite|Calendário de jogos|Maç takvimi
-Football legacy|Legado futbolístico|Héritage sportif|Fußballerbe|الإرث الكروي|Eredità calcistica|Legado no futebol|Futbol mirası
-Retire now|Retirarme ahora|Prendre ma retraite|Jetzt aufhören|الاعتزال الآن|Ritirati ora|Retirar-me agora|Şimdi emekli ol
-Make a comeback|Volver a jugar|Faire mon retour|Comeback starten|العودة للملاعب|Torna a giocare|Voltar a jogar|Futbola geri dön
-Announce a farewell season|Anunciar la última temporada|Annoncer ma dernière saison|Abschiedssaison ankündigen|إعلان موسم الوداع|Annuncia l’ultima stagione|Anunciar época de despedida|Veda sezonunu duyur
-Become player-coach|Ser jugador-entrenador|Devenir entraîneur-joueur|Spielertrainer werden|العمل كلاعب ومدرب|Diventa allenatore-giocatore|Ser jogador-treinador|Oyuncu-antrenör ol
-Close comeback window|Cerrar opción de regreso|Renoncer au retour|Comeback ausschließen|إغلاق باب العودة|Rinuncia al ritorno|Desistir do regresso|Geri dönüş hakkından vazgeç
-The retirement talk|Hablar de la retirada|Parler de la retraite|Karriereende besprechen|حديث الاعتزال|Parliamo del ritiro|Conversa sobre a reforma|Emeklilik görüşmesi
-LIFE AFTER FOOTBALL|VIDA TRAS EL FÚTBOL|APRÈS LE FOOTBALL|NACH DEM FUSSBALL|الحياة بعد كرة القدم|DOPO IL CALCIO|DEPOIS DO FUTEBOL|FUTBOL SONRASI HAYAT
-RETIREMENT BUDGET|PRESUPUESTO DE RETIRO|BUDGET RETRAITE|RUHESTANDSBUDGET|ميزانية الاعتزال|BUDGET PENSIONE|ORÇAMENTO DE REFORMA|EMEKLİLİK BÜTÇESİ
-Confirm|Confirmar|Confirmer|Bestätigen|تأكيد|Conferma|Confirmar|Onayla
-Score 20 goals|Marcar 20 goles|Marquer 20 buts|20 Tore erzielen|سجّل 20 هدفًا|Segna 20 gol|Marcar 20 golos|20 gol at
-Provide 10 assists|Dar 10 asistencias|Faire 10 passes décisives|10 Vorlagen geben|اصنع 10 أهداف|Fornisci 10 assist|Fazer 10 assistências|10 asist yap
-Season debrief|Resumen de temporada|Bilan de saison|Saisonbilanz|مراجعة الموسم|Bilancio stagionale|Balanço da época|Sezon değerlendirmesi
-Season finished|Temporada terminada|Saison terminée|Saison beendet|انتهى الموسم|Stagione finita|Época terminada|Sezon bitti
-Final standings|Clasificación final|Classement final|Abschlusstabelle|الترتيب النهائي|Classifica finale|Classificação final|Son sıralama
-All fixtures played.|Todos los partidos jugados.|Tous les matchs joués.|Alle Spiele absolviert.|لُعبت كل المباريات.|Tutte le partite giocate.|Todos os jogos disputados.|Tüm maçlar oynandı.
-Height (cm)|Altura (cm)|Taille (cm)|Größe (cm)|الطول (سم)|Altezza (cm)|Altura (cm)|Boy (cm)
-Weight (kg)|Peso (kg)|Poids (kg)|Gewicht (kg)|الوزن (كغ)|Peso (kg)|Peso (kg)|Kilo (kg)
 Fit|En forma|En forme|Fit|جاهز|In forma|Em forma|Hazır
 Limited|Limitado|Limité|Eingeschränkt|محدود|Limitato|Limitado|Sınırlı
 Renewal|Renovación|Prolongation|Verlängerung|تجديد|Rinnovo|Renovação|Yenileme

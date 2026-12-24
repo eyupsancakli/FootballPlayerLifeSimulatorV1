@@ -180,6 +180,8 @@ export const mediaQuestions: Record<string, ReturnType<typeof question>> = {
 };
 type Story = { read?: boolean; day: number; channel: string; text: string };
 export type Media = {
+  journal35?: Story[];
+  start35?: number;
   fans: number;
   press: number;
   standing: number;
@@ -417,21 +419,65 @@ export function mediaSummer(before: Slot, s: Slot): Slot {
   if (!s.career) return s;
   const moved = before.career?.active.id !== s.career.active.id;
   const m = mediaOf(s);
-  const out = {
+  if (m.start35 === s.today) return s;
+  const journal35 = [...(m.journal35 ?? [])];
+  const add = (day: number, channel: string, text: string) => {
+    if (
+      !journal35.some(
+        (x) => x.day === day && x.channel === channel && x.text === text,
+      )
+    )
+      journal35.push({ day, channel, text });
+  };
+  for (const x of m.feed)
+    if (/transfer|club news/i.test(x.channel)) add(x.day, x.channel, x.text);
+  for (const x of s.international?.awards ?? [])
+    if (x.day >= (m.start35 ?? 0))
+      add(x.day, "Prizes", x.title + " · " + x.detail);
+  for (const c of s.international?.campaigns ?? [])
+    for (const x of c.games)
+      if (x.minutes && x.day >= (m.start35 ?? 0))
+        add(
+          x.day,
+          "International",
+          c.level + " · " + x.opponent + " " + x.for + "–" + x.against,
+        );
+
+  if (moved) add(s.today, "Transfers", clubFor(s.career.active.id)!.name);
+  for (const r of s.medical ?? []) add(r.day, "Health", r.name);
+  for (const [key, r] of [
+    ["First match", s.reports.filter((x) => x.rating).at(-1)],
+    ["First goal", s.reports.filter((x) => x.goals).at(-1)],
+  ] as const)
+    if (r && !journal35.some((x) => x.channel === key))
+      add(r.day, key, clubFor(r.fixture?.rival ?? 0)?.name ?? s.playerName);
+  const stories = s.stories;
+  return {
     ...s,
+    read: true,
+    stories: stories
+      ? {
+          ...stories,
+          box: stories.box.filter(
+            (x) =>
+              x.choice === undefined ||
+              stories.later.some((y) => y.id === x.id) ||
+              stories.box.some(
+                (y) => y.choice === undefined && y.previous === x.id,
+              ),
+          ),
+        }
+      : undefined,
     media: {
       ...m,
-      pending: undefined,
+      start35: s.today,
+      journal35,
+      feed: [
+        { channel: "Career", text: "Welcome to the new season", day: s.today },
+      ],
       ...(moved ? { fans: 50, due: undefined } : {}),
     },
   };
-  return moved
-    ? publish(
-        out,
-        "Club news",
-        s.playerName + " joins " + clubFor(s.career.active.id)!.name + ".",
-      )
-    : out;
 }
 export function mediaRetire(s: Slot) {
   return publish(
@@ -454,6 +500,18 @@ export function validMedia(s: Slot) {
       (x) => Number.isFinite(x) && x >= 0 && x <= 100,
     ) &&
     Array.isArray(m.feed) &&
+    (m.start35 === undefined ||
+      (Number.isInteger(m.start35) && m.start35 <= s.today)) &&
+    (m.journal35 === undefined ||
+      (Array.isArray(m.journal35) &&
+        m.journal35.every(
+          (j) =>
+            j &&
+            Number.isInteger(j.day) &&
+            j.day <= s.today &&
+            typeof j.channel === "string" &&
+            typeof j.text === "string",
+        ))) &&
     m.feed.length <= 60 &&
     m.feed.every(
       (t) =>

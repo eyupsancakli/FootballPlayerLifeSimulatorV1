@@ -2,9 +2,10 @@ import { Flag, usePage } from "./Navigation.tsx";
 import { Passport } from "./Advanced.tsx";
 import type { Command } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
-import { tx } from "./language.ts";
+import { countryName, tx } from "./language.ts";
 
 import {
+  capBook,
   caps,
   condition,
   draw,
@@ -60,6 +61,41 @@ export function International({
   const upcoming = next ? campaignDay(current, last) : 0;
   return (
     <div className="intl">
+      {!awards && s.circuit && (
+        <section tabIndex={-1} id="eligibility35">
+          <h3>{tx("Who can you play for?")}</h3>
+          {[s.circuit.country, s.circuit.second].map(
+            (n, i) =>
+              n && (
+                <div className="line" key={n}>
+                  <span>
+                    <Flag name={n} /> {countryName(n)}
+                    <small>
+                      {i
+                        ? (s.circuit!.residence[n] ?? 0) >= 5
+                          ? tx("Residence")
+                          : tx("Second nationality")
+                        : tx("National team")}
+                    </small>
+                  </span>
+                  <b>
+                    {tx(
+                      s.circuit!.retired
+                        ? "Retired"
+                        : !i
+                          ? "Your team"
+                          : capBook(s).allowed && !s.circuit!.switched
+                            ? s.international?.campaigns[0]?.year === s.year
+                              ? "Next season"
+                              : "Possible"
+                            : "Not possible",
+                    )}
+                  </b>
+                </div>
+              ),
+          )}
+        </section>
+      )}
       <header>
         <small>
           <Flag name={country} />

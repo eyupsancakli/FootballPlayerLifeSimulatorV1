@@ -1,6 +1,7 @@
 import { Flag, usePage } from "./Navigation.tsx";
 import { useState } from "react";
 import {
+  matchDate,
   clubFor,
   condition,
   lifeOf,
@@ -73,8 +74,7 @@ export function School({
     b = s.career!.bio,
     presets = PRESETS[b.position];
   const [expanded, expand] = useState(false);
-  const [editing, edit] = usePage("editing", -1),
-    [choice, pick] = useState(""),
+  const [choice, pick] = useState(""),
     [target, learn] = useState("");
   const setPlan = (sessions: string[], intensity: string) =>
     send({ kind: "academy", action: "plan", sessions, intensity });
@@ -89,109 +89,174 @@ export function School({
   const options = roles.filter((v) => v !== b.position && v !== "GK"),
     pos = options.find((v) => v === target) ?? a.target ?? options[0]!;
   const j = a.project;
+  const injured = condition(s) !== "Fit",
+    cap = a.minutes > 100 ? 2 : 4,
+    limit = injured ? 0 : cap - Number(!!j);
+  const skills = (v: string) => Object.keys(SESSIONS[v].skills || {});
+  const focus = a.sessions.slice(0, limit).flatMap(skills);
+  const rule = tr(
+    "Repeats weekly. Over 100 match minutes, only two personal sessions count. A project takes the last slot.",
+  );
   return (
     <section className="ace">
-      <small>
-        {a.minutes ? a.minutes + "′" : tr("You have not played this week")} ·{" "}
-        {tr(light(a.tired))} {a.result && " · " + tr(a.result)}
-      </small>{" "}
+      {page === 0 && (
+        <div className="summary35">
+          {[
+            ["Energy", Math.round(s.energy) + "%"],
+            ["Health", tr(condition(s))],
+            ["Played this week", a.minutes ? a.minutes + "′" : tr("Not yet")],
+            ["Next match", seasonOver(s) ? "—" : displayDay(matchDate(s))],
+          ].map(([k, v], i) => (
+            <div key={k}>
+              <small>{tr(k!)}</small>
+              <strong>{v}</strong>
+              {!i && <progress value={s.energy} max={100} />}
+            </div>
+          ))}
+        </div>
+      )}
       <fieldset disabled={busy || seasonOver(s)}>
         {page === 0 && (
           <>
-            <div className="vWeekGrid">
+            <div className="grid35">
               <div>
-                <h3>{tr("Training plan")}</h3>
-                <div className="vPlans">
-                  {Object.keys(presets)
-                    .filter((k, i) => expanded || i < 3 || k === preset)
-                    .map((k, i) => (
-                      <button
-                        key={k}
-                        className={i >= 3 && k !== preset ? "extra" : ""}
-                        aria-pressed={preset === k}
-                        onClick={() => {
-                          setPlan(...(presets[k] as [string[], string]));
-                          edit(-1);
-                        }}
-                      >
-                        {tr(k)}
-                        {k === preset ? " ✓" : ""}
-                      </button>
-                    ))}
-                  <button
-                    className="vLink"
-                    aria-expanded={expanded}
-                    onClick={() => expand(!expanded)}
-                  >
-                    {tr(expanded ? "Less" : "All plans")} {expanded ? "−" : "+"}
-                  </button>
-                </div>
-                <h3>
-                  {tr("My sessions")} · {displayDay(s.weekEnd)}
-                </h3>
-                <div className="vSessions">
-                  {a.sessions.map((v, i) => (
-                    <button
-                      key={i}
-                      aria-expanded={editing === i}
-                      onClick={() => edit(editing === i ? -1 : i)}
-                    >
-                      {tr(v)}
-                      <small>
-                        {Object.keys(SESSIONS[v].skills || {}).length > 0 &&
-                          tr("Improves") + " "}
-                        {Object.keys(SESSIONS[v].skills || {})
-                          .slice(0, 2)
-                          .map((k) =>
-                            String(tr(k)).replace(/^./u, (x) =>
-                              x.toLocaleUpperCase(),
-                            ),
-                          )
-                          .join(" · ") || tr(SESSIONS[v].kind)}
-                      </small>
+                {injured ? (
+                  <section>
+                    <h3>
+                      {tr("Recovery")} · {tr(condition(s))}
+                    </h3>
+                    <button onClick={() => open?.("Medical")}>
+                      {tr("Health")} ›
                     </button>
-                  ))}
-                </div>
-                {editing >= 0 && (
-                  <div className="vPlans vChoices">
-                    {Object.keys(SESSIONS).map((k) => (
-                      <button
-                        key={k}
-                        aria-pressed={a.sessions[editing] === k}
-                        onClick={() => {
-                          setPlan(
-                            a.sessions.map((v, i) => (i === editing ? k : v)),
-                            a.intensity,
-                          );
-                          edit(-1);
-                        }}
+                  </section>
+                ) : (
+                  <>
+                    <section>
+                      <h3>1 · {tr("What do you want to improve?")}</h3>
+                      <div className="cards35">
+                        {Object.keys(presets)
+                          .filter((k, i) => expanded || i < 3 || k === preset)
+                          .map((k) => (
+                            <button
+                              key={k}
+                              aria-pressed={preset === k}
+                              onClick={() =>
+                                setPlan(...(presets[k] as [string[], string]))
+                              }
+                            >
+                              {tr(k)}
+                              <small>
+                                {(presets[k][0] as string[])
+                                  .slice(0, 2)
+                                  .map((x) => tr(x))
+                                  .join(" · ")}
+                              </small>
+                            </button>
+                          ))}
+                        <button
+                          aria-expanded={expanded}
+                          onClick={() => expand(!expanded)}
+                        >
+                          {tr("More plans")} {expanded ? "−" : "+"}
+                        </button>
+                      </div>
+                      {preset === "Custom" && tr("Your own mix")}
+                    </section>
+                    <section>
+                      <h3>2 · {tr("How hard do you want to train?")}</h3>
+                      <div className="cards35">
+                        {Object.keys(INTENSITY).map((k) => (
+                          <button
+                            key={k}
+                            aria-pressed={a.intensity === k}
+                            onClick={() => setPlan(a.sessions, k)}
+                          >
+                            {tr(k)}
+                          </button>
+                        ))}
+                      </div>
+                      <p
+                        className={
+                          ["Extreme", "Hard"].includes(a.intensity)
+                            ? "warn35"
+                            : ""
+                        }
                       >
-                        {tr(k)}
-                      </button>
-                    ))}
-                  </div>
+                        {tr("Energy")} × {INTENSITY[a.intensity].load} ·{" "}
+                        {tr("Injury risk")} × {INTENSITY[a.intensity].risk}
+                      </p>
+                    </section>
+                  </>
                 )}
-                <div className="vSplit">
-                  <h3>{tr("Intensity")}</h3>
-                  <div className="vTabs">
-                    {Object.keys(INTENSITY).map((k) => (
-                      <button
-                        key={k}
-                        aria-pressed={a.intensity === k}
-                        onClick={() => setPlan(a.sessions, k)}
+                <section>
+                  <h3>3 · {tr("Your four sessions")}</h3>
+                  <p>{rule}</p>
+                  {a.sessions.map((v, i) => (
+                    <label
+                      className="session35"
+                      aria-disabled={i >= limit}
+                      key={i}
+                    >
+                      <span>
+                        {tr(v)}
+                        <small>
+                          {i >= limit
+                            ? tr(
+                                injured
+                                  ? "Recovery"
+                                  : i >= cap
+                                    ? "Over 100 minutes"
+                                    : "Projects",
+                              )
+                            : skills(v)
+                                .map((x) => tr(x))
+                                .join(" · ") ||
+                              tr(
+                                SESSIONS[v].kind === "Care"
+                                  ? "Lowers injury risk"
+                                  : SESSIONS[v].kind,
+                              )}
+                        </small>
+                      </span>
+                      <select
+                        aria-label={tr("Change") + " " + tr(v)}
+                        value=""
+                        disabled={i >= limit}
+                        onChange={(e) =>
+                          setPlan(
+                            a.sessions.map((x, n) =>
+                              n === i ? e.target.value : x,
+                            ),
+                            a.intensity,
+                          )
+                        }
                       >
-                        {tr(k)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <p>
-                  {tr(
-                    "Repeats weekly. Over 100 match minutes, only two personal sessions count. A project takes the last slot.",
-                  )}
-                </p>
+                        <option disabled value="">
+                          {tr("Change")}
+                        </option>
+                        {Object.keys(SESSIONS).map((k) => (
+                          <option key={k} value={k}>
+                            {tr(k)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </section>
               </div>
               <aside>
+                <section>
+                  <h3>{tr("Your focus this week")}</h3>
+                  {Array.from(new Set(focus)).map((k) => (
+                    <div className="session35" key={k}>
+                      {tr(k)}{" "}
+                      <b>
+                        {focus.filter((v) => v === k).length} / {limit}
+                      </b>
+                    </div>
+                  ))}
+                  {!focus.length && "—"}
+                </section>
                 <h4>
                   {tr("Manager")} · {tr(teamPlan(s))}
                 </h4>

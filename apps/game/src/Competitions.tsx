@@ -1,3 +1,4 @@
+import { Fixture35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
 import { Country, usePage } from "./Navigation.tsx";
 import { Cups } from "./Advanced.tsx";
@@ -149,8 +150,11 @@ export function Competitions({
       {calendar ? (
         <>
           <p>
-            {filter === "Cup" ? cupStatus : "Your score is shown first."} Later
-            cup ties appear as you qualify.
+            {filter === "Cup"
+              ? cupStatus
+              : filter === "Results"
+                ? tx("Your score is shown first.")
+                : ""}
           </p>
           {!visible.length && <p>No fixtures in this view.</p>}
           {visible.map((f) => {
@@ -158,27 +162,16 @@ export function Competitions({
               travel = f.away === id,
               r = slot.reports.find((x) => x.day === f.day);
             return (
-              <button
-                className={
-                  "calendarLine " + (f === board.upcoming[0] ? "nextTie" : "")
-                }
+              <Fixture35
                 key={f.day}
-                disabled={!r && rival <= 0}
-                onClick={() => (r ? review(r) : explore(rival))}
-              >
-                <small>{displayDay(f.day)}</small>
-                <b>{tx(travel ? "Away" : "Home")}</b>
-                <span>
-                  {name(rival)}
-                  <small>{competitionName(f)}</small>
-                </span>
-                <strong>
-                  {r ? r.home + " – " + r.away : "15:00"}
-                  {r?.fixture?.pens && (
-                    <small>pens {r.fixture.pens.join("–")}</small>
-                  )}
-                </strong>
-              </button>
+                id={rival}
+                day={f.day}
+                away={travel}
+                r={r}
+                next={f === board.upcoming[0]}
+                open={() => r && review(r)}
+                detail={competitionName(f)}
+              />
             );
           })}
         </>
@@ -194,15 +187,15 @@ export function Competitions({
               o && (
                 <div className="seasonFinish" key={year}>
                   <b>
-                    {year}/{String(year + 1).slice(-2)} · {name(o.club)}
+                    {year}/{String(year + 1).slice(-2)} · <Team35 id={o.club} />
                   </b>
                   <p>
                     {o.tier ? tx("Division " + o.tier) : tx("Academy")} · #
                     {o.rank} · {o.points} pts · {o.status}
                   </p>
-                  League winners · {name(o.champion)}
+                  League winners · <Team35 id={o.champion} />
                   <br />
-                  Cup winners · {name(o.cupWinner)}
+                  Cup winners · <Team35 id={o.cupWinner} />
                 </div>
               ),
           )}

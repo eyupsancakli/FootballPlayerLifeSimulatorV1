@@ -35,6 +35,7 @@ export function usePage<T>(key: string, initial: T) {
       "scope32",
       "kind32",
       "news32",
+      "global35",
       "fixtureFilter",
       "young32",
       "cup32",

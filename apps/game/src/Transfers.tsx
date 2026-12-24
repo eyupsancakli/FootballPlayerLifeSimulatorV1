@@ -1,3 +1,4 @@
+import { Team35 } from "./Shared35.tsx";
 import { Flag } from "./Navigation.tsx";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -25,7 +26,6 @@ import {
 import "./transfers.css";
 
 export function Transfers({
-  open,
   s,
   busy,
   send,
@@ -43,14 +43,7 @@ export function Transfers({
     [goal, choose] = useState<Goal>(m.goal),
     [review, select] = useState<number>();
   const name = (id: number) => clubFor(id)!.name;
-  const link = (id: number) =>
-    s.living && id > 0 && open ? (
-      <button className="vLink" onClick={() => open("Club/" + id)}>
-        {name(id)}
-      </button>
-    ) : (
-      name(id)
-    );
+  const link = (id: number) => <Team35 id={id} name={name(id)} />;
   const switchTo = (next: string) => {
     view(next);
     select(undefined);
@@ -96,9 +89,11 @@ export function Transfers({
         <>
           <article>
             <small>
-              {m.parent
-                ? "On loan at " + name(c.active.id) + " · Parent club"
-                : "Current contract"}{" "}
+              {m.parent ? (
+                <>On loan at {link(c.active.id)} · Parent club</>
+              ) : (
+                "Current contract"
+              )}{" "}
               · {owner.signed}–{owner.signed + owner.active.years}
             </small>
             <h3>{link(owner.active.id)}</h3>
@@ -166,8 +161,11 @@ export function Transfers({
                             ? "Costs 2 focus"
                             : r === "Free transfer"
                               ? "No fee · extra bonus"
-                              : Math.round(permission(s, r) * 100) +
-                                "% approval · risks trust")}
+                              : tx(
+                                  permission(s, r) >= 0.5
+                                    ? "The club will probably agree."
+                                    : "The club is unlikely to agree.",
+                                ))}
                       </small>
                     </button>
                   );

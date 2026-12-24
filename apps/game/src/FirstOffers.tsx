@@ -147,7 +147,9 @@ export function FirstOffers({
                 </small>
               </div>
               <h3>
-                <Crest i={c.id} size={48} /> {c.name}
+                <button className="club35" onClick={() => view(c.id)}>
+                  <Crest i={c.id} size={48} /> {c.name}
+                </button>
               </h3>
               <small>
                 <Flag name={c.country} />

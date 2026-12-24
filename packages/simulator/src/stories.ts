@@ -649,7 +649,7 @@ export function storiesAfter(
         });
       }
     t.later = t.later.filter((x) => x.day > s.today);
-    if (s.today >= t.day + 7) ask(s, t);
+    if (s.today !== s.media?.start35 && s.today >= t.day + 7) ask(s, t);
   }
   t.box = t.box.filter((x, i) => i < 45 || x.choice === undefined);
   return personalPayment(slot, s, false);
