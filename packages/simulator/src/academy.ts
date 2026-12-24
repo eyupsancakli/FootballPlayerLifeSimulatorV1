@@ -606,8 +606,10 @@ export function school(s: Slot, day: number) {
       clip(a.limit[k]! + (adjust[k] ?? 0) - loss, 1, 20) - b.attributes[k]!;
     // A late development window needs game time. Taper gains near potential.
     const developing = b.bloom > 0 && age <= 33 && minutes >= 30;
-    const ceiling = clip(0.82 + (b.potential - b.rating) * 0.065, 0.65, 1.12);
-    let rate = speed(age, GROUP[k], developing) * ceiling;
+    const ceiling = clip(0.69 + (b.potential - b.rating) * 0.09, 0.52, 1.12);
+    // Keep training productive between fixtures. Cap the bonus at one full match.
+    const experience = 0.94 + 0.12 * clip(minutes / 90, 0, 1);
+    let rate = speed(age, GROUP[k], developing) * ceiling * experience;
     if (a.learning > 0 && room > 0.6 && k in positions[a.target ?? pos][1])
       rate = max(rate, 0.13) * 1.9;
     b.attributes[k] = clip(

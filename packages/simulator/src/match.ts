@@ -262,7 +262,7 @@ export function match(
     Math.min(1.4, 1 + support + (ability - level) * 0.04),
   );
   // Keep the interactive moment, but scale its quality to time played and role.
-  const exposure = Math.min(1, 0.25 + mins / 100);
+  const exposure = Math.min(1, 0.08 + mins / 92);
   const key = on + 1 + Math.floor(random() * Math.max(1, mins));
   let prompt:
     | undefined
@@ -319,7 +319,7 @@ export function match(
           ? [action(0.55, "tackling"), action(0.73, "positioning")]
           : [
               action(
-                (position === "ST" ? 0.19 : position === "CM" ? 0.09 : 0.14) *
+                (position === "ST" ? 0.14 : position === "CM" ? 0.09 : 0.14) *
                   exposure,
                 "finishing",
               ),
@@ -451,7 +451,7 @@ export function match(
               : mid
                 ? 0.115
                 : position === "ST"
-                  ? 0.265
+                  ? 0.213
                   : 0.15);
         assist =
           !mine &&
@@ -465,7 +465,7 @@ export function match(
                 : mid
                   ? 0.26
                   : position === "ST"
-                    ? 0.335
+                    ? 0.283
                     : 0.285);
         if (mine) prob = action(0.095, "finishing");
         if (assist) prob = action(0.095, "passing");

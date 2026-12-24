@@ -273,15 +273,19 @@ function ask(s: Slot, t: Stories) {
       if (
         last &&
         s.today - last[0] <
-          (q.how_often === "often" ? 56 : q.how_often === "year" ? 330 : 1825)
+          (q.how_often === "often" ? 183 : q.how_often === "year" ? 350 : 2920)
       )
         return false;
       return rules.get(q.id)!.every((test) => test(p));
     });
+  // Pace the inbox by the distinct stories already experienced in this save.
+  const breadth = Object.keys(t.asked).length;
   let count = 0;
   for (let d = t.day + 7; d <= s.today && count < 5; d += 7) {
     const x = rand();
-    count += x < 0.12 ? 1 : x < 0.52 ? 2 : x < 0.88 ? 3 : 4;
+    if (breadth >= 850) count += x < 0.14 ? 0 : x < 0.9 ? 1 : 2;
+    else if (breadth >= 350) count += x < 0.54 ? 1 : 2;
+    else count += x < 0.12 ? 1 : x < 0.52 ? 2 : x < 0.88 ? 3 : 4;
   }
   const open =
     t.box.filter((x) => x.choice === undefined).length +
@@ -295,7 +299,12 @@ function ask(s: Slot, t: Stories) {
     if (!all.length) break;
     const f = rand(),
       event = !i && rand() < 0.6;
-    const group = all.filter((q) =>
+    const unseen = all.filter((x) => !t.asked[x.id]);
+    // Fall back to the least recently seen eligible stories only after exhaustion.
+    const candidates = unseen.length
+      ? unseen
+      : all.sort((a, b) => t.asked[a.id]![0] - t.asked[b.id]![0]).slice(0, 12);
+    const group = candidates.filter((q) =>
       event
         ? /ev=|hurt/.test(q.when)
         : f < 0.4
@@ -305,15 +314,12 @@ function ask(s: Slot, t: Stories) {
             : !/char=|nation=|age|position=/.test(q.when) &&
               q.how_often !== "often",
     );
-    const bucket = group.length ? group : all,
-      fresh = bucket.filter((x) => !t.asked[x.id]),
-      personal = fresh.filter((x) => x.when.includes("char=")),
+    const bucket = group.length ? group : candidates,
+      personal = bucket.filter((x) => x.when.includes("char=")),
       choices =
         personal.length && f < 0.4 && !event && rand() < 0.35
           ? personal
-          : fresh.length && rand() < 0.8
-            ? fresh
-            : bucket,
+          : bucket,
       q = choices[Math.floor(rand() * choices.length)]!,
       last = t.asked[q.id],
       v = last ? (last[1] + 1) % (q.variants.length + 1) : 0;

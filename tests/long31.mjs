@@ -2,13 +2,48 @@ import * as g from "../packages/simulator/src/index.ts";
 import assert from "node:assert/strict";
 
 import fs from "node:fs";
-g.installPack(
-  JSON.parse(
-    fs.readFileSync(
-      new URL("../apps/game/public/stories31.json", import.meta.url),
-    ),
+const pack = JSON.parse(
+  fs.readFileSync(
+    new URL("../apps/game/public/stories31.json", import.meta.url),
   ),
 );
+g.installPack(pack);
+
+function checkRotation(s) {
+  // A deliberately tiny eligible pool forces the fallback path.
+  for (const [how_often, cooldown] of [
+    ["often", 183],
+    ["year", 350],
+    ["rare", 2920],
+  ]) {
+    const first = {
+      ...pack[0][0],
+      id: 1,
+      how_often,
+      when: "",
+      variants: ["Alternative"],
+    };
+    const draw = (elapsed) =>
+      g.pending31(
+        g.storiesAfter({
+          ...s,
+          stories: { ...s.stories, asked: { 1: [s.today - elapsed, 0] } },
+        }),
+      );
+    g.installPack([[first], pack[1]]);
+    assert.equal(draw(cooldown - 1).length, 0);
+    assert.equal(draw(cooldown)[0].v, 1);
+    g.installPack([[first, { ...first, id: 2 }], pack[1]]);
+    assert.equal(draw(cooldown)[0].id, 2);
+  }
+  g.installPack(pack);
+  assert.deepEqual(
+    g.pending31(g.storiesAfter(s)),
+    g.pending31(g.storiesAfter(g.decode(g.encode(s)))),
+  );
+  assert.deepEqual(s.stories.asked, {});
+}
+
 const origin = {
   position: "ST",
   foot: "Right",
@@ -68,10 +103,15 @@ for (
       g.festivals[j % 4],
       false,
     );
+    checkRotation(s);
     let asks = 0,
       repeats = 0,
       start = s.today,
       seen = new Set(),
+      shown = new Set(),
+      last = new Map(),
+      ratings = [],
+      shortRepeats = 0,
       snap = {},
       games = 0;
     function go(cmd) {
@@ -82,12 +122,17 @@ for (
         asks++;
         if (seen.has(x.id)) repeats++;
         seen.add(x.id);
+        shown.add(x.id + "/" + x.v);
+        if (last.has(x.id)) assert(s.today - last.get(x.id) >= 183, x.id);
+        if (s.today - last.get(x.id) < 365) shortRepeats++;
+        last.set(x.id, s.today);
         s = g.storiesAfter(s, { ...x, choice: (seed + asks) % 2 });
       }
     }
     for (let i = 0; i < 3000 && !s.retired; i++) {
       if (g.seasonOver(s)) {
         s = g.decode(g.encode(s));
+        ratings.push(+s.career.bio.rating.toFixed(2));
         let age = g.ageOf(s),
           { trust, teammates, fame, focus, morale, injury, care } =
             s.career.bio,
@@ -129,12 +174,24 @@ for (
     assert(s.retired);
     const restored = g.decode(g.encode(s));
     assert(restored.retired);
-    assert.equal(g.step(restored, { kind: "advance", speed: "Weekly" }, restored.revision), restored);
+    assert.equal(
+      g.step(restored, { kind: "advance", speed: "Weekly" }, restored.revision),
+      restored,
+    );
     const review = g.legacyReview(restored);
     assert.equal(review.seasons.at(-1).rank, g.schedule(restored).rank);
-    assert.equal(review.apps, s.reports.filter(r => r.detail.off > r.detail.on).length);
-    assert.equal(review.goals, s.reports.reduce((n, r) => n + r.goals, 0));
-    assert.equal(review.assists, s.reports.reduce((n, r) => n + r.assists, 0));
+    assert.equal(
+      review.apps,
+      s.reports.filter((r) => r.detail.off > r.detail.on).length,
+    );
+    assert.equal(
+      review.goals,
+      s.reports.reduce((n, r) => n + r.goals, 0),
+    );
+    assert.equal(
+      review.assists,
+      s.reports.reduce((n, r) => n + r.assists, 0),
+    );
     console.log(
       JSON.stringify({
         seed,
@@ -146,6 +203,12 @@ for (
         games,
         asks,
         repeats,
+        shortRepeats,
+        repeatedVariants: asks - shown.size,
+        goals: review.goals,
+        assists: review.assists,
+        minutes: s.reports.reduce((n, r) => n + r.detail.off - r.detail.on, 0),
+        ratings,
         weeks: (s.today - start) / 7,
         snap,
       }),
