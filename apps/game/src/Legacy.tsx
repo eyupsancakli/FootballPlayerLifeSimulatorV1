@@ -370,11 +370,11 @@ export function Legacy({
             <article key={x.year}>
               <small>
                 {season(x.year)} {tx("· Age")} {s.profile!.age + x.year - 2026}
-                {x.rank ? " · Finished #" + x.rank : ""}
+                {x.rank ? " · " + tx("Finished") + " #" + x.rank : ""}
               </small>
               <h4>{x.club}</h4>
-              {s.legacy?.farewell === x.year && <b>Farewell season </b>}
-              {s.legacy?.returned === x.year && <b>Comeback </b>}
+              {s.legacy?.farewell === x.year && <b>{tx("Farewell season")} </b>}
+              {s.legacy?.returned === x.year && <b>{tx("Comeback")} </b>}
               {s.legacy?.coaching === x.year && <b>Player-coach </b>}
               <p>
                 {tx("Domestic")} · {x.apps} apps · {x.starts} starts · {x.goals}{" "}

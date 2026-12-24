@@ -54,7 +54,7 @@ const zero=()=>[0,0,0,0,0,0,0,0];
 
 class World{
  /* ---------- start ---------- */
- static create(S,o={}){const w=new World();w.v=1;w.rs=(o.seed||1)*7919|0;w.year=o.year||2026;w.names=S.names;w.nations=S.nations;w.clubs=[null];w.p=[null];w.free=[];w.deals=[];w.gone=[];w.fresh=[];w.awards=[];w.champs=[];w.legends=[];w.news=[];w.base={};w.adj={};w.pay={};w.win="";w.now=D(w.year,7,1);
+ static create(S,o={}){const w=new World();w.v=1;w.dynamicBudgets=true;w.rs=(o.seed||1)*7919|0;w.year=o.year||2026;w.names=S.names;w.nations=S.nations;w.clubs=[null];w.p=[null];w.free=[];w.deals=[];w.gone=[];w.fresh=[];w.awards=[];w.champs=[];w.legends=[];w.news=[];w.base={};w.adj={};w.pay={};w.win="";w.now=D(w.year,7,1);
   for(const[id,n,c,d,rep,ac,city]of S.clubs)w.clubs[id]={id,n,c,d,rep,ac,city,sq:[],h:[],tro:[]};
   for(const l of S.players.split("\n")){const a=l.split("|"),s=[];for(let i=0;i<24;i+=2)s.push(b36(a[6],i)/10);const p={id:w.p.length,n:a[0],nat:S.nations[parseInt(a[1],36)],pos:+a[2],a:parseInt(a[3],36),pot:parseInt(a[4],36)/10,s,c:+a[5]};p.c0=p.c;w.dress(p);w.p.push(p);w.clubs[p.c].sq.push(p)}
   for(const c of w.clubs)if(c)w.level(c);w.found();w.caps0();w.open();return w}
@@ -85,7 +85,7 @@ class World{
  value(p){const a=p.a,y=cl(p.y-this.year,0,4),age=a<=21?1.25:a<=25?1.1:a<=28?1:Math.max(.08,1-(a-28)*.16),hope=a<24?Math.exp(cl(p.pot-p.r,0,6)*.16*(24-a)/7):1;let v=4e5*Math.exp((p.r-10)*.7)*age*hope*(.35+.2*y);if(v>4e7)v=4e7*Math.pow(v/4e7,.5);return+v.toPrecision(2)}
  income(c,place,prize){const[inc]=MONEY[c.c][c.d-1],M=MODELS[c.model],b=this.base[c.c+c.d],w=Math.exp((c.rep-b.rep)/9)/b.w,E=inc*1e6;
   const home=this.rounds(c.c,c.d)/2,crowd=this.crowd(c),price=E*.18/(MONEY[c.c][c.d-1][1]*home)*(c.model==="Members' club"?.88:1);
-  const o={tv:E*.40*(.8+.4*place),tickets:crowd*price*home*M.tick,sponsors:E*.42*w*M.com,prizes:prize,owner:0};o.price=price;o.crowd=crowd;o.owner=M.owner*(o.tv+o.tickets+o.sponsors);o.sum=o.tv+o.tickets+o.sponsors+o.prizes+o.owner;return o}
+  const o={tv:E*.40*(.8+.4*place),tickets:crowd*price*home*M.tick,sponsors:E*.42*w*M.com,prizes:prize,owner:0};o.price=price*M.tick;o.crowd=crowd;o.owner=M.owner*(o.tv+o.tickets+o.sponsors);o.sum=o.tv+o.tickets+o.sponsors+o.prizes+o.owner;return o}
  crowd(c){return Math.round(Math.min(c.cap*.99,c.fan))}
  wages(c){let s=0;for(const p of c.sq)s+=p.w;return s*52}
  budget(c,I){const M=MODELS[c.model];c.last=I;c.tb=Math.max(0,I*M.buy+(c.cash>0?c.cash*.5:c.cash*.35));if(c.model==="Rebuild"||c.cash<-.5*I)c.tb=Math.min(c.tb,I*.02);c.wb=I*M.wage;c.back=0}
@@ -144,7 +144,7 @@ class World{
   void min;return out.sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>({v:x[0],p:x[1]}))}
  factor(c){if(c.d===2)return .5;const l=this.base[c.c+1].lv;return l>15?2:l>12.6?1.5:1}
  /* ---------- end of the season ---------- */
- endSeason(){this.advance(D(this.year+1,5,31));const Y=this.year+1,A=[],R={year:Y,awards:A,champions:[],up:[],down:[],retired:[],free:0};this.order={};
+ endSeason(){if(this.seasonEnd)return this.report;this.advance(D(this.year+1,5,31));const Y=this.year+1,A=[],R={year:Y,awards:A,champions:[],up:[],down:[],retired:[],free:0};this.order={};
   const give=(scope,area,name,x,val)=>{if(!x)return;const p=x.p||x,c=this.clubs[p.c],a={y:Y,scope,area,name,id:p.id,p:p.n,nat:p.nat,cid:c.id,c:c.n,v:val};A.push(a);p.aw.push([Y,name,area,val])};
   const avg=s=>+(s[4]/Math.max(1,s[0])).toFixed(2);
   for(const[c,d]of this.leagues()){const T=this.table(c,d),q={country:c,division:d},g=this.rank("goals",q,1)[0],s=this.rank("assists",q,1)[0],k=this.rank("clean",q,1)[0],b=this.rank("rating",q,1)[0],y=this.rank("rating",{...q,u21:1},1)[0],ar=c+(d===2?", Division 2":"");
@@ -164,6 +164,7 @@ class World{
   for(const p of this.p)if(p&&p.c&&(p.st[0]||p.ct[0]||p.a<20)){const s=p.st,t=p.ct;p.h.push([Y,p.c,s[0]+t[0],s[2]+t[2],s[3]+t[3],s[0]+t[0]?+((s[4]+t[4])/(s[0]+t[0])).toFixed(2):0])}
   // promotion and relegation
   for(const c of Object.keys(MONEY)){const T1=this.table(c,1),T2=this.table(c,2),k=T1.length>=16?3:1;T1.forEach((t,i)=>this.clubs[t.id].h[this.clubs[t.id].h.length-1][2]=i+1);T2.forEach((t,i)=>this.clubs[t.id].h[this.clubs[t.id].h.length-1][2]=i+1);
+   if(c==="USA"||c==="Mexico")continue;
    for(const t of T1.slice(-k)){this.clubs[t.id].nx=2;R.down.push(t.id)}for(const t of T2.slice(0,k)){this.clubs[t.id].nx=1;R.up.push(t.id)}}
   // retirement
   for(const p of this.p)if(p&&!p.me&&p.last)this.retire(p,R);
@@ -175,15 +176,24 @@ class World{
   let top=0;for(const p of this.p)if(p&&p.st[0]>top)top=p.st[0];return this.rank("rating",{...q,all:1},1e5).filter(x=>x.p.st[0]>=Math.min(15,top*.5)).map(x=>{const c=this.clubs[x.p.c];return{p:x.p,v:x.v+(x.p.pos===9?0:x.p.pos>=6?.1:.2)+x.p.r*.17+T[c.id]*.25+(this.base[c.c+c.d].lv-14)*.07+(bon[c.id]||0)+(x.p.st[2]+x.p.st[3])*.006*this.factor(c)}}).sort((a,b)=>b.v-a.v).slice(0,n)}
  nationalCup(c){let T=this.mix(this.clubs.filter(x=>x&&x.c===c)).sort((a,b)=>b.lv-a.lv);let k=1;while(k*2<=T.length)k*=2;T=T.slice(0,k);while(T.length>1){this.mix(T);T=T.filter((_,i)=>i%2===0).map((a,i)=>{const b=T[2*i+1],s=this.goals(a.lv,b.lv,0);return s[0]>s[1]||s[0]===s[1]&&this.r()<.5?a:b})}return T[0]}
  /* income, costs, cash, stadium and business model of one club */
- books(c){const T=this.table(c.c,c.d),i=T.findIndex(t=>t.id===c.id),I=this.income(c,1-i/(T.length-1),this.prize(c.id)),w=this.wages(c),run=I.sum*.27+c.cap*18,youth=c.ac*c.ac*[0,900,260][c.d]*Math.min(1.6,MONEY[c.c][c.d-1][0]/40),over=c.cash+I.sum+c.earned-w-run-youth-c.spent-I.sum*.3,build=over>0?over*.7:0,res=I.sum+c.earned-w-run-youth-c.spent-build;c.cash+=res;
+ books(c){const opening=c.cash;let stadium=0;const T=this.table(c.c,c.d),i=T.findIndex(t=>t.id===c.id),I=this.income(c,1-i/(T.length-1),this.prize(c.id)),w=this.wages(c),run=I.sum*.27+c.cap*18,youth=c.ac*c.ac*[0,900,260][c.d]*Math.min(1.6,MONEY[c.c][c.d-1][0]/40),over=c.cash+I.sum+c.earned-w-run-youth-c.spent-I.sum*.3,build=over>0?over*.7:0,res=I.sum+c.earned-w-run-youth-c.spent-build;c.cash+=res;
   const f=v=>Math.round(v);c.books={tv:f(I.tv),tickets:f(I.tickets),sponsors:f(I.sponsors),prizes:f(I.prizes),owner:f(I.owner),sales:f(c.earned),wages:f(w),run:f(run),youth:f(youth),buys:f(c.spent),build:f(build),result:f(res),cash:f(c.cash),crowd:I.crowd,price:+I.price.toFixed(1)};c.h.push([this.year+1,c.d,i+1,f(I.sum),f(res),c.model]);if(c.h.length>30)c.h.shift();
   // reputation follows the players, the table and the continental cups
   let e=0;for(const k of this.cup)if(c.id in k.t)e+=(k.k==="EU2"?.8:1.6)+(k.reach[c.id]||0)*(k.k==="EU2"?.5:1);const target=cl(c.lv*4.6+(c.d===1?4:-3)+e+(1-i/(T.length-1))*5,5,99);c.rep=+(c.rep+(target-c.rep)*.16).toFixed(1);
   c.fan=Math.round(c.fan*(1+cl((.5-i/(T.length-1))*.05+(c.rep-this.base[c.c+c.d].rep)*.0006,-.05,.05)));const top=Math.min(84000,MONEY[c.c][c.d-1][1]*3.1);if(c.fan>top)c.fan=Math.round(top);
   // stadium: full for three years and money in the bank = more seats
-  if(c.work){c.work.left--;if(!c.work.left){c.cap+=c.work.seats;c.news="new stand";c.std2=c.work.seats;c.work=null}}else if(c.fan>c.cap*.95){c.wait++;const seats=Math.round(cl(c.cap*.18,400,14000)/100)*100,cost=seats*Math.max(700,Math.min(5200,MONEY[c.c][c.d-1][0]*34));if(c.wait>=3&&c.cash>cost*.55){c.work={seats,cost,left:2};c.cash-=cost;c.wait=0}}else c.wait=0;
+  if(c.work){c.work.left--;if(!c.work.left){c.cap+=c.work.seats;c.news="new stand";c.std2=c.work.seats;c.work=null}}else if(c.fan>c.cap*.95){c.wait++;const seats=Math.round(cl(c.cap*.18,400,14000)/100)*100,cost=seats*Math.max(700,Math.min(5200,MONEY[c.c][c.d-1][0]*34));if(c.wait>=3&&c.cash>cost*.55){c.work={seats,cost,left:2};c.cash-=cost;stadium=cost;c.wait=0}}else c.wait=0;
   c.ac=cl(+(c.ac+({"Talent factory":.7,"Members' club":.2,"Rebuild":-.2,"Big risk":-.7,"World brand":.2}[c.model]||0)+this.g(0,.8)+(60-c.ac)*.01).toFixed(1),10,99);
-  this.change(c,I.sum)}
+  const beforeChange=c.cash;
+  this.change(c,I.sum);
+  // Separate owner exits and debt relief from football operating income.
+  const b=c.books;
+  b.build+=stadium;
+  b.adjustment=f(c.cash-beforeChange);
+  b.cash=f(c.cash);
+  b.result=b.cash-f(opening);
+  c.h.at(-1)[4]=b.result;
+ }
  change(c,I){const o=c.model,x=this.r();let n=o;if(c.cash<-.75*I&&o!=="Rich owner")n="Rebuild";else if(o==="Rebuild"&&c.cash>-.1*I)n=c.ac>c.rep+4?"Talent factory":"Steady club";else if(o==="Rich owner"&&x<.075){n=c.cash<0?"Rebuild":"Steady club";c.cash*=.6}else if(c.rep>=88&&!["World brand","Rich owner"].includes(o)&&x<.4)n="World brand";else if(o==="World brand"&&c.rep<80)n="Steady club";else if(o==="Big risk"&&c.cash>0&&x<.15)n="Steady club";else if(o==="Steady club"&&x<.055)n=x<.011?"Rich owner":x<.032?"Big risk":x<.04?"Smart trader":"Talent factory";else if(["Smart trader","Talent factory"].includes(o)&&x<.03)n="Steady club";
   if(n!==o){c.model=n;c.old=o;this.news.push({t:this.now,k:"model",cid:c.id,a:o,b:n})}
   if(c.cash<-1.6*I)c.cash=-1.6*I;
@@ -199,7 +209,14 @@ class World{
  summer(){this.year++;this.now=D(this.year,7,1);this.fresh=this.fresh.filter(x=>x.y>=this.year-1);this.deals=this.deals.filter(x=>x.t>=D(this.year-2,6,1));this.gone=this.gone.filter(x=>x.y>=this.year-3);
   for(const p of this.p)if(p){this.birthday(p);p.st=zero();p.ct=zero();p.out=0}
   for(const c of this.clubs)if(c){if(c.nx){c.d=c.nx;c.nx=0}}this._n=null;for(const c of this.clubs)if(c)this.level(c);this.steer();for(const c of this.clubs)if(c)this.level(c);
-  for(const c of this.clubs)if(c)this.youth(c);for(const c of this.clubs)if(c){this.level(c);this.budget(c,c.last);c.spent=c.earned=0}
+  for(const c of this.clubs)if(c)this.youth(c);for(const c of this.clubs)if(c){this.level(c);this.budget(c,this.dynamicBudgets ? .5*c.last+.5*this.income(c,.5,0).sum : c.last);c.spent=c.earned=0}
+  // Reprice new offers gradually using recurring income, excluding sales and prizes.
+  if(this.dynamicBudgets)for(const [country,division] of this.leagues()){
+   const clubs=this.league(country,division),key=country+division;
+   const payroll=clubs.reduce((n,c)=>n+this.wages(c),0);
+   const revenue=clubs.reduce((n,c)=>n+c.last,0);
+   if(payroll>0)this.pay[key]*=cl(1+.25*(.48*revenue/payroll-1),.97,1.03);
+  }
   this.market("summer");for(const p of[...this.free])if(!p.me&&(p.a>33||p.free<=this.year-1||p.a>24&&this.r()<.35||p.r<6.5&&p.a>20))this.retire(p);
   this.open();this.now=D(this.year,8,1)}
  birthday(p){const s=.55+.45*Math.min(1,(p.st[0]+p.ct[0])/30),a=p.a;if(p.me){p.a++;return}const rate=a<=20?.20:a<=23?.17:a<=26?.11:a<=29?.04:0,grow=Math.max(0,p.pot-p.r)*rate*s*(.8+this.r()*.4),start=31+(hash(p.id,21)-.5)*6+(p.pos===0?2.5:0),late=Math.max(0,a-start);for(let i=0;i<12;i++)p.s[i]=+cl(p.s[i]+grow-late*.13*AGEING[i],1,20).toFixed(2);p.r=+overall(p.s,p.pos).toFixed(2);p.top=Math.max(p.top||0,p.r);p.a++}
@@ -228,7 +245,7 @@ class World{
    }
   if(sum)for(const c of this.mix(this.clubs.filter(c=>c)))for(let i=0;i<10;i++){let n=c.sq.filter(p=>p.pos===i).length;const min=i===0?2:i===3?4:i===5?2:1;while(n<min||(i===9&&c.sq.length<22)){const f=this.free.filter(p=>p.pos===i&&!p.last&&p.r>c.lv-3.4&&p.r<c.lv+1).sort((a,b)=>b.r+(b.nat===c.c?1:0)-a.r-(a.nat===c.c?1:0))[0];if(f)this.deal(f,c,0,this.wage(f,c),from+(20+Math.floor(this.r()*20))*DAY);else this.boy(c,i,18+Math.floor(this.r()*2));n++;if(i===9&&n>12)break}}
   for(const c of this.clubs)if(c)this.level(c)}
- deal(p,c,fee,w,t){fee=fee?+fee.toPrecision(2):0;const s=p.c?this.clubs[p.c]:null;if(s){s.sq=s.sq.filter(x=>x!==p);s.earned+=fee;s.tb+=fee*MODELS[s.model].back;this.level(s)}else this.free=this.free.filter(x=>x!==p);p.w=w;p.c=c.id;p.y=this.year+(p.a>31?1+Math.floor(this.r()*2):3+Math.floor(this.r()*3));c.sq.push(p);c.spent+=fee;c.tb-=fee;p.mv=(p.mv||[]).concat([[t,s?s.id:0,c.id,fee]]).slice(-8);this.deals.push({t,p:p.id,n:p.n,f:s?s.id:0,to:c.id,fee});this.level(c)}
+ deal(p,c,fee,w,t){fee=fee?+fee.toPrecision(2):0;if(this.dynamicBudgets)fee=Math.min(fee,Math.max(0,Math.floor(c.tb)));const s=p.c?this.clubs[p.c]:null;if(s){s.sq=s.sq.filter(x=>x!==p);s.earned+=fee;s.tb+=fee*MODELS[s.model].back;this.level(s)}else this.free=this.free.filter(x=>x!==p);p.w=w;p.c=c.id;p.y=this.year+(p.a>31?1+Math.floor(this.r()*2):3+Math.floor(this.r()*3));c.sq.push(p);c.spent+=fee;c.tb-=fee;p.mv=(p.mv||[]).concat([[t,s?s.id:0,c.id,fee]]).slice(-8);this.deals.push({t,p:p.id,n:p.n,f:s?s.id:0,to:c.id,fee});this.level(c)}
  /* ---------- small helpers for the screens ---------- */
  stars(p,c){const l=c?c.lv:this.base["Belgium1"].lv;return cl(Math.round((3+(p.r-l)*.55)*2)/2,.5,5)}
  traits(p){if(!p.pos)return[["Fast off his line",0],["Calm with the ball at his feet",9],["Strong in the air",8],["Organises the defence",5]].map(x=>[x[0],p.s[x[1]]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);const m=p.s.slice(0,11).reduce((a,b)=>a+b)/11;return TRAITS.map((t,i)=>[t[1],p.s[SK.indexOf(t[0])]-m]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.6).slice(0,3).map(x=>x[0])}

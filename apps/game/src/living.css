@@ -262,3 +262,27 @@
 .cupFixture .clubLink32:disabled {
   opacity: 1;
 }
+
+/* Keep linked names and table controls usable on touch screens and in landscape. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .living .link32,
+  .living th button {
+    min-height: 44px;
+    min-width: 44px;
+    overflow-wrap: anywhere;
+  }
+  .living .row32 > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .living .controls32 button,
+  .vPage .row31 button.vLink {
+    min-width: 44px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .living .numbers32 > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

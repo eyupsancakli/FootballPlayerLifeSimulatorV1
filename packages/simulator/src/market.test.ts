@@ -174,3 +174,25 @@ it("preserves agent commission through negotiations and the first season", () =>
   const returned = go(finish(registered), next);
   expect(go(returned, dismiss).market!.agent).toBe("No agent");
 });
+it("offers senior football on academy expiry and retains a one-year fallback", () => {
+  const local: Origin = { ...origin, base: "Nigeria", position: "LW" };
+  const offer = prepare(3, 16, "Nigeria", local).offers.find(o => o.id < 0)!;
+  let s = signCareer("Ada", "local", 3, profile(16, "Nigeria"), local, offer.id);
+  for (let n=0; n<8; n++) {
+    s = finish(s);
+    if (mustSign(s)) {
+      const proposed = ask(s, "Renewal");
+      if (s.year >= 2027) {
+        const offers = marketOf(proposed).offers;
+        expect(offers.at(-1)).toMatchObject({type:"Renewal", years:1});
+        expect(offers[0]!.id).toBeGreaterThan(0);
+        const senior = go(decode(encode(sign(proposed))), next);
+        expect(senior.career!.active.id).toBe(offers[0]!.id);
+        return;
+      }
+      s=sign(proposed);
+    }
+    s=go(s,next);
+  }
+  throw Error("No graduation opportunity");
+});

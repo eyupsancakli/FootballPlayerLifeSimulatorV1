@@ -470,6 +470,15 @@ export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
       );
       deal.years = Math.min(5, Math.max(deal.years, yearsLeft(s)));
       offers = [deal];
+      // At graduation, show senior options before a short local fallback.
+      if (deal.id < 0 && ageOf(s) >= 17 && yearsLeft(s) <= 1) {
+        deal.years = 1;
+        if (!m.offers.some((o) => o.type === "Free transfer") &&
+            m.calls["Free transfer"] !== s.weeks) {
+          offers.unshift(...search(s, goal, "Free transfer", 0, random));
+          market.calls["Free transfer"] = s.weeks;
+        }
+      }
       message = "Your club offered new terms. Negotiations cost 2 focus.";
     } else message = "The club wants to wait. Negotiations cost 2 focus.";
   } else {

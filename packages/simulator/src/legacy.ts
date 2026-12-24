@@ -7,7 +7,7 @@ import { clubFor } from "./start.ts";
 import { marketOf, employer } from "./market.ts";
 import { publish } from "./media.ts";
 import { fixtureDay } from "./calendar.ts";
-import { seasonEnd } from "./competitions.ts";
+import { seasonEnd, finish } from "./competitions.ts";
 
 // Starting age sheet, ages 16 through 35 in order.
 const weights = [
@@ -188,7 +188,7 @@ export function legacyReview(s: Slot) {
   const history = [...s.history].reverse();
   const seasons = [
     ...history,
-    { ...s, outcome: undefined, progress: undefined },
+    { ...s, outcome: s.retired && s.top ? finish(s) : undefined, progress: undefined },
   ].map((x) => {
     const games = s.reports.filter(
       (r) => r.day >= fixtureDay(x.year, 0) && r.day <= seasonEnd(x.year),

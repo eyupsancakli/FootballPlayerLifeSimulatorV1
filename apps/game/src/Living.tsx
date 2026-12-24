@@ -8,7 +8,7 @@ import {
   disciplines,
   schedule,
 } from "@fpls/simulator";
-import { tx, countryName } from "./language.ts";
+import { tx, countryName, localeTag } from "./language.ts";
 import { Flag, usePage } from "./Navigation.tsx";
 import { askWorld } from "./worldBridge.ts";
 import "./living.css";
@@ -19,13 +19,18 @@ export const sections32 = [
   "Following",
   "Team of the season",
 ];
-const euro = new Intl.NumberFormat("en", {
+const euro = (locale: string) => new Intl.NumberFormat(locale, {
   style: "currency",
   currency: "EUR",
   notation: "compact",
   maximumFractionDigits: 1,
 });
-const money = (n: number) => euro.format(n);
+const currencies = new Map<string, Intl.NumberFormat>();
+function money(n: number) {
+  const language = localeTag();
+  if (!currencies.has(language)) currencies.set(language, euro(language));
+  return currencies.get(language)!.format(n);
+}
 const year = (y: number) => y - 1 + "/" + String(y).slice(-2);
 const avg = (a: number[]) => (a[0] ? (a[4]! / a[0]).toFixed(2) : "–");
 const sum = (a: number[], b: number[]) => a.map((x, i) => x + b[i]!);
@@ -244,7 +249,7 @@ export function Living({
             {who(t.p, t.n)}
             <br />
             {team(t.f)} → {team(t.to)} ·{" "}
-            {new Date(t.t).toISOString().slice(0, 10)}
+            {new Date(t.t).toLocaleDateString(localeTag(), {timeZone:"UTC"})}
           </div>
           <b>{money(t.fee)}</b>
         </div>
@@ -332,7 +337,7 @@ export function Living({
                   )
                   .join(" · "),
               )}
-              <small>Before 2026/27 · Simulated background</small>
+              <small>{tx("Before 2026/27 · Simulated background")}</small>
             </section>
             <section>
               <h3>{tx("This season")}</h3>
@@ -341,7 +346,7 @@ export function Living({
               {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
               <h3>{tx("Prizes")}</h3>
               {p.aw.map((x: any[], i: number) => (
-                <p key={i}>{x.join(" · ")}</p>
+                <p key={i}>{x.map(v => typeof v === "string" ? tx(v) : v).join(" · ")}</p>
               ))}
               <h3>{tx("Transfers")}</h3>
               {moves(
@@ -487,7 +492,7 @@ export function Living({
           {metrics({
             "Team level": Math.round(c.lv * 5),
             Reputation: Math.round(c.rep),
-            Seats: c.cap.toLocaleString(),
+            Seats: c.cap.toLocaleString(localeTag()),
             Transfers: amount(c.tb),
           })}
         </section>
@@ -621,6 +626,10 @@ export function Living({
             {c.books && (
               <section>
                 {line("Last annual result", money(info.result))}
+                {line("Closing balance", money(info.cash))}
+                {line("Construction", money(info.build))}
+                {info.adjustment !== 0 && info.adjustment != null &&
+                  line("Ownership and debt adjustments", money(info.adjustment))}
               </section>
             )}
           </>
@@ -641,10 +650,10 @@ export function Living({
               </div>
             </section>
             <section>
-              {line("Seats", c.cap.toLocaleString())}
+              {line("Seats", c.cap.toLocaleString(localeTag()))}
               {line(
                 "Average crowd",
-                Math.round(b.crowd).toLocaleString() +
+                Math.round(b.crowd).toLocaleString(localeTag()) +
                   " · " +
                   Math.round((b.crowd / c.cap) * 100) +
                   "%",
@@ -778,14 +787,14 @@ export function Living({
             );
             return items.length ? (
               <section key={k}>
-                <h3>{k}</h3>
+                <h3>{tx(k)}</h3>
                 <div className="skills32">
                   {items.map((a: any) => (
                     <article
                       key={a.name}
                       className={a.id === l.me ? "key32" : ""}
                     >
-                      <strong>{a.name}</strong>
+                      <strong>{tx(a.name)}</strong>
                       {who(a.id, a.p, a.nat)}
                       {team(a.cid)}
                       <small>{a.v}</small>
@@ -810,7 +819,7 @@ export function Living({
               </h2>
               {s.playerName} · {board.club.name} · #{board.rank}
             </div>
-            {metrics({ Matches: s.games, Goals: s.goals, Assists: s.assists })}
+            {metrics({ Matches: s.apps ?? s.games, Goals: s.goals, Assists: s.assists })}
             <button onClick={go}>{tx("Summer")} ›</button>
           </section>
           {awards()}
@@ -836,7 +845,7 @@ export function Living({
             <h3>{tx("Champions")}</h3>
             {r.champions
               .filter((a: any[]) => a[0] === country || a[1] === 1)
-              .map(([k, t, i]: any[]) => line(k + " · " + t, team(i)))}
+              .map(([k, t, i]: any[]) => line(countryName(k) + " · " + t, team(i)))}
             {["up", "down"].map((k) => (
               <p key={k}>
                 {k === "up" ? "↑" : "↓"}{" "}

@@ -137,6 +137,7 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   const log = l.years.slice();
   if (log.at(-1)?.year !== s.year)
     log.push({
+      economy: 2,
       year: s.year,
       top: s.top!,
       club: c.active.id,
@@ -169,7 +170,7 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   const f = nextFixture(s),
     next = f?.home === c.active.id ? f.away : f?.home;
   const id = JSON.stringify([
-    "3.3",
+    "3.3.33",
     identities()?.mode,
     owner,
     s.id,

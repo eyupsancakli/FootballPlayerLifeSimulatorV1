@@ -9,6 +9,7 @@ import {
   matchDate,
   talk,
   legacyReview,
+  schedule,
   lifeOf,
   canReturn,
   blocked,
@@ -128,6 +129,8 @@ it("makes a single comeback within the year, preserves totals and cancels future
     ? go(a, { kind: "market", action: "agree", id: a.market.offers[0]!.id })
     : a;
   const retired = reload(go(signed, retire));
+  expect(legacyReview(retired).seasons.at(-1)?.rank).toBe(schedule(s).rank);
+  expect(legacyReview(fresh()).seasons.at(-1)?.rank).toBeUndefined();
   expect(marketOf(retired).agreed).toBeUndefined();
   expect(go(retired, next)).toBe(retired);
   const closed = reload(go(retired, { kind: "legacy", action: "close" }));

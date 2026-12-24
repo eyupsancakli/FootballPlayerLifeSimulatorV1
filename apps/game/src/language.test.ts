@@ -48,3 +48,17 @@ it("switches dates, regions and labels without changing names", () => {
   setLanguage("tr");
   expect(tx("Language")).toBe("Dil");
 });
+
+it("provides each world and career label in all eight languages", async () => {
+  const { interfaceText } = await import("./interfaceText.ts");
+  for (const [key, row] of interfaceText) {
+    expect(row, key).toHaveLength(8);
+    expect(row.every((v) => v.trim().length > 0), key).toBe(true);
+  }
+  for (const [i, id] of Object.keys(languages).entries()) {
+    setLanguage(id);
+    for (const key of ["Matches", "Closing balance", "Finished", "Golden Boot", "Retry"]) {
+      expect(tx(key)).toBe(interfaceText.get(key)![i]);
+    }
+  }
+});

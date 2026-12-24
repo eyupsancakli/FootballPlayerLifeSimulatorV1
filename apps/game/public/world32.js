@@ -82,6 +82,8 @@ function register(a) {
   w.level(w.clubs[a.club]);
 }
 function addSeason(a) {
+  // Retain original market rules while replaying archived seasons.
+  w.dynamicBudgets = a.economy === 2;
   const top = new Set(a.top);
   for (const c of w.clubs) if (c) c.d = top.has(c.id) ? 1 : 2;
   w._n = null;

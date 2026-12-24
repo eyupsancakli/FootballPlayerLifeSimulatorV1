@@ -1,6 +1,80 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
-  `Transfers and news|Fichajes y noticias|Transferts et actualités|Transfers und Nachrichten|الانتقالات والأخبار|Trasferimenti e notizie|Transferências e notícias|Transferler ve haberler
+  `Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
+No transfers yet|Sin fichajes|Aucun transfert|Noch keine Transfers|لا انتقالات بعد|Nessun trasferimento|Sem transferências|Henüz transfer yok
+Retired|Retirado|Retraité|Karriere beendet|معتزل|Ritirato|Reformado|Emekli
+No data|Sin datos|Aucune donnée|Keine Daten|لا بيانات|Nessun dato|Sem dados|Veri yok
+Matches|Partidos|Matchs|Spiele|المباريات|Partite|Jogos|Maçlar
+Total|Total|Total|Gesamt|المجموع|Totale|Total|Toplam
+Key for position|Clave para el puesto|Clé pour le poste|Wichtig für die Position|مهم للمركز|Chiave per il ruolo|Essencial para a posição|Mevki için önemli
+You|Tú|Vous|Du|أنت|Tu|Tu|Sen
+Potential|Potencial|Potentiel|Potenzial|الإمكانات|Potenziale|Potencial|Potansiyel
+Founded|Fundado en|Fondé en|Gegründet|تأسس عام|Fondato nel|Fundado em|Kuruluş
+Estimates|Estimaciones|Estimations|Schätzungen|تقديرات|Stime|Estimativas|Tahminler
+Last annual result|Último resultado anual|Dernier résultat annuel|Letztes Jahresergebnis|آخر نتيجة سنوية|Ultimo risultato annuale|Último resultado anual|Son yıllık sonuç
+Closing balance|Saldo final|Solde final|Endsaldo|الرصيد الختامي|Saldo finale|Saldo final|Kapanış bakiyesi
+Construction|Obras|Travaux|Baukosten|البناء|Lavori|Obras|İnşaat
+Ownership and debt adjustments|Ajustes de propiedad y deuda|Ajustements du capital et des dettes|Eigentümer- und Schuldenausgleich|تسويات الملكية والديون|Rettifiche di proprietà e debito|Ajustes de propriedade e dívida|Sahiplik ve borç düzeltmeleri
+Seats|Asientos|Places|Sitzplätze|المقاعد|Posti|Lugares|Kapasite
+Average crowd|Asistencia media|Affluence moyenne|Zuschauerschnitt|متوسط الحضور|Media spettatori|Público médio|Ortalama seyirci
+Income per visitor|Ingreso por visitante|Recette par spectateur|Erlös pro Gast|الدخل لكل متفرج|Entrate per spettatore|Receita por adepto|Seyirci başına gelir
+Training ground|Campo de entrenamiento|Centre d’entraînement|Trainingsgelände|ملعب التدريب|Centro sportivo|Centro de treinos|Antrenman tesisi
+Champions|Campeones|Champions|Meister|الأبطال|Campioni|Campeões|Şampiyonlar
+Retry|Reintentar|Réessayer|Erneut versuchen|أعد المحاولة|Riprova|Tentar novamente|Tekrar dene
+Income|Ingresos|Revenus|Einnahmen|الدخل|Entrate|Receitas|Gelirler
+Costs|Gastos|Dépenses|Kosten|المصاريف|Costi|Custos|Giderler
+Wages|Sueldos|Salaires|Gehälter|الأجور|Stipendi|Salários|Maaşlar
+Sponsors|Patrocinadores|Sponsors|Sponsoren|الرعاة|Sponsor|Patrocinadores|Sponsorlar
+Sales|Ventas|Ventes|Verkäufe|المبيعات|Vendite|Vendas|Satışlar
+Owner|Propietario|Propriétaire|Eigentümer|المالك|Proprietario|Proprietário|Kulüp sahibi
+Television|Televisión|Télévision|Fernsehen|البث التلفزيوني|Televisione|Televisão|Yayın gelirleri
+Money|Finanzas|Finances|Finanzen|المالية|Finanze|Finanças|Mali durum
+Staff, travel, stadium|Personal, viajes, estadio|Personnel, voyages, stade|Personal, Reisen, Stadion|الموظفون والسفر والملعب|Personale, viaggi, stadio|Pessoal, viagens, estádio|Personel, seyahat, stadyum
+Expected result|Resultado previsto|Résultat prévu|Erwartetes Ergebnis|النتيجة المتوقعة|Risultato previsto|Resultado previsto|Beklenen sonuç
+Wage room / week|Margen salarial semanal|Marge salariale par semaine|Gehaltsrahmen pro Woche|المتاح للأجور أسبوعيًا|Margine stipendi settimanale|Margem salarial semanal|Haftalık maaş payı
+In the bank|En el banco|En banque|Bankguthaben|في البنك|In banca|No banco|Bankada
+Transfer budget|Presupuesto de fichajes|Budget des transferts|Transferbudget|ميزانية الانتقالات|Budget trasferimenti|Orçamento de transferências|Transfer bütçesi
+Value|Valor|Valeur|Marktwert|القيمة|Valore|Valor|Değer
+Clean sheets|Porterías a cero|Matchs sans but encaissé|Zu-null-Spiele|شباك نظيفة|Porte inviolate|Jogos sem sofrer golos|Gol yenmeyen maçlar
+Stamina|Resistencia|Endurance|Ausdauer|التحمل|Resistenza|Resistência|Dayanıklılık
+Speed|Velocidad|Vitesse|Tempo|السرعة|Velocità|Velocidade|Hız
+Shooting|Tiro|Tir|Schuss|التسديد|Tiro|Remate|Şut
+Technique|Técnica|Technique|Technik|التقنية|Tecnica|Técnica|Teknik
+Defending|Defensa|Défense|Abwehr|الدفاع|Difesa|Defesa|Savunma
+Strength|Fuerza|Force|Kraft|القوة|Forza|Força|Güç
+Height|Altura|Taille|Größe|الطول|Altezza|Altura|Boy
+Team level|Nivel del equipo|Niveau de l’équipe|Teamstärke|مستوى الفريق|Livello squadra|Nível da equipa|Takım seviyesi
+Average age|Edad media|Âge moyen|Durchschnittsalter|متوسط العمر|Età media|Idade média|Yaş ortalaması
+Positions|Posiciones|Postes|Positionen|المراكز|Ruoli|Posições|Mevkiler
+Finished|Posición final|Classement final|Endplatzierung|الترتيب النهائي|Posizione finale|Classificação final|Sezon sonu
+Comeback|Regreso|Retour|Comeback|العودة|Ritorno|Regresso|Geri dönüş
+Farewell season|Temporada de despedida|Saison d’adieu|Abschiedssaison|موسم الوداع|Stagione d’addio|Época de despedida|Veda sezonu
+Save|Guardar|Enregistrer|Speichern|حفظ|Salva|Guardar|Kaydet
+Keep current settings|Mantener ajustes|Garder les réglages|Einstellungen behalten|احتفظ بالإعدادات|Mantieni impostazioni|Manter definições|Ayarları koru
+After that, it is decided without you.|Después se decidirá sin ti.|Ensuite, la décision sera prise sans vous.|Danach wird ohne dich entschieden.|بعد ذلك سيُتخذ القرار دونك.|Poi si deciderà senza di te.|Depois a decisão será tomada sem ti.|Sonrasında karar sensiz verilir.
+Your answer has been sent.|Respuesta enviada.|Réponse envoyée.|Antwort gesendet.|أُرسل ردك.|Risposta inviata.|Resposta enviada.|Yanıtın gönderildi.
+View|Ver|Voir|Ansehen|عرض|Vedi|Ver|Görüntüle
+Select a message|Elige un mensaje|Choisir un message|Nachricht auswählen|اختر رسالة|Scegli un messaggio|Escolhe uma mensagem|Bir mesaj seç
+Your player and his questions|Tu jugador y sus preguntas|Votre joueur et ses questions|Dein Spieler und seine Fragen|لاعبك وأسئلته|Il tuo giocatore e le sue domande|O teu jogador e as suas perguntas|Oyuncun ve soruları
+Get his next questions|Ver próximas preguntas|Voir les prochaines questions|Nächste Fragen laden|اعرض الأسئلة التالية|Prossime domande|Ver próximas perguntas|Sonraki soruları getir
+No more club fixtures. Press Continue to advance the calendar.|Sin partidos de club. Pulsa Continuar para avanzar.|Plus de match en club. Appuyez sur Continuer pour avancer.|Keine Vereinsspiele mehr. Mit Weiter fortfahren.|لا مباريات أخرى للنادي. اضغط متابعة للتقدم.|Partite del club finite. Premi Continua per avanzare.|Sem mais jogos do clube. Prime Continuar para avançar.|Başka kulüp maçı yok. İlerlemek için Devam’a bas.
+Wage a week|Sueldo semanal|Salaire hebdomadaire|Wochengehalt|الأجر الأسبوعي|Stipendio settimanale|Salário semanal|Haftalık ücret
+Before 2026/27 · Simulated background|Antes de 2026/27 · Historial simulado|Avant 2026/27 · Historique simulé|Vor 2026/27 · Simulierter Verlauf|قبل 2026/27 · سجل افتراضي|Prima del 2026/27 · Storico simulato|Antes de 2026/27 · Histórico simulado|2026/27 öncesi · Simüle edilmiş geçmiş
+Golden Boot|Bota de Oro|Soulier d’or|Goldener Schuh|الحذاء الذهبي|Scarpa d’oro|Bota de Ouro|Altın Ayakkabı
+Best Passer|Mejor asistente|Meilleur passeur|Bester Vorlagengeber|أفضل صانع أهداف|Miglior assistman|Mais assistências|Asist kralı
+Golden Glove|Guante de Oro|Gant d’or|Goldener Handschuh|القفاز الذهبي|Guanto d’oro|Luva de Ouro|Altın Eldiven
+Player of the Season|Jugador de la temporada|Joueur de la saison|Spieler der Saison|لاعب الموسم|Giocatore della stagione|Jogador da época|Sezonun oyuncusu
+Young Player of the Season|Mejor joven de la temporada|Espoir de la saison|Nachwuchsspieler der Saison|أفضل شاب في الموسم|Giovane della stagione|Jovem da época|Sezonun genç oyuncusu
+Continental Golden Boot|Bota de Oro continental|Soulier d’or continental|Kontinentaler Goldener Schuh|الحذاء الذهبي القاري|Scarpa d’oro continentale|Bota de Ouro continental|Kıtanın gol kralı
+Continental Best Passer|Mejor asistente continental|Meilleur passeur continental|Bester Vorlagengeber des Kontinents|أفضل صانع أهداف في القارة|Miglior assistman continentale|Mais assistências no continente|Kıtanın asist kralı
+Continental Player of the Year|Jugador continental del año|Joueur continental de l’année|Kontinentalspieler des Jahres|لاعب القارة لهذا العام|Giocatore continentale dell’anno|Jogador continental do ano|Kıtanın en iyi oyuncusu
+Continental Young Player|Mejor joven continental|Meilleur espoir continental|Bester Nachwuchsspieler des Kontinents|أفضل شاب في القارة|Miglior giovane continentale|Jovem do continente|Kıtanın en iyi genç oyuncusu
+Continental Goalkeeper|Portero del continente|Gardien du continent|Torwart des Kontinents|حارس القارة|Portiere del continente|Guarda-redes do continente|Kıtanın en iyi kalecisi
+World Player of the Year|Jugador mundial del año|Joueur mondial de l’année|Weltfußballer des Jahres|لاعب العالم لهذا العام|Giocatore mondiale dell’anno|Jogador mundial do ano|Dünyada yılın oyuncusu
+World Young Player|Mejor joven del mundo|Meilleur espoir mondial|Weltbester Nachwuchsspieler|أفضل شاب في العالم|Miglior giovane al mondo|Melhor jovem do mundo|Dünyanın en iyi genç oyuncusu
+World Goalkeeper|Mejor portero del mundo|Meilleur gardien mondial|Welttorwart|أفضل حارس في العالم|Miglior portiere al mondo|Melhor guarda-redes do mundo|Dünyanın en iyi kalecisi
+World Top Scorer|Máximo goleador mundial|Meilleur buteur mondial|Weltbester Torschütze|هداف العالم|Capocannoniere mondiale|Melhor marcador mundial|Dünya gol kralı
+Transfers and news|Fichajes y noticias|Transferts et actualités|Transfers und Nachrichten|الانتقالات والأخبار|Trasferimenti e notizie|Transferências e notícias|Transferler ve haberler
 Prizes|Premios|Prix|Auszeichnungen|الجوائز|Premi|Prémios|Ödüller
 Following|Siguiendo|Suivis|Abonniert|المتابَعون|Seguiti|A seguir|Takip edilenler
 Team of the season|Equipo de la temporada|Équipe de la saison|Team der Saison|فريق الموسم|Squadra della stagione|Equipa da época|Sezonun takımı

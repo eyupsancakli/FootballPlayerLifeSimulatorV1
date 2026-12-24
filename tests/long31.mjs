@@ -127,11 +127,22 @@ for (
       } else go({ kind: "advance", speed: "Weekly" });
     }
     assert(s.retired);
+    const restored = g.decode(g.encode(s));
+    assert(restored.retired);
+    assert.equal(g.step(restored, { kind: "advance", speed: "Weekly" }, restored.revision), restored);
+    const review = g.legacyReview(restored);
+    assert.equal(review.seasons.at(-1).rank, g.schedule(restored).rank);
+    assert.equal(review.apps, s.reports.filter(r => r.detail.off > r.detail.on).length);
+    assert.equal(review.goals, s.reports.reduce((n, r) => n + r.goals, 0));
+    assert.equal(review.assists, s.reports.reduce((n, r) => n + r.assists, 0));
     console.log(
       JSON.stringify({
         seed,
         age,
         mode: s.career.bio.mode,
+        retiredAt: g.ageOf(restored),
+        appearances: review.apps,
+        finalRank: review.seasons.at(-1).rank,
         games,
         asks,
         repeats,
