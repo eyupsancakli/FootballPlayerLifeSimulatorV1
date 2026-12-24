@@ -1,3 +1,5 @@
+import { guestNames } from "./european_cups.ts";
+import { euroClub } from "./europe.ts";
 import type { Slot } from "./engine.ts";
 import type { Report } from "./match.ts";
 import { squad } from "./world.ts";
@@ -50,7 +52,10 @@ export function broadcast(s: Slot, r: Report) {
   const order = ["GK", "RB", "CB", "LB", "DM", "CM", "AM", "RW", "ST", "LW"];
   function team(side: Side) {
     const mine = side === own,
-      club = clubFor(mine ? r.clubId! : f!.rival)!,
+      club =
+        !mine && f!.rival <= -1001
+          ? euroClub(f!.rival)!
+          : clubFor(mine ? r.clubId! : f!.rival)!,
       pool =
         r.cast?.[club.id]?.map(([pid, position, rating, passing], index) => ({
           id: String(pid),
@@ -60,7 +65,27 @@ export function broadcast(s: Slot, r: Report) {
           attributes: { passing },
           name: s.living?.people[pid]?.[0] ?? "—",
           nation: s.living?.people[pid]?.[1] ?? "",
-        })) ?? squad(club, s.seed, r.broadcast!),
+        })) ??
+        (club.id <= -1001
+          ? order.concat(["CB"], order, ["CB"]).map((position, index) => {
+              const [first, last] = guestNames[
+                club.country as keyof typeof guestNames
+              ].map((s: string) => s.split(" ")) as [string[], string[]];
+              const n = index - club.id;
+              return {
+                index,
+                position,
+                id: "g" + n,
+                rating: club.level,
+                attributes: { passing: club.level },
+                nation: club.country,
+                name:
+                  first[n % first.length] +
+                  " " +
+                  last[(n + Math.floor(n / first.length)) % last.length],
+              };
+            })
+          : squad(club, s.seed, r.broadcast!)),
       sheet = d!.sheet!;
     const slots = mine
       ? sheet.eleven.slice()

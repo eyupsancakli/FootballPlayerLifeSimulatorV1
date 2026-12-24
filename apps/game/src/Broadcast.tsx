@@ -1,3 +1,4 @@
+import { CupSummary } from "./Europe.tsx";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
@@ -30,8 +31,11 @@ export function save31(k: string, v: string) {
 }
 export const checkpoint = (s: Slot) => "viewer." + s.id + "." + s.seed;
 export const watching = (s: Slot) =>
-  !!s.reports[0]?.broadcast &&
-  get(checkpoint(s))?.split("/")[0] === String(s.reports[0].day);
+  !!(s.reports[0]?.broadcast || s.circuit?.europe?.report) &&
+  get(checkpoint(s))?.split("/")[0] ===
+    String(
+      s.circuit?.europe?.report?.day === s.today ? s.today : s.reports[0]?.day,
+    );
 const opts = {
   on: get("sound") !== "0",
   volume: Math.min(1, Math.max(0, Number(get("volume") ?? 0.6))),
@@ -181,6 +185,8 @@ function stats(m: Match, events: Play[], possession: number, final: boolean) {
   );
 }
 function Round({ s, r }: { s: Slot; r: Report }) {
+  if (r.fixture?.tier === 0 && r.fixture.cup)
+    return <CupSummary s={s} report={r} />;
   if (s.year !== r.broadcast || r.clubId !== s.career?.active.id)
     return (
       <p>
@@ -564,8 +570,19 @@ export function Broadcast({
       )}
     </div>
   );
+  const cupFinal =
+    !live && r.fixture?.tier === 0 && r.fixture.cup
+      ? s.circuit?.europe?.data.m.find(
+          (x: any) =>
+            Date.parse(x.date) === r.day * 86400000 &&
+            [x.h, x.a].includes(r.clubId),
+        )
+      : undefined;
   return (
     <div className="board31">
+      {!live && r.fixture?.tier === 0 && r.fixture.cup && (
+        <CupSummary s={s} report={r} />
+      )}
       <section className="score31">
         <div className="row31">
           {[
@@ -573,11 +590,17 @@ export function Broadcast({
               <Team35 id={m.home.clubId} name={m.home.name} size={40} />
             </b>,
             <strong key="s">
-              {sides
-                .map((side) => goals.filter((e) => e.team === side).length)
-                .join(" – ")}
+              {cupFinal
+                ? cupFinal.hg + " – " + cupFinal.ag
+                : sides
+                    .map((side) => goals.filter((e) => e.team === side).length)
+                    .join(" – ")}
               <small>
-                {live ? minute + "′" : tx("Full time")}{" "}
+                {live
+                  ? minute + "′"
+                  : cupFinal?.et
+                    ? "After extra time"
+                    : tx("Full time")}{" "}
                 {!live && r.fixture?.pens
                   ? " · " +
                     (r.fixture.travel

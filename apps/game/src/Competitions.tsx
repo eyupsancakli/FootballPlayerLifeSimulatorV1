@@ -1,8 +1,9 @@
+import { EuroCards, CupSummary } from "./Europe.tsx";
 import { Fixture35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
 import { Country, usePage } from "./Navigation.tsx";
 import { Cups } from "./Advanced.tsx";
-import { movement, line, places, titles } from "@fpls/simulator";
+import { europeView, movement, line, places, titles } from "@fpls/simulator";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useMemo } from "react";
@@ -33,12 +34,14 @@ export function Competitions({
   slot,
   calendar,
   continental,
+  chooseEuro,
   review,
   explore,
 }: {
   slot: Slot;
   calendar: boolean;
   continental: boolean;
+  chooseEuro?: (i: number) => void;
   review: (r: Report) => void;
   explore: (id: number) => void;
 }) {
@@ -73,6 +76,17 @@ export function Competitions({
           ? !!f.score
           : f.cup),
   );
+  const hasEuropean =
+    calendar &&
+    europeView(slot)
+      ?.matches({ club: id })
+      .some((m: any) =>
+        filter === "Upcoming"
+          ? m.hg == null
+          : filter === "Results"
+            ? m.hg != null
+            : true,
+      );
   const ownCup = board.fixtures.filter((f) => f.cup);
   const last = ownCup.at(-1);
   const cupStatus =
@@ -156,7 +170,8 @@ export function Competitions({
                 ? tx("Your score is shown first.")
                 : ""}
           </p>
-          {!visible.length && <p>No fixtures in this view.</p>}
+          <CupSummary s={slot} filter={filter} />
+          {!visible.length && !hasEuropean && <p>No fixtures in this view.</p>}
           {visible.map((f) => {
             const rival = other(f, id),
               travel = f.away === id,
@@ -278,7 +293,7 @@ export function Competitions({
                   >
                     <span
                       className={
-                        started &&
+                        (started || slot.circuit?.europe) &&
                         slot.circuit &&
                         tier === 1 &&
                         line(slot.circuit, country, i + 1) !== undefined
@@ -311,6 +326,7 @@ export function Competitions({
                     </span>
                   )}
                   {tier === 1 &&
+                    !slot.circuit?.europe &&
                     slot.circuit &&
                     places(slot.circuit, country).map(([id, n]) => (
                       <span key={id} className={"zone z" + id}>
@@ -319,6 +335,9 @@ export function Competitions({
                       </span>
                     ))}
                 </div>
+              )}
+              {chooseEuro && (
+                <EuroCards s={slot} land={country} choose={chooseEuro} />
               )}
             </>
           ) : (

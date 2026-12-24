@@ -89,6 +89,24 @@ function addSeason(a) {
   w._n = null;
   // New saves normally use the existing draw. Replace a mismatched draw when migrating an older save.
   if (w.clubs.some((c) => c && !w.lg[c.c + c.d]?.t[c.id])) w.open();
+  // Same draw as the career. Index 5 preserves the legacy ledger indices.
+  if (a.eu) {
+    if (World.CUPS.length === 5)
+      World.CUPS.push({
+        k: "EU3",
+        cont: "Europe",
+        name: "Confederation League",
+        m: 0,
+        ko: 16,
+        take: {},
+        guests: [],
+        prize: [3, 0.4, 1.2],
+      });
+    if (w.cup.length === 5) w.cup.push({ k: "EU3", ko: [], at: 0 });
+  } else {
+    w.cup.length = Math.min(5, w.cup.length);
+    World.CUPS.length = Math.min(5, World.CUPS.length);
+  }
   season = a;
   if (a.ledger != null) {
     w.cursor33 = 0;
@@ -122,10 +140,11 @@ function cupsUntil(a, limit) {
   while (w.cursor33 < a.ledger.length) {
     const end = a.ledger.indexOf(";", w.cursor33);
     if (end < 0) throw Error("Invalid competition data");
-    const [day, i, h, v, x, y, ko, win, min, goals, assists, rate] = a.ledger
-      .slice(w.cursor33, end)
-      .split(".")
-      .map((x) => parseInt(x, 36));
+    const [day, i, h, v, x, y, ko, win, min, goals, assists, rate, ...events] =
+      a.ledger
+        .slice(w.cursor33, end)
+        .split(".")
+        .map((x) => parseInt(x, 36));
     if (day > limit) return;
     const c = w.cup[i];
     for (const [id, opp, f, g] of [
@@ -142,9 +161,53 @@ function cupsUntil(a, limit) {
         t[f > g ? 1 : f === g ? 2 : 3]++;
         t[4] += f;
         t[5] += g;
-      } else c.reach[id] = (c.reach[id] || 0) + 1;
+      } else if (ko === 1) c.reach[id] = (c.reach[id] || 0) + 1;
       const me = id === a.club && min;
-      if (w.clubs[id])
+      // Attribute the career's actual scorers once, using the supplied squad hook.
+      if (a.eu && [0, 1, 5].includes(i) && w.clubs[id]) {
+        const team = w.clubs[id],
+          side = Number(id === v),
+          list = new Map();
+        for (let j = 0; j < events.length; j += 3)
+          if (events[j] === side) {
+            for (let o = 1; o <= 2; o++) {
+              const p = w.p[events[j + o]];
+              if (!p || p.me) continue;
+              if (!list.has(p.id))
+                list.set(p.id, { id: p.id, min: 90, goals: 0, assists: 0 });
+              list.get(p.id)[o === 1 ? "goals" : "assists"]++;
+            }
+          }
+        for (const p of [...team.xi, ...team.sq]) {
+          if (list.size >= (me ? 10 : 11)) break;
+          if (!p.me && !list.has(p.id) && (p.out || 0) <= w.now)
+            list.set(p.id, {
+              id: p.id,
+              min: 90,
+              goals: 0,
+              assists: 0,
+              cs: !g && p.pos <= 3,
+            });
+        }
+        w.record(
+          null,
+          h,
+          v,
+          x,
+          y,
+          Array.from(list.values(), (q) => ({
+            ...q,
+            rating: Math.min(
+              10,
+              6.5 +
+                0.22 * Math.sign(f - g) +
+                q.goals * 0.72 +
+                q.assists * 0.5 +
+                (q.cs ? 0.35 : 0),
+            ),
+          })),
+        );
+      } else if (w.clubs[id])
         w.side(
           w.clubs[id],
           w.who(c, opp).lv,
@@ -402,12 +465,40 @@ async function sync(m) {
         (archive[i]?.n || w.p[i].n) + " · Final season",
       ]);
   const pools = {};
-  for (const i of [a.club, m.next])
+  for (const i of new Set([a.club, m.next, m.euroNext]))
     if (i > 0 && !w.seasonEnd) {
       const group = squad(w.clubs[i]);
       if (group.length >= 20) pools[i] = group;
     }
+  const euroRoster =
+    m.euroIds &&
+    Object.fromEntries(
+      m.euroIds
+        .filter((i) => i > 0)
+        .map((i) => {
+          const c = w.clubs[i];
+          return [
+            i,
+            [...new Set([...c.xi, ...c.sq])]
+              .filter((p) => p.pos && !p.me && (p.out || 0) <= w.now)
+              .slice(0, 10)
+              .map((p) => [
+                p.id,
+                p.n,
+                +(
+                  [0, 0.12, 0.12, 0.2, 0.3, 0.6, 1.2, 2, 2, 3][p.pos] *
+                  (p.s[1] / 12) ** 1.6
+                ).toFixed(3),
+                +(
+                  [0, 0.7, 0.7, 0.2, 0.6, 1.2, 2.2, 2, 2, 1.2][p.pos] *
+                  ((p.s[2] + p.s[10]) / 24) ** 1.2
+                ).toFixed(3),
+              ]),
+          ];
+        }),
+    );
   return {
+    euroRoster,
     pools,
     news,
     me: user?.id,
@@ -505,7 +596,10 @@ function view(q) {
     continent = World.CONT[country],
     cup = w.cup[q.cup || 0],
     K = World.CUPS[q.cup || 0];
-  const result = { continent, cups: World.CUPS.map((x) => x.name) };
+  const result = {
+    continent,
+    cups: World.CUPS.slice(0, w.cup.length).map((x) => x.name),
+  };
   if (q.text?.trim().length >= 2) {
     const x = w.search(q.text, 50);
     return { players: list(x.players), clubs: x.clubs.map((c) => c.id) };

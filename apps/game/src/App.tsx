@@ -1,3 +1,5 @@
+import { Europe, CupSummary } from "./Europe.tsx";
+import { euKeys, titles as euroTitles } from "@fpls/simulator";
 import { Install } from "./Install.tsx";
 import {
   Team35,
@@ -544,6 +546,18 @@ export function Game({
       setBusy(false);
       lock.current = false;
     }
+    const europe = next.circuit?.europe?.report;
+    if (
+      hub &&
+      s.id === next.id &&
+      next.today > s.today &&
+      europe?.day === next.today &&
+      !destination
+    ) {
+      destination = "Match centre";
+      setResult(europe);
+      save31(checkpoint(next), europe.day + "/0");
+    }
     setEntries(
       guest
         ? [entry]
@@ -561,7 +575,13 @@ export function Game({
       recap(undefined);
 
       setImpact([]);
-      setResult(watching(next) ? next.reports[0] : undefined);
+      setResult(
+        watching(next)
+          ? next.circuit?.europe?.report?.day === next.today
+            ? next.circuit.europe.report
+            : next.reports[0]
+          : undefined,
+      );
     }
     if (destination !== panel) window.scrollTo(0, 0);
   }
@@ -763,12 +783,16 @@ export function Game({
           ? void jump()
           : dispatch({ kind: "advance", speed });
   const lastClick = useRef(-Infinity);
+  const currentReport =
+    s.circuit?.europe?.report?.day === s.today
+      ? s.circuit.europe.report
+      : s.reports[0];
   const pendingView = watching(s);
   const live = panel === "Match centre" && pendingView;
   const finish = () => {
     audio31("stop");
     save31(checkpoint(s), "");
-    setResult(s.reports[0]);
+    setResult(currentReport);
     setPanel("Match report");
   };
   const go = (instant = false) => {
@@ -777,7 +801,7 @@ export function Game({
     if (live) return finish();
     if (pendingView) {
       audio31("start");
-      setResult(s.reports[0]);
+      setResult(currentReport);
       return setPanel("Match centre");
     }
     if (
@@ -1254,6 +1278,7 @@ export function Game({
                     </button>
                   )}
                 {identity}
+                <CupSummary s={s} />
                 {week && (
                   <section className="recap31">
                     {week.map((line, i) => (
@@ -2269,12 +2294,12 @@ export function Game({
               </>
             )}
             {(panel === "Match centre" || panel === "Match report") &&
-              (live && s.reports[0] ? (
+              (live && currentReport ? (
                 <Broadcast
                   open={openPanel}
-                  key={"live" + s.reports[0].day}
+                  key={"live" + currentReport.day}
                   s={s}
-                  r={s.reports[0]}
+                  r={currentReport}
                   live
                   finish={finish}
                 />
@@ -2335,7 +2360,35 @@ function LeaguePage({
 }) {
   const [savedTab, set] = usePage("league", calendar ? 1 : 0);
   const tab = calendar ? 1 : savedTab;
-  const area = tab === 5 ? 2 : tab === 6 ? 3 : tab >= 4 ? 1 : 0;
+  const euro = tab >= 11 && tab <= 13;
+  const leagueArea = euro || tab === 14;
+  function changeView(i: number, viaCard = false) {
+    set(i, viaCard ? "League" : undefined);
+    window.history.replaceState(
+      {
+        ...history.state,
+        view: {
+          ...history.state.view,
+          euDetail: "",
+          ...(i === 14
+            ? { roundTab: "Domestic cup" }
+            : i === 0
+              ? { roundTab: "Table" }
+              : {}),
+        },
+      },
+      "",
+    );
+  }
+  const area = leagueArea
+    ? 0
+    : tab === 5
+      ? 2
+      : tab === 6
+        ? 3
+        : tab >= 4
+          ? 1
+          : 0;
   const sections = ["Competitions", "Players", "Transfers", "Prizes"];
   const modes = [
     "Table",
@@ -2345,9 +2398,21 @@ function LeaguePage({
     ...sections32,
     "Search",
     "Continental · World",
+    ...euroTitles.slice(0, 3),
+    "Domestic cup",
   ];
   const views =
-    area === 0 ? [0, 1, 2, 3, ...(ready ? [10] : [])] : [4, 8, 7, 9];
+    area === 0
+      ? [
+          0,
+          14,
+          ...(s.circuit ? [11, 12, 13] : []),
+          1,
+          2,
+          3,
+          ...(ready ? [10] : []),
+        ]
+      : [4, 8, 7, 9];
   return (
     <>
       {!calendar && (
@@ -2362,7 +2427,7 @@ function LeaguePage({
               <select
                 aria-label={tx(sections[area]!)}
                 value={tab}
-                onChange={(e) => set(+e.target.value)}
+                onChange={(e) => changeView(+e.target.value)}
               >
                 {views.map((i) => (
                   <option key={i} value={i}>
@@ -2374,8 +2439,14 @@ function LeaguePage({
           )}
         </>
       )}
-      {tab >= 4 && !ready && <p role="status">{tx("Connecting…")}</p>}
-      {ready && tab >= 4 && (
+      {euro && (
+        <Europe key={tab} k={euKeys[tab - 11]!} s={s} explore={explore} />
+      )}
+      {tab === 6 && <CupSummary s={s} prizes />}
+      {!leagueArea && tab >= 4 && !ready && (
+        <p role="status">{tx("Connecting…")}</p>
+      )}
+      {ready && !leagueArea && tab >= 4 && (
         <Living
           key={tab}
           mode={
@@ -2388,11 +2459,12 @@ function LeaguePage({
           save={save}
         />
       )}
-      {tab >= 4 ? null : tab === 3 && s.career ? (
+      {tab >= 4 && tab !== 14 ? null : tab === 3 && s.career ? (
         <International s={s} busy={busy} send={send} awards={false} />
       ) : (
         <Competitions
           key={tab}
+          chooseEuro={(i) => changeView(11 + i, true)}
           continental={tab === 2}
           slot={s}
           calendar={tab === 1}
@@ -2433,6 +2505,7 @@ function Profile({
         value={tab}
         choose={set}
       />
+      {tab === 0 && <CupSummary s={s} profile />}
       {tab < 2 && (
         <div className="vGrid">
           {tab === 0 && (

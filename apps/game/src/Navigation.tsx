@@ -27,7 +27,7 @@ export const labelOf = (name: string) =>
       );
 export function usePage<T>(key: string, initial: T) {
   const remembered =
-    [
+    ([
       "league",
       "roundTab",
       "tier",
@@ -41,7 +41,8 @@ export function usePage<T>(key: string, initial: T) {
       "cup32",
       "life",
       "training",
-    ].includes(key) &&
+    ].includes(key) ||
+      key.startsWith("euTab")) &&
     typeof window !== "undefined" &&
     window.history.state?.career &&
     window.history.state?.p !== "Fixtures";

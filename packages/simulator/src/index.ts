@@ -19,3 +19,5 @@ export * from "./legacy.ts";
 export * from "./stories.ts";
 export * from "./broadcast.ts";
 export {stream} from "./match.ts";
+export * from "./european_cups.ts";
+export * from "./europe.ts";

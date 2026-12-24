@@ -1,3 +1,4 @@
+import { CupSummary } from "./Europe.tsx";
 import { Pager35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
 import { getClub } from "./identity33.ts";
@@ -514,6 +515,7 @@ export function Living({
           )}
           {follow}
         </div>
+        {tab === "Overview" && <CupSummary s={s} club={c.id} />}
         {tab === "Squad" ? (
           <section>
             <h3>

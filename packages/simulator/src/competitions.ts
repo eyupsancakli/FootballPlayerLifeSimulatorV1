@@ -45,11 +45,11 @@ export type Standing = {
 export const difference = (r: Standing) => r.gf - r.ga;
 export const sortRows = (a: Standing, b: Standing) =>
   b.pts - a.pts || difference(b) - difference(a) || b.gf - a.gf || a.id - b.id;
-const cupWeeks = [3, 8, 14, 22, 28, 34, 40];
+export const cupWeeks = [3, 8, 14, 22, 28, 34, 40];
 const slots = Array.from({ length: 43 }, (_, i) => i).filter(
   (w) => ![6, 12, 19, 20, 21, 30].includes(w),
 );
-function dates(year: number, n: number) {
+export function domesticDates(year: number, n: number) {
   const base = fixtureDay(year, 0);
   const weekends = slots.map((w) => w * 7);
   const extra = slots
@@ -75,7 +75,7 @@ export function leagueDraw(ids: number[], year: number) {
   const ring = ids.slice();
   if (ring.length % 2) ring.push(0);
   const n = ring.length - 1,
-    days = dates(year, n * 2),
+    days = domesticDates(year, n * 2),
     fixtures: Fixture[] = [];
   for (let round = 0; round < n * 2; round++) {
     for (let i = 0; i < ring.length / 2; i++) {

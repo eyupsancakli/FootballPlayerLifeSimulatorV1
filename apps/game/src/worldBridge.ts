@@ -1,6 +1,8 @@
 import { identities, renameHistory } from "./identity33.ts";
 import {
   cupGuests,
+  migrateEurope,
+  europeView,
   type Slot,
   type Report,
   ageOf,
@@ -120,6 +122,7 @@ function line(s: Slot, r: Report) {
 }
 export async function connectWorld(s: Slot, owner: string, created = false) {
   if (!s.career || !s.top || typeof Worker === "undefined") return s;
+  s = migrateEurope(s);
   const upgrade =
     !created && identities() && s.living?.identity !== identities().mode;
   if (upgrade) s = renameHistory(s);
@@ -157,7 +160,11 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
       reports.get(r.broadcast)!.push(r);
     }
   if (s.circuit?.ledger != null)
-    log[log.length - 1] = { ...log.at(-1)!, ledger: s.circuit.ledger };
+    log[log.length - 1] = {
+      ...log.at(-1)!,
+      eu: !!s.circuit.europe,
+      ledger: s.circuit.ledger,
+    };
   const years = log.map((y) => ({
     ...y,
     day: y.year === s.year ? s.today : seasonEnd(y.year),
@@ -171,6 +178,7 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
     next = f?.home === c.active.id ? f.away : f?.home;
   const id = JSON.stringify([
     "3.3.33",
+    Boolean(log[0]?.ledger != null && s.circuit?.europe),
     identities()?.mode,
     owner,
     s.id,
@@ -178,10 +186,17 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
     { ...log[0], ledger: undefined },
   ]);
   const signature = JSON.stringify(years.slice(0, -1));
+  const european = europeView(s)?.next(c.active.id);
   const data = await askWorld(
     {
       id,
       guests: cupGuests(),
+      euroNext:
+        european && (european.h === c.active.id ? european.a : european.h),
+      euroIds:
+        s.circuit?.europe && !s.circuit.europe.roster
+          ? Object.values(s.circuit.europe.data.L).flat()
+          : undefined,
       labels:
         identities() &&
         Object.values(identities().index).map((v: any) => [
@@ -212,6 +227,11 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
     honours: l.honours.slice(),
   };
   let state: Slot = { ...s, living, pools: data.pools };
+  if (state.circuit?.europe && data.euroRoster)
+    state.circuit = {
+      ...state.circuit,
+      europe: { ...state.circuit.europe, roster: data.euroRoster },
+    };
   for (const roster of Object.values(state.pools!))
     for (const p of roster) living.people[+p.id] = [p.name, p.nation];
   if (upgrade || (!s.living && !created))

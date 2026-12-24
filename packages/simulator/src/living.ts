@@ -2,6 +2,7 @@ import type { Footballer } from "./world.ts";
 export type Registry = Record<number, Footballer[]>;
 export type WorldYear = {
   economy?: 2;
+  eu?: boolean;
   ledger?: string;
   levels?: number[];
   year: number;

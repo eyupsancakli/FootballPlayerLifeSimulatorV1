@@ -19,6 +19,12 @@ export function loadIdentity(): Promise<void> {
           }
           const guests = Object.values(identities().index).slice(736) as any[];
           for (const t of Object.values(cupGuests())) {
+            if (t.id <= -1001) {
+              const v = t as any;
+              t.name = identities().mode === "nick" ? v.nick : v.safe_name;
+              identities().index[t.id] = v;
+              continue;
+            }
             const i = guests.findIndex((v) => v.country === t.country);
             if (i >= 0) {
               const v = guests.splice(i, 1)[0];

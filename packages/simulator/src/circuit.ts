@@ -1,3 +1,13 @@
+import { EuropeanCups as E } from "./european_cups.ts";
+import {
+  advanceEurope,
+  startEurope,
+  syncEurope,
+  euroGuests,
+  europeView,
+  promoteWinner,
+  type EuropeState,
+} from "./europe.ts";
 import { personalPayment } from "./finance.ts";
 import type { Slot } from "./engine.ts";
 import { fixtureDay } from "./calendar.ts";
@@ -57,12 +67,13 @@ for (const region in GUESTS)
       },
     );
   }
+for (const t of euroGuests) clubs.set(t.id, t);
 const team = (id: number) => clubs.get(id)!;
 export const cupGuests = () =>
   Object.fromEntries(
-    Object.values(guest)
-      .flat()
-      .map((i) => [i, team(i)]),
+    [...Object.values(guest).flat(), ...euroGuests.map((t) => t.id)].map(
+      (i) => [i, team(i)],
+    ),
   );
 export const cupTeam = (id: number) => team(id)?.name;
 export const internationalLevels: Record<string, number> = Object.assign(
@@ -112,6 +123,8 @@ type Game = {
 };
 type Chart = Record<string, number[]>;
 export type Circuit = {
+  europe?: EuropeState;
+  finals?: any[];
   chart: Chart;
   bonus: string[];
   ledger?: string;
@@ -136,6 +149,11 @@ export function ranks(c: Circuit, region: string): string[] {
   );
 }
 export function places(c: Circuit, land: string) {
+  if (c.europe && E.PLACES[land])
+    return E.PLACES[land].map((n: number, i: number) => [
+      [0, -1, 1, 2][i],
+      n,
+    ]) as [number, number][];
   const region =
     CONTINENT[land] ?? Object.keys(GUESTS).find((k) => GUESTS[k][land]);
   const i = ranks(c, region).indexOf(land) + 1;
@@ -187,7 +205,13 @@ function randomOrder(ids: number[], r: () => number) {
     .sort((a, b) => a.n - b.n)
     .map((v) => v.id);
 }
-function setup(s: Slot, c: Circuit, first: boolean) {
+function setup(
+  s: Slot,
+  c: Circuit,
+  first: boolean,
+  mine = s.career!.active.id,
+) {
+  const orderEU: Record<string, number[]> = {};
   const r = stream(s.seed ^ Math.imul(s.year, 21871)).random;
   const cups: Cup[] = titles.map((_, id) => ({
     id,
@@ -218,6 +242,15 @@ function setup(s: Slot, c: Circuit, first: boolean) {
         ? data.first.rows.map((v) => v.id)
         : guest[land]!.slice(),
       cup = data ? winner(data.cup.at(-1)!) : 0;
+    if (E.PLACES[land]) {
+      promoteWinner(order, land, cup);
+      orderEU[land] = order;
+      c.entries[land] = E.PLACES[land].reduce(
+        (a: number, b: number) => a + b,
+        0,
+      );
+      continue;
+    }
     let j = 0;
     for (const [id, n] of places(c, land)) {
       if (
@@ -240,6 +273,20 @@ function setup(s: Slot, c: Circuit, first: boolean) {
   for (const cup of cups) cup.ids = randomOrder(cup.ids, r);
   c.cups = cups;
   c.ledger = "";
+  const last = europeView(s);
+  c.europe = startEurope(
+    s,
+    s.year + Number(!first),
+    mine,
+    orderEU,
+    last?.holders(),
+  );
+  if (!first && last)
+    c.finals = [
+      ...last.m.filter((m: any) => m.round === "K4"),
+      ...(c.finals || []),
+    ];
+  syncEurope(c, E.load(c.europe.data));
   return c;
 }
 export function openCircuit(s: Slot): Circuit {
@@ -310,6 +357,7 @@ export function summerCircuit(s: Slot, _id: number): Circuit {
       games: c.games.slice(0, 600),
     },
     false,
+    _id,
   );
 }
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
@@ -341,6 +389,7 @@ function stageOf(size: number) {
         : "Last " + size;
 }
 export function continentalDay(s: Slot, day: number, background = false): Slot {
+  s = advanceEurope(s, day, background);
   const index = weeks.indexOf((day - fixtureDay(s.year, 0) - 3) / 7);
   if (index < 0) return s;
   const c: Circuit = {
@@ -352,6 +401,15 @@ export function continentalDay(s: Slot, day: number, background = false): Slot {
       table: { ...k.table },
     })),
   };
+  // The world competitions start before the European final. Use the reigning
+  // champion instead of taking the first club in an unfinished league phase.
+  const continentalWinner = (j: number) =>
+    j === 0 && c.europe && c.cups[j]!.ids.length > 1
+      ? c.history[0]?.winners[0] ||
+        catalogue
+          .filter((t) => E.PLACES[t.country])
+          .sort((a, b) => b.level - a.level)[0]!.id
+      : c.cups[j]!.ids[0];
   const id = s.career!.active.id,
     b = { ...s.career!.bio },
     r = stream(s.seed ^ Math.imul(day, 6121)).random;
@@ -367,13 +425,16 @@ export function continentalDay(s: Slot, day: number, background = false): Slot {
   }
   for (const cup of c.cups) {
     const k = cup.id;
+    if (k < 3 && c.europe) continue;
     if (k === 12 && index === 16)
-      cup.ids = regions.flatMap((j) => c.cups[j]!.ids.slice(0, 1)).reverse();
+      cup.ids = regions
+        .flatMap((j) => (continentalWinner(j) ? [continentalWinner(j)!] : []))
+        .reverse();
     if (k === 13 && index === 18 && (s.year + 1) % 4 === 1) {
       const ids = regions.flatMap((j, i) =>
         [
           ...new Set([
-            c.cups[j]!.ids[0],
+            continentalWinner(j),
             ...c.history.slice(0, 3).map((h) => h.winners[j]),
             ...s
               .circuit!.games.filter((g) => g.cup === j)
@@ -752,6 +813,18 @@ export function passportAction(s: Slot, cmd: PassportCommand) {
 export function validCircuit(s: Slot) {
   const c = s.circuit!;
   return (
+    (!c.europe ||
+      (c.europe.data.year === s.year &&
+        c.europe.data.v === 1 &&
+        Array.isArray(c.europe.data.m) &&
+        c.europe.data.m.length <= 560 &&
+        c.europe.data.m.every(
+          (m: any) =>
+            clubs.has(m.h) &&
+            clubs.has(m.a) &&
+            Array.isArray(m.goals) &&
+            ["EU1", "EU2", "EU3"].includes(m.cup),
+        ))) &&
     !!s.academy &&
     typeof c.country === "string" &&
     (nationList.includes(c.country) ||
