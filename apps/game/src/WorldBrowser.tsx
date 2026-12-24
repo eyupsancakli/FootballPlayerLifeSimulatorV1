@@ -274,7 +274,9 @@ export function WorldBrowser({
               <h3>{club.name}</h3>
               <Flag name={club.country} />
               {countryName(club.country)} ·{" "}
-              {club.division ? "Division " + club.division : tx("Academy")}
+              {club.division
+                ? tx("Division") + " " + club.division
+                : tx("Academy")}
               <small>
                 {rating.stars} / 5 stars · Average age {rating.averageAge}
               </small>
@@ -284,7 +286,11 @@ export function WorldBrowser({
               <small>{tx("Power")}</small>
             </strong>
           </div>
-          {home === club.name && <p className="lime">Your club · {player}</p>}
+          {home === club.name && (
+            <p className="lime">
+              {tx("Your club")} · {player}
+            </p>
+          )}
           {s && <ClubSeason s={s} club={club} />}
           <div className="worldRatings">
             {Object.entries({
@@ -509,7 +515,7 @@ export function WorldBrowser({
                       <Flag name={team.country} />
                       {countryName(team.country)} ·{" "}
                       {team.division
-                        ? "Division " + team.division
+                        ? tx("Division") + " " + team.division
                         : tx("Academy")}
                     </small>
                   </span>

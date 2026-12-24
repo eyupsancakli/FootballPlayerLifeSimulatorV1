@@ -14,7 +14,7 @@ import {
 import { Flag, Tabs, usePage } from "./Navigation.tsx";
 import { Crest } from "./Crest.tsx";
 import { displayDay } from "./calendar.ts";
-import { tx, countryName } from "./language.ts";
+import { tx, countryName, currentLanguage } from "./language.ts";
 import "./europe.css";
 const TR: Record<string, string> = {
   EU1: "M18 8h20v14c0 8-4 13-10 13s-10-5-10-13zM18 12h-7c0 8 3 12 8 12M38 12h7c0 8-3 12-8 12M28 35v9M19 48h18",
@@ -69,47 +69,65 @@ function Team({
     </span>
   );
 }
+const stage = (v: string) =>
+  v.startsWith("Matchday ")
+    ? tx("Matchday") + " " + v.slice(9).replace(" of ", "/")
+    : tx(v);
 const ordinal = (n: number) =>
-  n +
-  ([11, 12, 13].includes(n % 100)
-    ? "th"
-    : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ||
-      "th");
+  currentLanguage() !== "en"
+    ? String(n)
+    : n +
+      ([11, 12, 13].includes(n % 100)
+        ? "th"
+        : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ||
+          "th");
 function qualification(e: any, k: string, land: string) {
   const positions = e.places(land).filter((x: any) => x.cup === k);
   return positions
-    .map((x: any) => ordinal(x.place) + (x.playoff ? " (play-off)" : ""))
+    .map(
+      (x: any) =>
+        ordinal(x.place) + (x.playoff ? " (" + tx("Play-off") + ")" : ""),
+    )
     .join(", ");
 }
 function progress(e: any, k: string) {
   const rounds = e.rounds(k),
     r = rounds.find((x: any) => !x.done);
   return !r
-    ? "Winner · " + name(e.winner(k))
+    ? tx("Winner") + " · " + name(e.winner(k))
     : (typeof r.round === "number"
-        ? rounds.filter((x: any) => typeof x.round === "number" && x.done)
+        ? tx("Matchdays played") +
+          " " +
+          rounds.filter((x: any) => typeof x.round === "number" && x.done)
             .length +
-          " of " +
-          E.CUPS[k].days +
-          " matchdays played"
-        : r.name) +
-        ". Next · " +
+          "/" +
+          E.CUPS[k].days
+        : stage(r.name)) +
+        " · " +
+        tx("Next") +
+        " · " +
         range(r);
 }
 function standing(e: any, k: string, id: number) {
   const a = e.status(id);
   if (a.cup !== k)
     return e.L[k].includes(id)
-      ? "Qualified · Awaiting draw"
+      ? tx("Awaiting draw")
       : k === "EU1" && a.dropped
-        ? "Out after the play-off"
+        ? tx("Out") + " · " + tx("Play-off")
         : "";
-  if (a.stage === "league") return ordinal(a.place) + " of 36";
+  if (a.stage === "league") return ordinal(a.place) + "/36";
   return a.stage === "out"
-    ? "Out after the " + a.round.toLowerCase()
+    ? tx("Out") + " · " + tx(a.round)
     : a.stage === "knockout"
-      ? a.round
-      : tx(a.stage);
+      ? tx(a.round)
+      : tx(
+          a.stage === "winner"
+            ? "Winner"
+            : a.stage === "runner-up"
+              ? "Runner-up"
+              : "Play-off",
+        );
 }
 export function EuroCards({
   s,
@@ -124,18 +142,19 @@ export function EuroCards({
   if (!e)
     return s.circuit ? (
       <div className="eu">
-        <h3>European cups</h3>
+        <h3>{tx("European cups")}</h3>
         <p>
-          This save keeps its original results. Full fixtures and draws begin
-          next season.
+          {tx(
+            "Full fixtures begin next season. Existing results are preserved.",
+          )}
         </p>
         <div className="euGrid">
           {euKeys.map((k, i) => (
             <button key={k} className="euCard" onClick={() => choose(i)}>
               <Sign k={k} />
               <span>
-                <b>{E.CUPS[k].name}</b>
-                <small>Season progress ›</small>
+                <b>{tx(E.CUPS[k].name)}</b>
+                <small>{tx("Season progress")} ›</small>
               </span>
             </button>
           ))}
@@ -144,11 +163,12 @@ export function EuroCards({
     ) : null;
   return (
     <div className="eu">
-      <h3>European cups</h3>
+      <h3>{tx("European cups")}</h3>
       {E.PLACES[land] && (
         <p>
-          The coloured places qualify for Europe next season. Domestic cup
-          winners can also qualify.
+          {tx(
+            "Coloured positions qualify for Europe next season. Domestic cup winners can also qualify.",
+          )}
         </p>
       )}
       <div className="euGrid">
@@ -204,10 +224,10 @@ function score(e: any, m: any) {
   const a = t && e.tieOf(m).a === m.h;
   return [
     t && t.n === 2
-      ? "Aggregate " + (a ? t.a : t.b) + "–" + (a ? t.b : t.a)
+      ? tx("Aggregate") + " " + (a ? t.a : t.b) + "–" + (a ? t.b : t.a)
       : "",
-    m.et ? "After extra time" : "",
-    m.pen ? "Penalties " + m.pen.join("–") : "",
+    m.et ? tx("After extra time") : "",
+    m.pen ? tx("Penalties") + " " + m.pen.join("–") : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -220,7 +240,7 @@ function Leaders({ e, k }: { e: any; k: string }) {
         return (
           <section key={kind}>
             <h3>{tx(i ? "Most assists" : "Top scorers")}</h3>
-            {!rows.length && <p>No goals recorded yet.</p>}
+            {!rows.length && <p>{tx("No goals recorded yet.")}</p>}
             {rows.map((p: any) => (
               <div className="euLine" key={p.id || p.name}>
                 <span>
@@ -259,14 +279,15 @@ export function Europe({
     return (
       <div className="eu">
         <section>
-          <h2>{E.CUPS[k].name}</h2>
+          <h2>{tx(E.CUPS[k].name)}</h2>
           <p>
-            This career keeps its original draw until summer. Full fixtures are
-            available from next season.
+            {tx(
+              "Full fixtures begin next season. Existing results are preserved.",
+            )}
           </p>
           {c && (
             <>
-              <h3>{c.ids.length === 1 ? "Winner" : "Clubs remaining"}</h3>
+              <h3>{tx(c.ids.length === 1 ? "Winner" : "Clubs remaining")}</h3>
               {c.ids.map((v) => (
                 <div className="euLine" key={v}>
                   <Crest i={v} />
@@ -325,8 +346,8 @@ export function Europe({
         {back}
         <section className="euCenter">
           <p>
-            {roundName(m)}
-            {m.leg ? " · Leg " + m.leg : ""} · {date(m.date)}
+            {stage(roundName(m))}
+            {m.leg ? " · " + tx("Leg") + " " + m.leg : ""} · {date(m.date)}
             {m.round === "K4" &&
               " · " + (getClub(e.k[k].city)?.city || name(e.k[k].city))}
           </p>
@@ -358,7 +379,11 @@ export function Europe({
                   .map((g: any, j: number) => (
                     <p key={j}>
                       {g.min}′　<b>{g.name}</b>
-                      {g.assist && <small>Assist · {g.assist}</small>}
+                      {g.assist && (
+                        <small>
+                          {tx("Assist")} · {g.assist}
+                        </small>
+                      )}
                     </p>
                   ))}
               </div>
@@ -369,7 +394,9 @@ export function Europe({
           {[m.h, m.a].map((x) => (
             <section key={x}>
               {club(x)}
-              <p>{standing(e, k, x)} · Previous matches</p>
+              <p>
+                {standing(e, k, x)} · {tx("Previous matches")}
+              </p>
               {e
                 .matches({ cup: k, club: x })
                 .filter((g: any) => g.date < m.date && g.hg != null)
@@ -399,7 +426,7 @@ export function Europe({
           <div className="euLine">
             <Team id={i} me={id} big />
             {i > 0 && (
-              <button onClick={() => explore(i)}>Club profile ›</button>
+              <button onClick={() => explore(i)}>{tx("Club profile")} ›</button>
             )}
           </div>
           <p>
@@ -410,7 +437,7 @@ export function Europe({
               <span>
                 <Team id={g.h === i ? g.a : g.h} me={id} />
                 <small>
-                  {date(g.date)} · {roundName(g)} ·{" "}
+                  {date(g.date)} · {stage(roundName(g))} ·{" "}
                   {tx(g.h === i ? "Home" : "Away")}
                 </small>
               </span>
@@ -464,28 +491,37 @@ export function Europe({
           <small>{progress(e, k)}</small>
           {info ? (
             <>
-              <b>Your club · {info}.</b>{" "}
+              <b>
+                {tx("Your club")} · {info}.
+              </b>{" "}
               {next?.cup === k && (
                 <>
-                  Next match · {date(next.date)},{" "}
-                  {next.h === id ? "home" : "away"} against{" "}
+                  {tx("Next match")} · {date(next.date)},{" "}
+                  {tx(next.h === id ? "Home" : "Away")} ·{" "}
                   {name(next.h === id ? next.a : next.h)}.
                 </>
               )}
             </>
           ) : (
             <>
-              {e.status(id).cup || euKeys.some((u) => e.L[u].includes(id))
-                ? "Your club is outside this competition."
-                : "Your club is not in Europe this season."}{" "}
+              {tx(
+                e.status(id).cup || euKeys.some((u) => e.L[u].includes(id))
+                  ? "Your club is outside this competition."
+                  : "Your club is not in Europe this season.",
+              )}{" "}
               {q &&
-                "Qualifying places in " + countryName(land) + " · " + q + "."}
+                tx("Qualifying places") +
+                  " · " +
+                  countryName(land) +
+                  " · " +
+                  q +
+                  "."}
             </>
           )}
         </div>
         {!!w && (
           <div>
-            <small>Winner</small>
+            <small>{tx("Winner")}</small>
             {club(w)}
           </div>
         )}
@@ -500,30 +536,28 @@ export function Europe({
           <Pager
             i={idx}
             n={R.length}
-            label={r.name + " · " + range(r)}
+            label={stage(r.name) + " · " + range(r)}
             change={(i) => {
               move(i);
               expand(false);
             }}
           />
           <select
-            aria-label="Match filter"
+            aria-label={tx("Match filter")}
             value={filter}
             onChange={(ev) => {
               select(ev.target.value);
               expand(false);
             }}
           >
-            <option value="all">All matches</option>
-            <option value="country">{countryName(land)} clubs</option>
-            <option value="me">Your club</option>
+            <option value="all">{tx("All matches")}</option>
+            <option value="country">
+              {countryName(land)} · {tx("Clubs")}
+            </option>
+            <option value="me">{tx("Your club")}</option>
           </select>
           {!list.length && (
-            <p>
-              {r.known
-                ? "No matches for this filter."
-                : "Fixtures will appear after the draw."}
-            </p>
+            <p>{tx(r.known ? "No results" : "Awaiting draw")}</p>
           )}
           {Array.from(new Set<string>(list.map((x: any) => x.date))).map(
             (d) => (
@@ -551,7 +585,7 @@ export function Europe({
           )}
           {!all && list.length > 6 && (
             <button className="euPhone" onClick={() => expand(true)}>
-              Show all {list.length} matches
+              {tx("Show all")} ({list.length})
             </button>
           )}
         </section>
@@ -559,7 +593,9 @@ export function Europe({
         <>
           <section>
             {!T.length ? (
-              <p>The 36 clubs will be confirmed after the play-off.</p>
+              <p>
+                {tx("Awaiting draw")} · {tx("Play-off")}
+              </p>
             ) : (
               <>
                 <div className="euRow">
@@ -595,27 +631,31 @@ export function Europe({
                 <Pager
                   i={p}
                   n={3}
-                  label={"Places " + (p * 12 + 1) + " to " + (12 * p + 12)}
+                  label={
+                    tx("Places") + " " + (p * 12 + 1) + "–" + (12 * p + 12)
+                  }
                   change={flip}
                 />
               </>
             )}
           </section>
           <p>
-            <b className="euMe">1–8</b> Last 16　<b className="EU1">9–24</b>{" "}
-            Extra round　25–36 Out
+            <b className="euMe">1–8</b> {tx("Last 16")}　
+            <b className="EU1">9–24</b> {tx("Extra round")}　25–36 {tx("Out")}
           </p>
         </>
       ) : tab === 2 ? (
         <section>
-          {!B.length && <p>The draw follows the last league matchday.</p>}
+          {!B.length && (
+            <p>{tx("The draw follows the last league matchday.")}</p>
+          )}
           <div className="euPhone">
-            <Pager i={leg} n={5} label={E.ROUNDS[leg]} change={turn} />
+            <Pager i={leg} n={5} label={tx(E.ROUNDS[leg])} change={turn} />
           </div>
           <div className="euBracket">
             {R.slice(-5).map((v: any, i: number) => (
-              <div key={v.name} className={leg !== i ? "euExtra" : ""}>
-                <b>{v.name}</b>
+              <div key={stage(v.name)} className={leg !== i ? "euExtra" : ""}>
+                <b>{stage(v.name)}</b>
                 <small>{range(v)}</small>
                 <div>
                   {B[i]?.ties.map((t: any, j: number) => (
@@ -640,9 +680,10 @@ export function Europe({
                           key={g.id}
                           onClick={() => open(g.id)}
                         >
-                          {g.leg ? "Leg " + g.leg : "Final"} ·{" "}
+                          {g.leg ? tx("Leg") + " " + g.leg : tx("Final")} ·{" "}
                           {g.hg == null ? date(g.date) : g.hg + "–" + g.ag}
-                          {g.pen && " pens " + g.pen.join("–")}
+                          {g.pen &&
+                            " " + tx("Penalties") + " " + g.pen.join("–")}
                         </button>
                       ))}
                     </div>
@@ -651,40 +692,45 @@ export function Europe({
               </div>
             ))}
           </div>
-          <p>Scores combine both legs. The final is one match.</p>
+          <p>{tx("Scores combine both legs. The final is one match.")}</p>
         </section>
       ) : tab === 3 ? (
         <Leaders e={e} k={k} />
       ) : (
         <div className="euPair">
           <section>
-            <h3>How it works</h3>
+            <h3>{tx("How it works")}</h3>
             <p>
-              36 clubs play {K.days} different opponents. The top eight reach
-              the last 16. Places 9 to 24 play an extra round. Knockout ties
-              have two legs until the one-match final.
+              {tx(
+                "36 clubs face {n} opponents each. The top eight reach the last 16. Places 9–24 play an extra round.",
+              ).replace("{n}", String(K.days))}{" "}
+              {tx("Scores combine both legs. The final is one match.")}
             </p>
             <p>
               {k === "EU1"
-                ? "Seven play-off winners join 29 clubs. The other seven enter the European Tournament."
+                ? tx(
+                    "Seven play-off winners join 29 clubs. The other seven enter the European Tournament.",
+                  )
                 : ""}{" "}
-              Winners qualify for the{" "}
-              {k === "EU3" ? E.CUPS.EU2.name : E.CUPS.EU1.name} next season.
+              {tx("Winner")} · {tx("Next season")} ·{" "}
+              {tx(k === "EU3" ? E.CUPS.EU2.name : E.CUPS.EU1.name)}.
             </p>
-            <h3>Prize money</h3>
+            <h3>{tx("Prize money")}</h3>
             {K.money.map((x: number, i: number) => (
               <div className="euLine" key={i}>
-                {["Entry", "Win", "Draw", "Each knockout round", "Winner"][i]}
+                {tx(
+                  ["Entry", "Win", "Draw", "Each knockout round", "Winner"][i]!,
+                )}
                 <b>€{x}m</b>
               </div>
             ))}
-            <p>Irish clubs receive 60%.</p>
+            <p>{tx("Irish clubs receive 60%.")}</p>
           </section>
           <section>
-            <h3>Dates</h3>
+            <h3>{tx("Dates")}</h3>
             {R.map((v: any) => (
-              <div className="euLine" key={v.name}>
-                {v.name}
+              <div className="euLine" key={stage(v.name)}>
+                {stage(v.name)}
                 <small>{range(v)}</small>
               </div>
             ))}
@@ -727,10 +773,11 @@ export function CupSummary({
             <div key={k} className="euLine">
               <Sign k={k} />
               <span>
-                {e.name(k)}
+                {tx(e.name(k))}
                 <small>
-                  {games.length} apps · {sum("goals")} goals · {sum("assists")}{" "}
-                  assists · {(sum("rating") / games.length).toFixed(1)} rating
+                  {games.length} {tx("Apps")} · {sum("goals")} {tx("Goals")} ·{" "}
+                  {sum("assists")} {tx("Assists")} ·{" "}
+                  {(sum("rating") / games.length).toFixed(1)} {tx("Rating")}
                 </small>
               </span>
             </div>
@@ -744,7 +791,7 @@ export function CupSummary({
         {euKeys.map((k) => (
           <details key={k}>
             <summary>
-              {e.name(k)} · {tx("Players")}
+              {tx(e.name(k))} · {tx("Players")}
             </summary>
             <Leaders e={e} k={k} />
           </details>
@@ -769,14 +816,14 @@ export function CupSummary({
   return (
     <div className="eu">
       <section>
-        {filter && <h3>European cups</h3>}
-        {club && <h3>European cups</h3>}
+        {filter && <h3>{tx("European cups")}</h3>}
+        {club && <h3>{tx("European cups")}</h3>}
         {games.map((m: any) => (
           <div className="euLine" key={m.id}>
             <Sign k={m.cup} />
             <span>
               <b>
-                {e.name(m.cup)} · {roundName(m)}
+                {tx(e.name(m.cup))} · {stage(roundName(m))}
               </b>
               <small>
                 {date(m.date)} · {tx(m.h === id ? "Home" : "Away")} ·{" "}

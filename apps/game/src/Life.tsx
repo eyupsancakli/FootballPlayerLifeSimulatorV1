@@ -122,6 +122,7 @@ export function Life({
                 )}
               </strong>
               <meter
+                aria-label={tx(String(label))}
                 value={Number(n)}
                 max={100}
                 low={48}
@@ -186,11 +187,13 @@ export function Life({
                             )}
                           </small>
                           {time[i] !== used[i] && (
-                            <small>After experts · {used[i]}</small>
+                            <small>
+                              {tx("After experts")} · {used[i]}
+                            </small>
                           )}
                         </span>
                         <button
-                          aria-label={"Reduce " + name}
+                          aria-label={tx("Reduce") + " " + tx(name)}
                           onClick={() => edit(i, -1)}
                           disabled={!time[i]}
                         >
@@ -198,7 +201,7 @@ export function Life({
                         </button>
                         <b>{time[i]}</b>
                         <button
-                          aria-label={"Increase " + name}
+                          aria-label={tx("Increase") + " " + tx(name)}
                           onClick={() => edit(i, 1)}
                           disabled={!left}
                         >
@@ -242,7 +245,7 @@ export function Life({
         )}
         {people && (
           <>
-            <h4>People & education</h4>
+            <h4>{tx("People & education")}</h4>
             <p>
               Family and friends drift away below two points each. Low closeness
               reduces life balance and can lead to burnout.
@@ -254,7 +257,9 @@ export function Life({
                     {stages[p.stage]} · {p.weeks} weeks
                   </h3>
                   {p.kind} · {wants[p.kind]}
-                  <p>Children · {l.children}</p>
+                  <p>
+                    {tx("Children")} · {l.children}
+                  </p>
                 </article>
               ) : (
                 <>
@@ -268,13 +273,13 @@ export function Life({
                         send({ kind: "life", action: "preference", value: i })
                       }
                     >
-                      {name}
+                      {tx(name)}
                     </button>
                   ))}
                 </>
               ))}
             <article>
-              Coaching badge · {l.coaching.toFixed(1)} / 100
+              {tx("Coaching badge")} · {l.coaching.toFixed(1)} / 100
               <small>
                 Each education point earns 0.25 per active week. Reach 60 for a
                 coaching career.
@@ -294,7 +299,7 @@ export function Life({
               release. Your football coach uses your Training focus.
             </p>
             <select
-              aria-label="Expert level"
+              aria-label={tx("Expert level")}
               value={level}
               onChange={(e) => setLevel(+e.target.value)}
             >
@@ -325,7 +330,7 @@ export function Life({
                         send({ kind: "life", action: "dismiss", name })
                       }
                     >
-                      Release {name}
+                      Release {tx(name)}
                     </button>
                   ) : (
                     <button

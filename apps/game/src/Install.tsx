@@ -139,7 +139,8 @@ export function Install() {
   return (
     <section
       style={{
-        background: "#142533",
+        background: "var(--raise, #142533)",
+        color: "var(--tx, #fff)",
         padding: 16,
         borderRadius: 8,
         overflowWrap: "anywhere",

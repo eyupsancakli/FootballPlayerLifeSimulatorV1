@@ -25,6 +25,7 @@ const tags = {
 export function supported(value: string): Language {
   return Object.hasOwn(languages, value) ? (value as Language) : "en";
 }
+const order = Object.keys(languages);
 let locale: Language = "en";
 try {
   locale = supported(localStorage.getItem("xi.language") ?? "en");
@@ -56,27 +57,34 @@ export function setLanguage(value: string) {
 export function tx(key: string): string {
   if (locale === "en") return key;
   const extra = (globalThis as any).fpsIdentity?.text?.[key]?.[
-    Object.keys(languages).indexOf(locale)
+    order.indexOf(locale)
   ];
   if (typeof extra === "string") return extra;
-  const overlay =
-    interfaceText.get(key)?.[
-      ["en", "es", "fr", "de", "ar", "it", "pt", "tr"].indexOf(locale)
-    ];
+  const overlay = interfaceText.get(key)?.[order.indexOf(locale)];
   if (overlay) return overlay;
   if (locale === "tr") return Object.hasOwn(turkish, key) ? turkish[key]! : key;
   return Object.hasOwn(messages, key)
     ? (messages[key]![columns.indexOf(locale)] ?? key)
     : key;
 }
+// A career screen can render hundreds of fixture dates in one pass.
+const formats = new Map<string, Intl.DateTimeFormat>();
 export function gameDay(day: number, full = false) {
-  return new Date(day * 86400000).toLocaleDateString(localeTag(), {
-    timeZone: "UTC",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: full ? "numeric" : undefined,
-  });
+  const key = locale + Number(full);
+  let formatter = formats.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(localeTag(), {
+      timeZone: "UTC",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: full ? "numeric" : undefined,
+    });
+    formats.set(key, formatter);
+  }
+  return Number.isFinite(day) && Math.abs(day) <= 100000000
+    ? formatter.format(day * 86400000)
+    : "—";
 }
 const codes: Record<string, string> = {
   Turkey: "TR",

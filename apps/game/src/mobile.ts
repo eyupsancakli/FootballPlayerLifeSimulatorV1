@@ -31,7 +31,10 @@ export function useMobileViewport() {
     const viewport = window.visualViewport;
     if (!viewport) return;
     const root = document.documentElement;
+    let last = "";
     const clear = () => {
+      if (!last && !root.hasAttribute("data-keyboard")) return;
+      last = "";
       root.removeAttribute("data-keyboard");
       root.style.removeProperty("--visible-height");
       root.style.removeProperty("--visible-top");
@@ -50,6 +53,9 @@ export function useMobileViewport() {
         clear();
         return;
       }
+      const key = height + "/" + viewportTop(viewport.offsetTop);
+      if (last === key) return;
+      last = key;
       root.setAttribute("data-keyboard", "");
       root.style.setProperty(
         "--visible-top",

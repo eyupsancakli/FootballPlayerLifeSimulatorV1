@@ -269,10 +269,11 @@ export function Settings35({
   }, [theme, large]);
   return (
     <div className="settings35">
-      <nav>
+      <nav aria-label={tx("Settings")}>
         {groups35.map((k) => (
           <button
             key={k}
+            aria-controls={"set35" + k.split(" ")[0]}
             aria-pressed={active === k}
             onClick={() => {
               set(k);
@@ -303,7 +304,7 @@ export function Settings35({
           </div>
           <div className="line">
             {tx("Text size")}
-            <span>
+            <span role="group" aria-label={tx("Text size")}>
               {["Normal", "Large"].map((k, i) => (
                 <button
                   key={k}

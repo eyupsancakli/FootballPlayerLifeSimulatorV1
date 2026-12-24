@@ -53,12 +53,46 @@ it("provides each world and career label in all eight languages", async () => {
   const { interfaceText } = await import("./interfaceText.ts");
   for (const [key, row] of interfaceText) {
     expect(row, key).toHaveLength(8);
-    expect(row.every((v) => v.trim().length > 0), key).toBe(true);
+    expect(
+      row.every((v) => v.trim().length > 0),
+      key,
+    ).toBe(true);
   }
   for (const [i, id] of Object.keys(languages).entries()) {
     setLanguage(id);
-    for (const key of ["Matches", "Closing balance", "Finished", "Golden Boot", "Retry"]) {
+    for (const key of [
+      "Matches",
+      "Closing balance",
+      "Finished",
+      "Golden Boot",
+      "Retry",
+    ]) {
       expect(tx(key)).toBe(interfaceText.get(key)![i]);
     }
   }
+});
+
+it("keeps eight complete translations and preserves interpolation fields in the game catalogue", async () => {
+  const text = (await import("../public/engineText33.json")).default;
+  const slots = (s: string) => s.match(/\{\w+\}/g)?.sort() ?? [];
+  for (const [key, row] of Object.entries(text)) {
+    expect(row, key).toHaveLength(Object.keys(languages).length);
+    expect(row[0], key).toBe(key);
+    for (const value of row) {
+      expect(value.trim().length, key).toBeGreaterThan(0);
+      expect(slots(value), key).toEqual(slots(key));
+    }
+  }
+});
+it("switches date formats safely across languages and season boundaries", () => {
+  for (const id of [...Object.keys(languages), "en"]) {
+    setLanguage(id);
+    for (const full of [true, false]) {
+      const label = gameDay(20819, full);
+      expect(label).toBe(gameDay(20819, full));
+      expect(label).not.toBe(gameDay(20820, full));
+      expect(label).not.toBe(gameDay(20819, !full));
+    }
+  }
+  expect(gameDay(NaN)).toBe("—");
 });

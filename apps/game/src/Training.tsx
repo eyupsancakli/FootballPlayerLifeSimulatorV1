@@ -164,7 +164,9 @@ export function TrainingPanel({
                 <h3>
                   {tx("Training plan") + " ·"} {tx(planName(s))}
                 </h3>
-                <small>Next update · {displayDay(s.weekEnd)}</small>
+                <small>
+                  {tx("Next update")} · {displayDay(s.weekEnd)}
+                </small>
               </div>
               <div
                 className="trainingPlans"

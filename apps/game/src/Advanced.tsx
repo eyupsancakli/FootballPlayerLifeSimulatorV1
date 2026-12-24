@@ -111,7 +111,13 @@ export function School({
             <div key={k}>
               <small>{tr(k!)}</small>
               <strong>{v}</strong>
-              {!i && <progress value={s.energy} max={100} />}
+              {!i && (
+                <progress
+                  aria-label={tr("Energy")}
+                  value={s.energy}
+                  max={100}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -298,7 +304,7 @@ export function School({
                 <div key={k}>
                   {tr(k)}
                   <progress
-                    aria-label={k}
+                    aria-label={tr(k)}
                     max={k in a.body ? 100 : 20}
                     value={v}
                   />
@@ -318,7 +324,11 @@ export function School({
                 <b>
                   {tr(j.name)} · {j.weeks} / {PROJECTS[j.name][0]}
                 </b>
-                <progress value={j.weeks} max={PROJECTS[j.name][0]} />
+                <progress
+                  aria-label={tr(j.name)}
+                  value={j.weeks}
+                  max={PROJECTS[j.name][0]}
+                />
               </>
             ) : (
               project && (
@@ -380,7 +390,11 @@ export function School({
                 </div>
                 {a.target && (
                   <>
-                    <progress value={a.know[a.target]} max={100} />
+                    <progress
+                      aria-label={tr(a.target)}
+                      value={a.know[a.target]}
+                      max={100}
+                    />
                     <button
                       disabled={a.know[a.target]! < 75 || !!s.sheet}
                       onClick={() =>

@@ -98,18 +98,19 @@ class MatchViewer{
   if(own){const f=this.T[own.s].dir,sp=Math.hypot(own.vx,own.vy),nx=sp>1.5?own.vx/sp:f,ny=sp>1.5?own.vy/sp:0;B.x+=(own.x+nx*1.7-B.x)*.35;B.y+=(own.y+ny*1.7-B.y)*.35;B.z=0}
   this.trail.push([B.x,B.y]);if(this.trail.length>16)this.trail.shift()}
  /* ---------- control ---------- */
- play(){if(this.over&&!this.rep)return;if(!this.running){this.running=true;this.last=0;requestAnimationFrame(this.loop)}}
- pause(){this.running=false}
+ play(){if(this.over&&!this.rep)return;if(!this.running){this.running=true;this.last=0;this.queueFrame()}}
+ queueFrame(){if(this.frame==null)this.frame=requestAnimationFrame(this.loop)}
+ pause(){this.running=false;if(this.frame!=null&&typeof cancelAnimationFrame==="function"){cancelAnimationFrame(this.frame);this.frame=null}}
  speed(n){this.sp=n}
  mode(m){this.md=m}
- loop(t){if(!this.running)return;const dt=this.last?Math.min(.1,(t-this.last)/1000):1/60;this.last=t;this.acc=(this.acc||0)+dt*this.sp;while(this.acc>=1/60&&this.running){this.step(1/60);this.acc-=1/60}
-  this.draw();if(this.running&&this.o.onTick&&!this.rep)this.o.onTick(this);if(this.running)requestAnimationFrame(this.loop)}
+ loop(t){this.frame=null;if(!this.running)return;const dt=this.last?Math.min(.1,(t-this.last)/1000):1/60;this.last=t;this.acc=(this.acc||0)+dt*this.sp;while(this.acc>=1/60&&this.running){this.step(1/60);this.acc-=1/60}
+  this.draw();if(this.running&&this.o.onTick&&!this.rep)this.o.onTick(this);if(this.running)this.queueFrame()}
  skip(){if(this.over)return;this.quiet=true;for(;this.k<=this.ev.length;this.k++)if(this.ev[this.k])this.emit(this.ev[this.k]);for(const e of this.ev)this.emit(e);this.half=2;this.clock=this.end();this.quiet=false;this.flash=null;this.finish();this.draw()}
  // shows one chance again, for the result board
  replay(i){const e=this.ev.find(x=>x.i===i);if(!e)return;for(const s of["home","away"]){const t=this.T[s];t.ps=this.m[s].lineup.map((id,k)=>this.mk(s,id,k));for(const x of this.ev)if(x.type==="sub"&&x.team===s&&(x.half<e.half||x.half===e.half&&x.min<=e.min)){const k=t.ps.findIndex(p=>p.id===x.player);if(k>=0)t.ps[k]=this.mk(s,x.on,k)}}
   this.kick(e.team,true);const T=this.T[e.team];this.owner=T.ps[6];this.ball={x:this.owner.x,y:this.owner.y,z:0};this.rep=e;this.flash=null;this.lane=null;this.trail=[];this.over=false;this.clock=e.min;this.half=e.half;this.cond=null;const me=this;
   this.gen=(function*(){yield me.wait(.35);yield*me.shot({...e,done:1});yield me.wait(.3);me.running=false;me.over=true;if(me.o.onReplayEnd)me.o.onReplayEnd()})();this.running=false;this.play()}
- destroy(){this.running=false;this.gen=null;if(this.ro)this.ro.disconnect()}
+ destroy(){this.pause();this.gen=null;if(this.ro)this.ro.disconnect()}
  /* ---------- drawing ---------- */
  size(){const w=this.cv.parentNode.clientWidth||600;this.tall=w<560;const h=Math.round(this.tall?Math.min(w*1.36,(root.innerHeight||800)*.56):w*.655),d=Math.min(2,root.devicePixelRatio||1);if(this.cv.width!==w*d||this.cv.height!==h*d){this.cv.width=w*d;this.cv.height=h*d}this.cv.style.width=w+"px";this.cv.style.height=h+"px";this.w=w;this.h=h;this.d=d;
   const L=this.tall?h:w,S=this.tall?w:h;this.k1=Math.min((L-8)/(W+5),(S-8)/(H+3));this.ox=(L-W*this.k1)/2;this.oy=(S-H*this.k1)/2}

@@ -220,10 +220,49 @@ export function Tabs({
   value: number;
   choose: (n: number) => void;
 }) {
+  const selected = useRef<HTMLButtonElement>(null);
+  const label = tx(names[value] ?? "");
+  useLayoutEffect(() => {
+    const el = selected.current,
+      parent = el?.parentElement;
+    if (!parent || !el || parent.scrollWidth <= parent.clientWidth) return;
+    const a = el.getBoundingClientRect(),
+      b = parent.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right)
+      parent.scrollLeft += a.left - b.left + (a.width - b.width) / 2;
+  }, [value, label]);
   return (
-    <div className="vTabs">
+    <div
+      className="vTabs"
+      role="group"
+      onKeyDown={(e) => {
+        const list = Array.from(e.currentTarget.querySelectorAll("button"));
+        const i = list.indexOf(e.target as HTMLButtonElement);
+        if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+        const dir = document.documentElement.dir === "rtl" ? -1 : 1;
+        const n =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? list.length - 1
+              : e.key === "ArrowRight"
+                ? i + dir
+                : e.key === "ArrowLeft"
+                  ? i - dir
+                  : null;
+        if (n === null) return;
+        e.preventDefault();
+        list[(n + list.length) % list.length]?.focus();
+      }}
+    >
       {names.map((name, i) => (
-        <button key={name} aria-pressed={value === i} onClick={() => choose(i)}>
+        <button
+          type="button"
+          ref={i === value ? selected : null}
+          key={name}
+          aria-pressed={value === i}
+          onClick={() => choose(i)}
+        >
           {tx(name)}
         </button>
       ))}

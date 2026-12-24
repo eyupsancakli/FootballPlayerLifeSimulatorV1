@@ -179,7 +179,11 @@ function Modal({
   }, []);
   if (inline)
     return (
-      <main className={"vPage" + (title === "Match centre" ? " live34" : "")}>
+      <main
+        id="content45"
+        tabIndex={-1}
+        className={"vPage" + (title === "Match centre" ? " live34" : "")}
+      >
         {![
           "Training",
           "League",
@@ -382,7 +386,11 @@ export function Game({
   const board = s.top ? schedule(s) : undefined;
   const tie = board?.upcoming[0];
   const competition = board?.tier
-    ? countryName(board.club.country) + " · " + tx("Division " + board.tier)
+    ? countryName(board.club.country) +
+      " · " +
+      tx("Division") +
+      " " +
+      board.tier
     : leagueLabel(career?.active.id);
   const rival =
     tie && board ? clubFor(other(tie, board.club.id))?.name : undefined;
@@ -1161,6 +1169,16 @@ export function Game({
       ) : (
         <>
           <div className={live ? "vShell playing34" : "vShell"}>
+            <a
+              className="skip45"
+              href="#content45"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("content45")?.focus();
+              }}
+            >
+              {tx("Skip to content")}
+            </a>
             <div className="vBar">
               <div>
                 <button
@@ -1263,7 +1281,7 @@ export function Game({
             )}
 
             {!panel && (
-              <main className="vHome">
+              <main id="content45" tabIndex={-1} className="vHome">
                 {!matchday &&
                   decision41 &&
                   decision41 <= (smart ? s.today + 1 : until) && (
@@ -1397,6 +1415,7 @@ export function Game({
                     {issue && health !== "Fit" && (
                       <progress
                         className="rehab31"
+                        aria-label={tx("Recovery")}
                         value={s.today - issue.day}
                         max={Math.max(
                           1,
@@ -2574,7 +2593,7 @@ function Profile({
                       })()}
                     </b>
                   </div>
-                  <progress aria-label={k} value={v * 5} max={100} />
+                  <progress aria-label={tx(k)} value={v * 5} max={100} />
                 </div>
               ))}
             <button className="vLink" onClick={() => open("Training")}>

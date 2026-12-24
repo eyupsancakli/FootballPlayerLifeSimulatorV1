@@ -996,3 +996,376 @@ body #hero3 .identity41 h1 button {
 html[data-theme] #hero3 .passport35 button:hover {
   background: var(--raise);
 }
+
+/* Shared game surfaces also work in browsers without :has(). */
+html[data-theme] body main.vPage,
+html[data-theme] body main.vHome {
+  color: var(--tx);
+  background: var(--bg);
+}
+html[data-theme="light"] body .vPage .head35,
+html[data-theme="light"] body .creator .introOffer,
+html[data-theme="light"] body .vPage .fixture35,
+html[data-theme="light"] body .vPage .eu > button,
+html[data-theme="light"] body .settings35 .line {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--tx);
+}
+html[data-theme="light"] body main.vPage .competitions .fixture35.next35 {
+  background: var(--pick);
+  color: var(--tx);
+  box-shadow: inset 3px 0 var(--acc);
+}
+html[data-theme="light"] body .creator .introOffer h2,
+html[data-theme="light"] body .creator .introOffer span,
+html[data-theme="light"] body main.vPage .grid35 h3,
+html[data-theme="light"] body main.vPage .session35 span,
+html[data-theme="light"] body main.vPage .journal35 h3,
+html[data-theme="light"] body .settings35 nav button,
+html[data-theme="light"] body .settings35 h3 {
+  color: var(--tx);
+}
+html[data-theme="light"] body .creator .introOffer small,
+html[data-theme="light"] body main.vPage .grid35 p:not(.warn35),
+html[data-theme="light"] body main.vPage .fixture35 small,
+html[data-theme="light"] body .settings35 p {
+  color: var(--mut);
+}
+html[data-theme="light"] body main.vPage .grid35 button[aria-pressed="true"],
+html[data-theme="light"] body .settings35 nav button[aria-pressed="true"] {
+  background: var(--pick) !important;
+  color: var(--acc) !important;
+}
+html[data-theme="light"] body .creator .introOffer em,
+html[data-theme="light"] body .creator .introOffer strong {
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .pager35 button {
+  color: var(--acc);
+  background: var(--raise);
+}
+html[data-contrast="high"] body :is(.vPage, .vShell, .settings35, .creator) {
+  --line: var(--ctl);
+}
+html[data-theme]
+  body
+  :is(.vPage, .vHome, .settings35, .creator, .vBar, dialog)
+  :focus-visible {
+  outline: 3px solid var(--teal) !important;
+  outline-offset: -3px;
+  scroll-margin-block: 96px;
+}
+html[data-theme] body :is(.primary, .go31):focus-visible {
+  outline-color: var(--on) !important;
+}
+body .skip45 {
+  position: fixed;
+  inset-block-start: 6px;
+  inset-inline-start: 8px;
+  z-index: 9999;
+  background: var(--card);
+  color: var(--tx);
+  padding: 12px;
+  transform: translateY(-160%);
+}
+body .skip45:focus {
+  transform: none;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.18;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(p, small, label) {
+  line-height: 1.4;
+}
+body :is(.vPage, .vHome, .settings35, .creator) small {
+  font-size: max(0.875rem, 14px);
+}
+body
+  :is(.vPage, .vHome, .settings35, .creator)
+  :is(.vTable, .players35, .fixture35, .euLine, .metrics, .result35) {
+  font-variant-numeric: tabular-nums;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+body :is(.vTabs, .trainingTabs, .tabs31, .settings35 nav) {
+  scroll-padding-inline: 8px;
+  overscroll-behavior-inline: contain;
+}
+body :is(.vTabs, .trainingTabs, .tabs31, .settings35 nav) button {
+  min-height: 44px;
+  min-width: 44px;
+}
+body .vPage .vTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--acc);
+}
+body .vPage .vTabs {
+  overflow-x: auto;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+body .vPage .vTabs button {
+  flex-shrink: 0;
+}
+html[dir="rtl"] :is(.pager35, .euPager) button {
+  transform: scaleX(-1);
+}
+html[dir="rtl"]
+  :is(.vPage, .vHome, .settings35)
+  :is(.session35, .players35, .fixture35, .euTeam, .cards35 button) {
+  text-align: start;
+}
+html[dir="rtl"] :is(.result35, .vTeams, .metrics b, .euBoard h2) {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+html[dir="rtl"] .settings35 input[type="checkbox"] {
+  transform: scaleX(-1);
+}
+@media (max-width: 760px) {
+  body :is(main.vHome, main.vPage) {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  body :is(.settings35, .vPage, .vHome, .creator) :is(button, select, summary) {
+    min-height: 44px;
+  }
+  body .vBar nav button {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.18;
+  }
+  body .vPage .filters34 select {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body :is(.vShell, .vPage, .creator, .settings35, dialog) * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  body .settings35 input[type="checkbox"] {
+    appearance: auto;
+  }
+  body [aria-pressed="true"],
+  body [aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+/* Older Android WebViews ignore selector lists containing :is() or :has(). */
+@supports not selector(:is(section)) {
+  html[data-theme="light"] body .vShell,
+  html[data-theme="light"] body .creator,
+  html[data-theme="light"] body .settings35 {
+    background: var(--bg);
+    color: var(--tx);
+    --muted: var(--mut);
+    --lime: var(--acc);
+    --aqua: var(--teal);
+  }
+  html[data-theme="light"] body .vPage section:not(.pitch31),
+  html[data-theme="light"] body .vPage aside,
+  html[data-theme="light"] body .vPage article,
+  html[data-theme="light"] body .vPage header,
+  html[data-theme="light"] body .vPage .standings,
+  html[data-theme="light"] body .vPage .standing,
+  html[data-theme="light"] body .vPage .event34,
+  html[data-theme="light"] body .vPage .lineup31,
+  html[data-theme="light"] body .settings35 section,
+  html[data-theme="light"] body .settings35 section > div,
+  html[data-theme="light"] body .vPage .hero32,
+  html[data-theme="light"] body .vPage .intlNumbers div {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--tx);
+  }
+  html[data-theme="light"] body .vPage .vTabs button,
+  html[data-theme="light"] body .vPage .trainingTabs button,
+  html[data-theme="light"] body .vPage .filters34 button,
+  html[data-theme="light"] body .vPage .filters34 select,
+  html[data-theme="light"] body .vPage select,
+  html[data-theme="light"] body .settings35 nav button,
+  html[data-theme="light"] body .settings35 select,
+  html[data-theme="light"] body .settings35 button {
+    background: var(--raise);
+    color: var(--tx);
+    border-color: var(--line);
+  }
+  html[data-theme="light"] body .vPage button[aria-pressed="true"],
+  html[data-theme="light"] body .vPage .standing.ours,
+  html[data-theme="light"] body .settings35 button[aria-pressed="true"] {
+    background: var(--pick) !important;
+    color: var(--acc) !important;
+    border-color: var(--acc);
+  }
+  html[data-theme="light"] body main.vPage .vLink,
+  html[data-theme="light"] body main.vPage .hero32 button.link32 {
+    color: var(--teal);
+  }
+  html[data-theme="light"] body main.vPage .vSplit p,
+  html[data-theme="light"] body main.vPage .competitions p,
+  html[data-theme="light"] body main.vPage .hero32 p,
+  html[data-theme="light"] body main.vPage .intl p,
+  html[data-theme="light"] body main.vPage .intl small,
+  html[data-theme="light"] body main.vPage .board31 small,
+  html[data-theme="light"] body main.vPage .life header small,
+  html[data-theme="light"] body .settings35 section p,
+  html[data-theme="light"] body main.vPage .hero32 .numbers32 div {
+    color: var(--mut);
+  }
+  html[data-theme="light"] body main.vPage .life header strong,
+  html[data-theme="light"] body main.vPage .hero32 .numbers32 strong,
+  html[data-theme="light"] body main.vPage .life header h3,
+  html[data-theme="light"] body main.vPage .grid35 h4,
+  html[data-theme="light"] body main.vPage .hero32 h2,
+  html[data-theme="light"] body .settings35 section h3 {
+    color: var(--tx);
+  }
+  html[data-large="true"] body .vPage button,
+  html[data-large="true"] body .vPage small,
+  html[data-large="true"] body .vPage p,
+  html[data-large="true"] body .vPage select,
+  html[data-large="true"] body .vPage label {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  body .vPage :focus,
+  body .settings35 :focus {
+    outline: 2px solid var(--teal);
+    outline-offset: -2px;
+  }
+}
+/* Avoid mixed-theme controls when a legacy screen sets its own palette. */
+html[data-theme="light"] body main.vPage #close,
+html[data-theme="light"] body .creator .creatorTop button {
+  color: var(--teal);
+}
+html[data-theme="light"] body main.vPage .standing small,
+html[data-theme="light"] body main.vPage .personal31 p,
+html[data-theme="light"] body main.vPage .living section p,
+html[data-theme="light"] body main.vPage .living .numbers32 div,
+html[data-theme="light"] body .settings35 .seedInput small,
+html[data-theme="light"] body .settings35 section label,
+html[data-theme="light"] body .creator .steps {
+  color: var(--mut);
+}
+html[data-theme="light"] body main.vPage .vPicker > button,
+html[data-theme="light"] body main.vPage .living .controls32 button,
+html[data-theme="light"] body main.vPage .living th button,
+html[data-theme="light"] body main.vPage .trainingPanel .aceGrid > div,
+html[data-theme="light"] body main.vPage .letter31,
+html[data-theme="light"] body .creator .caption,
+html[data-theme="light"] body main.vPage .board31 .stat31,
+html[data-theme="light"] body main.vPage .board31 .avg31 {
+  background: var(--raise);
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme="light"] body main.vPage .letter31.current31,
+html[data-theme="light"] body main.vPage .board31 .good31,
+html[data-theme="light"] body main.vPage .living .key32,
+html[data-theme="light"] body .creator .steps .passed {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .living .key32 b,
+html[data-theme="light"] body main.vPage .personal31 h3 strong {
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .living .numbers32 strong,
+html[data-theme="light"] body main.vPage .intl h3,
+html[data-theme="light"] body main.vPage .intl h4,
+html[data-theme="light"] body .creator .caption h2,
+html[data-theme="light"] body main.vPage .board31 .stat31 .vSplit,
+html[data-theme="light"] body main.vPage .board31 .stat31 b,
+html[data-theme="light"] body main.vPage .letter31 b,
+html[data-theme="light"] body main.vPage .letter31 span,
+html[data-theme="light"] body main.vPage .letter31 small,
+html[data-theme="light"] body main.vPage .letter31 em,
+html[data-theme="light"] body main.vPage .grid35 .aceGrid,
+html[data-theme="light"] body main.vPage .pathway summary {
+  color: var(--tx);
+}
+html[data-theme="light"] body .vShell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+html[data-theme="light"] body .vShell .vBar {
+  background: var(--top);
+}
+html[data-theme="light"] body .vShell .vPage .settings35 section div {
+  border-color: var(--line);
+}
+html[data-theme="light"] body .creator .steps div,
+html[data-theme="light"] body .creator .offers > p {
+  color: var(--mut);
+}
+html[data-theme="light"] body .creator .steps .passed {
+  color: var(--acc);
+}
+html[data-theme="light"] body .creator .bench .link,
+html[data-theme="light"] body .creator .bench .roll,
+html[data-theme="light"] body .creator .offers .pathway summary,
+html[data-theme="light"] body .creator .offers .offerTop button,
+html[data-theme="light"] body .creator .offers .worldBack,
+html[data-theme="light"] body .creator .offers .inspectClub {
+  color: var(--teal);
+  background: var(--card);
+}
+html[data-theme="light"] body .creator .offerGrid section,
+html[data-theme="light"] body .creator .offers .signature,
+html[data-theme="light"] body .creator .bench form,
+html[data-theme="light"] body .creator .bench aside,
+html[data-theme="light"] body .creator .offers .pathway,
+html[data-theme="light"] body .creator .offers .terms div,
+html[data-theme="light"] body .settings35 label.seedInput {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--tx);
+}
+html[data-theme="light"] body .creator .offerGrid section.chosen34 {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+html[data-theme="light"] body .creator .bench form h2,
+html[data-theme="light"] body .creator .bench form label,
+html[data-theme="light"] body .creator .offerGrid p,
+html[data-theme="light"] body .creator .offerGrid small,
+html[data-theme="light"] body .creator .offerGrid .terms b,
+html[data-theme="light"] body .creator .offerGrid button.club35,
+html[data-theme="light"] body main.vPage .board31 .mine31 small {
+  color: var(--tx);
+}
+html[data-theme="light"] body main.vPage .board31 .mine31 {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-theme="light"] body .creator .bench form p,
+html[data-theme="light"] body .creator .offers .signature p {
+  color: var(--mut);
+}
+html[data-theme="light"] body .creator button.primary {
+  background: #b4ee2e;
+  color: var(--on);
+}
+html[data-theme="light"] body .creator .kitNo {
+  display: none;
+}
+html[data-theme="light"] body main.vPage .inbox31 article p,
+html[data-theme="light"] body main.vPage .storyLang small {
+  color: var(--mut);
+}
+body main.vPage .eu .euPager button {
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
