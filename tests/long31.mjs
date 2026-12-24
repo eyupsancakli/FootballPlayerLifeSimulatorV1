@@ -104,7 +104,8 @@ for (
       false,
     );
     checkRotation(s);
-    let asks = 0,
+    let threads = 0,
+      asks = 0,
       repeats = 0,
       start = s.today,
       seen = new Set(),
@@ -119,6 +120,24 @@ for (
       assert(a !== s, JSON.stringify(cmd));
       s = g.storiesAfter(a);
       for (const x of g.pending31(s)) {
+        if (x.previous) {
+          const prior = s.stories.box.find(
+            (a) => a.id === x.previous && a.choice >= 0,
+          );
+          assert(
+            prior &&
+              !prior.auto &&
+              x.day - prior.day >= 21 &&
+              x.day - prior.day <= 120,
+          );
+          const origin = pack[0][prior.id - 1],
+            next = pack[0][x.id - 1];
+          assert.equal(origin.sender, next.sender);
+          assert.equal(origin.group, next.group);
+          assert.equal(origin.category, next.category);
+          assert(!seen.has(x.id));
+          threads++;
+        }
         asks++;
         if (seen.has(x.id)) repeats++;
         seen.add(x.id);
@@ -202,6 +221,7 @@ for (
         finalRank: review.seasons.at(-1).rank,
         games,
         asks,
+        threads,
         repeats,
         shortRepeats,
         repeatedVariants: asks - shown.size,

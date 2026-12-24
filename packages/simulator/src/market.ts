@@ -6,7 +6,8 @@ import {
   type Offer,
   type StartInfo,
 } from "./start.ts";
-import { catalogue, type Club } from "./world.ts";
+import { xi } from "./rules.ts";
+import { catalogue, createWorld, type Club } from "./world.ts";
 import { ageOf, participation } from "./training.ts";
 import { EU, YOUTH_ROUTES } from "./startData.ts";
 
@@ -286,6 +287,7 @@ function search(
     nation = canonical(s.profile!.nation),
     current = clubFor(s.career!.active.id)!;
   const a = agents[marketOf(s).agent];
+  const world = createWorld(s.seed, s.year, s.pools);
   const found: { score: number; deal: Deal }[] = [];
   const eu = (country: string) => (EU as readonly string[]).includes(country);
   const routes = YOUTH_ROUTES[b.base as keyof typeof YOUTH_ROUTES];
@@ -316,7 +318,7 @@ function search(
     const budget =
       120000 * Math.exp((c.level - 8) * 0.7) + c.reputation ** 2 * 110;
     if (
-      price > budget * 1.6 ||
+      price > budget ||
       random() >
         chance *
           (1 + (s.stories?.interest ?? 0) / 100) *
@@ -325,7 +327,16 @@ function search(
     )
       continue;
     const deal = terms(s, c, type, price, random);
-    const play = sigmoid(gap * 0.55 + 0.9);
+    // Estimate minutes against the last starter in this role, not just club prestige.
+    const rivals = world
+      .roster(c)
+      .filter((p) => p.position === b.position)
+      .sort((a, b) => b.rating - a.rating);
+    const starter = rivals[xi[b.position] - 1]?.rating ?? c.level - 1;
+    const edge = clamp(b.rating - starter, -4, 4);
+    const play = sigmoid(gap * 0.25 + edge * 0.42 + 0.9);
+    deal.play = Math.round(play * 100);
+    if (type === "Loan" && deal.play < 35) continue;
     const score = {
       "Game time": play * 100 + c.level * 6,
       Popularity: c.reputation,
@@ -342,7 +353,10 @@ function search(
       Math.sqrt(-2 * Math.log(1 - random())) *
       Math.cos(2 * Math.PI * random()) *
       4;
-    found.push({ deal, score: score + noise + route });
+    found.push({
+      deal,
+      score: score + noise + route + edge * (type === "Loan" ? 3 : 1.5),
+    });
   }
   return found
     .sort((a, b) => b.score - a.score)
@@ -473,8 +487,10 @@ export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
       // At graduation, show senior options before a short local fallback.
       if (deal.id < 0 && ageOf(s) >= 17 && yearsLeft(s) <= 1) {
         deal.years = 1;
-        if (!m.offers.some((o) => o.type === "Free transfer") &&
-            m.calls["Free transfer"] !== s.weeks) {
+        if (
+          !m.offers.some((o) => o.type === "Free transfer") &&
+          m.calls["Free transfer"] !== s.weeks
+        ) {
           offers.unshift(...search(s, goal, "Free transfer", 0, random));
           market.calls["Free transfer"] = s.weeks;
         }

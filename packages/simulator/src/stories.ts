@@ -20,6 +20,7 @@ type Effects = Record<string, number>;
 type Question = {
   id: number;
   category: string;
+  group?: string;
   sender: string;
   text: string;
   variants: string[];
@@ -39,6 +40,7 @@ export type Letter = {
   due: number;
   v: number;
   rival: string;
+  previous?: number;
   choice?: number;
   auto?: boolean;
   reaction?: string;
@@ -314,7 +316,43 @@ function ask(s: Slot, t: Stories) {
             : !/char=|nation=|age|position=/.test(q.when) &&
               q.how_often !== "often",
     );
-    const bucket = group.length ? group : candidates,
+    // Occasionally return to a specific decision with the same person.
+    // Keep the normal eligibility rules and leave match-triggered slots alone.
+    let previous: number | undefined;
+    let thread: Question[] = [];
+    if (!i && !event && f < 0.65 && unseen.length) {
+      for (const prior of t.box) {
+        const elapsed = s.today - prior.day;
+        if (
+          elapsed < 21 ||
+          elapsed > 120 ||
+          prior.auto ||
+          prior.choice === undefined ||
+          prior.choice < 0 ||
+          t.box.some((x) => x.previous === prior.id && x.choice !== -1)
+        )
+          continue;
+        const origin = questions[prior.id - 1];
+        const answer = origin?.answers[prior.choice];
+        if (!answer || !origin?.group) continue;
+        const themes = Object.keys(answer.effects).filter((key) =>
+          arcs.has(key),
+        );
+        if (!themes.length) continue;
+        thread = unseen.filter(
+          (next) =>
+            next.sender === origin.sender &&
+            next.group === origin.group &&
+            next.category === origin.category &&
+            next.answers.some((a) => themes.some((k) => a.effects[k])),
+        );
+        if (thread.length) {
+          previous = prior.id;
+          break;
+        }
+      }
+    }
+    const bucket = thread.length ? thread : group.length ? group : candidates,
       personal = bucket.filter((x) => x.when.includes("char=")),
       choices =
         personal.length && f < 0.4 && !event && rand() < 0.35
@@ -325,6 +363,7 @@ function ask(s: Slot, t: Stories) {
       v = last ? (last[1] + 1) % (q.variants.length + 1) : 0;
     t.box.unshift({
       id: q.id,
+      ...(previous ? { previous } : {}),
       day: s.today,
       due: s.today + q.days,
       v,
@@ -462,6 +501,15 @@ const SAY: Record<string, string[][]> = {
   ],
   skill: [["The ball obeys a little more."], ["The ball obeys a little less."]],
 };
+const arcs = new Set([
+  "trust",
+  "family",
+  "friends",
+  "closeness",
+  "teammates",
+  "care",
+  "focus",
+]);
 function decide(
   s: ReturnType<typeof copyLife>,
   x: Letter,
@@ -472,6 +520,23 @@ function decide(
     rng = dice(s.seed ^ Math.imul(x.id, 48947) ^ x.day),
     luck = rng(),
     effects: Effects = q.answers[choice]!.effects;
+  // Reinforce a repeated commitment once, with a bounded relationship effect.
+  const prior =
+    x.previous &&
+    s.stories!.box.find((a) => a.id === x.previous && a.day < x.day);
+  if (
+    !auto &&
+    prior &&
+    !prior.auto &&
+    prior.choice !== undefined &&
+    prior.choice >= 0
+  ) {
+    const before = questions[prior.id - 1]?.answers[prior.choice]?.effects;
+    const shared = Object.keys(effects).find(
+      (k) => arcs.has(k) && effects[k]! > 0 && (before?.[k] ?? 0) > 0,
+    );
+    if (shared) modify(s, shared, 1);
+  }
   const changes = Object.entries(effects).sort(
     (a, b) => Math.abs(b[1]) - Math.abs(a[1]),
   );
@@ -573,8 +638,9 @@ export function storiesAfter(
         t.box.unshift({
           day: s.today,
           id: l.id,
-          v: 0,
-          rival: "",
+          previous: l.id,
+          v: t.asked[l.id]?.[1] ?? 0,
+          rival: t.box.find((x) => x.id === l.id)?.rival ?? "",
           choice: -1,
           due: s.today,
           reaction: good(l.key, l.value)
@@ -628,6 +694,7 @@ export function validStories(s: Slot) {
         num(x.due) &&
         x.due >= x.day &&
         num(x.v, 100) &&
+        (x.previous === undefined || id(x.previous)) &&
         typeof x.rival === "string" &&
         (x.choice === undefined || [-1, 0, 1].includes(x.choice)) &&
         (x.reaction === undefined || typeof x.reaction === "string"),

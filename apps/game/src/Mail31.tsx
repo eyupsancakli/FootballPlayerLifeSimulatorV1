@@ -201,6 +201,27 @@ export function Mail31({
     for (const { x, l } of letters) {
       if (!l) continue;
       const need = x.choice === undefined;
+      const prior = x.previous
+        ? letters.find(
+            ({ x: a }) =>
+              a.id === x.previous &&
+              a.day < x.day &&
+              a.choice !== undefined &&
+              a.choice >= 0,
+          )
+        : undefined;
+      const context = prior?.l && (
+        <div className="reaction31">
+          <b>
+            {gameDay(prior.x.day)} · {local(prior.l.sender)}
+          </b>
+          <p>{local(prior.l.text)}</p>
+          <p>
+            {tx(prior.x.auto ? "Decided without you" : "Your answer")} ·{" "}
+            {local(prior.l.answers[prior.x.choice!])}
+          </p>
+        </div>
+      );
       rows.push({
         id: x.day + "-" + x.id + "-" + (x.choice === -1 ? "later" : ""),
         group: ["Friends", "Family", "Life", "Love"].includes(l.category)
@@ -223,34 +244,39 @@ export function Mail31({
                 update({
                   box: t!.box.map((a) => (a === x ? { ...a, read: true } : a)),
                 }),
-        body: need ? (
+        body: (
           <>
-            {((x.day + x.id + s.seed) % 2 ? [1, 0] : [0, 1]).map((i) => (
-              <button
-                className="option"
-                disabled={busy}
-                key={i}
-                onClick={() =>
-                  save(storiesAfter(s, { id: x.id, day: x.day, choice: i }))
-                }
-              >
-                {local(l.answers[i])}
-              </button>
-            ))}
-            <p>
-              {tx("Answer by")} {gameDay(x.due)} ·{" "}
-              {tx("After that, it is decided without you.")}
-            </p>
+            {context}
+            {need ? (
+              <>
+                {((x.day + x.id + s.seed) % 2 ? [1, 0] : [0, 1]).map((i) => (
+                  <button
+                    className="option"
+                    disabled={busy}
+                    key={i}
+                    onClick={() =>
+                      save(storiesAfter(s, { id: x.id, day: x.day, choice: i }))
+                    }
+                  >
+                    {local(l.answers[i])}
+                  </button>
+                ))}
+                <p>
+                  {tx("Answer by")} {gameDay(x.due)} ·{" "}
+                  {tx("After that, it is decided without you.")}
+                </p>
+              </>
+            ) : x.choice !== -1 ? (
+              <div className="reaction31">
+                <b>
+                  {tx(x.auto ? "Decided without you" : "Your answer")} ·{" "}
+                  {local(l.answers[x.choice!])}
+                </b>
+                <p>{!x.auto && local(x.reaction)}</p>
+              </div>
+            ) : null}
           </>
-        ) : x.choice !== -1 ? (
-          <div className="reaction31">
-            <b>
-              {tx(x.auto ? "Decided without you" : "Your answer")} ·{" "}
-              {local(l.answers[x.choice!])}
-            </b>
-            <p>{!x.auto && local(x.reaction)}</p>
-          </div>
-        ) : null,
+        ),
       });
     }
   const act = (c: Command) => {

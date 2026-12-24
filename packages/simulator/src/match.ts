@@ -92,6 +92,21 @@ export type Report = {
 };
 
 // Each preview uses a private copy of the saved stream. Only step commits its final state.
+// Shares of ordinary team chances while on the field. The third value is
+// the conversion baseline for the separate interactive pass.
+const chanceShare: Record<string, [number, number, number]> = {
+  GK: [0, 0, 0],
+  CB: [0.036, 0.016, 0],
+  LB: [0.03, 0.066, 0],
+  RB: [0.03, 0.066, 0],
+  DM: [0.046, 0.045, 0],
+  CM: [0.068, 0.095, 0.13],
+  AM: [0.124, 0.122, 0.15],
+  LW: [0.15, 0.113, 0.145],
+  RW: [0.15, 0.113, 0.145],
+  ST: [0.213, 0.07, 0.12],
+};
+
 export function match(
   s: Slot,
   opponent: number,
@@ -119,8 +134,10 @@ export function match(
   const bio = s.career?.bio,
     position = sheet?.position ?? bio?.position ?? "ST",
     gk = position === "GK",
-    back = ["LB", "CB", "RB", "DM"].includes(position),
-    mid = ["CM", "AM"].includes(position);
+    back = ["LB", "CB", "RB", "DM"].includes(position);
+  const mid = position === "CM" || position === "AM";
+  const [shotShare, creationShare, passBase] =
+    chanceShare[position] ?? chanceShare.ST!;
   const trained = Math.floor(s.skill / 3) / 5;
   const level = a.power / 5,
     opp = b.power / 5,
@@ -259,7 +276,7 @@ export function match(
   const support = ((bio?.teammates ?? 50) - 50) * 0.004;
   const involvement = Math.max(
     0.6,
-    Math.min(1.4, 1 + support + (ability - level) * 0.04),
+    Math.min(1.32, 1 + support + Math.tanh((ability - level) / 5) * 0.2),
   );
   // Keep the interactive moment, but scale its quality to time played and role.
   const exposure = Math.min(1, 0.08 + mins / 92);
@@ -318,12 +335,8 @@ export function match(
         : back
           ? [action(0.55, "tackling"), action(0.73, "positioning")]
           : [
-              action(
-                (position === "ST" ? 0.14 : position === "CM" ? 0.09 : 0.14) *
-                  exposure,
-                "finishing",
-              ),
-              action((position === "ST" ? 0.12 : 0.17) * exposure, "passing"),
+              action((position === "CM" ? 0.09 : 0.14) * exposure, "finishing"),
+              action(passBase * exposure, "passing"),
             ];
       const options = gk
         ? ["Rush out", "Hold your line"]
@@ -442,31 +455,8 @@ export function match(
         continue;
       if (active && !visitor && !gk) {
         const touch = random() / involvement;
-        mine =
-          touch <
-          (back
-            ? 0.04
-            : position === "CM"
-              ? 0.067
-              : mid
-                ? 0.115
-                : position === "ST"
-                  ? 0.213
-                  : 0.15);
-        assist =
-          !mine &&
-          touch <
-            (back
-              ? position === "CB"
-                ? 0.065
-                : 0.1
-              : position === "CM"
-                ? 0.18
-                : mid
-                  ? 0.26
-                  : position === "ST"
-                    ? 0.283
-                    : 0.285);
+        mine = touch < shotShare;
+        assist = !mine && touch < shotShare + creationShare;
         if (mine) prob = action(0.095, "finishing");
         if (assist) prob = action(0.095, "passing");
       }
