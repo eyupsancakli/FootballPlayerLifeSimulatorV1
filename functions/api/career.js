@@ -1,3 +1,4 @@
+import {board, boardSchema} from "../../server/board.js";
 import {
   engagementSchema,
   collect,
@@ -29,6 +30,7 @@ const schema = [
 ];
 const initialized = new WeakMap();
 const operations = new Set([
+  "board",
   "identities",
   "editIdentity",
   "session",
@@ -200,7 +202,7 @@ async function handle({ request, env }) {
         "SELECT stage FROM fps_environment WHERE singleton=1",
       ).first();
       if (identity?.stage !== config.stage) return fail(503);
-      await db.batch((config.stage === "test" ? [...schema,...betaSchema] : schema).map((q) => sql(q)));
+      await db.batch((config.stage === "test" ? [...schema,...betaSchema,...boardSchema] : schema).map((q) => sql(q)));
       initialized.set(db, config.stage);
     }
     if (op === "identities") {
@@ -315,6 +317,7 @@ async function handle({ request, env }) {
         ).first()
       : null;
     const owner = session?.owner;
+    if (op === "board") return await board({request,owner,sid,reviewer,read,sql,reply,fail,now,digest,db,env,config});
     if (
       [
         "editIdentity",

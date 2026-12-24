@@ -114,12 +114,14 @@ assert(
   assets.some((n) => /^App-.*\.js$/.test(n)),
   "Game must remain lazy loaded",
 );
-const total = assets.reduce(
+const boardAssets = assets.filter(name=>/^Board-/.test(name))
+assert(boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)<8500,"Player board exceeds its budget")
+const core = assets.filter(name=>!boardAssets.includes(name)).reduce(
   (n, name) =>
     n + gzipSync(readFileSync(join(directory, "assets", name))).length,
   0,
 );
-assert(total < 380000, "Review mobile JS and CSS bundle growth");
+assert(core < 380000, "Review mobile JS and CSS bundle growth");
 const entryBytes = [
   ...file("play.html").matchAll(/(?:src|href)="\.?\/assets\/([^"/]+\.js)"/g),
 ].reduce(
@@ -135,5 +137,5 @@ console.log({
   mode,
   entryBytes,
   pages: urls.length,
-  compressedJsAndCssBytes: total,
+  compressedJsAndCssBytes: core+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
 });

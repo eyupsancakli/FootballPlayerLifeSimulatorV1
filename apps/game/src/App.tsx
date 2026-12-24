@@ -94,7 +94,7 @@ paths.push(
   "M2 7V4h7l3 3h10v13H2zM2 10h20",
   "M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 4h4v4H7zM14 10h4v4h-4zM7 16h4v4H7z",
 );
-import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
+import { lazy,Suspense,useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import {
   leagueOf,
   schedule,
@@ -241,6 +241,9 @@ export function App() {
     </SessionGate>
   );
 }
+const testBoard = ["test.footballplayersimulator.com","test.footballplayersimulator.pages.dev","localhost"].includes(globalThis.location?.hostname)
+const loadBoard=()=>import("./Board.tsx")
+const PlayerBoard=lazy(loadBoard)
 export function Game({
   owner,
   exit,
@@ -528,6 +531,7 @@ export function Game({
     };
     try {
       entry = await device.commit(owner, entry, current.token);
+      if(testBoard && (created || (!guest && next.career && seasonOver(next) && !seasonOver(s))))void loadBoard().then(m=>m.record(owner,s,next,created)).catch(()=>{})
       if (created) playEvent(guest, "create", next);
       setSaved(true);
       notify(
@@ -797,6 +801,14 @@ export function Game({
       : s.reports[0];
   const pendingView = watching(s);
   const live = panel === "Match centre" && pendingView;
+  const latest=useRef({slot:s,playing:!!live})
+  latest.current={slot:s,playing:!!live}
+  useEffect(()=>{
+    if(!testBoard)return
+    let disposed=false,stop:(()=>void)|undefined
+    void loadBoard().then(m=>{if(!disposed)stop=m.connect(owner,()=>latest.current)}).catch(()=>{})
+    return ()=>{disposed=true;stop?.()}
+  },[owner])
   const finish = () => {
     audio31("stop");
     save31(checkpoint(s), "");
@@ -838,7 +850,7 @@ export function Game({
     );
   };
   useEffect(() => {
-    if (!hub || live) return;
+    if (!hub || live || panel==="Player board") return;
     function key(e: KeyboardEvent) {
       if (
         e.defaultPrevented ||
@@ -1024,6 +1036,7 @@ export function Game({
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
+  if(testBoard&&panel==="Player board") return <Suspense fallback={<p>Loading…</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
     return (
       <Creator
@@ -1149,6 +1162,7 @@ export function Game({
               <Icon i={4} />
               {guest ? tx("Sign in with Google") : tx("Account & cloud saves")}
             </button>
+            {testBoard&&<button onClick={()=>setPanel("Player board")}><Icon i={4}/>Player board</button>}
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
               {tx("Settings")}
@@ -1875,6 +1889,7 @@ export function Game({
             )}
             {panel === "Settings" && (
               <>
+                {testBoard&&<button onClick={()=>setPanel("Player board")}>Player board · Privacy</button>}
                 <Settings35
                   reset={() => {
                     ui.high(false);

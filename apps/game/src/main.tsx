@@ -29,6 +29,7 @@ try {
 } catch {}
 apply35();
 mq35?.addEventListener?.("change", apply35);
+const Stats = lazy(()=>import("./Board.tsx"));
 const Review = lazy(async () => {
   const allowed = await api("reviewer", {}).then(
     (r) => r.admin === true,
@@ -74,7 +75,7 @@ if (route) setLanguage(route.lang);
 const page = route?.page;
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {path === "/report" ? (
+    {path === "/admin/stats" ? <Suspense fallback={null}><Stats/></Suspense> : path === "/report" ? (
       <Site support="report" />
     ) : path === "/admin-reports" ? (
       <Suspense fallback={null}>

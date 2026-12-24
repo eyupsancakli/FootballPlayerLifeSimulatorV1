@@ -1,0 +1,138 @@
+main.fpsBoard {
+  --card: #121f2b;
+  --stroke: #30414e;
+  --accent: #bdfa37;
+  --ink: #eef5fc;
+  --soft: #bfccd6;
+  width: min(1080px, 93%);
+  max-width: none;
+  margin: auto;
+  padding: 24px 0 90px;
+  color: var(--ink);
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+}
+[data-theme="light"] main.fpsBoard {
+  --ink: #10212c;
+  --soft: #364551;
+  --card: white;
+  --stroke: #bfcbd1;
+  --accent: #436500;
+}
+.fpsBoard header {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: none;
+  border: 0;
+  height: auto;
+}
+.fpsBoard :is(h1, h2, strong) {
+  color: var(--ink);
+  font:
+    28px/1.2 head,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0;
+}
+.fpsBoard h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.fpsBoard section {
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 18px;
+  margin-top: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+.fpsBoard .totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.fpsBoard .totals div {
+  flex: 1 1 124px;
+}
+.fpsBoard strong {
+  display: block;
+  color: var(--accent);
+  margin-top: 5px;
+}
+.fpsBoard .person {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 1.5fr 0.7fr 1fr;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+  border-top: 1px solid var(--stroke);
+  font-size: 14px;
+}
+.fpsBoard .person span:last-child,
+.fpsBoard a {
+  color: var(--accent);
+}
+.fpsBoard label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.fpsBoard input:not([type="checkbox"]),
+.fpsBoard button {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  padding: 10px 14px;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 6px;
+  font: inherit;
+}
+.fpsBoard section button {
+  background: #bdfa37;
+  color: #10212c;
+  font-weight: bold;
+}
+.fpsBoard input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--accent);
+}
+.fpsBoard table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+  border-collapse: collapse;
+}
+.fpsBoard :is(th, td) {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--stroke);
+  color: inherit;
+}
+.fpsBoard td:first-child {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .fpsBoard .person {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+  }
+  .fpsBoard .person span:last-child {
+    grid-column: 1/-1;
+  }
+  .fpsBoard section {
+    padding: 14px;
+  }
+  .fpsBoard .person :nth-child(even) {
+    text-align: right;
+  }
+}

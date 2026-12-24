@@ -195,6 +195,10 @@ for (const lang of locales) {
     );
   }
 }
+if(!live){
+ mkdirSync(out+"/admin",{recursive:true})
+ writeFileSync(out+"/admin/stats.html",shell.replaceAll('"./','"/').replace(/<title>.*?<\/title>/,"<title>Player statistics | FPS 27</title>"))
+}
 for (const [route, title] of Object.entries({
   play: "Play FPS27 | Football Player Simulator 27",
   report: "Report &amp; feedback | FPS27",

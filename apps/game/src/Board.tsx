@@ -1,0 +1,423 @@
+import { useEffect, useState } from "react";
+import {
+  ageOf,
+  clubFor,
+  fixtureDay,
+  seasonOver,
+  type Slot,
+} from "@fpls/simulator";
+import { countries } from "./countries.ts";
+import { api } from "./feedbackApi.ts";
+import { release } from "./release.ts";
+import "./Board.css";
+const send = (action: string, data = {}) => api("board", { action, ...data });
+const consent = "fps.board.visible";
+function guestId() {
+  const key = "fps-board=";
+  const stored = document.cookie
+    .split("; ")
+    .find((s) => s.startsWith(key))
+    ?.slice(key.length);
+  const [id, expiry] = stored?.split(".") || [];
+  if (id && Number(expiry) > Date.now()) return { id, expires: Number(expiry) };
+  const guest = { id: crypto.randomUUID(), expires: Date.now() + 86400000 };
+  document.cookie =
+    key +
+    guest.id +
+    "." +
+    guest.expires +
+    "; Max-Age=86400; Secure; SameSite=Strict; Path=/";
+  if (!document.cookie.includes(key + guest.id)) throw Error();
+  return guest;
+}
+const pending = "fps.board.queue.";
+async function flush(owner: string) {
+  for (const key of Object.keys(localStorage).filter((k) =>
+    k.startsWith(pending + owner + "."),
+  )) {
+    const value = localStorage.getItem(key);
+    if (!value) continue;
+    try {
+      const { action, ...data } = JSON.parse(value);
+      await send(action, { ...data, owner });
+    } catch (e) {
+      if (e !== 409 && e !== 400) break;
+    }
+    localStorage.removeItem(key);
+  }
+}
+export function record(owner: string, prev: Slot, s: Slot, created: boolean) {
+  if (!s.career || !s.profile || s.id === "demo") return;
+  const career = s.id,
+    season = s.year;
+  if (
+    !created &&
+    (owner === "guest" ||
+      career !== prev.id ||
+      prev.year !== season ||
+      seasonOver(prev) ||
+      !seasonOver(s))
+  )
+    return;
+  const action = created ? "start" : "season";
+  const data = created
+    ? { action, career }
+    : {
+        action,
+        career,
+        season,
+        club: s.career.active.id,
+        goals: s.goals,
+        assists: s.assists,
+        matches: s.apps ?? s.games,
+        rating: s.ratings.length
+          ? Number(
+              (s.ratings.reduce((a, b) => a + b, 0) / s.ratings.length).toFixed(
+                2,
+              ),
+            )
+          : 0,
+        trophies:
+          s.international?.awards.filter(
+            (a) =>
+              a.day >= fixtureDay(season, 0) &&
+              (/^(League champions|Cup winners)$/.test(a.title) ||
+                a.detail.endsWith("· Champions")),
+          ).length ?? 0,
+        caps:
+          s.international?.campaigns
+            .filter((c) => c.year === season && c.level === "Senior")
+            .flatMap((c) => c.games)
+            .filter((g) => g.minutes > 0).length ?? 0,
+        overall: Math.min(
+          99,
+          Math.round(s.career.bio.rating * 5) + Math.floor(s.skill / 3),
+        ),
+        age: ageOf(s),
+        version: release.split(" ").pop(),
+      };
+  try {
+    localStorage.setItem(
+      pending + owner + "." + career + "." + action + season,
+      JSON.stringify(data),
+    );
+    void flush(owner).catch(() => {});
+  } catch {
+    void send(action, { ...data, owner }).catch(() => {});
+  }
+}
+export function connect(
+  owner: string,
+  current: () => { slot: Slot; playing: boolean },
+) {
+  let stopped = false,
+    visible = false;
+  const guest = owner === "guest";
+  async function beat() {
+    if (stopped || document.hidden) return;
+    void flush(owner).catch(() => {});
+    if (guest) {
+      try {
+        visible = localStorage.getItem(consent) === "yes";
+      } catch {
+        visible = false;
+      }
+    }
+    const identity = guest
+      ? await (navigator.locks?.request("fps-board", guestId) ?? guestId())
+      : {};
+    if (stopped || document.hidden) return;
+    const { slot: s, playing } = current();
+    const nation = s.profile ? countries.indexOf(s.profile.nation) : -1;
+    const details =
+      visible && s.career && s.profile && nation >= 0 && s.id !== "demo"
+        ? {
+            nation,
+            age: ageOf(s),
+            club: s.career.active.id,
+            season: s.year,
+            playing,
+          }
+        : {};
+    await send("beat", { owner, ...identity, visible, ...details });
+  }
+  const tick = () => {
+    void beat().catch(() => {});
+  };
+  const refresh = () => {
+    if (guest) tick();
+    else
+      void send("profile", { owner }).then(
+        (p) => {
+          visible = !!p.visible;
+          tick();
+        },
+        () => {
+          visible = false;
+          tick();
+        },
+      );
+  };
+  refresh();
+  const timer = setInterval(tick, 60000);
+  document.addEventListener("visibilitychange", tick);
+  window.addEventListener("online", tick);
+  window.addEventListener("fps:visibility", refresh);
+  window.addEventListener("storage", storage);
+  function storage(e: StorageEvent) {
+    if (e.key === consent || e.key === "fps.board.refresh") refresh();
+  }
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", tick);
+    window.removeEventListener("online", tick);
+    window.removeEventListener("fps:visibility", refresh);
+    window.removeEventListener("storage", storage);
+  };
+}
+type Player = {
+  nickname: string;
+  nation: number | null;
+  club: number | null;
+  age: number;
+  season: number;
+  playing: number;
+};
+type Snapshot = {
+  week: number;
+  today: number;
+  online: number;
+  players?: Player[];
+  signed: number;
+  guests: number;
+  days: { day: string; peak: number; starts: number }[];
+};
+function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
+  const guest = owner === "guest";
+  const [name, set] = useState(""),
+    [visible, show] = useState(false),
+    [status, message] = useState(""),
+    [ready, enable] = useState(false);
+  useEffect(() => {
+    void (async () => {
+      try {
+        if (guest) show(localStorage.getItem(consent) === "yes");
+        else {
+          const p = await send("profile", { owner });
+          set(p.nickname || "");
+          show(!!p.visible);
+        }
+        enable(true);
+      } catch {
+        message("Settings unavailable. Please reconnect.");
+      }
+    })();
+  }, [owner]);
+  async function save() {
+    enable(false);
+    try {
+      if (!guest) await send("save", { owner, nickname: name, visible });
+      if (guest) localStorage.setItem(consent, visible ? "yes" : "no");
+      else
+        try {
+          localStorage.setItem("fps.board.refresh", String(Date.now()));
+        } catch {}
+      window.dispatchEvent(new Event("fps:visibility"));
+      message("Saved. The board updates every 30 seconds.");
+      setTimeout(refresh, 1000);
+    } catch (e) {
+      message(
+        e === 409
+          ? "That nickname is taken."
+          : e === 400
+            ? "Choose another nickname. Use 3–16 letters, numbers or underscores."
+            : "Unable to save. Please reconnect.",
+      );
+    } finally {
+      enable(true);
+    }
+  }
+  return (
+    <section>
+      <h2>Privacy</h2>
+      <p>
+        Everyone online counts. Listing is optional. Only your nickname and
+        football details appear. Guests get a random name for up to 24 hours.
+      </p>
+      {!guest && (
+        <label>
+          Nickname{" "}
+          <input
+            disabled={!ready}
+            value={name}
+            onChange={(e) => {
+              set(e.target.value);
+              message("");
+            }}
+            placeholder="3–16 characters"
+            autoComplete="off"
+          />
+        </label>
+      )}
+      <label>
+        <input
+          disabled={!ready}
+          type="checkbox"
+          checked={visible}
+          onChange={(e) => {
+            show(e.target.checked);
+            message("");
+          }}
+        />{" "}
+        Show me on the player board
+      </label>
+      <button disabled={!ready} onClick={save}>
+        Save preferences
+      </button>{" "}
+      <span role="status">{status}</span>
+    </section>
+  );
+}
+export default function Board({
+  owner,
+  close,
+}: {
+  owner?: string;
+  close?: () => void;
+}) {
+  const admin = !owner;
+  const [data, set] = useState<Snapshot>(),
+    [error, fail] = useState("");
+  const [revision, reload] = useState(0);
+  useEffect(() => {
+    let seq = 0;
+    function update() {
+      if (document.hidden) return;
+      const n = ++seq;
+      void send(admin ? "stats" : "list").then(
+        (r) => {
+          if (n === seq) {
+            set(r);
+            fail("");
+          }
+        },
+        (e) => {
+          if (n === seq) {
+            set(undefined);
+            fail(
+              e === 403
+                ? "Owner sign-in required."
+                : "Unable to refresh. Retrying automatically.",
+            );
+          }
+        },
+      );
+    }
+    update();
+    const timer = setInterval(update, 30000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      seq++;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [revision, admin]);
+  return (
+    <main className="fpsBoard">
+      <header>
+        {close ? (
+          <button onClick={close}>‹ Back</button>
+        ) : (
+          <a href="/play">‹ FPS 27</a>
+        )}
+        <h1>{admin ? "Player statistics" : "Player board"}</h1>
+      </header>
+      {!data ? (
+        <p role="status">{error || "Connecting…"}</p>
+      ) : (
+        <>
+          <section className="totals">
+            {(admin || data.players) && (
+              <div>
+                Players online<strong>{data.online}</strong>
+              </div>
+            )}
+            {admin ? (
+              <>
+                <div>
+                  Guests<strong>{data.guests}</strong>
+                </div>
+                <div>
+                  Signed in<strong>{data.signed}</strong>
+                </div>
+                <div>
+                  Peak today<strong>{data.days[0]?.peak}</strong>
+                </div>
+              </>
+            ) : (
+              <>
+                {data.players && (
+                  <div>
+                    Careers started today<strong>{data.today}</strong>
+                  </div>
+                )}
+                <div>
+                  Careers started this week<strong>{data.week}</strong>
+                </div>
+              </>
+            )}
+          </section>
+          {admin ? (
+            <section>
+              <h2>Last 30 days · Dublin time</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Peak online</th>
+                    <th>Careers started</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.days.map((d) => (
+                    <tr key={d.day}>
+                      <td>{d.day}</td>
+                      <td>{d.peak}</td>
+                      <td>{d.starts}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ) : (
+            data.players && (
+              <section>
+                <h2>Playing now</h2>
+                {!data.players.length && <p>No public players yet.</p>}
+                {data.players.map((p, i) => (
+                  <div className="person" key={i}>
+                    <b>{p.nickname}</b>
+                    <span>
+                      {p.nation == null
+                        ? "—"
+                        : countries[p.nation] + " · Age " + p.age}
+                    </span>
+                    <span>{p.club ? clubFor(p.club)?.name : "—"}</span>
+                    <span>
+                      {p.season
+                        ? p.season + "/" + String(p.season + 1).slice(-2)
+                        : "—"}
+                    </span>
+                    <span>{p.playing ? "In a match" : "Between matches"}</span>
+                  </div>
+                ))}
+              </section>
+            )
+          )}
+        </>
+      )}
+      {owner && <Privacy owner={owner} refresh={() => reload((x) => x + 1)} />}
+    </main>
+  );
+}

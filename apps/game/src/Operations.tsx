@@ -78,6 +78,7 @@ export function Operations() {
           <h3>
             {snapshot.stage.toUpperCase()} · {snapshot.mode}
           </h3>
+          {snapshot.stage === "test" && <a href="/admin/stats">Player statistics</a>}
           <p>
             Backup uploads {snapshot.uploads ? "on" : "paused"} · Player reports{" "}
             {snapshot.reports ? "on" : "paused"}
