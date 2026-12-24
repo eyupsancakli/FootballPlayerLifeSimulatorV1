@@ -237,6 +237,7 @@ function Round({ s, r }: { s: Slot; r: Report }) {
   );
 }
 export function Broadcast({
+  open,
   s,
   r,
   live,
@@ -245,8 +246,23 @@ export function Broadcast({
   s: Slot;
   r: Report;
   live: boolean;
+  open: (p: string) => void;
   finish: () => void;
 }) {
+  function link(p: Match["players"][string] | undefined) {
+    return p?.pid ? (
+      <button
+        className="vLink"
+        onClick={() =>
+          open(p.pid === s.living?.me ? "Player details" : "Player/" + p.pid)
+        }
+      >
+        {p.short}
+      </button>
+    ) : (
+      p?.short
+    );
+  }
   const m = useMemo(() => broadcast(s, r)!, [s, r]),
     canvas = useRef<HTMLCanvasElement>(null),
     v = useRef<any>(null);
@@ -548,7 +564,10 @@ export function Broadcast({
                   .filter((e) => e.team === side)
                   .map((e, i) => (
                     <small key={i}>
-                      {m.players[e.player]?.short} {e.min}′
+                      {live
+                        ? m.players[e.player]?.short
+                        : link(m.players[e.player])}{" "}
+                      {e.min}′
                     </small>
                   ))}
               </span>
@@ -664,7 +683,7 @@ export function Broadcast({
                   .map(([id, p]) => (
                     <div key={id} className="row31">
                       <span>
-                        <Flag name={p.nat} /> {p.short}
+                        <Flag name={p.nat} /> {link(p)}
                       </span>
                       <b>{m.metrics[id]!.rating.toFixed(1)}</b>
                     </div>
@@ -690,7 +709,18 @@ export function Broadcast({
         <div className="pair31">
           {sides.map((side) => (
             <section key={side}>
-              <h3>{m[side].name}</h3>
+              <h3>
+                {s.living && m[side].clubId > 0 ? (
+                  <button
+                    className="vLink"
+                    onClick={() => open("Club/" + m[side].clubId)}
+                  >
+                    {m[side].name}
+                  </button>
+                ) : (
+                  m[side].name
+                )}
+              </h3>
               <div className="players31">
                 <b>{tx("Player")}</b>
                 <b>Min</b>
@@ -743,7 +773,23 @@ export function Broadcast({
                       </b>
                     </summary>
                     <strong>
-                      {p.name} · {p.pos}
+                      {p.pid ? (
+                        <button
+                          className="vLink"
+                          onClick={() =>
+                            open(
+                              p.pid === s.living?.me
+                                ? "Player details"
+                                : "Player/" + p.pid,
+                            )
+                          }
+                        >
+                          {p.name} ›
+                        </button>
+                      ) : (
+                        p.name
+                      )}{" "}
+                      · {p.pos}
                     </strong>
                     {minutes ? (
                       <dl>

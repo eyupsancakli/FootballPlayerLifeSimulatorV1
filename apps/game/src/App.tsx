@@ -1,3 +1,5 @@
+import { connectWorld, resetWorld } from "./worldBridge.ts";
+import { Living, sections32 } from "./Living.tsx";
 import { playEvent, usePlaySession } from "./playEvents.ts";
 import { PlayConsent } from "./PlayConsent.tsx";
 import {
@@ -302,6 +304,8 @@ export function Game({
     };
   }, []);
 
+  const [worldError, setWorldError] = useState(false);
+  useEffect(() => () => resetWorld(), [owner]);
   const [hub, setHub] = useState(false);
   const { panel, setPanel, back, from, serial } = useNavigation(
     hub,
@@ -394,10 +398,14 @@ export function Game({
           ? tx("The manager wants a word")
           : tx("Team news on matchday") + " · " + role;
 
-  const world = useMemo(() => createWorld(s.seed, s.year), [s.seed, s.year]);
+  const world = useMemo(
+    () => createWorld(s.seed, s.year, s.pools),
+    [s.seed, s.year, s.pools],
+  );
   const [worldQuery, setWorldQuery] = useState("");
   const [startClub, setStartClub] = useState<number>();
   function explore(query = "", id?: number) {
+    if (s.living && id && id > 0 && !worldError) return setPanel("Club/" + id);
     setWorldQuery(query);
     setStartClub(id);
     setPanel("Football world");
@@ -428,11 +436,43 @@ export function Game({
       packReady(ok);
       if (ok && (!next.stories || created)) next = storiesAfter(next);
     }
+    if (
+      next.career &&
+      next.top &&
+      (!hub ||
+        worldError ||
+        !next.living ||
+        next.id !== s.id ||
+        next.today !== s.today ||
+        next.year !== s.year ||
+        next.games !== s.games ||
+        next.revision <= s.revision)
+    ) {
+      try {
+        next = await connectWorld(next, owner, created);
+        setWorldError(false);
+        const h = window.history.state;
+        if (
+          !hub &&
+          !destination &&
+          next.living &&
+          h?.career === next.id &&
+          /^(Club|Player)\/\d+$/.test(h.p)
+        )
+          destination = h.p;
+      } catch {
+        resetWorld();
+        setWorldError(true);
+      }
+    }
     const old = entries.find((x) => x.slot.id === next.id);
     let entry: Entry = {
       ...old,
       slot: next,
-      manual: manual ? next : old?.manual,
+      manual: manual
+        ? next
+        : (old?.manual ??
+          (!old?.slot.living && next.living ? old?.slot : undefined)),
       previous:
         !retainPrevious && old && old.slot !== next ? old.slot : old?.previous,
     };
@@ -635,6 +675,23 @@ export function Game({
       setResult(s.reports[0]);
       return setPanel("Match centre");
     }
+    if (
+      ended &&
+      s.living &&
+      !worldError &&
+      !s.retired &&
+      s.living.reviewed !== s.year
+    ) {
+      if (panel !== "End of the season") return setPanel("End of the season");
+      return void enter(
+        {
+          ...s,
+          revision: s.revision + 1,
+          living: { ...s.living, reviewed: s.year },
+        },
+        "Summer",
+      );
+    }
     if (!matchday) return advance();
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
@@ -672,7 +729,15 @@ export function Game({
       : talkDue || s.retired
         ? tx("Career review")
         : ended
-          ? tx(mustSign(s) ? "Contract" : "Next season")
+          ? tx(
+              s.living && !worldError && s.living.reviewed !== s.year
+                ? panel === "End of the season"
+                  ? "Summer"
+                  : "End of the season"
+                : mustSign(s)
+                  ? "Contract"
+                  : "Next season",
+            )
           : matchday
             ? tx("Watch the match")
             : displayDay(until);
@@ -1017,6 +1082,11 @@ export function Game({
                 </button>
               </div>
             </div>
+            {worldError && (
+              <button onClick={() => void enter(s, panel)}>
+                Football world offline · Retry
+              </button>
+            )}
             {pack === false && (
               <button onClick={() => void prepareLetters().then(packReady)}>
                 Inbox offline · Retry
@@ -1090,9 +1160,36 @@ export function Game({
                         }}
                       >
                         <Crest />
-                        <strong>{clubs[0]}</strong>
+                        <strong>
+                          {s.living && career && career.active.id > 0 ? (
+                            <button
+                              className="clubLink32"
+                              onClick={() => explore("", career.active.id)}
+                            >
+                              {clubs[0]}
+                            </button>
+                          ) : (
+                            clubs[0]
+                          )}
+                        </strong>
                         <span>–</span>
-                        <strong>{rival ?? clubs[opponent]}</strong>
+                        <strong>
+                          {s.living &&
+                          tie &&
+                          career &&
+                          other(tie, career.active.id) > 0 ? (
+                            <button
+                              className="clubLink32"
+                              onClick={() =>
+                                explore("", other(tie, career.active.id))
+                              }
+                            >
+                              {rival}
+                            </button>
+                          ) : (
+                            (rival ?? clubs[opponent])
+                          )}
+                        </strong>
                         <Crest i={opponent || 1} />
                       </div>
                     ) : (
@@ -1365,7 +1462,25 @@ export function Game({
                 review={review}
               />
             )}
-            {panel === "Football world" && (
+            {s.living &&
+              !worldError &&
+              (/^(Club|Player)\//.test(panel) ||
+                panel === "Football world" ||
+                panel === "Prizes" ||
+                panel === "Transfers and news" ||
+                panel === "End of the season" ||
+                panel === "Summer") && (
+                <Living
+                  key={panel}
+                  mode={panel === "End of the season" ? "Season" : panel}
+                  initial={worldQuery}
+                  open={openPanel}
+                  s={s}
+                  save={(a) => void enter(a, panel)}
+                  go={() => go()}
+                />
+              )}
+            {panel === "Football world" && (!s.living || worldError) && (
               <WorldBrowser
                 s={s}
                 world={world}
@@ -1520,6 +1635,8 @@ export function Game({
               ))}
             {board && (panel === "Fixtures" || panel === "League") && (
               <LeaguePage
+                save={(a) => void enter(a, panel)}
+                ready={!!s.living && !worldError}
                 s={s}
                 calendar={panel === "Fixtures"}
                 busy={busy}
@@ -1677,6 +1794,7 @@ export function Game({
                 open={openPanel}
                 coach={(train) => (
                   <Manager
+                    open={openPanel}
                     s={s}
                     sheet={selection?.sheet}
                     world={world}
@@ -1832,6 +1950,7 @@ export function Game({
             )}
             {panel === "Transfers" && career && (
               <Transfers
+                open={openPanel}
                 s={s}
                 busy={busy || s.retired || farewell(s)}
                 send={(cmd) => dispatch(cmd, "Transfers")}
@@ -1839,6 +1958,7 @@ export function Game({
             )}
             {panel === "Manager" && career && (
               <Manager
+                open={openPanel}
                 s={s}
                 sheet={selection?.sheet}
                 world={world}
@@ -1946,6 +2066,7 @@ export function Game({
             {(panel === "Match centre" || panel === "Match report") &&
               (live && s.reports[0] ? (
                 <Broadcast
+                  open={openPanel}
                   key={"live" + s.reports[0].day}
                   s={s}
                   r={s.reports[0]}
@@ -1958,6 +2079,7 @@ export function Game({
                 result.clubId &&
                 s.top ? (
                 <Broadcast
+                  open={openPanel}
                   key={"final" + result.day}
                   s={s}
                   r={result}
@@ -1986,6 +2108,8 @@ export function Game({
 
 type Open = (p: string) => void;
 function LeaguePage({
+  save,
+  ready,
   s,
   calendar,
   busy,
@@ -1994,6 +2118,8 @@ function LeaguePage({
   explore,
   send,
 }: {
+  save: (a: Slot) => void;
+  ready: boolean;
   s: Slot;
   calendar: boolean;
   busy: boolean;
@@ -2007,7 +2133,13 @@ function LeaguePage({
     <>
       <div className="vSplit">
         <Tabs
-          names={["Table", "Your matches", "Continental", "National teams"]}
+          names={[
+            "Table",
+            "Your matches",
+            "Continental",
+            "National teams",
+            ...(ready ? sections32 : []),
+          ]}
           value={tab}
           choose={set}
         />
@@ -2015,7 +2147,16 @@ function LeaguePage({
           {tx("Football world")} ›
         </button>
       </div>
-      {tab === 3 && s.career ? (
+      {ready && (tab === 2 || tab >= 4) && (
+        <Living
+          key={tab}
+          mode={sections32[tab - 4] ?? "Continental"}
+          open={open}
+          s={s}
+          save={save}
+        />
+      )}
+      {ready && tab >= 4 ? null : tab === 3 && s.career ? (
         <International s={s} busy={busy} send={send} awards={false} />
       ) : (
         <Competitions
@@ -2159,6 +2300,7 @@ function Profile({
             {tx("/week")}
           </h3>
           <Transfers
+            open={open}
             s={s}
             busy={busy || s.retired || farewell(s)}
             send={(cmd) =>

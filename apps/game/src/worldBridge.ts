@@ -1,0 +1,238 @@
+import {
+  type Slot,
+  type Report,
+  ageOf,
+  broadcast,
+  disciplines,
+  yearsLeft,
+  seasonEnd,
+  seasonOver,
+  nextFixture,
+  countrySeason,
+  countries,
+  publish,
+  winner,
+  createWorld,
+  stream,
+  chooseTeam,
+} from "@fpls/simulator";
+type Year = NonNullable<Slot["living"]>["years"][number];
+let worker: Worker | undefined,
+  serial = 0;
+const waiting = new Map<
+  number,
+  {
+    done: (x: any) => void;
+    fail: (e: Error) => void;
+    calendar?: (year: number, levels: number[]) => unknown;
+  }
+>();
+export function resetWorld() {
+  worker?.terminate();
+  worker = undefined;
+  for (const x of waiting.values()) x.fail(Error("World unavailable"));
+  waiting.clear();
+}
+export function askWorld(
+  payload: object,
+  calendar?: (year: number, levels: number[]) => unknown,
+): Promise<any> {
+  if (!worker) {
+    worker = new Worker("/world32.js");
+    worker.onerror = resetWorld;
+    worker.onmessage = ({ data }) => {
+      const w = waiting.get(data.request);
+      if (!w) return;
+      if (data.calendar) {
+        try {
+          worker?.postMessage({
+            calendarResult: w.calendar!(data.calendar, data.levels),
+          });
+        } catch {
+          resetWorld();
+        }
+        return;
+      }
+      waiting.delete(data.request);
+      if (data.error) w.fail(Error(data.error));
+      else w.done(data.data);
+    };
+  }
+  return new Promise((done, fail) => {
+    const request = ++serial;
+    waiting.set(request, { done, fail, calendar });
+    worker!.postMessage({ ...payload, request });
+  });
+}
+function draw(s: Slot, y: Year, reports: Report[]) {
+  const year = y.year,
+    slot = {
+      ...s,
+      living: s.living ? { ...s.living, years: [y] } : undefined,
+      year,
+      top: y.top,
+      today: seasonEnd(year),
+      reports,
+      games: reports.length,
+      career: { ...s.career!, active: { ...s.career!.active, id: y.club } },
+    };
+  const fixtures: number[][] = [],
+    cups: Record<string, number> = {};
+  for (const country of countries) {
+    const { first, second, cup } = countrySeason(slot, country);
+    for (const f of [...first.games, ...second.games])
+      fixtures.push([f.day, f.home, f.away, ...(f.score ?? [])]);
+    if (cup.length && cup.at(-1)?.score) cups[country] = winner(cup.at(-1)!);
+  }
+  return { fixtures: fixtures.sort((a, b) => a[0]! - b[0]!), cups };
+}
+const cache = new WeakMap<Report, object>();
+function line(s: Slot, r: Report) {
+  if (cache.has(r)) return cache.get(r);
+  const b = r.cast ? broadcast(s, r) : undefined;
+  const list = b
+    ? Object.entries(b.players)
+        .filter(([, p]) => p.pid && p.off > p.on)
+        .map(([id, p]) => ({
+          id: p.pid,
+          min: p.off - p.on,
+          goals: p.goals,
+          assists: p.assists,
+          rating: b.metrics[id]!.rating,
+          yellow: b.metrics[id]!.yellow,
+          red: b.metrics[id]!.red,
+          cs:
+            p.pos === "GK" &&
+            p.off - p.on >= 60 &&
+            b.score[p.team === "home" ? "away" : "home"] === 0,
+        }))
+    : undefined;
+  const g = {
+    day: r.day,
+    x: r.fixture!.travel ? r.away : r.home,
+    y: r.fixture!.travel ? r.home : r.away,
+    list,
+  };
+  cache.set(r, g);
+  return g;
+}
+export async function connectWorld(s: Slot, owner: string, created = false) {
+  if (!s.career || !s.top || typeof Worker === "undefined") return s;
+  const c = s.career,
+    b = c.bio;
+  const l: NonNullable<Slot["living"]> = s.living ?? {
+    years: [],
+    people: {},
+    seen: [],
+    clubs: [],
+    follows: [],
+    honours: [],
+    migrated: !created,
+  };
+  const log = l.years.slice();
+  if (log.at(-1)?.year !== s.year)
+    log.push({
+      year: s.year,
+      top: s.top,
+      club: c.active.id,
+      name: s.playerName,
+      nation: s.profile!.nation,
+      pos: b.position,
+      skills: disciplines.map((k) => b.attributes[k]!),
+      level: b.rating,
+      wage: s.weeklyWage / 100,
+      until: s.year + yearsLeft(s),
+      age: ageOf(s),
+    });
+  const reports = new Map<number, Report[]>();
+  for (const r of s.reports)
+    if (r.fixture && r.broadcast) {
+      if (!reports.has(r.broadcast)) reports.set(r.broadcast, []);
+      reports.get(r.broadcast)!.push(r);
+    }
+  const years = log.map((y) => ({
+    ...y,
+    day: y.year === s.year ? s.today : seasonEnd(y.year),
+    end: y.year < s.year || seasonOver(s),
+    games: (reports.get(y.year) ?? [])
+      .filter((r) => !r.fixture!.cup)
+      .map((r) => line(s, r))
+      .reverse(),
+  }));
+  const f = nextFixture(s),
+    next = f?.home === c.active.id ? f.away : f?.home;
+  const id = JSON.stringify(["3.2.1", owner, s.id, s.seed, log[0]]);
+  const signature = JSON.stringify(years.slice(0, -1));
+  const data = await askWorld(
+    {
+      id,
+      signature,
+      seed: s.seed,
+      years,
+      next,
+      follows: l.follows,
+      clubs: l.clubs,
+    },
+    (year, levels) => {
+      const i = log.findIndex((x) => x.year === year);
+      if (i > 0 && !log[i]!.levels) log[i] = { ...log[i]!, levels };
+      return draw(s, log[i]!, reports.get(year) ?? []);
+    },
+  );
+  const living = {
+    ...l,
+    years: log,
+    people: { ...l.people },
+    me: data.me,
+    seen: l.seen.slice(),
+    honours: l.honours.slice(),
+  };
+  let state: Slot = { ...s, living, pools: data.pools };
+  for (const roster of Object.values(state.pools!))
+    for (const p of roster) living.people[+p.id] = [p.name, p.nation];
+  if (!s.living && !created)
+    state = publish(
+      state,
+      "Football world",
+      "World tracking starts this season. Earlier match reports are preserved.",
+    );
+  for (const [key, text] of data.news)
+    if (!living.seen.includes(key)) {
+      living.seen.push(key);
+      state = publish(state, "Football world", text);
+    }
+  for (const a of data.awards)
+    if (
+      !living.honours.some(
+        ([y, name, area]) => y === a.y && name === a.name && area === a.area,
+      )
+    ) {
+      living.honours.push([a.y, a.name, a.area]);
+      state = publish(state, "Prizes", a.name + " · " + a.area);
+      state.career = {
+        ...c,
+        bio: {
+          ...state.career!.bio,
+          history: [
+            ...state.career!.bio.history,
+            a.y + " · " + a.name + " · " + a.area,
+          ],
+          fame: Math.min(
+            100,
+            state.career!.bio.fame + (a.scope === "World" ? 5 : 1),
+          ),
+        },
+      };
+    }
+  if (s.sheet && f && state.pools?.[c.active.id] && !s.pending) {
+    const rng = stream(s.rng);
+    rng.random();
+    state.sheet = chooseTeam(
+      state,
+      createWorld(s.seed, s.year, state.pools),
+      rng.random(),
+      f.cup,
+    );
+  }
+  return state;
+}

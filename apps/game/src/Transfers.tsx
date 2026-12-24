@@ -25,10 +25,12 @@ import {
 import "./transfers.css";
 
 export function Transfers({
+  open,
   s,
   busy,
   send,
 }: {
+  open?: (p: string) => void;
   s: Slot;
   busy: boolean;
   send: (cmd: MarketCommand) => void;
@@ -41,6 +43,14 @@ export function Transfers({
     [goal, choose] = useState<Goal>(m.goal),
     [review, select] = useState<number>();
   const name = (id: number) => clubFor(id)!.name;
+  const link = (id: number) =>
+    s.living && id > 0 && open ? (
+      <button className="vLink" onClick={() => open("Club/" + id)}>
+        {name(id)}
+      </button>
+    ) : (
+      name(id)
+    );
   const switchTo = (next: string) => {
     view(next);
     select(undefined);
@@ -62,13 +72,13 @@ export function Transfers({
         <aside>Farewell season · Contract talks are closed.</aside>
       ) : sign ? (
         <aside>
-          Signed · {sign.type} with {name(sign.id)} for {sign.years} yr ·{" "}
+          Signed · {sign.type} with {link(sign.id)} for {sign.years} yr ·{" "}
           {money(sign.wage)}/week · {money(sign.bonus)} bonus. Start your next
           season to register.
         </aside>
       ) : c.future ? (
         <aside>
-          Committed to {name(c.future.id)} at 18. Negotiations reopen after the
+          Committed to {link(c.future.id)} at 18. Negotiations reopen after the
           move.
         </aside>
       ) : m.listed ? (
@@ -91,7 +101,7 @@ export function Transfers({
                 : "Current contract"}{" "}
               · {owner.signed}–{owner.signed + owner.active.years}
             </small>
-            <h3>{name(owner.active.id)}</h3>
+            <h3>{link(owner.active.id)}</h3>
             <dl>
               {[
                 ["Market value", money(marketValue(s))],
@@ -225,7 +235,7 @@ export function Transfers({
                       ? "Division " + division(club, s.top)
                       : tx("Academy")}
                   </small>
-                  <h3>{club.name}</h3>
+                  <h3>{link(club.id)}</h3>
                   <b>
                     {money(d.wage)}/week · {d.years} yr · {d.play}% estimated
                     playing chance
@@ -298,7 +308,7 @@ export function Transfers({
                 {h.year} · {h.kind}
               </small>
               <h3>
-                {name(h.from)} → {name(h.to)}
+                {link(h.from)} → {link(h.to)}
               </h3>
               {money(h.wage)}/week · Fee {money(h.price)} · Bonus{" "}
               {money(h.bonus)}

@@ -5,6 +5,7 @@ import { clubFor } from "./start.ts";
 export const sides = ["home", "away"] as const;
 type Side = (typeof sides)[number];
 type Player = {
+  pid?: number;
   name: string;
   short: string;
   no: number;
@@ -50,7 +51,16 @@ export function broadcast(s: Slot, r: Report) {
   function team(side: Side) {
     const mine = side === own,
       club = clubFor(mine ? r.clubId! : f!.rival)!,
-      pool = squad(club, s.seed, r.broadcast!),
+      pool =
+        r.cast?.[club.id]?.map(([pid, position, rating, passing], index) => ({
+          id: String(pid),
+          index,
+          position,
+          rating,
+          attributes: { passing },
+          name: s.living?.people[pid]?.[0] ?? "—",
+          nation: s.living?.people[pid]?.[1] ?? "",
+        })) ?? squad(club, s.seed, r.broadcast!),
       sheet = d!.sheet!;
     const slots = mine
       ? sheet.eleven.slice()
@@ -69,6 +79,7 @@ export function broadcast(s: Slot, r: Report) {
         name = a?.name ?? s.playerName;
       passing[id] = a?.attributes["passing"] ?? 10;
       players[id] = {
+        pid: i === -1 ? s.living?.me : r.cast && a ? Number(a.id) : undefined,
         name,
         short: name.replace(/^(\S)\S+ /, "$1. "),
         no,
@@ -152,6 +163,7 @@ export function broadcast(s: Slot, r: Report) {
         );
     }
     return {
+      clubId: club.id,
       name: club.name,
       color: mine ? "#c0fa39" : "#ffa06a",
       keeper: mine ? "#f7dd60" : "#eef7ff",

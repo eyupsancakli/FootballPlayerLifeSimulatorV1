@@ -18,3 +18,4 @@ export * from "./international.ts";
 export * from "./legacy.ts";
 export * from "./stories.ts";
 export * from "./broadcast.ts";
+export {stream} from "./match.ts";

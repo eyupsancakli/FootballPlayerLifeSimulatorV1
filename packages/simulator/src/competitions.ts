@@ -144,7 +144,12 @@ function resolve(s: Slot, f: Fixture, reports: Map<number, Report>) {
     f.score = id === f.home ? [r.home, r.away] : [r.away, r.home];
   } else {
     const random = randomFor(s, f);
-    const gap = (clubFor(f.home)!.level - clubFor(f.away)!.level) * 0.12;
+    const snapshot = s.living?.years.at(-1);
+    const levels = snapshot?.year === s.year ? snapshot.levels : undefined;
+    const gap =
+      ((levels?.[f.home] ?? clubFor(f.home)!.level) -
+        (levels?.[f.away] ?? clubFor(f.away)!.level)) *
+      0.12;
     const goals = (rate: number) => {
       const limit = Math.exp(-rate);
       let x = random(),

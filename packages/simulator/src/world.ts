@@ -167,9 +167,14 @@ export function strength(players: Footballer[]) {
     defence: line(lines.defence),
   };
 }
-export function createWorld(seed: number, year: number) {
+export function createWorld(
+  seed: number,
+  year: number,
+  pools?: import("./living.ts").Registry,
+) {
   const cache = new Map<number, Footballer[]>();
   function roster(club: Club) {
+    if (pools?.[club.id]?.length) return pools[club.id]!;
     if (!cache.has(club.id)) cache.set(club.id, squad(club, seed, year));
     return cache.get(club.id)!;
   }

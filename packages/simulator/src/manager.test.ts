@@ -160,3 +160,18 @@ it("keeps a temporary assignment for five eligible fixtures without changing the
   }
   expect(go(s, next).sheet!.position).toBe("LW");
 });
+
+it("fills the bench after transfers leave several positions without cover", () => {
+  const s = create(19);
+  const squad = assessment(s, world, s.today).players;
+  const seen = new Set<string>();
+  const players = squad.map((p) => {
+    if (["ST", "LB", "AM"].includes(p.position) && seen.has(p.position))
+      return { ...p, position: "CM" as const };
+    seen.add(p.position);
+    return p;
+  });
+  const sheet = chooseTeam(s, { ...world, roster: () => players }, 0.999999);
+  expect(sheet.status).toBe("Not selected");
+  expect(validSheet(sheet)).toBe(true);
+});

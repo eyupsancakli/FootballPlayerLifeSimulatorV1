@@ -365,9 +365,13 @@ export function Mail31({
             r && ["Match report", "Final match"].includes(v.channel)
               ? review(r)
               : open(
-                  ["Awards", "International"].includes(v.channel)
-                    ? v.channel
-                    : "Media",
+                  s.living && v.channel === "Football world"
+                    ? "Transfers and news"
+                    : s.living && v.channel === "Prizes"
+                      ? "Prizes"
+                      : ["Awards", "International"].includes(v.channel)
+                        ? v.channel
+                        : "Media",
                 )
           }
         >

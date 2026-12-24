@@ -1,6 +1,23 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
-  `Player|Jugador|Joueur|Spieler|اللاعب|Giocatore|Jogador|Oyuncu
+  `Transfers and news|Fichajes y noticias|Transferts et actualités|Transfers und Nachrichten|الانتقالات والأخبار|Trasferimenti e notizie|Transferências e notícias|Transferler ve haberler
+Prizes|Premios|Prix|Auszeichnungen|الجوائز|Premi|Prémios|Ödüller
+Following|Siguiendo|Suivis|Abonniert|المتابَعون|Seguiti|A seguir|Takip edilenler
+Team of the season|Equipo de la temporada|Équipe de la saison|Team der Saison|فريق الموسم|Squadra della stagione|Equipa da época|Sezonun takımı
+Follow|Seguir|Suivre|Folgen|متابعة|Segui|Seguir|Takip et
+Compare with you|Comparar contigo|Comparer avec toi|Mit dir vergleichen|مقارنة معك|Confronta con te|Comparar contigo|Seninle karşılaştır
+Stadium|Estadio|Stade|Stadion|الملعب|Stadio|Estádio|Stadyum
+Search a player or a club|Buscar jugador o club|Chercher un joueur ou un club|Spieler oder Verein suchen|ابحث عن لاعب أو نادٍ|Cerca giocatore o club|Procurar jogador ou clube|Oyuncu veya kulüp ara
+Biggest transfers|Mayores fichajes|Grands transferts|Toptransfers|أكبر الانتقالات|Grandi trasferimenti|Maiores transferências|En büyük transferler
+New talents|Nuevos talentos|Nouveaux talents|Neue Talente|مواهب جديدة|Nuovi talenti|Novos talentos|Yeni yetenekler
+Free agents|Agentes libres|Joueurs libres|Vereinslos|لاعبون أحرار|Svincolati|Jogadores livres|Serbest oyuncular
+Expiring|Por vencer|Fin de contrat|Vertragsende|عقود تنتهي|In scadenza|A terminar|Sözleşmesi bitenler
+Estimated skills|Habilidades estimadas|Qualités estimées|Geschätzte Fähigkeiten|مهارات تقديرية|Abilità stimate|Competências estimadas|Tahmini beceriler
+Race|En carrera|En course|Rennen|السباق|In corsa|Corrida|Yarış
+End of the season|Fin de temporada|Fin de saison|Saisonende|نهاية الموسم|Fine stagione|Fim da época|Sezon sonu
+Summer|Verano|Été|Sommer|الصيف|Estate|Verão|Yaz
+No completed season|Sin temporadas completas|Aucune saison terminée|Keine abgeschlossene Saison|لا مواسم مكتملة|Nessuna stagione conclusa|Nenhuma época concluída|Tamamlanan sezon yok
+Player|Jugador|Joueur|Spieler|اللاعب|Giocatore|Jogador|Oyuncu
 Red cards|Tarjetas rojas|Cartons rouges|Rote Karten|بطاقات حمراء|Cartellini rossi|Cartões vermelhos|Kırmızı kartlar
 Yellow cards|Tarjetas amarillas|Cartons jaunes|Gelbe Karten|بطاقات صفراء|Cartellini gialli|Cartões amarelos|Sarı kartlar
 Substitutions|Cambios|Remplacements|Wechsel|تبديلات|Sostituzioni|Substituições|Oyuncu değişiklikleri

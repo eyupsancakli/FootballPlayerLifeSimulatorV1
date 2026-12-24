@@ -266,6 +266,8 @@ export function fresh(
   return {
     ...createCareer(name),
     stories: undefined as import("./stories.ts").Stories | undefined,
+    living: undefined as import("./living.ts").Living | undefined,
+    pools: undefined as import("./living.ts").Registry | undefined,
     top: undefined as number[] | undefined,
     id,
     seed: seed >>> 0,
@@ -643,7 +645,7 @@ export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
         read: false,
         sheet: chooseTeam(
           advanced,
-          createWorld(s.seed, s.year),
+          createWorld(s.seed, s.year, s.pools),
           dice.random(),
           nextFixture(advanced)?.cup,
         ),

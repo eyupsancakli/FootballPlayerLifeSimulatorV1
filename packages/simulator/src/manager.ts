@@ -156,6 +156,11 @@ export function chooseTeam(
     const next = available.find((p) => p.position === role);
     if (next) bench.push(next.index);
   }
+  // A transferred or retired specialist may leave two roles without a reserve.
+  for (const p of available) {
+    if (bench.length === 9) break;
+    if (!bench.includes(p.index)) bench.push(p.index);
+  }
   const rival =
     rivals.find((p) => eleven.includes(p.index))?.name ?? rivals[0]!.name;
   const reason =

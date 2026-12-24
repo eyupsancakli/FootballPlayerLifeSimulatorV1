@@ -67,6 +67,7 @@ export type Detail = {
   decision?: string;
 };
 export type Report = {
+  cast?: import("./living.ts").MatchPool;
   model?: number;
   broadcast?: number;
   fixture?: {
@@ -95,7 +96,7 @@ export function match(
   s: Slot,
   opponent: number,
   pass?: boolean,
-  world = createWorld(s.seed, s.year),
+  world = createWorld(s.seed, s.year, s.pools),
   fixture?: { rival: Club; travel: boolean; cup?: boolean },
 ) {
   const roll = stream(s.rng),
@@ -560,6 +561,20 @@ export function match(
                         " passes. Look for space between the lines.";
   events.sort((x, y) => x.minute - y.minute);
   const report: Report = {
+    cast:
+      s.pools && fixture && s.pools[fixture.rival.id] && s.pools[clubs[0]!.id]
+        ? Object.fromEntries(
+            [clubs[0]!.id, fixture.rival.id].map((i) => [
+              i,
+              s.pools![i]!.map((p) => [
+                +p.id,
+                p.position,
+                p.rating,
+                p.attributes["passing"]!,
+              ]),
+            ]),
+          )
+        : undefined,
     model: 2,
     broadcast: s.year,
     day: s.today,

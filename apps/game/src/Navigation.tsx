@@ -9,19 +9,21 @@ import {
 import { tx, countryName } from "./language.ts";
 import flags from "./flagMap.ts";
 export const labelOf = (name: string) =>
-  tx(
-    (
-      {
-        "Player details": "Player profile",
-        "Personal life": "Life",
-        Medical: "Health",
-        Fixtures: "Your matches",
-        Matchday: "Match day",
-      } as Record<string, string>
-    )[name] ||
-      name ||
-      "Career",
-  );
+  /^(Club|Player)\//.test(name)
+    ? tx(name.split("/")[0]!)
+    : tx(
+        (
+          {
+            "Player details": "Player profile",
+            "Personal life": "Life",
+            Medical: "Health",
+            Fixtures: "Your matches",
+            Matchday: "Match day",
+          } as Record<string, string>
+        )[name] ||
+          name ||
+          "Career",
+      );
 export function usePage<T>(key: string, initial: T) {
   const [value, set] = useState<T>(() =>
     typeof window === "undefined"

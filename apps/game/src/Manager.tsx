@@ -23,6 +23,7 @@ import {
 import "./manager.css";
 
 export function Manager({
+  open,
   s,
   world,
   sheet,
@@ -31,6 +32,7 @@ export function Manager({
 
   train,
 }: {
+  open?: (p: string) => void;
   s: Slot;
   world: World;
   sheet?: Sheet;
@@ -73,7 +75,16 @@ export function Manager({
           <small>{ranking ? "#" + (n + 1) : (player?.position ?? pos)}</small>
           <span>
             <Flag size={20} name={player?.nation ?? s.profile?.nation} alone />
-            {player?.name ?? s.playerName}
+            {player && s.living?.people[+player.id] && open ? (
+              <button
+                className="vLink"
+                onClick={() => open("Player/" + player.id)}
+              >
+                {player.name}
+              </button>
+            ) : (
+              (player?.name ?? s.playerName)
+            )}
             {i === -1 && " · You"}
           </span>
           <b>{Math.round((player?.rating ?? ability) * 5)}</b>

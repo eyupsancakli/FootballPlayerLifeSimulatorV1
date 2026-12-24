@@ -103,6 +103,25 @@ function validDetail(d: NonNullable<Report["detail"]>) {
 }
 function report(r: Report, size: number) {
   return (
+    (r.cast === undefined ||
+      (!!r.fixture &&
+        !!r.clubId &&
+        [r.clubId, r.fixture.rival].every((id) => {
+          const rows = r.cast?.[id];
+          return (
+            Array.isArray(rows) &&
+            rows.length >= 20 &&
+            rows.length <= 25 &&
+            rows.every(
+              (row) =>
+                Array.isArray(row) &&
+                int(row[0], 1000000, 1) &&
+                roles.some((pos) => pos === row[1]) &&
+                Number.isFinite(row[2]) &&
+                Number.isFinite(row[3]),
+            )
+          );
+        }))) &&
     (r.broadcast === undefined || int(r.broadcast, 2200, 2026)) &&
     (r.detail?.touches === undefined ||
       list(
@@ -205,6 +224,55 @@ function validMarket(s: Slot) {
 }
 function validate(s: Slot) {
   const p = s.profile;
+  if (s.living) {
+    const x = s.living;
+    if (
+      !s.career ||
+      !Array.isArray(x.years) ||
+      !x.years.length ||
+      x.years.length > 80 ||
+      !x.people ||
+      ![x.follows, x.clubs].every(
+        (a) => Array.isArray(a) && a.every((i) => int(i, 1000000, 1)),
+      ) ||
+      !Array.isArray(x.seen) ||
+      !Array.isArray(x.honours) ||
+      !x.years.every(
+        (y, i) =>
+          (!y.levels ||
+            (Array.isArray(y.levels) &&
+              y.levels.length === catalogue.length + 1 &&
+              y.levels.every(Number.isFinite))) &&
+          y.year === x.years[0]!.year + i &&
+          y.year <= s.year &&
+          clubFor(y.club) &&
+          Array.isArray(y.top) &&
+          y.top.length === initialTop().length &&
+          Array.isArray(y.skills) &&
+          y.skills.length === 12 &&
+          y.skills.every(Number.isFinite),
+      )
+    )
+      throw Error("Invalid world journal");
+  }
+  if (
+    s.pools &&
+    !Object.values(s.pools).every(
+      (ps) =>
+        Array.isArray(ps) &&
+        ps.length >= 20 &&
+        ps.length <= 25 &&
+        ps.every(
+          (p, i) =>
+            p.index === i &&
+            roles.includes(p.position) &&
+            p.attributes &&
+            Number.isFinite(p.rating) &&
+            typeof p.name === "string",
+        ),
+    )
+  )
+    throw Error("Invalid match squads");
   const counts = {
     skin: 6,
     body: 3,

@@ -342,23 +342,37 @@ export function Competitions({
                       ? slot.reports.find((x) => x.day === f.day)
                       : undefined;
                   return (
-                    <button
-                      disabled={!r}
+                    <div
                       key={i}
                       className={
                         "cupFixture " +
                         (f.home === id || f.away === id ? "ours" : "")
                       }
-                      onClick={() => r && review(r)}
                     >
                       <small>{displayDay(f.day)}</small>
-                      <span>{name(f.home)}</span>
-                      <b>
+                      <button
+                        className="clubLink32"
+                        disabled={!f.home}
+                        onClick={() => explore(f.home)}
+                      >
+                        {name(f.home)}
+                      </button>
+                      <button
+                        className="clubLink32"
+                        disabled={!r}
+                        onClick={() => r && review(r)}
+                      >
                         {f.score?.join(" – ") ?? "vs"}
                         {f.pens && <small>pens {f.pens.join("–")}</small>}
-                      </b>
-                      <span>{name(f.away)}</span>
-                    </button>
+                      </button>
+                      <button
+                        className="clubLink32"
+                        disabled={!f.away}
+                        onClick={() => explore(f.away)}
+                      >
+                        {name(f.away)}
+                      </button>
+                    </div>
                   );
                 })}
             </>
