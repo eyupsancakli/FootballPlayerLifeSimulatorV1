@@ -1,3 +1,7 @@
+import "./Ground.css";
+import { Ground } from "./Ground.tsx";
+import { currentLanguage } from "./language.ts";
+import { groundWords } from "./ground.ts";
 import { CupSummary } from "./Europe.tsx";
 import { Pager35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
@@ -650,20 +654,12 @@ export function Living({
             )}
           </>
         ) : tab === "Stadium" ? (
-          <div className="grid32">
+          <div className="grid32 stadiumCard">
             <section>
               <h3>
                 {c.std} · {c.built}
               </h3>
-              <div
-                className="stands32"
-                style={{
-                  borderColor: getClub(c.id)?.colors[0],
-                  background: getClub(c.id)?.colors[1],
-                }}
-              >
-                <div className="pitch32" />
-              </div>
+              <Ground id={c.id} cap={c.cap} name={c.std} />
             </section>
             <section>
               {line("Seats", c.cap.toLocaleString(localeTag()))}
@@ -680,7 +676,9 @@ export function Living({
               {c.work &&
                 line(
                   "Construction",
-                  "+" + c.work.seats + " · " + c.work.left + " yr",
+                  groundWords(currentLanguage())[8]!
+                    .replace("{n}", c.work.seats.toLocaleString(localeTag()))
+                    .replace("{y}", String(s.year + c.work.left + Number(c.afterBooks))),
                 )}
             </section>
           </div>

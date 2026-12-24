@@ -1,3 +1,4 @@
+import { groundMail, groundWords } from "./ground.ts";
 import { interfaceText } from "./interfaceText.ts";
 import { turkish } from "./turkish.ts";
 import { columns, messages } from "./messages.ts";
@@ -119,6 +120,9 @@ export function countryName(name: string) {
   return countryCode(name) ? (display!.of(codes[name]!) ?? name) : tx(name);
 }
 export function storyText(text: string, channel: string) {
+  const stadium = groundMail(channel, text);
+  if (stadium)
+    return [groundWords(locale)[9], stadium.name, tx("Seats") + " " + stadium.cap.toLocaleString(localeTag())].join(" · ");
   if (locale === "en") return text;
   if (channel === "Match report")
     return text.replace(

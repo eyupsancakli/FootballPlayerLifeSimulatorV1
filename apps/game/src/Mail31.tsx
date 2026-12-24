@@ -1,3 +1,5 @@
+import { Ground } from "./Ground.tsx";
+import { groundMail } from "./ground.ts";
 import { Team35 } from "./Shared35.tsx";
 import { choice35 } from "./advance34.ts";
 import { Pager35 } from "./Shared35.tsx";
@@ -441,6 +443,7 @@ export function Mail31({
       )
     )
       return;
+    const ground = groundMail(v.channel, v.text);
     const r = s.reports.find((r) => r.day === v.day);
     rows.push({
       id: String(i),
@@ -451,7 +454,7 @@ export function Mail31({
       unread:
         !v.read && !v.channel.includes("match") && v.channel !== "Match report",
       read: () => mark(i, true),
-      body: (
+      body: ground ? <Ground {...ground} /> : (
         <button
           onClick={() =>
             r && ["Match report", "Final match"].includes(v.channel)

@@ -1,0 +1,14 @@
+html[data-theme="light"] body main.vPage .living .stadiumCard h3,
+html[data-theme="light"] body main.vPage .living .stadiumCard .row32,
+html[data-theme="light"] body main.vPage .living .stadiumCard .row32 span,
+html[data-theme="light"] body main.vPage .living .stadiumCard .row32 b,
+html[data-theme="light"] body main.vPage .living .stadiumCard figcaption {
+  color: #142735 !important;
+}
+.stadiumCard .row32 {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stadiumCard h3, .stadiumCard b {
+  overflow-wrap: anywhere;
+}
