@@ -89,3 +89,16 @@
 .trafficRow b {
   text-align: right;
 }
+.tickets .traffic summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.tickets .traffic details {
+  margin-top: 12px;
+}
+.tickets .traffic label {
+  margin-block: 10px;
+}

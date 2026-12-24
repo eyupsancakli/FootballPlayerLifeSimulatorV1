@@ -1,3 +1,4 @@
+class CloudPause extends TypeError {}
 const replayable = new Set(["list", "load", "previous"]);
 export function temporaryFailure(error: unknown) {
   return (
@@ -42,11 +43,15 @@ export async function request(
       });
       if (!res.ok) {
         void res.body?.cancel().catch(() => {});
+        // Respect explicit pauses, without retrying maintenance responses.
+        if (res.status === 503 && res.headers.has("Retry-After"))
+          throw new CloudPause("Cloud temporarily paused");
         throw res.status;
       }
       return res;
     } catch (error) {
       if (
+        error instanceof CloudPause ||
         attempt !== 0 ||
         !replayable.has(op) ||
         !temporaryFailure(error) ||

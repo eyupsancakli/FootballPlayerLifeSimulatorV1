@@ -15,7 +15,8 @@ import { setLanguage, localeTag } from "./src/language.ts";
 import { siteText as t } from "./src/siteCopy.ts";
 const out = process.env.SITE_OUTPUT || "dist";
 const live =
-  process.env.CF_PAGES_BRANCH === "main" &&
+  !process.env.CF_PAGES &&
+  process.env.CF_PAGES_BRANCH === "local-rehearsal" &&
   process.env.FPS_PUBLIC_INDEXING === "enabled";
 const origin = live
   ? "https://footballplayersimulator.com"

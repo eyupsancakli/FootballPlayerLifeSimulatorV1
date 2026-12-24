@@ -2,12 +2,7 @@ import { validateBackup } from "../../server/backup.js";
 import { trafficSchema, countView, statistics } from "../../server/traffic.js";
 import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
-import { googleClientId } from "../../server/client.js";
-// Test only. D1 is attached to Pages previews, never fall back to another database.
-const allowed = new Set([
-  "test.footballplayersimulator.com",
-  "test.footballplayersimulator.pages.dev",
-]);
+import { deployment, paused, overview } from "../../server/environment.js";
 const schema = [
   "CREATE TABLE IF NOT EXISTS redeemed (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
@@ -22,13 +17,14 @@ const schema = [
   "CREATE INDEX IF NOT EXISTS backup_summary ON backups(owner,slot,rev,label,stamp,oldLabel)",
   "CREATE INDEX IF NOT EXISTS ticket_status ON tickets(status)",
 ];
-const initialized = new WeakSet();
+const initialized = new WeakMap();
 const operations = new Set([
   "session",
   "google",
   "logout",
   "view",
   "traffic",
+  "operations",
   "reviewer",
   "report",
   "reports",
@@ -136,9 +132,9 @@ function challenge(clientId) {
 }
 async function handle({ request, env }) {
   const url = new URL(request.url),
-    db = env.CAREERS_TEST;
-  if (!allowed.has(url.hostname) || url.protocol !== "https:" || !db)
-    return fail(503);
+    config = deployment(url, env);
+  if (!config) return fail(503);
+  const { db, clientId, reviewer } = config;
   if (
     request.method !== "POST" ||
     request.headers.get("Origin") !== url.origin ||
@@ -150,7 +146,12 @@ async function handle({ request, env }) {
       now = Date.now();
     if (!operations.has(op) || url.searchParams.getAll("op").length !== 1)
       return fail(400);
-    const clientId = env.GOOGLE_CLIENT_ID || googleClientId;
+    if (paused(config, op)) {
+      return Response.json(
+        { error: 503, paused: true },
+        { status: 503, headers: { ...headers, "Retry-After": "120" } },
+      );
+    }
     const cookie = request.headers
       .get("Cookie")
       ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
@@ -163,9 +164,22 @@ async function handle({ request, env }) {
     if (op === "login" || op === "register") return fail(401);
     const sql = (q, ...args) =>
       args.length ? db.prepare(q).bind(...args) : db.prepare(q);
-    if (!initialized.has(db)) {
+    if (initialized.get(db) !== config.stage) {
+      // Production requires an explicit identity marker. Never claim an existing database there.
+      if (config.stage === "test") {
+        await db.batch([
+          sql(
+            "CREATE TABLE IF NOT EXISTS fps_environment (singleton INTEGER PRIMARY KEY CHECK(singleton=1), stage TEXT NOT NULL)",
+          ),
+          sql("INSERT OR IGNORE INTO fps_environment VALUES (1,'test')"),
+        ]);
+      }
+      const identity = await sql(
+        "SELECT stage FROM fps_environment WHERE singleton=1",
+      ).first();
+      if (identity?.stage !== config.stage) return fail(503);
       await db.batch(schema.map((q) => sql(q)));
-      initialized.add(db);
+      initialized.set(db, config.stage);
     }
     if (op === "view")
       return await countView({
@@ -182,7 +196,6 @@ async function handle({ request, env }) {
       if (sid) await sql("DELETE FROM sessions WHERE digest=?", sid).run();
       return reply({}, 200, "");
     }
-    const reviewer = env.FPS_REVIEWER_HASH || "";
 
     if (op === "google") {
       if (!clientId) return fail(503);
@@ -260,9 +273,15 @@ async function handle({ request, env }) {
       : null;
     const owner = session?.owner;
     if (
-      ["traffic", "reviewer", "report", "reports", "ticket", "review"].includes(
-        op,
-      )
+      [
+        "operations",
+        "traffic",
+        "reviewer",
+        "report",
+        "reports",
+        "ticket",
+        "review",
+      ].includes(op)
     ) {
       const admin =
         op !== "report" &&
@@ -275,6 +294,7 @@ async function handle({ request, env }) {
         ).first());
       if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
+      if (op === "operations") return await overview(config, sql, reply, now);
       if (op === "traffic") return await statistics(sql, reply, now);
       return await feedback({
         op,

@@ -51,3 +51,13 @@ it("bounds retries on a persistent outage", async () => {
   await result;
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+it("honours a maintenance pause without a second request", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(
+      new Response("", { status: 503, headers: { "Retry-After": "120" } }),
+    );
+  vi.stubGlobal("fetch", fetch);
+  await expect(request("list")).rejects.toThrow("Cloud temporarily paused");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

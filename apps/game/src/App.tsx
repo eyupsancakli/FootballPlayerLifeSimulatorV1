@@ -856,7 +856,7 @@ export function Game({
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 16.6   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 16.7   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (

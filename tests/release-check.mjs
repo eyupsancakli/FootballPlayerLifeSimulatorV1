@@ -1,16 +1,33 @@
 // Local artifact checks only. Run after building the game, from the repository root:
-// node tests/release-check.mjs apps/game/dist test  (or use rehearsal for a main-style build)
+// node tests/release-check.mjs apps/game/dist test  (or use closed for main, rehearsal for the offline candidate)
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 const [, , directory, mode] = process.argv;
-assert(directory && ["test", "rehearsal"].includes(mode));
+assert(directory && ["test", "rehearsal", "closed"].includes(mode));
 const live = mode === "rehearsal";
 const origin = live
   ? "https://footballplayersimulator.com"
   : "https://test.footballplayersimulator.com";
 const file = (path) => readFileSync(join(directory, path), "utf8");
+if (mode === "closed") {
+  assert.deepEqual(
+    readdirSync(directory).sort(),
+    ["404.html", "_headers", "index.html", "robots.txt"].sort(),
+  );
+  for (const page of ["index.html", "404.html"]) {
+    assert.match(file(page), /Coming soon/i);
+    assert.match(file(page), /noindex/);
+    assert.doesNotMatch(file(page), /<script|<iframe|<form|href=|src=|\/play/i);
+  }
+  assert.match(file("_headers"), /X-Robots-Tag: noindex/);
+  assert.match(file("robots.txt"), /Disallow: \//);
+  console.log(
+    "PASS closed build contains only Coming Soon, 404, headers and robots",
+  );
+  process.exit(0);
+}
 const urls = [...file("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(
   (match) => match[1],
 );

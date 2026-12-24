@@ -42,7 +42,7 @@ export async function signin(dev, sub) {
   const { nonce } = await dev("session");
   return dev("google", 200, fixtureToken(nonce, sub));
 }
-export function setup(reviewer = "", observe = () => {}) {
+export function setup(reviewer = "", observe = () => {}, flags = {}) {
   globalThis.fetch = async (url) => {
     assert.equal(url, "https://www.googleapis.com/oauth2/v3/certs");
     return Response.json({ keys });
@@ -64,7 +64,16 @@ export function setup(reviewer = "", observe = () => {}) {
           return stmt().get(...v);
         },
         all() {
-          return { results: stmt().all(...v) };
+          return {
+            results: stmt().all(...v),
+            meta: {
+              size_after: db
+                .prepare(
+                  "SELECT page_size*page_count AS bytes FROM pragma_page_size(),pragma_page_count()",
+                )
+                .get().bytes,
+            },
+          };
         },
         run() {
           return { meta: stmt().run(...v) };
@@ -90,6 +99,7 @@ export function setup(reviewer = "", observe = () => {}) {
         CAREERS_TEST: d1,
         GOOGLE_CLIENT_ID: client,
         FPS_REVIEWER_HASH: reviewer,
+        ...flags,
       },
       request: new Request(origin + url, {
         ...opt,

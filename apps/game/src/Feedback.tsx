@@ -1,3 +1,4 @@
+import { Operations } from "./Operations.tsx";
 import { Traffic } from "./Traffic.tsx";
 import { api } from "./feedbackApi.ts";
 import { localized } from "./sitePaths.ts";
@@ -300,6 +301,7 @@ export function Admin() {
           {error} <a href="/play">Open game ↗</a>
         </p>
       )}
+      {list && !detail && <Operations />}
       {list && !detail && <Traffic />}
       {detail ? (
         <>
