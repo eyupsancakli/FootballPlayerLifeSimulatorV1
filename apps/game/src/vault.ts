@@ -1,3 +1,4 @@
+import { checkVersion, NewerSave } from "./careerRuntime.ts";
 import {
   encode,
   decode,
@@ -110,6 +111,18 @@ function row(entry: Entry, stamp: number): Row {
     previous: entry.previous && backup(entry.previous),
   };
 }
+// Never replace a newer snapshot with an older fallback after a client downgrade.
+function newer(row: Row) {
+  for (const text of [row.current, row.previous, row.manual]) {
+    if (!text) continue;
+    try {
+      checkVersion(JSON.parse(text));
+    } catch (e) {
+      if (e instanceof NewerSave) return true;
+    }
+  }
+  return false;
+}
 function read(text: string | undefined, id: string) {
   try {
     const s = text && decode(text);
@@ -140,6 +153,10 @@ export async function boot(owner = "") {
     });
     const entries: Entry[] = [];
     for (const r of rows.sort((a, b) => b.stamp - a.stamp)) {
+      if (newer(r)) {
+        warning = "Update FPS27 to open this backup.";
+        continue;
+      }
       const current = read(r.current, r.id),
         previous = read(r.previous, r.id),
         manual = read(r.manual, r.id);
@@ -171,6 +188,7 @@ export async function write(entry: Entry, owner = ""): Promise<Entry> {
   return transaction<Entry>(owner, (store, done, fail) => {
     const req = store.get(next.id);
     req.onsuccess = () => {
+      // boot never hands out a newer row's token. A subsequent change rotates it.
       if (req.result?.token !== entry.token) return fail(new Conflict());
       store.put(next);
       done({ ...entry, token: next.token, stamp: next.stamp });
@@ -190,9 +208,14 @@ export async function importPreviousDevice(owner: string) {
     );
     if (!entries.length) return 0;
     await transaction<void>(owner, (store, done, fail) => {
-      const all = store.getAllKeys();
+      const all = store.getAll();
       all.onsuccess = () => {
-        if (all.result.some((id) => id !== "demo")) return fail(new Conflict());
+        if (
+          all.result.some(
+            (record: Row) => record.id !== "demo" || newer(record),
+          )
+        )
+          return fail(new Conflict());
         for (const [i, e] of entries.entries())
           store.put(row(e, e.stamp ?? Date.now() - i));
         done();

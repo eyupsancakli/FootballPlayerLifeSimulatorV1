@@ -16,7 +16,15 @@ import { LanguageMenu } from "./LanguageMenu.tsx";
 import { localeTag, countryName } from "./language.ts";
 import { SessionGate, Brand } from "./SignIn.tsx";
 import { markMail, unread } from "./mail.ts";
-import { GUEST, moveGuest, saveGuest, importPreviousDevice } from "./vault.ts";
+import { GUEST } from "./vault.ts";
+import { browserDevice, type Device } from "./device.ts";
+import {
+  transition,
+  restoreSave,
+  maxBackupBytes,
+  NewerSave,
+} from "./careerRuntime.ts";
+import { ImportCareer, SaveStatus, useOffline } from "./SaveControls.tsx";
 import { AccountPanel, backupGuest, request } from "./Account.tsx";
 import { objectives } from "./targets.ts";
 import { Directory, Analytics, Inbox } from "./Hub.tsx";
@@ -83,17 +91,14 @@ import {
   money,
   clubFor,
   demo,
-  step,
   deadline,
   previewMatch,
   opponentOf,
-  encode,
-  decode,
   type Report,
   type Slot,
   type Command,
 } from "@fpls/simulator";
-import { boot, Conflict, write, type Entry } from "./vault.ts";
+import { Conflict, type Entry } from "./vault.ts";
 import {
   Crest,
   average,
@@ -189,7 +194,17 @@ export function App() {
     </SessionGate>
   );
 }
-export function Game({ owner, exit }: { owner: string; exit: () => void }) {
+export function Game({
+  owner,
+  exit,
+  device = browserDevice,
+}: {
+  owner: string;
+  exit: () => void;
+  device?: Device;
+}) {
+  const offline = useOffline();
+  const { boot, moveGuest, importPreviousDevice } = device;
   const [selected, select] = useState<number | null>(null);
 
   const ui = usePreferences();
@@ -403,9 +418,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
         !retainPrevious && old && old.slot !== next ? old.slot : old?.previous,
     };
     try {
-      entry = guest
-        ? await saveGuest(entry, current.token)
-        : await write(entry, owner);
+      entry = await device.commit(owner, entry, current.token);
       setSaved(true);
       notify(
         manual
@@ -454,7 +467,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
   }
   function dispatch(cmd: Command, destination = "") {
     if (lock.current) return;
-    const next = step(s, cmd, s.revision);
+    const next = transition(s, cmd, s.revision);
     if (next === s) {
       if (destination) setPanel(destination);
       return;
@@ -514,24 +527,34 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
         void enter({ ...slot, id: s.id }, "Save centre");
       return;
     }
-    void enter({ ...slot, id: crypto.randomUUID() }, "Save centre");
+    void enter({ ...slot, id: device.newId() }, "Save centre");
   }
   function download() {
-    const url = URL.createObjectURL(
-      new Blob([encode(s)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "FPS27-" + s.year + "-" + s.games + "-" + s.seed + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    void device.exportFile(s).catch(() => notify("Export failed. Try again."));
   }
   async function restore(file: File) {
-    try {
-      copy(decode(await file.text()));
-    } catch {
-      notify("Invalid or incompatible save. Your careers are unchanged.");
+    if (lock.current) return;
+    if (file.size > maxBackupBytes) {
+      notify("Backup exceeds 8 MB.");
+      return;
     }
+    lock.current = true;
+    setBusy(true);
+    let restored: Slot;
+    try {
+      restored = restoreSave(await file.text());
+    } catch (error) {
+      if (error instanceof NewerSave) {
+        notify("Update FPS27 to open this backup.");
+        return;
+      }
+      notify("Invalid or incompatible save. Your careers are unchanged.");
+      return;
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+    copy(restored);
   }
   function home() {
     if (lock.current) return;
@@ -802,12 +825,10 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 <Crest />
               </button>
             )}
-            {!emptyGuest && (
-              <button onClick={() => setPanel("Load career")}>
-                <Icon i={10} />
-                {tx("Load career")}
-              </button>
-            )}
+            <button onClick={() => setPanel("Load career")}>
+              <Icon i={10} />
+              {tx("Load career")}
+            </button>
             <button
               onClick={() =>
                 guest && emptyGuest ? exit() : setPanel("Account & cloud saves")
@@ -830,7 +851,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 3.0   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 16.2   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -867,7 +888,8 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                   )}
                 </nav>
                 <small>
-                  {date} · {tx(busy ? "Saving…" : saved ? "Saved" : "Unsaved")}
+                  {date} ·{" "}
+                  <SaveStatus busy={busy} saved={saved} offline={offline} />
                 </small>
                 <button
                   disabled={!!s.pending}
@@ -891,6 +913,11 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
             {notice && (
               <div className="saveNotice" role="status">
                 {tx(notice)}
+              </div>
+            )}
+            {offline && (
+              <div role="status" className="saveNotice">
+                {tx("Offline · Cloud backup unavailable")}
               </div>
             )}
             {!saved && (
@@ -1273,10 +1300,12 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                       )
                     : tx("Save failed. Export your career before leaving.")}
                 </p>
-                <button disabled={busy || !saved} onClick={exit}>
+                <button disabled={offline || busy || !saved} onClick={exit}>
                   {tx("Continue with Google")}
                 </button>
                 <button onClick={download}>{tx("Export career ↓")}</button>
+                <ImportCareer busy={busy} restore={restore} />
+                {notice && <p role="status">{tx(notice)}</p>}
               </div>
             )}
             {panel === "Account & cloud saves" && !guest && (
@@ -1312,7 +1341,7 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                 {notice && <p role="status">{tx(notice)}</p>}
                 <button
                   className="option"
-                  disabled={busy}
+                  disabled={busy || emptyGuest}
                   onClick={() => openPanel("Account & cloud saves")}
                 >
                   {tx("Account & cloud saves")} ›
@@ -1427,24 +1456,11 @@ export function Game({ owner, exit }: { owner: string; exit: () => void }) {
                       {tx("Import previous device careers")}
                     </button>
                   )}
-                {!guest && (
-                  <label className="saveImport">
-                    {tx("Import career from file")}
-                    <input
-                      disabled={busy}
-                      type="file"
-                      accept=".json,application/json"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        if (file) void restore(file);
-                      }}
-                    />
-                  </label>
-                )}
+                <ImportCareer busy={busy} restore={restore} />
               </>
             )}
             {panel === "Load career" &&
+              !emptyGuest &&
               entries.map(({ slot: x }) => (
                 <button
                   key={x.id}

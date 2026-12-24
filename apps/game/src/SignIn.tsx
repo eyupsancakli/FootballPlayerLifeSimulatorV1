@@ -4,41 +4,15 @@ import { useLanguage } from "./LanguageMenu.tsx";
 import { Site } from "./Site.tsx";
 import { tx, localeTag } from "./language.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { request, GUEST } from "./request.ts";
+import { GUEST } from "./request.ts";
 import "./fps.css";
 
-type Session = {
-  owner?: string;
-  expires?: number;
-  clientId?: string;
-  nonce?: string;
-};
-type Google = {
-  initialize: (o: {
-    client_id: string;
-    nonce: string;
-    callback: (r: { credential: string }) => void;
-  }) => void;
-  renderButton: (el: HTMLElement, options: object) => void;
-};
-let loader: Promise<Google> | undefined;
-function google() {
-  return (loader ??= new Promise<Google>((ok, fail) => {
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.onload = () =>
-      ok(
-        (window as Window & { google?: { accounts: { id: Google } } }).google!
-          .accounts.id,
-      );
-    script.onerror = () => {
-      loader = undefined;
-      fail();
-    };
-    document.head.appendChild(script);
-  }));
-}
+import {
+  activeSession,
+  browserAuth,
+  type AuthProvider,
+  type Session,
+} from "./authProvider.ts";
 export function Brand() {
   return (
     <div>
@@ -51,7 +25,9 @@ export function Brand() {
 }
 export function SessionGate({
   children,
+  auth = browserAuth,
 }: {
+  auth?: AuthProvider;
   children: (owner: string, exit: () => void) => ReactNode;
 }) {
   const [landing, stay] = useState(!!parsePublic(window.location.pathname));
@@ -84,12 +60,20 @@ export function SessionGate({
   async function check() {
     const turn = ++serial.current;
     try {
-      const result = (await (await request("session")).json()) as Session;
+      const result = await auth.session();
       if (turn === serial.current) {
         set(result);
         show(false);
       }
-    } catch {
+    } catch (error) {
+      // A transport failure on resume must not discard an unexpired local game.
+      if (
+        turn === serial.current &&
+        activeSession(session, Date.now()) &&
+        (error instanceof TypeError || navigator.onLine === false) &&
+        typeof error !== "number"
+      )
+        return;
       if (turn === serial.current) {
         set(undefined);
         show(true);
@@ -112,16 +96,20 @@ export function SessionGate({
     if (!session?.owner || !session.expires) return;
     const timer = setTimeout(exit, Math.max(0, session.expires - Date.now()));
     const focus = () => {
-      if (document.visibilityState === "visible") void check();
+      if (document.visibilityState !== "visible") return;
+      if (!activeSession(session, Date.now())) return exit();
+      if (navigator.onLine !== false) void check();
     };
     const logout = (e: StorageEvent) => {
       if (e.key === "fps.session") exit();
     };
+    window.addEventListener("online", focus);
     window.addEventListener("storage", logout);
     document.addEventListener("visibilitychange", focus);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", focus);
+      window.removeEventListener("online", focus);
       window.removeEventListener("storage", logout);
     };
   }, [session?.owner, session?.expires]);
@@ -129,53 +117,49 @@ export function SessionGate({
     if (!session?.clientId || !session.nonce) return;
     const { clientId, nonce } = session;
     let live = true;
-    google()
-      .then((api) => {
-        if (!live || !button.current) return;
-        api.initialize({
-          client_id: clientId,
-          nonce,
-          callback: async ({ credential }) => {
-            if (!live) return;
-            wait(true);
+    if (!button.current) return;
+    let dispose: (() => void) | undefined;
+    auth
+      .mount(
+        button.current,
+        clientId,
+        nonce,
+        localeTag(),
+        async (credential) => {
+          if (!live) return;
+          const turn = ++serial.current;
+          wait(true);
+          try {
+            const reply = await auth.exchange(credential);
+            if (!live || turn !== serial.current) return;
+            if (!activeSession(reply, Date.now())) throw Error();
+            enterGame();
+            set(reply);
+            show(false);
             try {
-              const reply = await (
-                await request("google", "", 0, 0, credential)
-              ).json();
-              if (!reply.owner) throw Error();
-              serial.current++;
-              enterGame();
-              set(reply);
-              show(false);
-              try {
-                localStorage.setItem("fps.session", crypto.randomUUID());
-              } catch {}
-            } catch {
-              show(true);
-            } finally {
-              wait(false);
-            }
-          },
-        });
-        button.current.replaceChildren();
-        api.renderButton(button.current, {
-          theme: "outline",
-          size: "large",
-          shape: "pill",
-          text: "continue_with",
-          locale: localeTag(),
-          width: 260,
-        });
+              localStorage.setItem("fps.session", crypto.randomUUID());
+            } catch {}
+          } catch {
+            if (live && turn === serial.current) show(true);
+          } finally {
+            if (live && turn === serial.current) wait(false);
+          }
+        },
+      )
+      .then((clean) => {
+        if (live) dispose = clean;
+        else clean();
       })
       .catch(() => {
         if (live) show(true);
       });
     return () => {
       live = false;
+      dispose?.();
     };
-  }, [session?.clientId, session?.nonce, lang]);
+  }, [session?.clientId, session?.nonce, lang, auth]);
   if (guest) return children(GUEST, exit);
-  if (session?.owner && session.expires && session.expires > Date.now())
+  if (session?.owner && activeSession(session, Date.now()))
     return landing ? <Site /> : children(session.owner, exit);
   return (
     <Site>

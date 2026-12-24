@@ -1,5 +1,10 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
-const rows = `Life|Vida|Vie|Leben|الحياة|Vita|Vida|Yaşam
+const rows = `Offline|Sin conexión|Hors ligne|Offline|غير متصل|Offline|Sem ligação|Çevrimdışı
+Offline · Cloud backup unavailable|Sin conexión · Copia en la nube no disponible|Hors ligne · Sauvegarde cloud indisponible|Offline · Cloud-Sicherung nicht verfügbar|غير متصل · النسخ السحابي غير متاح|Offline · Backup cloud non disponibile|Sem ligação · Cópia na nuvem indisponível|Çevrimdışı · Bulut yedeklemesi kullanılamıyor
+Update FPS27 to open this backup.|Actualiza FPS27 para abrir esta copia.|Mettez FPS27 à jour pour ouvrir cette sauvegarde.|Aktualisiere FPS27 für diese Sicherung.|حدّث FPS27 لفتح هذه النسخة.|Aggiorna FPS27 per aprire il backup.|Atualiza o FPS27 para abrir a cópia.|Yedeği açmak için FPS27’yi güncelle.
+Backup exceeds 8 MB.|La copia supera los 8 MB.|La sauvegarde dépasse 8 Mo.|Sicherung über 8 MB.|النسخة أكبر من 8 ميغابايت.|Il backup supera 8 MB.|A cópia excede 8 MB.|Yedek 8 MB sınırını aşıyor.
+Export failed. Try again.|Error al exportar. Reintenta.|Échec de l’export. Réessayez.|Export fehlgeschlagen. Erneut versuchen.|فشل التصدير. حاول مجددًا.|Esportazione fallita. Riprova.|Falha ao exportar. Tenta novamente.|Dışa aktarılamadı. Tekrar dene.
+Life|Vida|Vie|Leben|الحياة|Vita|Vida|Yaşam
 Player profile|Perfil del jugador|Profil du joueur|Spielerprofil|ملف اللاعب|Profilo giocatore|Perfil do jogador|Oyuncu profili
 My time|Mi tiempo|Mon temps|Meine Zeit|وقتي|Il mio tempo|Meu tempo|Zamanım
 Before the match|Antes del partido|Avant le match|Vor dem Spiel|قبل المباراة|Prima della partita|Antes do jogo|Maç öncesi
