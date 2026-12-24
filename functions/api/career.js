@@ -1,3 +1,4 @@
+import { validateBackup } from "../../server/backup.js";
 import { trafficSchema, countView, statistics } from "../../server/traffic.js";
 import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
@@ -16,8 +17,34 @@ const schema = [
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",
   "CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, bucket INTEGER, hits INTEGER)",
+  "CREATE INDEX IF NOT EXISTS limits_bucket ON limits(bucket)",
+  "CREATE INDEX IF NOT EXISTS redeemed_expiry ON redeemed(expires)",
+  "CREATE INDEX IF NOT EXISTS backup_summary ON backups(owner,slot,rev,label,stamp,oldLabel)",
+  "CREATE INDEX IF NOT EXISTS ticket_status ON tickets(status)",
 ];
 const initialized = new WeakSet();
+const operations = new Set([
+  "session",
+  "google",
+  "logout",
+  "view",
+  "traffic",
+  "reviewer",
+  "report",
+  "reports",
+  "ticket",
+  "review",
+  "import",
+  "save",
+  "load",
+  "list",
+  "previous",
+  "register",
+  "login",
+]);
+const listSlots =
+  "SELECT slot,rev,label,stamp,oldLabel FROM backups INDEXED BY backup_summary WHERE owner=? ORDER BY slot";
+
 const token = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(24)), (v) =>
     v.toString(16).padStart(2, "0"),
@@ -68,7 +95,46 @@ async function read(request, max) {
   }
   return new Blob(chunks).arrayBuffer();
 }
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+  const started = Date.now();
+  const action = new URL(context.request.url).searchParams.get("op");
+  const op = operations.has(action) ? action : "unknown";
+  const result = await handle(context);
+  const elapsedMs = Date.now() - started;
+  // Deliberately omit URL, request bodies, account identifiers and exception text.
+  if (
+    result.status >= 500 ||
+    elapsedMs >= 1500 ||
+    (op === "save" && result.status === 422)
+  ) {
+    const event = {
+      event: "fps27.career",
+      op,
+      status: result.status,
+      elapsedMs,
+    };
+    if (result.status >= 500) console.error(event);
+    else console.warn(event);
+  }
+  return result;
+}
+function challenge(clientId) {
+  if (!clientId) return reply({ configured: false });
+  const nonce = token();
+  return Response.json(
+    { clientId, nonce },
+    {
+      headers: {
+        ...headers,
+        "Set-Cookie":
+          "__Host-fps-nonce=" +
+          nonce +
+          "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600",
+      },
+    },
+  );
+}
+async function handle({ request, env }) {
   const url = new URL(request.url),
     db = env.CAREERS_TEST;
   if (!allowed.has(url.hostname) || url.protocol !== "https:" || !db)
@@ -82,6 +148,19 @@ export async function onRequest({ request, env }) {
   try {
     const op = url.searchParams.get("op"),
       now = Date.now();
+    if (!operations.has(op) || url.searchParams.getAll("op").length !== 1)
+      return fail(400);
+    const clientId = env.GOOGLE_CLIENT_ID || googleClientId;
+    const cookie = request.headers
+      .get("Cookie")
+      ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
+    const sid = cookie ? await digest("session:" + cookie) : null;
+    if (!sid && op === "session") return challenge(clientId);
+    if (!sid && op === "logout") return reply({}, 200, "");
+    if (!sid && op === "reviewer") return reply({ admin: false });
+    if (!sid && ["list", "load", "previous", "import", "save"].includes(op))
+      return fail(401);
+    if (op === "login" || op === "register") return fail(401);
     const sql = (q, ...args) =>
       args.length ? db.prepare(q).bind(...args) : db.prepare(q);
     if (!initialized.has(db)) {
@@ -99,17 +178,12 @@ export async function onRequest({ request, env }) {
         now,
         db,
       });
-    const cookie = request.headers
-      .get("Cookie")
-      ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
-    const sid = cookie ? await digest("session:" + cookie) : null;
     if (op === "logout") {
       if (sid) await sql("DELETE FROM sessions WHERE digest=?", sid).run();
       return reply({}, 200, "");
     }
     const reviewer = env.FPS_REVIEWER_HASH || "";
-    const clientId = env.GOOGLE_CLIENT_ID || googleClientId;
-    if (op === "login" || op === "register") return fail(401);
+
     if (op === "google") {
       if (!clientId) return fail(503);
       const bucket = Math.floor(now / 600000);
@@ -149,26 +223,30 @@ export async function onRequest({ request, env }) {
         credential,
       ).first();
       const secret = token(),
+        sessionDigest = await digest("session:" + secret),
         expires = now + 86400000;
       await db.batch([
-        sql("DELETE FROM redeemed WHERE expires<=?", now),
-        sql("DELETE FROM sessions WHERE expires<=?", now),
-        sql("DELETE FROM limits WHERE bucket<?", bucket - 1),
+        sql(
+          "DELETE FROM redeemed WHERE rowid IN (SELECT rowid FROM redeemed WHERE expires<=? LIMIT 256)",
+          now,
+        ),
+        sql(
+          "DELETE FROM sessions WHERE rowid IN (SELECT rowid FROM sessions WHERE expires<=? LIMIT 256)",
+          now,
+        ),
+        sql(
+          "DELETE FROM limits WHERE rowid IN (SELECT rowid FROM limits WHERE bucket<? LIMIT 256)",
+          bucket - 1,
+        ),
         ...(sid ? [sql("DELETE FROM sessions WHERE digest=?", sid)] : []),
         sql(
           "INSERT INTO sessions VALUES(?,?,?)",
-          await digest("session:" + secret),
+          sessionDigest,
           owner,
           expires,
         ),
         ...(isReviewer
-          ? [
-              sql(
-                "INSERT INTO reviewers VALUES(?,?)",
-                await digest("session:" + secret),
-                reviewer,
-              ),
-            ]
+          ? [sql("INSERT INTO reviewers VALUES(?,?)", sessionDigest, reviewer)]
           : []),
       ]);
       return reply({ owner, expires }, 200, secret);
@@ -213,23 +291,23 @@ export async function onRequest({ request, env }) {
     }
     if (op === "session") {
       if (owner) return reply({ owner, expires: session.expires });
-      if (!clientId) return reply({ configured: false });
-      const nonce = token();
-      return Response.json(
-        { clientId, nonce },
-        {
-          headers: {
-            ...headers,
-            "Set-Cookie":
-              "__Host-fps-nonce=" +
-              nonce +
-              "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600",
-          },
-        },
-      );
+      return challenge(clientId);
     }
     if (!owner) return fail(401);
     if (request.headers.get("X-Player") !== owner) return fail(409);
+    if (op === "import" || op === "save") {
+      const bucket = Math.floor(now / 600000);
+      const key = await digest(op + ":" + bucket + ":" + owner);
+      const limit = await sql(
+        "INSERT INTO limits VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET hits=hits+1 RETURNING hits",
+        key,
+        bucket,
+      ).first();
+      if (limit.hits > (op === "import" ? 8 : 60)) return fail(429);
+    }
+    // Recheck the session in the same statement as a backup write.
+    const active =
+      " EXISTS (SELECT 1 FROM sessions WHERE digest=? AND owner=? AND expires>?)";
     if (op === "import") {
       const key = new TextDecoder().decode(await read(request, 128));
       if (!/^[a-f0-9]{48}$/.test(key)) return fail(400);
@@ -239,25 +317,35 @@ export async function onRequest({ request, env }) {
       ).first();
       if (!old) return fail(404);
       const result = await sql(
-        "INSERT INTO backups(owner,slot,rev,label,stamp,data,prior,oldLabel) SELECT ?,slot,rev,label,stamp,data,prior,oldLabel FROM backups WHERE owner=? AND NOT EXISTS (SELECT 1 FROM backups WHERE owner=?)",
+        "INSERT INTO backups(owner,slot,rev,label,stamp,data,prior,oldLabel) SELECT ?,slot,rev,label,stamp,data,prior,oldLabel FROM backups WHERE owner=? AND NOT EXISTS (SELECT 1 FROM backups WHERE owner=?) AND" +
+          active,
         owner,
         old.id,
         owner,
+        sid,
+        owner,
+        Date.now(),
       ).run();
       return result.meta.changes
         ? reply({ imported: result.meta.changes })
         : fail(409);
     }
     if (op === "list") {
-      const rows = await sql(
-        "SELECT slot,rev,label,stamp,oldLabel FROM backups WHERE owner=? ORDER BY slot",
-        owner,
-      ).all();
+      const rows = await sql(listSlots, owner).all();
       return reply({ owner, slots: rows.results });
     }
-    const slot = Number(url.searchParams.get("slot")),
-      rev = Number(url.searchParams.get("rev"));
-    if (![1, 2, 3].includes(slot) || !Number.isSafeInteger(rev) || rev < 0)
+    const slots = url.searchParams.getAll("slot"),
+      revisions = url.searchParams.getAll("rev");
+    if (
+      slots.length !== 1 ||
+      revisions.length !== 1 ||
+      !/^[123]$/.test(slots[0]) ||
+      !/^(0|[1-9][0-9]{0,15})$/.test(revisions[0])
+    )
+      return fail(400);
+    const slot = Number(slots[0]),
+      rev = Number(revisions[0]);
+    if (!Number.isSafeInteger(rev) || rev === Number.MAX_SAFE_INTEGER)
       return fail(400);
     if (op === "load" || op === "previous") {
       const row = await sql(
@@ -274,36 +362,44 @@ export async function onRequest({ request, env }) {
       });
     }
     if (op !== "save") return fail(400);
-    const label = decodeURIComponent(request.headers.get("X-Label") || "");
-    if (!label || label.length > 160) return fail(400);
+    let label;
+    try {
+      label = decodeURIComponent(request.headers.get("X-Label") || "").trim();
+    } catch {
+      return fail(400);
+    }
+    if (!label || label.length > 160 || /[\u0000-\u001f\u007f]/.test(label))
+      return fail(400);
     const data = await read(request, 950000);
     if (!data) return fail(413);
-    const magic = new Uint8Array(data);
-    if (
-      magic[0] !== 31 ||
-      magic[1] !== 139 ||
-      magic[2] !== 8 ||
-      magic.length < 20
-    )
-      return fail(400);
+    const invalid = await validateBackup(data);
+    if (invalid) return fail(invalid);
     const result =
       rev === 0
         ? await sql(
-            "INSERT OR IGNORE INTO backups(owner,slot,rev,label,stamp,data) VALUES(?,?,1,?,?,?)",
+            "INSERT OR IGNORE INTO backups(owner,slot,rev,label,stamp,data) SELECT ?,?,1,?,?,? WHERE" +
+              active,
             owner,
             slot,
             label,
             now,
             data,
+            sid,
+            owner,
+            Date.now(),
           ).run()
         : await sql(
-            "UPDATE backups SET prior=data,oldLabel=label,data=?,label=?,stamp=?,rev=rev+1 WHERE owner=? AND slot=? AND rev=?",
+            "UPDATE backups SET prior=data,oldLabel=label,data=?,label=?,stamp=?,rev=rev+1 WHERE owner=? AND slot=? AND rev=? AND" +
+              active,
             data,
             label,
             now,
             owner,
             slot,
             rev,
+            sid,
+            owner,
+            Date.now(),
           ).run();
     return result.meta.changes === 1 ? reply({ rev: rev + 1 }) : fail(409);
   } catch {

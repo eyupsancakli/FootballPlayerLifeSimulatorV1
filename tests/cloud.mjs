@@ -1,3 +1,4 @@
+import { encode, fresh } from "../packages/simulator/src/index.ts";
 import { DatabaseSync } from "node:sqlite";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/api/career.js";
@@ -41,12 +42,13 @@ export async function signin(dev, sub) {
   const { nonce } = await dev("session");
   return dev("google", 200, fixtureToken(nonce, sub));
 }
-export function setup(reviewer = "") {
+export function setup(reviewer = "", observe = () => {}) {
   globalThis.fetch = async (url) => {
     assert.equal(url, "https://www.googleapis.com/oauth2/v3/certs");
     return Response.json({ keys });
   };
   const db = new DatabaseSync(":memory:");
+  observe(db);
   const d1 = {
     prepare(q) {
       const stmt = () => db.prepare(q);
@@ -113,7 +115,8 @@ export function device(fetch) {
       },
       cookie,
     );
-    assert.equal(r.status, status, op);
+    if (Array.isArray(status)) assert(status.includes(r.status));
+    else assert.equal(r.status, status, op);
     if (r.headers.has("set-cookie")) {
       const c = r.headers.get("set-cookie");
       assert.match(c, /HttpOnly; Secure; SameSite=Strict/);
@@ -127,7 +130,15 @@ export function device(fetch) {
   };
 }
 export async function test() {
-  const fetch = setup();
+  let db;
+  const fetch = setup("", (connection) => {
+    db = connection;
+  });
+  const snapshot = (id) => encode(fresh("Test " + id, id, 19));
+  const compressed = (id) => gzipSync(snapshot(id));
+  await device(fetch)("session");
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master").get().n, 0);
+
   const a = device(fetch),
     b = device(fetch),
     other = device(fetch);
@@ -149,25 +160,91 @@ export async function test() {
 
   await a("save", 400, "bad");
   await a("save", 413, new Uint8Array(950001));
-  await a("save", 400, gzipSync("v1"), 0, 4);
-  await a("save", 200, gzipSync("v1"));
+  await a("save", 400, compressed("v1"), 0, 4);
+  await a("save", 200, compressed("v1"));
   await b("login", 401, "0".repeat(48));
   assert.equal((await signin(b, "a")).owner, account.owner);
   assert.equal((await b("list")).slots.length, 1);
-  assert.equal(await b("load", 200, undefined, 1), "v1");
+  assert.equal(await b("load", 200, undefined, 1), snapshot("v1"));
   await signin(other, "other");
   assert.deepEqual((await other("list")).slots, []);
   await other("load", 409, undefined, 1);
   await other("load", 409, undefined, 1, 1, { "X-Player": account.owner });
-  await b("save", 200, gzipSync("v2"), 1);
-  await a("save", 409, gzipSync("stale"), 1);
-  await a("save", 409, gzipSync("stale"), 0);
-  assert.equal(await a("previous", 200, undefined, 2), "v1");
-  assert.equal(await a("load", 200, undefined, 2), "v2");
+  await b("save", 200, compressed("v2"), 1);
+  await a("save", 409, compressed("stale"), 1);
+  await a("save", 409, compressed("stale"), 0);
+  assert.equal(await a("previous", 200, undefined, 2), snapshot("v1"));
+  assert.equal(await a("load", 200, undefined, 2), snapshot("v2"));
+  const info = (await a("list")).slots[0];
+  assert.deepEqual(Object.keys(info).sort(), [
+    "label",
+    "oldLabel",
+    "rev",
+    "slot",
+    "stamp",
+  ]);
+  const plan = db
+    .prepare(
+      "EXPLAIN QUERY PLAN SELECT slot,rev,label,stamp,oldLabel FROM backups INDEXED BY backup_summary WHERE owner=? ORDER BY slot",
+    )
+    .all(account.owner);
+  assert(plan.some((r) => r.detail.includes("COVERING INDEX backup_summary")));
+  await a("save", 400, compressed("x"), 2, 1, { "X-Label": "%ZZ" });
+  await a("save", 400, compressed("x"), 2, 1, { "X-Label": "bad%0Aname" });
+  await a("save", 400, compressed("x"), "2.0");
+  await a("save", 400, compressed("x"), "2&rev=1");
+  await a("save", 422, compressed("x").subarray(0, -5), 2);
+  await a("save", 422, gzipSync(snapshot("x").replace("Test x", "Test y")), 2);
+  await a("save", 422, gzipSync("{}"), 2);
+  await a("save", 413, gzipSync(" ".repeat(8000001)), 2);
+  assert.equal(await a("previous", 200, undefined, 2), snapshot("v1"));
+  assert.equal(await a("load", 200, undefined, 2), snapshot("v2"));
+  // Two devices have read revision two. Exactly one update may rotate that slot.
+  const race = await Promise.all([
+    a("save", [200, 409], compressed("alpha"), 2),
+    b("save", [200, 409], compressed("beta"), 2),
+  ]);
+  assert.equal(race.filter((r) => r.rev === 3).length, 1);
+  assert.equal(race.filter((r) => r.error === 409).length, 1);
+  assert.equal(await a("previous", 200, undefined, 3), snapshot("v2"));
+  assert.equal(
+    await a("load", 200, undefined, 3),
+    snapshot(race[0].rev ? "alpha" : "beta"),
+  );
   await b("logout");
   await b("load", 401, undefined, 2);
-  await a("save", 200, gzipSync("third"), 0, 3);
+  await a("save", 200, compressed("third"), 0, 3);
   assert.equal((await a("list")).slots.length, 2);
-  console.log("PASS account and backup checks");
+  for (let i = 0; i < 8; i++) await other("import", 400, "bad");
+  await other("import", 429, "bad");
+  // Simulate logout after authorization but before the validated payload reaches storage.
+  db.exec(
+    "CREATE TEMP TRIGGER revoke BEFORE INSERT ON limits BEGIN DELETE FROM sessions; END",
+  );
+  await a("save", 409, compressed("revoked"), 3);
+  assert.equal(
+    db
+      .prepare("SELECT rev FROM backups WHERE owner=? AND slot=1")
+      .get(account.owner).rev,
+    3,
+  );
+  db.exec("DROP TRIGGER revoke");
+  await signin(a, "a");
+  const now = Date.now();
+  db.prepare("UPDATE sessions SET expires=? WHERE owner=?").run(
+    now - 1,
+    account.owner,
+  );
+  await a("list", 401);
+  await a("save", 401, compressed("expired"), 3);
+  assert.equal(
+    db
+      .prepare("SELECT rev FROM backups WHERE owner=? AND slot=1")
+      .get(account.owner).rev,
+    3,
+  );
+  console.log(
+    "PASS account isolation, indexed metadata, corrupt and oversized backups, concurrent replacement, recovery, throttling and expiry",
+  );
 }
 if (import.meta.main) await test();

@@ -81,7 +81,10 @@ export async function countView({
     ...(rate.hits === 1
       ? [
           sql("DELETE FROM traffic WHERE day<?", day - 29),
-          sql("DELETE FROM limits WHERE bucket<?", bucket - 1),
+          sql(
+            "DELETE FROM limits WHERE rowid IN (SELECT rowid FROM limits WHERE bucket<? LIMIT 256)",
+            bucket - 1,
+          ),
         ]
       : []),
   ]);

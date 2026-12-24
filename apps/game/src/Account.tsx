@@ -56,8 +56,9 @@ async function upload(
   if (encode(restored) !== snapshot) throw 422;
   return result;
 }
-export async function backupGuest(s: Slot, owner: string) {
-  const account: Account = await (await request("list", owner)).json();
+export async function backupGuest(s: Slot, owner: string, listing?: Account) {
+  const account: Account =
+    listing ?? (await (await request("list", owner)).json());
   if (account.owner !== owner || !account.slots) throw Error();
   const free = [1, 2, 3].find((i) => !account.slots!.some((x) => x.slot === i));
   if (!free) return false;
@@ -96,12 +97,13 @@ export function AccountPanel({
     owner: string;
     slot: number;
     rev: number;
+    previous?: boolean;
   }>();
 
   const label = s.playerName.slice(0, 60) + " · " + gameDay(s.today, true);
   async function run(op: string, slot = 0) {
     const call = ++sequence.current;
-    if (op === "verify" || op === "save" || op === "list") verify(undefined);
+    verify(undefined);
     let uploaded = false;
 
     busy(true);
@@ -132,14 +134,20 @@ export function AccountPanel({
         });
         verify({ owner: account.owner!, slot, rev: result.rev });
         say(tx("Cloud backup saved and verified."));
-      } else if (op === "verify") {
-        const res = await request("load", account.owner, slot, rev);
+      } else if (op === "verify" || op === "verifyPrevious") {
+        const previous = op === "verifyPrevious";
+        const res = await request(
+          previous ? "previous" : "load",
+          account.owner,
+          slot,
+          rev,
+        );
         try {
           await unpack(res);
         } catch {
           throw 422;
         }
-        verify({ owner: account.owner!, slot, rev });
+        verify({ owner: account.owner!, slot, rev, previous });
         say(tx("Backup verified. No local changes."));
         return;
       } else if (op === "load" || op === "previous") {
@@ -150,7 +158,7 @@ export function AccountPanel({
         } catch {
           throw 422;
         }
-        if (alive.current) restore(copy);
+        if (alive.current && call === sequence.current) restore(copy);
         return;
       }
       const res = await request("list", owner);
@@ -162,7 +170,12 @@ export function AccountPanel({
         exit();
         return;
       }
-      if (op === "import") {
+      if (e === 409 || uploaded) {
+        // Force a new listing before another write after a conflict or lost verification.
+        set({ owner });
+        verify(undefined);
+      }
+      if (op === "import" && e !== 429) {
         say(tx("Check your old key and make sure all cloud slots are empty."));
         return;
       }
@@ -198,6 +211,7 @@ export function AccountPanel({
     void run("list");
     return () => {
       alive.current = false;
+      sequence.current++;
     };
   }, []);
   return (
@@ -234,58 +248,67 @@ export function AccountPanel({
             "Loading creates a separate local career. Local saves are kept separately for each account.",
           )}
         </p>
-        {[1, 2, 3].map((i) => {
-          const row = account.slots?.find((x) => x.slot === i);
-          return (
-            <section key={i}>
-              <small>
-                {tx("CLOUD")} / 0{i}{" "}
-                {row && " · " + new Date(row.stamp).toLocaleString(localeTag())}
-              </small>
-              <h3>{row?.label ?? tx("Empty slot")}</h3>
-              {row &&
-                checked?.owner === account.owner &&
-                checked?.slot === i &&
-                checked.rev === row.rev && (
-                  <p className="lime">
-                    {tx("Verified")} · v{row.rev}
-                  </p>
+        {account.slots &&
+          [1, 2, 3].map((i) => {
+            const row = account.slots?.find((x) => x.slot === i);
+            return (
+              <section key={i}>
+                <small>
+                  {tx("CLOUD")} / 0{i}{" "}
+                  {row &&
+                    " · " + new Date(row.stamp).toLocaleString(localeTag())}
+                </small>
+                <h3>{row?.label ?? tx("Empty slot")}</h3>
+                {row &&
+                  checked?.owner === account.owner &&
+                  checked?.slot === i &&
+                  checked.rev === row.rev && (
+                    <p className="lime">
+                      {checked.previous ? tx("Previous copy") + " · " : ""}
+                      {tx("Verified")} · v
+                      {checked.previous ? row.rev - 1 : row.rev}
+                    </p>
+                  )}
+                {!supported ? null : confirm === i ? (
+                  <>
+                    <p>
+                      {tx("Replace this backup with")} {label}?
+                    </p>
+                    <button onClick={() => ask(0)}>{tx("Cancel")}</button>
+                    <button onClick={() => run("save", i)}>
+                      {tx("Confirm replacement")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {row && (
+                      <button onClick={() => run("load", i)}>
+                        {tx("Load a copy")}
+                      </button>
+                    )}
+                    <button onClick={() => (row ? ask(i) : run("save", i))}>
+                      {row ? tx("Replace") : tx("Save here")}
+                    </button>
+                    {row && (
+                      <button onClick={() => run("verify", i)}>
+                        {tx("Verify backup")}
+                      </button>
+                    )}
+                    {row?.oldLabel && (
+                      <>
+                        <button onClick={() => run("verifyPrevious", i)}>
+                          {tx("Verify backup")} · {tx("Previous copy")}
+                        </button>
+                        <button onClick={() => run("previous", i)}>
+                          {tx("Previous copy")} · {row.oldLabel}
+                        </button>
+                      </>
+                    )}
+                  </>
                 )}
-              {!supported ? null : confirm === i ? (
-                <>
-                  <p>
-                    {tx("Replace this backup with")} {label}?
-                  </p>
-                  <button onClick={() => ask(0)}>{tx("Cancel")}</button>
-                  <button onClick={() => run("save", i)}>
-                    {tx("Confirm replacement")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  {row && (
-                    <button onClick={() => run("load", i)}>
-                      {tx("Load a copy")}
-                    </button>
-                  )}
-                  <button onClick={() => (row ? ask(i) : run("save", i))}>
-                    {row ? tx("Replace") : tx("Save here")}
-                  </button>
-                  {row && (
-                    <button onClick={() => run("verify", i)}>
-                      {tx("Verify backup")}
-                    </button>
-                  )}
-                  {row?.oldLabel && (
-                    <button onClick={() => run("previous", i)}>
-                      {tx("Previous copy")} · {row.oldLabel}
-                    </button>
-                  )}
-                </>
-              )}
-            </section>
-          );
-        })}
+              </section>
+            );
+          })}
         {account.slots?.length === 0 && (
           <details>
             <summary>{tx("Import older test account")}</summary>

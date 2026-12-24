@@ -230,7 +230,9 @@ export function Game({
     lock.current = true;
     setBusy(true);
     try {
-      await request("list", owner);
+      const listing = await (await request("list", owner)).json();
+      if (listing.owner !== owner || !Array.isArray(listing.slots))
+        throw Error();
       await moveGuest(owner, entry);
       offer(undefined);
       setEntries([
@@ -241,7 +243,7 @@ export function Game({
       setPanel("");
       setHub(false);
       try {
-        const cloud = await backupGuest(entry.slot, owner);
+        const cloud = await backupGuest(entry.slot, owner, listing);
         notify(
           cloud
             ? tx("Career moved to your account. Cloud backup verified.")
@@ -854,7 +856,7 @@ export function Game({
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 16.4   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 16.5   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (

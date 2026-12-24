@@ -76,7 +76,11 @@ export async function feedback({
       bucket,
     ).first();
     if (rate.hits > 10) return fail(429);
-    await sql("DELETE FROM limits WHERE bucket<?", bucket - 1).run();
+    if (rate.hits === 1)
+      await sql(
+        "DELETE FROM limits WHERE rowid IN (SELECT rowid FROM limits WHERE bucket<? LIMIT 256)",
+        bucket - 1,
+      ).run();
     const id = crypto
       .randomUUID()
       .replaceAll("-", "")
