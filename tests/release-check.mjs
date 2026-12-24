@@ -28,6 +28,8 @@ if (mode === "closed") {
   );
   process.exit(0);
 }
+const { preflight } = await import("../apps/game/preflight.mjs");
+preflight(directory, !live);
 const urls = [...file("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(
   (match) => match[1],
 );

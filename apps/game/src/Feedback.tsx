@@ -57,14 +57,25 @@ export function Feedback({
     [error, warn] = useState(""),
     [id, done] = useState(""),
     [include, toggle] = useState(false);
-  const diagnostics = include
-    ? [
-        "FPS27 2.0",
-        screen,
-        navigator.userAgent.slice(0, 350),
-        window.innerWidth + " × " + window.innerHeight,
-      ].join(" · ")
-    : "";
+  const [dimensions, measure] = useState("");
+  useEffect(() => {
+    if (!include) return;
+    const update = () =>
+      measure(window.innerWidth + " × " + window.innerHeight);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [include]);
+  const diagnostics =
+    include && !contact
+      ? [
+          "FPS27 16.10",
+          document.documentElement.lang,
+          screen.slice(0, 250),
+          dimensions,
+          navigator.userAgent.slice(0, 350),
+        ].join(" · ")
+      : "";
   const file = useRef<HTMLInputElement>(null);
   if (id)
     return (
@@ -136,6 +147,11 @@ export function Feedback({
         {t("details")}
         <textarea
           name="description"
+          onInput={(e) =>
+            e.currentTarget.setCustomValidity(
+              e.currentTarget.value.trim() ? "" : t("details"),
+            )
+          }
           rows={5}
           maxLength={3000}
           required
@@ -197,6 +213,7 @@ export function Feedback({
           <label className="consent">
             <input
               type="checkbox"
+              disabled={busy}
               checked={include}
               onChange={(e) => toggle(e.target.checked)}
             />

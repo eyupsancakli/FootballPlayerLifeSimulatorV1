@@ -177,3 +177,16 @@ html[data-keyboard] {
     min-height: 44px;
   }
 }
+/* A centred modal can sit behind the keyboard when the visual viewport pans. */
+html[data-keyboard] dialog[open] {
+  box-sizing: border-box;
+  top: calc(var(--visible-top) + 10px + env(safe-area-inset-top));
+  bottom: auto;
+  margin-block: 0;
+  max-height: calc(
+    var(--visible-height) - 20px - env(safe-area-inset-top) -
+      env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  scroll-padding-block: 54px 10px;
+}

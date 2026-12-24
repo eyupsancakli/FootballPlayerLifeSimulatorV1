@@ -22,7 +22,10 @@
   color: #e3eff0;
   font: 600 14px/1.5 Arial;
 }
-.tickets :is(input, textarea, select, button) {
+.tickets input,
+.tickets textarea,
+.tickets select,
+.tickets button {
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
@@ -92,5 +95,24 @@
 @media (max-width: 520px) {
   .ticketFilters {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tickets label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tickets .consent {
+  min-height: 44px;
+}
+.tickets .consent input {
+  flex: none;
+}
+@media (max-width: 520px) {
+  dialog.pitchDialog {
+    padding-inline: 12px;
+  }
+  .pitchDialog .pitchTools button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

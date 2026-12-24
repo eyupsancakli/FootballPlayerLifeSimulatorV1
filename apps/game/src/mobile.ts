@@ -23,6 +23,9 @@ export function keyboardHeight(
     ? Math.round(visible)
     : 0;
 }
+export function viewportTop(offset: number) {
+  return Math.max(0, Math.round(offset || 0));
+}
 export function useMobileViewport() {
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -31,6 +34,7 @@ export function useMobileViewport() {
     const clear = () => {
       root.removeAttribute("data-keyboard");
       root.style.removeProperty("--visible-height");
+      root.style.removeProperty("--visible-top");
     };
     const update = () => {
       const focused = !!document.activeElement?.matches(
@@ -47,14 +51,22 @@ export function useMobileViewport() {
         return;
       }
       root.setAttribute("data-keyboard", "");
+      root.style.setProperty(
+        "--visible-top",
+        viewportTop(viewport.offsetTop) + "px",
+      );
       root.style.setProperty("--visible-height", height + "px");
     };
     viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    window.addEventListener("pageshow", update);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", clear);
     update();
     return () => {
       viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      window.removeEventListener("pageshow", update);
       document.removeEventListener("focusin", update);
       document.removeEventListener("focusout", clear);
       clear();

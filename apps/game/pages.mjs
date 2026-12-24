@@ -37,6 +37,8 @@ if (
       },
     });
     await import("./" + temp + "/render.mjs");
+    const { preflight } = await import("./preflight.mjs");
+    preflight(output, process.env.CF_PAGES_BRANCH === "test");
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

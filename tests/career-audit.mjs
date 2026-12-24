@@ -190,7 +190,15 @@ for (const [age, nation, position, seed] of [
     reloads++;
   };
   const next = { kind: "advance", speed: "Season" };
-  for (let i = 0; i < 2000 && !s.retired; i++) {
+  // Allow full calendars and interruptions but fail if an individual season stalls.
+  let season = s.year,
+    actions = 0;
+  for (let i = 0; i < 5000 && !s.retired; i++) {
+    if (season !== s.year) {
+      season = s.year;
+      actions = 0;
+    }
+    assert(++actions <= 500, JSON.stringify([age, s.year, s.games, s.today]));
     if (g.seasonOver(s)) {
       const c = g.currentCampaign(s);
       assert(c.games.length >= 3 && !g.draw(s).next);
