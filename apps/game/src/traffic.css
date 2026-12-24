@@ -102,3 +102,19 @@
 .tickets .traffic label {
   margin-block: 10px;
 }
+.engagement .metricPair {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.engagement .metricPair b {
+  text-align: end;
+}
+.tickets .engagement p {
+  line-height: 1.55;
+  font-size: 14px;
+  color: #c3d9dd;
+  margin-block: 12px;
+}

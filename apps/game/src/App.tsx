@@ -1,3 +1,5 @@
+import { playEvent, usePlaySession } from "./playEvents.ts";
+import { PlayConsent } from "./PlayConsent.tsx";
 import {
   ScreenBoundary,
   useNavigation,
@@ -213,6 +215,7 @@ export function Game({
   const ui = usePreferences();
   const [reading, readGuide] = useState(false);
   const guest = owner === GUEST;
+  usePlaySession(guest);
   const [candidate, offer] = useState<Entry>();
   const [dismissed, dismiss] = useState("");
   useEffect(() => {
@@ -410,6 +413,7 @@ export function Game({
     destination = "",
     manual = false,
     retainPrevious = false,
+    created = false,
   ) {
     if (lock.current) return;
     lock.current = true;
@@ -424,6 +428,7 @@ export function Game({
     };
     try {
       entry = await device.commit(owner, entry, current.token);
+      if (created) playEvent(guest, "create", next);
       setSaved(true);
       notify(
         manual
@@ -495,6 +500,8 @@ export function Game({
         }),
       );
       setResult(next.reports[0]);
+      if (next.reports.length > s.reports.length)
+        playEvent(guest, cmd.kind === "simulate" ? "sim" : "match");
       cue(cmd.kind === "simulate" ? "start" : "finish");
     } else if (
       cmd.kind === "advance" &&
@@ -732,7 +739,10 @@ export function Game({
     return (
       <Creator
         seedText={seedText}
-        cancel={home}
+        cancel={() => {
+          playEvent(guest, "cancel");
+          home();
+        }}
         start={(slot) => {
           if (
             emptyGuest ||
@@ -743,7 +753,7 @@ export function Game({
               ),
             )
           )
-            void enter(upgrade(slot));
+            void enter(upgrade(slot), "", false, false, true);
         }}
       />
     );
@@ -816,7 +826,12 @@ export function Game({
           )}
           {busy && !hub && <p role="status">{tx("Saving…")}</p>}
           <div className="menu" inert={busy}>
-            <button onClick={() => setPanel("New career")}>
+            <button
+              onClick={() => {
+                playEvent(guest, "setup");
+                setPanel("New career");
+              }}
+            >
               <Icon i={9} />
               {tx("Start new career")}
             </button>
@@ -856,7 +871,7 @@ export function Game({
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 16.8   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 16.9   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -1529,6 +1544,7 @@ export function Game({
             {panel === "Settings" && (
               <>
                 <LanguageMenu settings />
+                <PlayConsent />
                 {hub && (
                   <div className="vTabs">
                     <button onClick={() => openPanel("Account & cloud saves")}>

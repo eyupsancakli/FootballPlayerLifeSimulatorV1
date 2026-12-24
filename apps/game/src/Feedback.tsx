@@ -1,3 +1,4 @@
+import { Engagement } from "./Engagement.tsx";
 import { Players } from "./Players.tsx";
 import { Operations } from "./Operations.tsx";
 import { Traffic } from "./Traffic.tsx";
@@ -304,6 +305,7 @@ export function Admin() {
       )}
       {list && !detail && <Operations />}
       {list && !detail && <Players />}
+      {list && !detail && <Engagement />}
       {list && !detail && <Traffic />}
       {detail ? (
         <>

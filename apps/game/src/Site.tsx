@@ -147,6 +147,7 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
           ["account", "loginInfo"],
           ["report", "serviceInfo"],
           ["cookieSettings", "statsInfo"],
+          ["playStats", "playInfo"],
           ["rights", "requestInfo"],
         ] as const)
       : ([

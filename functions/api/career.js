@@ -1,3 +1,8 @@
+import {
+  engagementSchema,
+  collect,
+  engagement,
+} from "../../server/engagement.js";
 import { players, playerSchema, addSession } from "../../server/players.js";
 import { validateBackup } from "../../server/backup.js";
 import { trafficSchema, countView, statistics } from "../../server/traffic.js";
@@ -11,6 +16,7 @@ const schema = [
   ...feedbackSchema,
   ...playerSchema,
   trafficSchema,
+  ...engagementSchema,
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",
   "CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, bucket INTEGER, hits INTEGER)",
@@ -24,7 +30,9 @@ const operations = new Set([
   "session",
   "google",
   "logout",
+  "playEvent",
   "view",
+  "engagement",
   "traffic",
   "directory",
   "player",
@@ -158,9 +166,12 @@ async function handle({ request, env }) {
         { status: 503, headers: { ...headers, "Retry-After": "120" } },
       );
     }
-    const cookie = request.headers
-      .get("Cookie")
-      ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
+    const cookie =
+      op === "playEvent"
+        ? undefined
+        : request.headers
+            .get("Cookie")
+            ?.match(/(?:^|;\s*)__Host-xi=([a-f0-9]{48})(?:;|$)/)?.[1];
     const sid = cookie ? await digest("session:" + cookie) : null;
     if (!sid && op === "session") return challenge(clientId);
     if (!sid && op === "logout") return reply({}, 200, "");
@@ -187,6 +198,17 @@ async function handle({ request, env }) {
       await db.batch(schema.map((q) => sql(q)));
       initialized.set(db, config.stage);
     }
+    if (op === "playEvent")
+      return await collect({
+        request,
+        read,
+        sql,
+        db,
+        fail,
+        reply,
+        digest,
+        now,
+      });
     if (op === "view")
       return await countView({
         request,
@@ -282,6 +304,7 @@ async function handle({ request, env }) {
         "activity",
         "manage",
         "operations",
+        "engagement",
         "traffic",
         "reviewer",
         "report",
@@ -316,6 +339,7 @@ async function handle({ request, env }) {
           reviewer,
         });
       if (op === "operations") return await overview(config, sql, reply, now);
+      if (op === "engagement") return await engagement(sql, reply, now);
       if (op === "traffic") return await statistics(sql, reply, now);
       return await feedback({
         op,

@@ -1,3 +1,4 @@
+import { permitPlay, PlayConsent } from "./PlayConsent.tsx";
 import { useEffect, useState } from "react";
 import { parsePublic, localized } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
@@ -85,6 +86,7 @@ export function Consent({ embedded = false }: { embedded?: boolean }) {
     };
   }, [value, embedded]);
   function decide(next: Choice) {
+    if (next === "no") permitPlay(false);
     saveChoice(next);
     set(next);
     show(false);
@@ -116,6 +118,7 @@ export function Consent({ embedded = false }: { embedded?: boolean }) {
               {t("policy")} ↗
             </a>
           </p>
+          <PlayConsent />
           <div>
             {(["no", "yes"] as const).map((v) => (
               <button
