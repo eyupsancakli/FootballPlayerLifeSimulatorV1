@@ -176,13 +176,6 @@
   transform: translate(-50%, -50%);
   color: #ffc270;
 }
-.stands32 {
-  border: 24px double coral;
-  border-radius: 18%;
-  padding: 6px;
-  background: #763d38;
-  margin: 5%;
-}
 .scroll32 {
   overflow: auto;
 }

@@ -1,3 +1,4 @@
+import { expansion } from "./ground.ts";
 import { identities, renameHistory } from "./identity33.ts";
 import {
   cupGuests,
@@ -247,6 +248,14 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
       living.seen.push(key);
       state = publish(state, "Football world", text);
     }
+  const ground = data.ground;
+  if (ground && ground.id === c.active.id && expansion(ground.before, ground.cap)) {
+    const key = "Stadium " + s.year + " " + ground.id;
+    if (!living.seen.includes(key)) {
+      living.seen.push(key);
+      state = publish(state, "Stadium", ground.name + " · " + ground.cap + " seats · #" + ground.id);
+    }
+  }
   for (const a of data.awards)
     if (
       !living.honours.some(

@@ -122,7 +122,11 @@ function addSeason(a) {
 }
 function end() {
   if (w.seasonEnd) return;
+  const home = w.clubs[season.club];
+  const before = home?.cap;
   const R = w.endSeason();
+  if (home && home.cap > before)
+    R.ground = { id: home.id, before, cap: home.cap, name: home.std };
   const up = R.up.filter((i) => !["USA", "Mexico"].includes(w.clubs[i].c)),
     down = R.down.filter((i) => !["USA", "Mexico"].includes(w.clubs[i].c));
   R.up = up;
@@ -498,6 +502,7 @@ async function sync(m) {
         }),
     );
   return {
+    ground: w.seasonEnd ? w.report.ground : undefined,
     euroRoster,
     pools,
     news,
@@ -568,6 +573,7 @@ function view(q) {
     return {
       club: {
         ...info,
+        afterBooks: !!w.seasonEnd,
         rank: rank + 1,
         points: table[rank].pts,
         modelText: World.MODELS[c.model]?.text,

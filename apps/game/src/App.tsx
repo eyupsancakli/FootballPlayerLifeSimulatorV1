@@ -1836,7 +1836,7 @@ export function Game({
                   <div>
                     {label(x)}
                     <small>
-                      {leagueOf(x)[0]} · {tx("Age")} {ageOf(x)} · {tx("Season")}{" "}
+                      {leagueOf(x)[0]} · {x.profile && <>{tx("Age")} {ageOf(x)} · </>}{tx("Season")}{" "}
                       {x.year}/{String(x.year + 1).slice(-2)}
                     </small>
                   </div>

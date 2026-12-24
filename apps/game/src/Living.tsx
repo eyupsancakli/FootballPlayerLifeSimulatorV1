@@ -1,3 +1,4 @@
+import { StadiumPanel } from "./Ground.tsx";
 import { CupSummary } from "./Europe.tsx";
 import { Pager35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
@@ -650,40 +651,7 @@ export function Living({
             )}
           </>
         ) : tab === "Stadium" ? (
-          <div className="grid32">
-            <section>
-              <h3>
-                {c.std} · {c.built}
-              </h3>
-              <div
-                className="stands32"
-                style={{
-                  borderColor: getClub(c.id)?.colors[0],
-                  background: getClub(c.id)?.colors[1],
-                }}
-              >
-                <div className="pitch32" />
-              </div>
-            </section>
-            <section>
-              {line("Seats", c.cap.toLocaleString(localeTag()))}
-              {line(
-                "Average crowd",
-                Math.round(b.crowd).toLocaleString(localeTag()) +
-                  " · " +
-                  Math.round((b.crowd / c.cap) * 100) +
-                  "%",
-              )}
-              {line("Income per visitor", money(b.price))}
-              {line("Training ground", "★".repeat(c.train))}
-              {line("Academy", Math.round(c.ac) + "/100")}
-              {c.work &&
-                line(
-                  "Construction",
-                  "+" + c.work.seats + " · " + c.work.left + " yr",
-                )}
-            </section>
-          </div>
+          <StadiumPanel c={c} year={s.year} line={line} income={money(b.price)} />
         ) : tab === "History" ? (
           <div className="grid32">
             <section>
