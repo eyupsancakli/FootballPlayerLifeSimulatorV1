@@ -92,4 +92,20 @@ const total = assets.reduce(
   0,
 );
 assert(total < 380000, "Review mobile JS and CSS bundle growth");
-console.log({ mode, pages: urls.length, compressedJsAndCssBytes: total });
+const entryBytes = [
+  ...file("play.html").matchAll(/(?:src|href)="\.?\/assets\/([^"/]+\.js)"/g),
+].reduce(
+  (bytes, [, name]) =>
+    bytes + gzipSync(readFileSync(join(directory, "assets", name))).length,
+  0,
+);
+assert(
+  entryBytes > 0 && entryBytes < 180000,
+  "Review initial JavaScript download",
+);
+console.log({
+  mode,
+  entryBytes,
+  pages: urls.length,
+  compressedJsAndCssBytes: total,
+});

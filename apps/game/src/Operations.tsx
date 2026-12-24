@@ -2,6 +2,10 @@ import { useState } from "react";
 import { api } from "./feedbackApi.ts";
 type Snapshot = {
   stage: string;
+  restricted: number;
+  invited: number;
+  openBugs: number;
+  recoverable: number;
   mode: string;
   bytes: number | null;
   capacity: number;
@@ -28,9 +32,10 @@ export function Operations() {
   async function refresh() {
     wait(true);
     warn(false);
-    set(undefined);
+
     try {
       set(await api("operations", {}));
+      set(undefined);
     } catch {
       warn(true);
     } finally {
@@ -76,6 +81,8 @@ export function Operations() {
               ["Active sessions", snapshot.sessions],
               ["Cloud slots used", snapshot.slots],
               ["New reports", snapshot.newReports],
+              ["Open bugs", snapshot.openBugs],
+              ["Slots with previous copy", snapshot.recoverable],
             ].map(([label, n]) => (
               <div key={label}>
                 {label}
@@ -83,6 +90,9 @@ export function Operations() {
               </div>
             ))}
           </div>
+          {snapshot.stage === "test" && !error && (
+            <Beta snapshot={snapshot} refresh={refresh} />
+          )}
           <h3>Database capacity</h3>
           {snapshot.bytes === null || percent === null ? (
             <p>Size unavailable. Check D1 metrics.</p>
@@ -152,5 +162,82 @@ export function Operations() {
         </p>
       </details>
     </details>
+  );
+}
+
+function Beta({
+  snapshot,
+  refresh,
+}: {
+  snapshot: Snapshot;
+  refresh: () => Promise<void>;
+}) {
+  const [email, change] = useState(""),
+    [pending, wait] = useState(false),
+    [note, say] = useState("");
+  async function apply(action: string) {
+    wait(true);
+    say("");
+    try {
+      const r = await api("beta", { action, email: email.trim() });
+      if (!r.ok) throw Error();
+      change("");
+      await refresh();
+      say(
+        r.until
+          ? "Approved until " + new Date(r.until).toLocaleString()
+          : action === "revoke"
+            ? "Invitation removed."
+            : "Admission updated.",
+      );
+    } catch {
+      say("Could not confirm the change. Refresh before retrying.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <fieldset disabled={pending || snapshot.mode !== "normal"}>
+      <legend>Closed beta</legend>
+      <p>
+        Cloudflare Access still applies. These controls affect new Google
+        accounts only. Existing accounts keep access. No email is sent.
+      </p>
+      <p>
+        {snapshot.invited} active invitations ·{" "}
+        {snapshot.restricted ? "Invitation required" : "Access gate only"}
+      </p>
+      <button
+        type="button"
+        onClick={() => apply(snapshot.restricted ? "unrestrict" : "restrict")}
+      >
+        {snapshot.restricted ? "Use Access gate only" : "Require invitations"}
+      </button>
+      <label>
+        Tester’s Google email
+        <input
+          type="email"
+          autoComplete="off"
+          maxLength={254}
+          value={email}
+          onChange={(e) => change(e.target.value)}
+        />
+      </label>
+      <button
+        type="button"
+        disabled={!email.trim()}
+        onClick={() => apply("invite")}
+      >
+        Approve for 7 days
+      </button>
+      <button
+        type="button"
+        disabled={!email.trim()}
+        onClick={() => apply("revoke")}
+      >
+        Revoke invitation
+      </button>
+      <p role="status">{note}</p>
+    </fieldset>
   );
 }

@@ -1,3 +1,4 @@
+import { gate } from "./beta.js";
 import { googleClientId } from "./client.js";
 const testHosts = new Set([
   "test.footballplayersimulator.com",
@@ -64,14 +65,29 @@ export function paused(config, op) {
   if (op === "report" && !config.feedback) return true;
   return (
     config.mode === "read-only" &&
-    ["manage", "review", "report", "playEvent", "view", "google"].includes(op)
+    [
+      "beta",
+      "editIdentity",
+      "manage",
+      "review",
+      "report",
+      "playEvent",
+      "view",
+      "google",
+    ].includes(op)
   );
 }
 
 export async function overview(config, sql, reply, now) {
   const summary = await sql(
-    "SELECT (SELECT count(*) FROM players) AS accounts,(SELECT count(*) FROM backups INDEXED BY backup_summary) AS slots,(SELECT count(*) FROM sessions WHERE expires>?) AS sessions,(SELECT count(*) FROM tickets WHERE status='New') AS newReports",
+    "SELECT (SELECT count(*) FROM players) AS accounts,(SELECT count(*) FROM backups INDEXED BY backup_summary) AS slots,(SELECT count(*) FROM sessions WHERE expires>?) AS sessions,(SELECT count(*) FROM tickets WHERE status='New') AS newReports, (SELECT count(*) FROM tickets WHERE kind='bug' AND status NOT IN ('Closed','Resolved')) AS openBugs, (SELECT count(*) FROM backups INDEXED BY backup_summary WHERE oldLabel IS NOT NULL) AS recoverable" +
+      (config.stage === "test"
+        ? ", " +
+          gate +
+          " AS restricted, (SELECT count(*) FROM beta_invites WHERE expires>?) AS invited"
+        : ""),
     now,
+    ...(config.stage === "test" ? [now] : []),
   ).all();
   const bytes = summary.meta?.size_after;
   return reply({

@@ -54,7 +54,7 @@ export function SessionGate({
   }
   const [guest, play] = useState(false);
   const [session, set] = useState<Session>(),
-    [error, show] = useState<boolean | "locked">(false),
+    [error, show] = useState<boolean | "locked" | "invite">(false),
     [busy, wait] = useState(false);
   const button = useRef<HTMLDivElement>(null);
   const lang = useLanguage();
@@ -150,7 +150,8 @@ export function SessionGate({
               localStorage.setItem("fps.session", crypto.randomUUID());
             } catch {}
           } catch (e) {
-            if (turn === serial.current) show(e === 423 ? "locked" : true);
+            if (turn === serial.current)
+              show(e === 423 ? "locked" : e === 403 ? "invite" : true);
           } finally {
             exchanging.current = false;
             if (turn === serial.current) wait(false);
@@ -214,13 +215,15 @@ export function SessionGate({
         />
         {(error || !session || !session.clientId || busy) && (
           <p role="status">
-            {error === "locked"
-              ? tx("Cloud access suspended. Contact FPS27 support.")
-              : error
-                ? tx("Sign-in failed. Check your connection and try again.")
-                : !session || busy
-                  ? tx("Connecting…")
-                  : tx("Google sign-in is awaiting configuration.")}
+            {error === "invite"
+              ? tx("New accounts need a beta invitation.")
+              : error === "locked"
+                ? tx("Cloud access suspended. Contact FPS27 support.")
+                : error
+                  ? tx("Sign-in failed. Check your connection and try again.")
+                  : !session || busy
+                    ? tx("Connecting…")
+                    : tx("Google sign-in is awaiting configuration.")}
           </p>
         )}
         {(error || (session && !session.clientId)) && (

@@ -9,6 +9,7 @@ import { trafficSchema, countView, statistics } from "../../server/traffic.js";
 import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
 import { deployment, paused, overview } from "../../server/environment.js";
+import { betaSchema, gate, inviteKey, administer } from "../../server/beta.js";
 const schema = [
   "CREATE TABLE IF NOT EXISTS club_identity (id INTEGER PRIMARY KEY, payload TEXT NOT NULL, previous TEXT)",
   "CREATE TABLE IF NOT EXISTS redeemed (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
@@ -42,6 +43,7 @@ const operations = new Set([
   "activity",
   "manage",
   "operations",
+  "beta",
   "reviewer",
   "report",
   "reports",
@@ -198,7 +200,7 @@ async function handle({ request, env }) {
         "SELECT stage FROM fps_environment WHERE singleton=1",
       ).first();
       if (identity?.stage !== config.stage) return fail(503);
-      await db.batch(schema.map((q) => sql(q)));
+      await db.batch((config.stage === "test" ? [...schema,...betaSchema] : schema).map((q) => sql(q)));
       initialized.set(db, config.stage);
     }
     if (op === "identities") {
@@ -266,15 +268,19 @@ async function handle({ request, env }) {
       ).run();
       if (!used.meta.changes) return fail(401);
       const credential = "google:" + (await digest(sub));
+      const gated = config.stage === "test" && !isReviewer;
       await sql(
-        "INSERT OR IGNORE INTO players(id,credential) VALUES(?,?)",
-        crypto.randomUUID(),
-        credential,
+        "INSERT OR IGNORE INTO players(id,credential) SELECT ?,?" +
+        (gated ? " WHERE "+gate+"=0 OR EXISTS(SELECT 1 FROM beta_invites WHERE recipient=? AND expires>?)" : ""),
+        crypto.randomUUID(),credential,
+        ...(gated ? [await inviteKey(email,digest), Date.now()] : []),
       ).run();
-      const { id: owner } = await sql(
+      const account = await sql(
         "SELECT id FROM players WHERE credential=?",
         credential,
       ).first();
+      if (!account) return fail(403);
+      const owner=account.id;
       const secret = token(),
         sessionDigest = await digest("session:" + secret),
         expires = now + 86400000;
@@ -316,6 +322,7 @@ async function handle({ request, env }) {
         "player",
         "activity",
         "manage",
+        "beta",
         "operations",
         "engagement",
         "traffic",
@@ -337,6 +344,10 @@ async function handle({ request, env }) {
         ).first());
       if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
+      if (op === "beta") {
+        if(config.stage !== "test") return fail(403);
+        return await administer({request,read,sql,reply,fail,now,digest,sid,reviewer});
+      }
       if (op === "editIdentity") {
         if (config.stage !== "test") return fail(403);
         const { id, name, safe_name, colors, pattern, shape, action } =

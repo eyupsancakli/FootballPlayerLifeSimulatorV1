@@ -1,4 +1,4 @@
-import { cupGuests, catalogue, type Slot } from "@fpls/simulator";
+import type { Slot } from "@fpls/simulator";
 export const identities = () => (globalThis as any).fpsIdentity;
 export const getClub = (id: number) => identities()?.index[id];
 export const crests = () => (globalThis as any).ClubCrests;
@@ -10,7 +10,8 @@ export function loadIdentity(): Promise<void> {
     el.onerror = reject;
     el.onload = () =>
       Promise.resolve((window as any).identityReady)
-        .then(() => {
+        .then(async () => {
+          const { catalogue, cupGuests } = await import("@fpls/simulator");
           for (const c of catalogue) {
             const v = getClub(c.id);
             if (!v) throw Error("Missing club");

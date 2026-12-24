@@ -42,16 +42,16 @@ const Review = lazy(async () => {
 const Game = lazy(async () => {
   try {
     await loadIdentity();
+    return { default: (await import("./App.tsx")).Game };
   } catch {
     return {
       default: () => (
         <button onClick={() => location.reload()}>
-          Club data unavailable · Retry
+          Game unavailable · Retry
         </button>
       ),
     };
   }
-  return { default: (await import("./App.tsx")).Game };
 });
 import "./style.css";
 

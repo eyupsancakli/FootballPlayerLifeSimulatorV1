@@ -9,6 +9,7 @@ Needs work|Por mejorar|À améliorer|Ausbaufähig|يحتاج إلى تحسين|D
 Neutral fit|Encaje neutro|Compatibilité neutre|Neutral|محايد|Neutra|Neutra|Orta
 Higher signing bonus and release clause|Prima de fichaje y cláusula de rescisión más altas|Prime et clause libératoire plus élevées|Höheres Handgeld und höhere Ausstiegsklausel|مكافأة توقيع وشرط جزائي أعلى|Premio alla firma e clausola più alti|Prémio de assinatura e cláusula mais altos|Daha yüksek imza parası ve serbest kalma bedeli
 Lower signing bonus and release clause|Prima de fichaje y cláusula de rescisión más bajas|Prime et clause libératoire plus faibles|Geringeres Handgeld und niedrigere Ausstiegsklausel|مكافأة توقيع وشرط جزائي أقل|Premio alla firma e clausola più bassi|Prémio de assinatura e cláusula mais baixos|Daha düşük imza parası ve serbest kalma bedeli
+New accounts need a beta invitation.|Las cuentas nuevas necesitan invitación para la beta.|Une invitation est requise pour la bêta.|Neue Konten benötigen eine Beta-Einladung.|تحتاج الحسابات الجديدة إلى دعوة للنسخة التجريبية.|Per i nuovi account serve un invito alla beta.|Novas contas precisam de convite para a beta.|Yeni hesaplar için beta daveti gerekir.
 No transfers yet|Sin fichajes|Aucun transfert|Noch keine Transfers|لا انتقالات بعد|Nessun trasferimento|Sem transferências|Henüz transfer yok
 Retired|Retirado|Retraité|Karriere beendet|معتزل|Ritirato|Reformado|Emekli
 No data|Sin datos|Aucune donnée|Keine Daten|لا بيانات|Nessun dato|Sem dados|Veri yok

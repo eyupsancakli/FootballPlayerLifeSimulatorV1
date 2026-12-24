@@ -8,6 +8,13 @@ import { api } from "./feedbackApi.ts";
 import { localized } from "./sitePaths.ts";
 import { useEffect, useState, useRef } from "react";
 import { siteText as t } from "./siteCopy.ts";
+// Session counts only. No error content or automatic submission.
+let failures = 0;
+function countFailure() { failures = Math.min(999, failures + 1); }
+if (typeof window !== "undefined") {
+  window.addEventListener("error", countFailure);
+  window.addEventListener("unhandledrejection", countFailure);
+}
 import "./feedback.css";
 const reports = ["bug", "idea", "feedback"] as const,
   enquiries = ["general", "account", "rights"] as const;
@@ -74,6 +81,7 @@ export function Feedback({
           document.documentElement.lang,
           screen.slice(0, 250),
           dimensions,
+          "Errors: " + failures,
           navigator.userAgent.slice(0, 350),
         ].join(" · ")
       : "";
