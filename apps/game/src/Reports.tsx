@@ -28,7 +28,7 @@ export function ResultRow({
   return (
     <button className="resultRow" onClick={open}>
       <small>{displayDay(r.day)}</small>
-      <Crest i={r.opponent} />
+      <Crest i={r.fixture?.rival} />
       <span>
         {r.fixture
           ? tx(r.fixture.travel ? "Away" : "Home") +
@@ -303,7 +303,7 @@ export function Review({
       </div>
       <div className="duel">
         <div>
-          <Crest />
+          <Crest i={r.clubId} />
           {names[0]}
         </div>
         <div>
@@ -311,7 +311,7 @@ export function Review({
           <strong aria-live="polite">{goals.join(" – ")}</strong>
         </div>
         <div>
-          <Crest i={r.opponent} />
+          <Crest i={r.fixture?.rival} />
           {names[r.opponent]}
         </div>
       </div>
@@ -503,7 +503,7 @@ export function Review({
             {events.map((x, i) => (
               <div key={i} className={"goal" in x && x.goal ? "scored" : ""}>
                 <em>{x.minute}′</em>
-                <Crest i={x.away ? r.opponent : 0} />
+                <Crest i={x.away ? r.fixture?.rival : r.clubId} />
                 <span>
                   {"label" in x
                     ? x.label

@@ -1,3 +1,4 @@
+import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
 import "./match_sound.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -263,7 +264,20 @@ export function Broadcast({
       p?.short
     );
   }
-  const m = useMemo(() => broadcast(s, r)!, [s, r]),
+  const m = useMemo(() => {
+      const m = broadcast(s, r)!;
+      const a = getClub(m.home.clubId),
+        b = getClub(m.away.clubId);
+      if (a && b) {
+        const k = crests().kits(a, b);
+        for (const side of ["home", "away"] as const)
+          Object.assign(m[side], k[side], {
+            color: k[side].main,
+            keeper: k.keeper,
+          });
+      }
+      return m;
+    }, [s, r]),
     canvas = useRef<HTMLCanvasElement>(null),
     v = useRef<any>(null);
   const [tab, setTab] = usePage("result31-" + r.day, 0),
@@ -519,7 +533,17 @@ export function Broadcast({
         <div className="row31">
           {[
             <b key="h" style={{ color: m.home.color }}>
-              <Crest i={m.own === "home" ? 0 : 1} /> {m.home.name}
+              <Crest i={m.home.clubId} size={40} />{" "}
+              {!live && s.living && m.home.clubId > 0 ? (
+                <button
+                  className="clubLink32"
+                  onClick={() => open("Club/" + m.home.clubId)}
+                >
+                  {m.home.name}
+                </button>
+              ) : (
+                m.home.name
+              )}
             </b>,
             <strong key="s">
               {sides
@@ -538,7 +562,17 @@ export function Broadcast({
               </small>
             </strong>,
             <b key="a" style={{ color: m.away.color }}>
-              {m.away.name} <Crest i={m.own === "away" ? 0 : 1} />
+              {!live && s.living && m.away.clubId > 0 ? (
+                <button
+                  className="clubLink32"
+                  onClick={() => open("Club/" + m.away.clubId)}
+                >
+                  {m.away.name}
+                </button>
+              ) : (
+                m.away.name
+              )}{" "}
+              <Crest i={m.away.clubId} size={40} />
             </b>,
           ]}
         </div>

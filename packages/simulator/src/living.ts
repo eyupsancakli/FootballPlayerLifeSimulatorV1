@@ -1,6 +1,7 @@
 import type { Footballer } from "./world.ts";
 export type Registry = Record<number, Footballer[]>;
 export type WorldYear = {
+  ledger?: string;
   levels?: number[];
   year: number;
   top: number[];
@@ -23,6 +24,7 @@ export type Living = {
   honours: [number, string, string][];
   me?: number;
   reviewed?: number;
+  identity?: string;
   migrated?: boolean;
 };
 export type MatchPool = Record<number, [number, string, number, number][]>;

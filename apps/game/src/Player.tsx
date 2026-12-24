@@ -1,3 +1,4 @@
+import { getClub, crests } from "./identity33.ts";
 import { useId } from "react";
 export const styles = {
   skin: ["#ffdbbd", "#edb18a", "#ca8760", "#a76342", "#794329", "#502a20"],
@@ -24,11 +25,14 @@ export const base: Look = {
 };
 export function Avatar({
   look: l,
+  club = 0,
   number = 9,
 }: {
   look: Look;
+  club?: number;
   number?: number;
 }) {
+  const c = getClub(club);
   const id = useId().replace(/[^a-z0-9]/gi, "");
   const ref = (key: string) => "url(#" + id + key + ")";
   const skin = styles.skin[l.skin],
@@ -45,12 +49,26 @@ export function Avatar({
       aria-label="Generated footballer in club kit"
     >
       <defs>
-        <linearGradient id={id + "kit"} x2="1" y2=".3">
-          <stop stopColor="#0b3232" />
-          <stop offset=".45" stopColor="#27796b" />
-          <stop offset=".85" stopColor="#0b4744" />
-          <stop offset="1" stopColor="#07262b" />
-        </linearGradient>
+        {c ? (
+          <pattern
+            id={id + "kit"}
+            width="144"
+            height="180"
+            x="-72"
+            y="80"
+            patternUnits="userSpaceOnUse"
+            dangerouslySetInnerHTML={{
+              __html: crests().fill(c, 0, 0, 144, 180),
+            }}
+          />
+        ) : (
+          <linearGradient id={id + "kit"} x2="1" y2=".3">
+            <stop stopColor="#0b3232" />
+            <stop offset=".45" stopColor="#27796b" />
+            <stop offset=".85" stopColor="#0b4744" />
+            <stop offset="1" stopColor="#07262b" />
+          </linearGradient>
+        )}
         <linearGradient id={id + "shade"}>
           <stop stopColor="#290f0b" stopOpacity=".4" />
           <stop offset=".38" stopColor="#fff" stopOpacity=".08" />
@@ -148,7 +166,7 @@ export function Avatar({
         />
         <path
           d="M-64 136L-42 144M64 136L42 144M-45 99L-19 91Q0 119 19 91L45 99"
-          stroke="#c1f939"
+          stroke={c?.colors[1] || "#c1f939"}
           strokeWidth="3"
           fill="none"
         />
@@ -161,6 +179,9 @@ export function Avatar({
           y="168"
           textAnchor="middle"
           fill="#edf6e3"
+          stroke="#07111b"
+          strokeWidth="3"
+          paintOrder="stroke"
           fontFamily="head"
           fontSize="39"
         >

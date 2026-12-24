@@ -55,7 +55,9 @@ export function useNavigation(
     history.replaceState(
       { career: id, p, view: {} },
       "",
-      window.location.pathname + window.location.search,
+      window.location.pathname +
+        window.location.search +
+        (/^(Club|Player)\/\d+$/.test(p) ? "#" + encodeURIComponent(p) : ""),
     );
     show(p);
   }
@@ -66,7 +68,9 @@ export function useNavigation(
         history.pushState(
           { career: id, p, view: {} },
           "",
-          window.location.pathname + window.location.search,
+          window.location.pathname +
+            window.location.search +
+            (/^(Club|Player)\/\d+$/.test(p) ? "#" + encodeURIComponent(p) : ""),
         );
         show(p);
         return;

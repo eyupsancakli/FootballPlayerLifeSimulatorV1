@@ -1,4 +1,6 @@
+import { identities, renameHistory } from "./identity33.ts";
 import {
+  cupGuests,
   type Slot,
   type Report,
   ageOf,
@@ -118,7 +120,10 @@ function line(s: Slot, r: Report) {
 }
 export async function connectWorld(s: Slot, owner: string, created = false) {
   if (!s.career || !s.top || typeof Worker === "undefined") return s;
-  const c = s.career,
+  const upgrade =
+    !created && identities() && s.living?.identity !== identities().mode;
+  if (upgrade) s = renameHistory(s);
+  const c = s.career!,
     b = c.bio;
   const l: NonNullable<Slot["living"]> = s.living ?? {
     years: [],
@@ -133,7 +138,7 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   if (log.at(-1)?.year !== s.year)
     log.push({
       year: s.year,
-      top: s.top,
+      top: s.top!,
       club: c.active.id,
       name: s.playerName,
       nation: s.profile!.nation,
@@ -150,6 +155,8 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
       if (!reports.has(r.broadcast)) reports.set(r.broadcast, []);
       reports.get(r.broadcast)!.push(r);
     }
+  if (s.circuit?.ledger != null)
+    log[log.length - 1] = { ...log.at(-1)!, ledger: s.circuit.ledger };
   const years = log.map((y) => ({
     ...y,
     day: y.year === s.year ? s.today : seasonEnd(y.year),
@@ -161,11 +168,26 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   }));
   const f = nextFixture(s),
     next = f?.home === c.active.id ? f.away : f?.home;
-  const id = JSON.stringify(["3.2.1", owner, s.id, s.seed, log[0]]);
+  const id = JSON.stringify([
+    "3.3",
+    identities()?.mode,
+    owner,
+    s.id,
+    s.seed,
+    { ...log[0], ledger: undefined },
+  ]);
   const signature = JSON.stringify(years.slice(0, -1));
   const data = await askWorld(
     {
       id,
+      guests: cupGuests(),
+      labels:
+        identities() &&
+        Object.values(identities().index).map((v: any) => [
+          v.name,
+          v.city,
+          v.stadium,
+        ]),
       signature,
       seed: s.seed,
       years,
@@ -181,6 +203,7 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   );
   const living = {
     ...l,
+    identity: identities()?.mode,
     years: log,
     people: { ...l.people },
     me: data.me,
@@ -190,11 +213,13 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
   let state: Slot = { ...s, living, pools: data.pools };
   for (const roster of Object.values(state.pools!))
     for (const p of roster) living.people[+p.id] = [p.name, p.nation];
-  if (!s.living && !created)
+  if (upgrade || (!s.living && !created))
     state = publish(
       state,
       "Football world",
-      "World tracking starts this season. Earlier match reports are preserved.",
+      s.living
+        ? "Club names and badges updated. Your career history is preserved."
+        : "Clubs have new names. World tracking starts this season. Earlier match reports are preserved.",
     );
   for (const [key, text] of data.news)
     if (!living.seen.includes(key)) {

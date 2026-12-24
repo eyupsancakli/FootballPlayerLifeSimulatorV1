@@ -1,3 +1,5 @@
+import { Crest } from "./Crest.tsx";
+import { getClub } from "./identity33.ts";
 import { useEffect, useState } from "react";
 import {
   type Slot,
@@ -170,10 +172,12 @@ export function Living({
   }, [query]);
   const d = res?.query === query ? res.data : null;
   const team = (id: number) =>
-    id > 0 ? (
+    id > 0 && id <= 736 ? (
       <button className="link32" onClick={() => open("Club/" + id)}>
-        {clubFor(id)?.name ?? "–"}
+        <Crest i={id} /> {clubFor(id)?.name ?? "–"}
       </button>
+    ) : id ? (
+      getClub(id)?.name
     ) : (
       tx("Free agent")
     );
@@ -273,11 +277,7 @@ export function Living({
     const known =
       p.c === own ||
       s.reports.some(
-        (r) =>
-          r.cast &&
-          Object.values(r.cast).some((rows) =>
-            rows.some((row) => row[0] === p.id),
-          ),
+        (r) => r.clubId && r.cast?.[r.clubId]?.some((row) => row[0] === p.id),
       );
     const mine = disciplines.map((k) => s.career!.bio.attributes[k]!),
       skills = p.s.map((x: number) => (known ? x : Math.round(x / 2) * 2));
@@ -286,7 +286,7 @@ export function Living({
     return (
       <>
         <section className="hero32">
-          <div className="shirt32">{p.pos}</div>
+          <Crest i={p.c} shirt={p.pos} size={88} />
           <div>
             <h2>{p.n}</h2>
             <Flag name={p.nat} /> {countryName(p.nat)} · {p.a} · {team(p.c)}
@@ -383,7 +383,10 @@ export function Living({
                 )}
               </div>
               <p>{p.traits.join(" · ")}</p>
-              {line("Potential", p.future + " / 5 ★")}
+              {line(
+                "Potential",
+                "★".repeat(p.future) + "☆".repeat(5 - p.future),
+              )}
             </section>
             <section>
               <h3>{tx(compare ? "Compare with you" : "Profile")}</h3>
@@ -472,7 +475,7 @@ export function Living({
     return (
       <>
         <section className="hero32">
-          <div className="shirt32">♛</div>
+          <Crest i={c.id} size={88} />
           <div>
             <h2>{c.n}</h2>
             <Flag name={c.c} /> {countryName(c.c)} · {tx("Division")} {c.d} · #
@@ -580,7 +583,9 @@ export function Living({
                 ["Costs", "wages", "run", "youth", "buys", "build"],
               ].map(([k, ...items]) => (
                 <section key={k}>
-                  <h3>{tx(k!)}</h3>
+                  <h3>
+                    {tx(k!)} · {amount(items.reduce((t, i) => t + b[i], 0))}
+                  </h3>
                   {items.map((i) =>
                     line(
                       (
@@ -592,7 +597,22 @@ export function Living({
                           youth: "Academy",
                         } as any
                       )[i] ?? i[0]!.toUpperCase() + i.slice(1),
-                      amount(b[i]),
+                      <span>
+                        {amount(b[i])}
+                        <meter
+                          style={{
+                            display: "block",
+                            width: "100%",
+                            maxWidth: 100,
+                          }}
+                          min={0}
+                          max={Math.max(
+                            1,
+                            items.reduce((t, j) => t + b[j], 0),
+                          )}
+                          value={b[i]}
+                        />
+                      </span>,
                     ),
                   )}
                 </section>
@@ -610,7 +630,13 @@ export function Living({
               <h3>
                 {c.std} · {c.built}
               </h3>
-              <div className="stands32">
+              <div
+                className="stands32"
+                style={{
+                  borderColor: getClub(c.id)?.colors[0],
+                  background: getClub(c.id)?.colors[1],
+                }}
+              >
                 <div className="pitch32" />
               </div>
             </section>
@@ -857,7 +883,7 @@ export function Living({
             {d.table.map((x: any, i: number) => (
               <div className="row32" key={x.id}>
                 <span>
-                  {i + 1}　{x.id > 0 ? team(x.id) : x.n}
+                  {i + 1}　{x.id > 0 && x.id <= 736 ? team(x.id) : x.n}
                 </span>
                 <b>
                   {x.p} · {x.pts}

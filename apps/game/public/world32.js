@@ -38,7 +38,12 @@ async function checkpoint(id, value) {
     };
   }).catch(() => {});
 }
+let guests = {};
 function install() {
+  if (season?.ledger != null) {
+    w.cupTo = () => {};
+    w.who = (_, i) => w.clubs[i] || guests[i] || { n: "–", lv: 12 };
+  }
   for (const l of Object.values(w.lg)) l.at = l.n;
   w.nationalCup = function (country) {
     return this.clubs[cups[country]] || this.league(country, 1)[0];
@@ -82,6 +87,12 @@ function addSeason(a) {
   w._n = null;
   // New saves normally use the existing draw. Replace a mismatched draw when migrating an older save.
   if (w.clubs.some((c) => c && !w.lg[c.c + c.d]?.t[c.id])) w.open();
+  season = a;
+  if (a.ledger != null) {
+    w.cursor33 = 0;
+    for (const c of w.cup)
+      Object.assign(c, { ids: [], t: {}, reach: {}, win: 0 });
+  }
   register(a);
   install();
   at = 0;
@@ -104,6 +115,52 @@ function advance(time) {
     if (w.now < d && d <= time) w.advance(d);
   if (time > w.now) w.advance(time);
 }
+function cupsUntil(a, limit) {
+  if (!a.ledger) return;
+  while (w.cursor33 < a.ledger.length) {
+    const end = a.ledger.indexOf(";", w.cursor33);
+    if (end < 0) throw Error("Invalid competition data");
+    const [day, i, h, v, x, y, ko, win, min, goals, assists, rate] = a.ledger
+      .slice(w.cursor33, end)
+      .split(".")
+      .map((x) => parseInt(x, 36));
+    if (day > limit) return;
+    const c = w.cup[i];
+    for (const [id, opp, f, g] of [
+      [h, v, x, y],
+      [v, h, y, x],
+    ]) {
+      if (!c.t[id]) {
+        c.ids.push(id);
+        c.t[id] = [0, 0, 0, 0, 0, 0];
+      }
+      const t = c.t[id];
+      if (!ko) {
+        t[0]++;
+        t[f > g ? 1 : f === g ? 2 : 3]++;
+        t[4] += f;
+        t[5] += g;
+      } else c.reach[id] = (c.reach[id] || 0) + 1;
+      const me = id === a.club && min;
+      if (w.clubs[id])
+        w.side(
+          w.clubs[id],
+          w.who(c, opp).lv,
+          f,
+          g,
+          true,
+          me ? goals : 0,
+          me ? assists : 0,
+        );
+      if (me)
+        w.record(null, h, v, x, y, [
+          { id: user.id, min, goals, assists, rating: rate / 10, cs: !g },
+        ]);
+    }
+    if (win) c.win = win;
+    w.cursor33 = end + 1;
+  }
+}
 function run(a, final) {
   const until = a.day * DAY;
   const reports = new Map(a.games.map((g) => [g.day, g]));
@@ -112,6 +169,7 @@ function run(a, final) {
     const [day, h, v, x, y] = fixtures[at];
     const time = day * DAY;
     if (time > until) break;
+    cupsUntil(a, day);
     if (h === a.club || v === a.club) {
       const g = reports.get(day);
       if (!g) break;
@@ -143,6 +201,7 @@ function run(a, final) {
     }
     at++;
   }
+  cupsUntil(a, a.day);
   // Advance only at calendar boundaries for reproducible random streams.
   for (const date of [utc(w.year + 1, 1, 31), utc(w.year + 1, 2, 15)])
     if (w.now < date && date <= until) w.advance(date);
@@ -204,13 +263,28 @@ async function sync(m) {
       if (!r.ok) throw Error("Database unavailable");
       return r.json();
     });
+  if (m.guests)
+    guests = Object.fromEntries(
+      Object.entries(m.guests).map(([id, t]) => [
+        id,
+        { n: t.name, c: t.country, lv: t.level, id: +id },
+      ]),
+    );
+  if (m.labels)
+    for (const row of S.clubs) {
+      const v = m.labels[row[0] - 1];
+      row[1] = v[0];
+      row[6] = v[1];
+    }
   const years = m.years,
     a = years.at(-1),
     id = m.id;
   if (
     !w ||
     key !== id ||
-    (w.year === a.year && season.signature !== m.signature) ||
+    (w.year === a.year &&
+      (season.signature !== m.signature ||
+        !(a.ledger || "").startsWith(season.ledger || ""))) ||
     w.year > a.year ||
     record > a.day ||
     (w.year === a.year &&
@@ -234,6 +308,14 @@ async function sync(m) {
       addSeason(years[0]);
     }
   }
+  if (m.labels)
+    for (const c of w.clubs)
+      if (c) {
+        const v = m.labels[c.id - 1];
+        c.n = v[0];
+        c.city = v[1];
+        if (v[2]) c.std = v[2];
+      }
   for (const row of years) {
     if (row.year < w.year) continue;
     if (!fixtures || row.year !== a.year || row.end) {
@@ -256,6 +338,8 @@ async function sync(m) {
       addSeason(next);
       if (next.year === a.year) {
         delete w.nationalCup;
+        delete w.who;
+        delete w.cupTo;
         try {
           await checkpoint(id, {
             w,
@@ -270,6 +354,7 @@ async function sync(m) {
       }
     }
   }
+  season.ledger = a.ledger;
   season.signature = m.signature;
   record = a.day;
   stamp = JSON.stringify(a.games);

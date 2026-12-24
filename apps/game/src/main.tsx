@@ -6,7 +6,21 @@ import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import { SessionGate } from "./SignIn.tsx";
 import { tx } from "./language.ts";
-const Game = lazy(async () => ({ default: (await import("./App.tsx")).Game }));
+import { loadIdentity } from "./identity33.ts";
+const Game = lazy(async () => {
+  try {
+    await loadIdentity();
+  } catch {
+    return {
+      default: () => (
+        <button onClick={() => location.reload()}>
+          Club data unavailable · Retry
+        </button>
+      ),
+    };
+  }
+  return { default: (await import("./App.tsx")).Game };
+});
 import "./style.css";
 
 const path = location.pathname.replace(/\/$/, "");

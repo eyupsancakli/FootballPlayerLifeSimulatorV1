@@ -93,16 +93,16 @@ function Replay() {
       <div className="pitchScore">
         <div aria-live="polite" dir="ltr">
           <span>
-            <Crest />
-            Limerick Herons
+            <Crest i={395} />
+            Derry Red-White
           </span>
           <strong>
             {Number(minute >= 60) + Number(minute >= 76)} –{" "}
             {minute < 40 ? 1 : 2}
           </strong>
           <span>
-            <Crest i={6} />
-            Cork Oaks
+            <Crest i={398} />
+            Galway Maroon-White
           </span>
         </div>
         <div className="pitchTicks" dir="ltr">
@@ -119,7 +119,7 @@ function Replay() {
         </div>
         <b aria-live="polite">
           {minute < 60
-            ? "Cork Oaks · " + tx("Goal")
+            ? "Galway Maroon-White · " + tx("Goal")
             : minute === 60
               ? tx("You scored")
               : tx("Goal · Your assist")}

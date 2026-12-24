@@ -10,6 +10,7 @@ import { feedback, feedbackSchema } from "../../server/feedback.js";
 import { googleSubject } from "../../server/google.js";
 import { deployment, paused, overview } from "../../server/environment.js";
 const schema = [
+  "CREATE TABLE IF NOT EXISTS club_identity (id INTEGER PRIMARY KEY, payload TEXT NOT NULL, previous TEXT)",
   "CREATE TABLE IF NOT EXISTS redeemed (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires INTEGER NOT NULL)",
@@ -27,6 +28,8 @@ const schema = [
 ];
 const initialized = new WeakMap();
 const operations = new Set([
+  "identities",
+  "editIdentity",
   "session",
   "google",
   "logout",
@@ -198,6 +201,15 @@ async function handle({ request, env }) {
       await db.batch(schema.map((q) => sql(q)));
       initialized.set(db, config.stage);
     }
+    if (op === "identities") {
+      const rows = (await sql("SELECT id,payload FROM club_identity").all())
+        .results;
+      return reply({
+        items: Object.fromEntries(
+          rows.map((x) => [x.id, JSON.parse(x.payload)]),
+        ),
+      });
+    }
     if (op === "playEvent")
       return await collect({
         request,
@@ -299,6 +311,7 @@ async function handle({ request, env }) {
     const owner = session?.owner;
     if (
       [
+        "editIdentity",
         "directory",
         "player",
         "activity",
@@ -324,6 +337,48 @@ async function handle({ request, env }) {
         ).first());
       if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
+      if (op === "editIdentity") {
+        if (config.stage !== "test") return fail(403);
+        const { id, name, safe_name, colors, pattern, shape, action } =
+          JSON.parse(new TextDecoder().decode(await read(request, 2048)));
+        if (!Number.isInteger(id) || id < 1 || id > 736) return fail(400);
+        if (action === "reset")
+          await sql("DELETE FROM club_identity WHERE id=?", id).run();
+        else if (action === "restore")
+          await sql(
+            "UPDATE club_identity SET payload=previous,previous=payload WHERE id=? AND previous IS NOT NULL",
+            id,
+          ).run();
+        else {
+          if (
+            ![name, safe_name].every(
+              (t) =>
+                typeof t === "string" &&
+                /^[\p{L}\p{M}\d .&'’()-]{2,50}$/u.test(t) &&
+                t.trim() === t,
+            ) ||
+            !Array.isArray(colors) ||
+            colors.length < 2 ||
+            colors.length > 3 ||
+            !colors.every(
+              (x) => typeof x === "string" && /^#[a-f0-9]{6}$/i.test(x),
+            ) ||
+            !Number.isInteger(shape) ||
+            shape < 0 ||
+            shape > 6 ||
+            !"edge stripes plain band halves hoops sash quarters cross centre diagonal chevron"
+              .split(" ")
+              .includes(pattern)
+          )
+            return fail(400);
+          await sql(
+            "INSERT INTO club_identity (id,payload) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET previous=club_identity.payload,payload=excluded.payload",
+            id,
+            JSON.stringify({ name, safe_name, colors, pattern, shape }),
+          ).run();
+        }
+        return reply({ ok: true });
+      }
       if (["directory", "player", "activity", "manage"].includes(op))
         return await players({
           op,

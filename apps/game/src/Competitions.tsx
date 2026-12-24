@@ -1,3 +1,4 @@
+import { Crest } from "./Crest.tsx";
 import { Flag, Country, usePage } from "./Navigation.tsx";
 import { Cups } from "./Advanced.tsx";
 import { movement, line, places, titles } from "@fpls/simulator";
@@ -293,7 +294,9 @@ export function Competitions({
                     >
                       {i + 1}
                     </span>
-                    <span>{name(r.id)}</span>
+                    <span>
+                      <Crest i={r.id} /> {name(r.id)}
+                    </span>
                     {[r.played, r.w, r.d, r.l, r.gf, r.ga, difference(r)].map(
                       (v, j) => (
                         <span key={j}>{v}</span>
@@ -355,7 +358,7 @@ export function Competitions({
                         disabled={!f.home}
                         onClick={() => explore(f.home)}
                       >
-                        {name(f.home)}
+                        <Crest i={f.home} /> {name(f.home)}
                       </button>
                       <button
                         className="clubLink32"
@@ -370,7 +373,7 @@ export function Competitions({
                         disabled={!f.away}
                         onClick={() => explore(f.away)}
                       >
-                        {name(f.away)}
+                        <Crest i={f.away} /> {name(f.away)}
                       </button>
                     </div>
                   );

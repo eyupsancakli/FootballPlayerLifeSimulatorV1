@@ -123,9 +123,9 @@ class MatchViewer{
   const R=clamp(k*1.62,8.5,15),fs=Math.round(R*1.12);g.textAlign="center";g.textBaseline="middle";
   const all=[...this.T.away.ps,...this.T.home.ps].filter(p=>!p.off).sort((a,b)=>(a.id===this.o.you)-(b.id===this.o.you));
   for(const p of all){const q=this.at(p.x,p.y),t=this.m[p.s],gk=p.i===0,me=p.id===this.o.you;g.fillStyle="#0006";g.beginPath();g.ellipse(q[0]+1.5,q[1]+R*.55,R*.95,R*.62,0,0,7);g.fill();
-   g.fillStyle=gk?t.keeper||"#e8e25a":t.color;g.beginPath();g.arc(q[0],q[1],R,0,7);g.fill();g.lineWidth=me?3.5:1.5;g.strokeStyle=me?"#fff":"#07111b";g.stroke();
-   if(me){g.lineWidth=1.5;g.strokeStyle="#ffffff90";g.beginPath();g.arc(q[0],q[1],R+4.5+Math.sin(this.time*3)*1.2,0,7);g.stroke()}
-   g.fillStyle="#07111b";g.font=`700 ${fs}px "Barlow Condensed",Arial,sans-serif`;g.fillText(p.no,q[0],q[1]+.8);
+   g.fillStyle=gk?t.keeper||"#e8e25a":t.color;g.beginPath();g.arc(q[0],q[1],R,0,7);g.fill();g.lineWidth=me?3.5:1.5;g.strokeStyle="#07111b";g.stroke();if(!gk){g.lineWidth=R*.2;g.strokeStyle=t.ring||"#07111b";g.beginPath();g.arc(q[0],q[1],R*.86,0,7);g.stroke()}
+   if(me){g.lineWidth=3;g.strokeStyle="#fff";g.beginPath();g.arc(q[0],q[1],R+2.5,0,7);g.stroke();g.lineWidth=1.5;g.strokeStyle="#ffffff90";g.beginPath();g.arc(q[0],q[1],R+6+Math.sin(this.time*3)*1.2,0,7);g.stroke()}
+   g.fillStyle=gk?"#07111b":t.text||"#07111b";g.font=`700 ${fs}px "Barlow Condensed",Arial,sans-serif`;g.fillText(p.no,q[0],q[1]+.8);
    if(p.card){g.fillStyle=p.card==="red"?"#ff5a4e":"#ffd43b";g.fillRect(q[0]+R*.7,q[1]-R*2,R*.8,R*1.15)}}
   const lab=(p,b)=>{const q=this.at(p.x,p.y);g.font=`600 ${b?14:13}px Barlow,Arial,sans-serif`;const t=b?"You":p.name,w=g.measureText(t).width+10,x=clamp(q[0],w/2+2,this.w-w/2-2),y=clamp(q[1]+R+12,10,this.h-10);g.fillStyle=b?"#fff":"#07111bcc";g.fillRect(x-w/2,y-9,w,18);g.fillStyle=b?"#07111b":"#fff";g.fillText(t,x,y+.5)};
   const me=all.find(p=>p.id===this.o.you),w=this.owner||this.recv;if(w&&w!==me)lab(w);if(me)lab(me,1);
@@ -134,7 +134,7 @@ class MatchViewer{
   if(this.flash){const f=this.flash,G=f.text==="GOAL",c=f.team?this.m[f.team].color:"#f1f6fa",a=clamp((f.t-(G?.45:0))*6,0,1);if(a>0){
    // the goal card stands in the other half, so the ball in the net and the celebration stay visible
    const q=G?this.at(this.T[f.team].dir>0?25:80,34):[this.w/2,this.h*.13],w=Math.min(this.w-16,G?250:210),h=(G?104:42)*a;g.fillStyle=G?c:"#07111be6";g.beginPath();g.roundRect(clamp(q[0]-w/2,8,this.w-w-8),q[1]-h/2,w,h,8);g.fill();
-   const x=clamp(q[0],w/2+8,this.w-w/2-8);g.fillStyle=G?"#07111b":c;g.globalAlpha=a;g.font=`700 ${G?50:25}px "Barlow Condensed",Arial,sans-serif`;g.fillText(f.text,x,q[1]-(G?15:-1));if(f.sub){g.font='600 20px Barlow,Arial,sans-serif';g.fillText(f.sub,x,q[1]+27)}g.globalAlpha=1}}
+   const x=clamp(q[0],w/2+8,this.w-w/2-8);g.fillStyle=G?(f.team&&this.m[f.team].text)||"#07111b":c;g.globalAlpha=a;g.font=`700 ${G?50:25}px "Barlow Condensed",Arial,sans-serif`;g.fillText(f.text,x,q[1]-(G?15:-1));if(f.sub){g.font='600 20px Barlow,Arial,sans-serif';g.fillText(f.sub,x,q[1]+27)}g.globalAlpha=1}}
  }
 }
 root.MatchViewer=MatchViewer;

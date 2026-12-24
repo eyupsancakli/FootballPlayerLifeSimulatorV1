@@ -1,5 +1,5 @@
 import { useStoryLanguage } from "./StoryLanguage.tsx";
-import { identity31, ageOf, roles } from "@fpls/simulator";
+import { catalogue, identity31, ageOf, roles } from "@fpls/simulator";
 import { countries } from "./countries.ts";
 import { useState, useEffect } from "react";
 import {
@@ -462,6 +462,18 @@ export function Mail31({
               </p>
               <h3>{current.text}</h3>
               {current.body}
+              {s.living &&
+                catalogue
+                  .filter((c) => current.text.includes(c.name))
+                  .map((c) => (
+                    <button
+                      key={c.id}
+                      className="vLink"
+                      onClick={() => open("Club/" + c.id)}
+                    >
+                      {c.name} ›
+                    </button>
+                  ))}
             </>
           ) : (
             <p>{response || tx("Select a message")}</p>

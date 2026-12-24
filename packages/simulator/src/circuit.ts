@@ -58,6 +58,12 @@ for (const region in GUESTS)
     );
   }
 const team = (id: number) => clubs.get(id)!;
+export const cupGuests = () =>
+  Object.fromEntries(
+    Object.values(guest)
+      .flat()
+      .map((i) => [i, team(i)]),
+  );
 export const cupTeam = (id: number) => team(id)?.name;
 export const internationalLevels: Record<string, number> = Object.assign(
   {},
@@ -108,6 +114,7 @@ type Chart = Record<string, number[]>;
 export type Circuit = {
   chart: Chart;
   bonus: string[];
+  ledger?: string;
   scores: Record<string, number>;
   entries: Record<string, number>;
   cups: Cup[];
@@ -232,6 +239,7 @@ function setup(s: Slot, c: Circuit, first: boolean) {
   }
   for (const cup of cups) cup.ids = randomOrder(cup.ids, r);
   c.cups = cups;
+  c.ledger = "";
   return c;
 }
 export function openCircuit(s: Slot): Circuit {
@@ -540,6 +548,28 @@ export function continentalDay(s: Slot, day: number, background = false): Slot {
             minutes +
             "′",
         );
+      }
+      const ix = [0, 1, 5, 7, 3].indexOf(k);
+      if (ix >= 0 && c.ledger != null && stage !== "Qualifying play-off") {
+        const g = c.games[0];
+        const row = [
+          day,
+          ix,
+          home,
+          away,
+          x,
+          y,
+          ko ? 1 : 0,
+          stage === "Final" ? (win ? home : away) : 0,
+        ];
+        if (
+          !background &&
+          g?.day === day &&
+          g.cup === k &&
+          (home === id || away === id)
+        )
+          row.push(g.minutes, g.goals, g.assists, Math.round(g.rating * 10));
+        c.ledger += row.map((n) => n.toString(36)).join(".") + ";";
       }
       return { winner: win ? home : away, x, y };
     }

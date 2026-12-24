@@ -463,6 +463,12 @@ export function Game({
       } catch {
         resetWorld();
         setWorldError(true);
+        notify(
+          "Football world could not load. Your previous save is unchanged. Reload to try again.",
+        );
+        lock.current = false;
+        setBusy(false);
+        return;
       }
     }
     const old = entries.find((x) => x.slot.id === next.id);
@@ -472,7 +478,7 @@ export function Game({
       manual: manual
         ? next
         : (old?.manual ??
-          (!old?.slot.living && next.living ? old?.slot : undefined)),
+          (!old?.slot.living?.identity && next.living ? old?.slot : undefined)),
       previous:
         !retainPrevious && old && old.slot !== next ? old.slot : old?.previous,
     };
@@ -830,7 +836,11 @@ export function Game({
     <section id="hero3" className="vIdentity">
       {s.profile && (
         <div className="vFace">
-          <Avatar number={number} look={s.profile.look} />
+          <Avatar
+            club={career?.active.id}
+            number={number}
+            look={s.profile.look}
+          />
         </div>
       )}
       <div>
@@ -988,7 +998,7 @@ export function Game({
                   {tx("Continue career")}
                   <small>{label(s)}</small>
                 </div>
-                <Crest />
+                <Crest i={career?.active.id} size={52} />
               </button>
             )}
             <button onClick={() => setPanel("Load career")}>
@@ -1159,7 +1169,7 @@ export function Game({
                               : "ltr",
                         }}
                       >
-                        <Crest />
+                        <Crest i={career?.active.id} size={52} />
                         <strong>
                           {s.living && career && career.active.id > 0 ? (
                             <button
@@ -1190,7 +1200,10 @@ export function Game({
                             (rival ?? clubs[opponent])
                           )}
                         </strong>
-                        <Crest i={opponent || 1} />
+                        <Crest
+                          i={tie && career ? other(tie, career.active.id) : 0}
+                          size={52}
+                        />
                       </div>
                     ) : (
                       <h2>
@@ -1332,7 +1345,9 @@ export function Game({
                       >
                         <span>{i + firstRank + 1}</span>
                         <span>
-                          <Crest i={r.i} />
+                          <Crest
+                            i={catalogue.find((c) => c.name === r.c)?.id}
+                          />
                           {r.c}
                         </span>
                         <span>{r.played}</span>
@@ -1622,7 +1637,7 @@ export function Game({
                   className="option saveitem"
                   onClick={() => enter(x)}
                 >
-                  <Crest />
+                  <Crest i={career?.active.id} size={52} />
                   <div>
                     {label(x)}
                     <small>

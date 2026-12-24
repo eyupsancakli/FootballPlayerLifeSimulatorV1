@@ -1,3 +1,4 @@
+import { loadIdentity } from "./identity33.ts";
 import { Engagement } from "./Engagement.tsx";
 import { Players } from "./Players.tsx";
 import { Operations } from "./Operations.tsx";
@@ -303,7 +304,23 @@ export function Admin() {
           {error} <a href="/play">Open game ↗</a>
         </p>
       )}
-      {list && !detail && <Operations />}
+      {list && !detail && (
+        <>
+          <Operations />
+          <details>
+            <summary>Club identities</summary>
+            <button
+              onClick={async (e) => {
+                const box = e.currentTarget.parentElement!;
+                await loadIdentity();
+                (window as any).editClubs(box);
+              }}
+            >
+              Open editor
+            </button>
+          </details>
+        </>
+      )}
       {list && !detail && <Players />}
       {list && !detail && <Engagement />}
       {list && !detail && <Traffic />}
