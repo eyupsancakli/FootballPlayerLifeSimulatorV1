@@ -1,4 +1,10 @@
-import { step, encode, decode, type Command, type Slot } from "@fpls/simulator";
+import {
+  step,
+  encode,
+  decodeChecked,
+  type Command,
+  type Slot,
+} from "@fpls/simulator";
 
 // The shell supplies the revision it actually displayed. No clock, UI or I/O here.
 export function transition(slot: Slot, command: Command, revision: number) {
@@ -25,6 +31,5 @@ export function portableSave(slot: Slot) {
   return JSON.stringify({ ...JSON.parse(payload), portable: 1 });
 }
 export function restoreSave(text: string) {
-  checkVersion(JSON.parse(text));
-  return decode(text);
+  return decodeChecked(text, checkVersion);
 }

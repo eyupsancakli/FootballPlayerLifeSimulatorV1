@@ -343,7 +343,19 @@ export function encode(s: Slot) {
   });
 }
 export function decode(text: string): Slot {
+  return decodeChecked(text);
+}
+// Let storage check for future file versions before validating the same parsed object.
+export function decodeChecked(
+  text: string,
+  check?: (data: {
+    format?: unknown;
+    schema?: unknown;
+    portable?: unknown;
+  }) => void,
+): Slot {
   const data = JSON.parse(text);
+  check?.(data);
   if (
     data.format !== "firstxi" ||
     data.schema !== 2 ||

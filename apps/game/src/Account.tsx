@@ -1,6 +1,7 @@
 import { localeTag } from "./language.ts";
 import { useEffect, useState, useRef } from "react";
-import { encode, decode, type Slot } from "@fpls/simulator";
+import { maxBackupBytes, restoreSave } from "./careerRuntime.ts";
+import { encode, type Slot } from "@fpls/simulator";
 import { tx, gameDay } from "./language.ts";
 import "./account.css";
 
@@ -12,26 +13,31 @@ type Backup = {
   oldLabel?: string;
 };
 type Account = { owner?: string; slots?: Backup[]; key?: string };
-import { request } from "./request.ts";
+import { request, temporaryFailure } from "./request.ts";
 export { request };
-async function unpack(r: Response) {
+async function unpack(r: Response, expected?: string) {
   if (!r.body) throw 422;
   const reader = r.body
     .pipeThrough(new DecompressionStream("gzip"))
     .getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunks: string[] = [];
   let size = 0;
-  const chunks: Uint8Array<ArrayBuffer>[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > 8000000) {
-      await reader.cancel();
-      throw 422;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBackupBytes) throw 422;
+      chunks.push(decoder.decode(value, { stream: true }));
     }
-    chunks.push(new Uint8Array(value));
+    chunks.push(decoder.decode());
+    const text = chunks.join("");
+    if (expected !== undefined && text !== expected) throw 422;
+    return restoreSave(text);
+  } finally {
+    await reader.cancel().catch(() => {});
   }
-  return decode(await new Blob(chunks).text());
 }
 async function upload(
   s: Slot,
@@ -43,7 +49,7 @@ async function upload(
 ) {
   const snapshot = encode(s);
   const raw = new Blob([snapshot]);
-  if (raw.size > 8000000) throw 413;
+  if (raw.size > maxBackupBytes) throw 413;
   const data = await new Response(
     raw.stream().pipeThrough(new CompressionStream("gzip")),
   ).blob();
@@ -52,8 +58,7 @@ async function upload(
   ).json();
   onUpload();
   const returned = await request("load", owner, slot, result.rev);
-  const restored = await unpack(returned);
-  if (encode(restored) !== snapshot) throw 422;
+  await unpack(returned, snapshot);
   return result;
 }
 export async function backupGuest(s: Slot, owner: string, listing?: Account) {
@@ -144,7 +149,12 @@ export function AccountPanel({
         );
         try {
           await unpack(res);
-        } catch {
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            ["TimeoutError", "AbortError"].includes(error.name)
+          )
+            throw error;
           throw 422;
         }
         verify({ owner: account.owner!, slot, rev, previous });
@@ -155,7 +165,12 @@ export function AccountPanel({
         let copy: Slot;
         try {
           copy = await unpack(res);
-        } catch {
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            ["TimeoutError", "AbortError"].includes(error.name)
+          )
+            throw error;
           throw 422;
         }
         if (alive.current && call === sequence.current) restore(copy);
@@ -170,7 +185,11 @@ export function AccountPanel({
         exit();
         return;
       }
-      if (e === 409 || uploaded) {
+      if (
+        e === 409 ||
+        uploaded ||
+        (op === "save" && (temporaryFailure(e) || typeof e !== "number"))
+      ) {
         // Force a new listing before another write after a conflict or lost verification.
         set({ owner });
         verify(undefined);

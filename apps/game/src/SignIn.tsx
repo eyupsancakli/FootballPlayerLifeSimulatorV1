@@ -4,7 +4,7 @@ import { useLanguage } from "./LanguageMenu.tsx";
 import { Site } from "./Site.tsx";
 import { tx, localeTag } from "./language.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { GUEST } from "./request.ts";
+import { GUEST, temporaryFailure } from "./request.ts";
 import "./fps.css";
 
 import {
@@ -70,8 +70,8 @@ export function SessionGate({
       if (
         turn === serial.current &&
         activeSession(session, Date.now()) &&
-        (error instanceof TypeError || navigator.onLine === false) &&
-        typeof error !== "number"
+        (temporaryFailure(error) ||
+          (navigator.onLine === false && typeof error !== "number"))
       )
         return;
       if (turn === serial.current) {

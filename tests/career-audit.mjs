@@ -2,6 +2,7 @@ import * as g from "../packages/simulator/src/index.ts";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import { device, setup, signin } from "./cloud.mjs";
+const retiredFixtures = [];
 const issues = {},
   modes = {},
   seeds = [3, 1, 89, 2802, 36];
@@ -253,6 +254,7 @@ for (const [age, nation, position, seed] of [
     s.history.reduce((t, x) => t + x.apps, s.apps),
   );
 
+  if (process.argv.includes("--stress")) retiredFixtures.push(s);
   const compressed = gzipSync(g.encode(s));
   const fetch = setup(),
     one = device(fetch),
@@ -274,3 +276,5 @@ for (const [age, nation, position, seed] of [
     "bytes",
   );
 }
+if (process.argv.includes("--stress"))
+  await (await import("./readiness.mjs")).stress(retiredFixtures);

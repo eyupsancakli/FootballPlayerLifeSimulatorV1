@@ -1,12 +1,5 @@
-import { checkVersion, NewerSave } from "./careerRuntime.ts";
-import {
-  encode,
-  decode,
-  migrate,
-  demo,
-  fresh,
-  type Slot,
-} from "@fpls/simulator";
+import { checkVersion, NewerSave, restoreSave } from "./careerRuntime.ts";
+import { encode, migrate, demo, fresh, type Slot } from "@fpls/simulator";
 import { loadCareer } from "./save.ts";
 
 export type Entry = {
@@ -125,9 +118,12 @@ function newer(row: Row) {
 }
 function read(text: string | undefined, id: string) {
   try {
-    const s = text && decode(text);
-    if (s && s.id === id) return s;
-  } catch {}
+    if (!text) return;
+    const s = restoreSave(text);
+    if (s.id === id) return s;
+  } catch (e) {
+    if (e instanceof NewerSave) throw e;
+  }
 }
 export async function boot(owner = "") {
   let warning = "";
@@ -153,13 +149,22 @@ export async function boot(owner = "") {
     });
     const entries: Entry[] = [];
     for (const r of rows.sort((a, b) => b.stamp - a.stamp)) {
-      if (newer(r)) {
+      // Snapshots are immutable. Reuse an identical checkpoint only within this row.
+      let current, previous, manual;
+      try {
+        current = read(r.current, r.id);
+        previous = r.previous === r.current ? current : read(r.previous, r.id);
+        manual =
+          r.manual === r.current
+            ? current
+            : r.manual === r.previous
+              ? previous
+              : read(r.manual, r.id);
+      } catch (e) {
+        if (!(e instanceof NewerSave)) throw e;
         warning = "Update FPS27 to open this backup.";
         continue;
       }
-      const current = read(r.current, r.id),
-        previous = read(r.previous, r.id),
-        manual = read(r.manual, r.id);
       const slot = current ?? previous ?? manual;
       if (!slot) {
         warning =
@@ -168,6 +173,16 @@ export async function boot(owner = "") {
       }
       if (!current) warning = "Recovered a career from its last valid backup.";
       entries.push({ slot, previous, manual, token: r.token, stamp: r.stamp });
+      // Let the browser paint between large careers, outside the IndexedDB transaction.
+      if (
+        r.current?.length > 250000 &&
+        r !== rows[rows.length - 1] &&
+        typeof window !== "undefined" &&
+        "scheduler" in window
+      ) {
+        const scheduler = window.scheduler as { yield?: () => Promise<void> };
+        if (scheduler.yield) await scheduler.yield();
+      }
     }
     if (owner === GUEST && !entries.length) entries.push({ slot: demo });
     if (!entries.length)
@@ -233,12 +248,13 @@ export async function importPreviousDevice(owner: string) {
 export async function saveGuest(entry: Entry, expected?: string) {
   const next = row(entry, Date.now());
   return transaction<Entry>(GUEST, (store, done, fail) => {
-    const q = store.getAll();
+    const q = store.getAll(undefined, 2);
     q.onsuccess = () => {
       if (q.result.length > 1 || q.result[0]?.token !== expected)
         return fail(new Conflict());
-      store.clear();
-      store.add(next);
+      if (q.result.length && q.result[0].id !== next.id)
+        store.delete(q.result[0].id);
+      store.put(next);
       done({ ...entry, token: next.token, stamp: next.stamp });
     };
   });
