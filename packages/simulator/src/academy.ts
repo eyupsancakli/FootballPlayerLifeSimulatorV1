@@ -42,8 +42,9 @@ const norm = (r: () => number) =>
 const parts = ["muscle", "mobility", "engine"];
 const own = (o: object, k: string) =>
   typeof k === "string" && Object.hasOwn(o, k);
+import { coachIndex } from "./manager.ts";
 export function teamPlan(s: Slot) {
-  return Object.keys(TEAM)[Math.abs(s.career!.active.id) % 4]!;
+  return Object.keys(TEAM)[coachIndex(s)]!;
 }
 function opening(s: Slot): Academy {
   const r = stream(s.seed ^ 314159).random,
@@ -422,6 +423,7 @@ export function hazards(
   const general =
     (physio ? [0.9, 0.83, 0.76][physio.level]! : 1) *
     spike *
+    (1 + Math.min(0.25, max(0, 60 - s.energy) / 160)) *
     (1 + max(0, a.tired - 45) * 0.018) *
     (0.75 + b.injury / 80) *
     (1.35 - b.durability * 0.035) *
@@ -559,6 +561,7 @@ export function school(s: Slot, day: number) {
   const risks = hazards(x, week, load, 0);
   const recover =
     0.72 +
+    Math.min(0.08, max(0, timeUsed(lifeOf(x))[0]! - 3) * 0.02) +
     b.care / 420 +
     x.energy / 700 +
     b.attributes.stamina! / 190 -

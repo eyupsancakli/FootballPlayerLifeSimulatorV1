@@ -133,6 +133,15 @@ export function Transfers({
                   ))}
                 </select>
               </label>
+              {(goal === "Money" || goal === "Bigger club") && (
+                <small>
+                  {tx(
+                    goal === "Money"
+                      ? "Higher signing bonus and release clause"
+                      : "Lower signing bonus and release clause",
+                  )}
+                </small>
+              )}
               <small>
                 Agreements start next season. Repeating a search replaces its
                 offers. Unsigned offers expire at season end.

@@ -298,9 +298,21 @@ export function Legacy({
               {r.seasons.length === 1 ? "season" : "seasons"}
             </h4>
             {highlight("Highest rating", r.best)}
+            {r.milestones.length > 0 && (
+              <details>
+                <summary>
+                  {tx("Domestic")} · {tx("Club appearances")}
+                </summary>
+                {r.milestones.map(({ count, report }) => (
+                  <div key={count}>
+                    {highlight(tx("Club appearances") + " · " + count, report)}
+                  </div>
+                ))}
+              </details>
+            )}
             {r.awards.slice(0, 3).map((a) => (
               <p key={a.day + a.title}>
-                {a.title}
+                {tx(a.title)}
                 <small>
                   {displayDay(a.day, true)} · {a.detail}
                 </small>

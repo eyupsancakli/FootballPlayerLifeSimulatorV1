@@ -288,6 +288,22 @@ export function develop(s: Slot, roll: number) {
     (100 - (s.academy?.know[b.position] ?? 100)) * 0.035;
   const bio: Bio = {
     ...b,
+    // Reassess young players at season boundaries. Injury absences alone
+    // never lower a ceiling. Keep the saved rating as the floor.
+    potential:
+      age <= 24
+        ? Math.max(
+            rating,
+            b.rating,
+            Math.min(
+              20,
+              b.potential +
+                (minutes >= 900 && b.care >= 55 ? 0.12 : 0) +
+                (surge ? 0.16 : 0) -
+                (b.care < 35 && t.weeks >= 20 ? 0.08 : 0),
+            ),
+          )
+        : b.potential,
     build,
     body: BODY[build],
     attributes,

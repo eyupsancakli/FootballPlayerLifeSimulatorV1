@@ -29,6 +29,43 @@ export const trustLabel = (n: number) =>
   n >= 65 ? "Strong" : n >= 50 ? "Positive" : n >= 40 ? "Building" : "Low";
 const limit = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(v, hi));
+// A change of manager follows an unsuccessful campaign, or a full
+// three-season tenure. Derive it from settled results for old saves.
+export function coachIndex(s: Slot) {
+  const id = s.career!.active.id;
+  let index = Math.abs(id) % 4,
+    tenure = 0;
+  for (const season of [...s.history].reverse()) {
+    const o = season.outcome;
+    if (!o || o.club !== id) {
+      tenure = 0;
+      continue;
+    }
+    if (++tenure >= 3 || (o.rank >= 8 && o.cupWinner !== id)) {
+      index = (index + 1 + (((s.seed ^ season.year) >>> 0) % 3)) % 4;
+      tenure = 0;
+    }
+  }
+  return index;
+}
+export function tacticalFit(s: Slot) {
+  const b = s.career!.bio;
+  const keys = [
+    ["stamina", "pace"],
+    ["passing", "composure"],
+    ["pace", "dribbling"],
+    ["tackling", "positioning"],
+  ][coachIndex(s)]!;
+  return b.position === "GK"
+    ? 0
+    : limit(
+        (keys.reduce((n, k) => n + (b.attributes[k] ?? b.rating), 0) / 2 -
+          b.rating) *
+          0.065,
+        -0.26,
+        0.26,
+      );
+}
 export function assessment(s: Slot, world: World, day: number) {
   const { active, bio } = s.career!,
     pos = assignment(s);
@@ -62,13 +99,17 @@ export function assessment(s: Slot, world: World, day: number) {
     Math.max(0, 75 - s.energy) * 0.025 +
     (tired ? 0.75 : 0) +
     wear * 0.8 +
-    Math.min(1, otherMinutes / 90) * 0.8;
+    Math.min(1.5, otherMinutes / 90) * 0.85;
   const competition = limit(
     (level - rivals[xi[pos] - 1]!.rating) * 0.4,
     -0.6,
     0.6,
   );
-  const readiness = limit(form - fatigue + competition, -1.6, 0.85);
+  const readiness = limit(
+    form - fatigue + competition + tacticalFit(s),
+    -1.8,
+    0.95,
+  );
   const gap = ability - level + readiness;
   const chance =
     (1 - 0.42 * wear - (tired ? 0.08 : 0)) /
@@ -87,7 +128,7 @@ export function assessment(s: Slot, world: World, day: number) {
     ability,
     rank,
     rivals,
-    short,
+    short: short || otherMinutes >= 60,
     tired,
     form,
     average,

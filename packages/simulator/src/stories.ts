@@ -358,7 +358,14 @@ function ask(s: Slot, t: Stories) {
         personal.length && f < 0.4 && !event && rand() < 0.35
           ? personal
           : bucket,
-      q = choices[Math.floor(rand() * choices.length)]!,
+      recentGroups = new Set(
+        t.box.slice(0, 3).map((x) => questions[x.id - 1]?.group),
+      ),
+      different = thread.length
+        ? []
+        : choices.filter((x) => !recentGroups.has(x.group)),
+      varied = different.length ? different : choices,
+      q = varied[Math.floor(rand() * varied.length)]!,
       last = t.asked[q.id],
       v = last ? (last[1] + 1) % (q.variants.length + 1) : 0;
     t.box.unshift({

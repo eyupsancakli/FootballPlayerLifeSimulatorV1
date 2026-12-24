@@ -228,12 +228,26 @@ export function blocked(s: Slot, type: RequestType) {
   return "";
 }
 type Random = () => number;
+export function clubStanding(s: Slot, c: Club) {
+  if (c.id < 0) return c.reputation;
+  const division = s.top ? (s.top.includes(c.id) ? 1 : 2) : c.division;
+  let change = (c.division - division) * 4;
+  for (const [i, h] of s.history.slice(0, 3).entries()) {
+    const o = h.outcome;
+    if (!o) continue;
+    const success =
+      (o.champion === c.id ? 3 : 0) + (o.cupWinner === c.id ? 2 : 0);
+    change += success / (1 + i);
+  }
+  return clamp(c.reputation + change, 1, 100);
+}
 function terms(
   s: Slot,
   c: Club,
   type: RequestType,
   price: number,
   random: Random,
+  goal: Goal,
 ): Deal {
   const pick = (xs: number[]) => xs[Math.floor(random() * xs.length)]!;
   const age = ageOf(s),
@@ -241,7 +255,7 @@ function terms(
     gap = s.career!.bio.rating - c.level;
   const play = Math.round(100 * sigmoid(gap * 0.55 + 0.9));
   const wage = rounded(
-    (c.reputation ** 2.6 / 9) *
+    (clubStanding(s, c) ** 2.6 / 9) *
       a.wage *
       clamp(
         1 + gap * 0.06 + performance(s) * 0.1 - Math.max(0, age - 31) * 0.038,
@@ -251,8 +265,16 @@ function terms(
     100,
   );
   const years = pick(age >= 32 ? [1, 1, 2] : age >= 29 ? [2, 3] : [2, 3, 4, 5]);
-  const bonus = wage * pick([4, 8, 12]);
-  const clause = rounded(marketValue(s) * 1.6, 100000);
+  // Agents trade up-front money for a cheaper exit when chasing a move.
+  const bonus =
+    wage *
+    (pick([4, 8, 12]) +
+      (goal === "Money" ? 2 : goal === "Bigger club" ? -2 : 0));
+  const clause = rounded(
+    marketValue(s) *
+      (goal === "Money" ? 1.85 : goal === "Bigger club" ? 1.25 : 1.6),
+    100000,
+  );
   if (type === "Loan")
     return {
       id: c.id,
@@ -315,8 +337,8 @@ function search(
       ) *
       (gap < 2.5 ? 1 : 0.15);
     // Clubs have finite fee budgets. Expiring contracts and loans stay accessible.
-    const budget =
-      120000 * Math.exp((c.level - 8) * 0.7) + c.reputation ** 2 * 110;
+    const standing = clubStanding(s, c);
+    const budget = 120000 * Math.exp((c.level - 8) * 0.7) + standing ** 2 * 110;
     if (
       price > budget ||
       random() >
@@ -326,7 +348,7 @@ function search(
           clamp(1.15 - (price / budget) * 0.55, 0.15, 1)
     )
       continue;
-    const deal = terms(s, c, type, price, random);
+    const deal = terms(s, c, type, price, random, goal);
     // Estimate minutes against the last starter in this role, not just club prestige.
     const rivals = world
       .roster(c)
@@ -337,9 +359,12 @@ function search(
     const play = sigmoid(gap * 0.25 + edge * 0.42 + 0.9);
     deal.play = Math.round(play * 100);
     if (type === "Loan" && deal.play < 35) continue;
+    const depth = rivals.filter((p) => p.rating > b.rating + 0.5).length;
+    if (depth >= xi[b.position] + 1 && deal.play < 25) continue;
+    const need = depth < xi[b.position] ? 4 : -2;
     const score = {
       "Game time": play * 100 + c.level * 6,
-      Popularity: c.reputation,
+      Popularity: standing,
       "Bigger club": c.level * 5 + play * 20,
       Money: deal.wage / 300,
       "Close to home":
@@ -355,7 +380,7 @@ function search(
       4;
     found.push({
       deal,
-      score: score + noise + route + edge * (type === "Loan" ? 3 : 1.5),
+      score: score + need + noise + route + edge * (type === "Loan" ? 3 : 1.5),
     });
   }
   return found
@@ -476,6 +501,7 @@ export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
         request,
         0,
         random,
+        goal,
       );
       const floor = ageOf(s) >= 32 && yearsLeft(s) <= 1 ? 0.85 : 1;
       deal.wage = Math.max(

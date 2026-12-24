@@ -5,6 +5,7 @@ import { displayDay } from "./calendar.ts";
 import { countryName, tx } from "./language.ts";
 
 import {
+  ageOf,
   capBook,
   caps,
   condition,
@@ -291,6 +292,13 @@ export function International({
               </div>
             ))}
             <small>
+              {ageOf(s) <= 21 && (
+                <span>
+                  {tx("Young Player of the Season")} · ≤21 · ≥8 {tx("Matches")}{" "}
+                  · ≥{bar.team.toFixed(2)}
+                  <br />
+                </span>
+              )}
               World honours also require top-flight football, a senior cap this
               season, ability of 16 and fame of 60. The Golden Boot compares
               your league goals with simulated scorers using each club’s actual

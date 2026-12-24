@@ -388,6 +388,11 @@ export function personalWeek(
     }
   } else if (ageOf(s) >= 18 && draw(s, l, 2) < [0, 0.015, 0.03][l.preference]!)
     meet(s, l);
+  // Reward a stable support network and reflect cash pressure without
+  // charging living costs twice or permanently compounding morale.
+  const support = Math.min(l.family, l.friends, l.partner ? l.closeness : 100);
+  const targetMorale = 60 + (support - 50) * 0.3 - (s.balance < 0 ? 10 : 0);
+  b.morale = cap(b.morale + (targetMorale - b.morale) * 0.025);
   const penalty = [l.family, l.friends, l.partner ? l.closeness : 50].reduce(
     (n, x) => n + Math.max(0, 48 - x) * 1.1,
     0,

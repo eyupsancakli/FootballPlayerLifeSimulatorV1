@@ -5,6 +5,8 @@ import { condition } from "@fpls/simulator";
 
 import {
   assessment,
+  tacticalFit,
+  teamPlan,
   alternative,
   clubFor,
   conversation,
@@ -91,6 +93,7 @@ export function Manager({
         </div>
       );
     });
+  const fit = tacticalFit(s);
   const last = logs[0]?.detail?.sheet;
   const lineup = sheet ?? last;
   return (
@@ -106,6 +109,16 @@ export function Manager({
             : (sheet?.status ??
               (question ? tx("The manager wants a word") : "Squad status"))}
         </h3>
+        <p>
+          {tx(teamPlan(s))} · {tx("Tactical fit")} ·{" "}
+          {tx(
+            fit > 0.07
+              ? "Strong fit"
+              : fit < -0.07
+                ? "Needs work"
+                : "Neutral fit",
+          )}
+        </p>
         {sheet && <p>{sheet.reason}</p>}
         {staff.cover && (
           <p>

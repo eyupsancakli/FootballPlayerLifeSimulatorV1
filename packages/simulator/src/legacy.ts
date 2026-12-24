@@ -188,7 +188,11 @@ export function legacyReview(s: Slot) {
   const history = [...s.history].reverse();
   const seasons = [
     ...history,
-    { ...s, outcome: s.retired && s.top ? finish(s) : undefined, progress: undefined },
+    {
+      ...s,
+      outcome: s.retired && s.top ? finish(s) : undefined,
+      progress: undefined,
+    },
   ].map((x) => {
     const games = s.reports.filter(
       (r) => r.day >= fixtureDay(x.year, 0) && r.day <= seasonEnd(x.year),
@@ -278,6 +282,14 @@ export function legacyReview(s: Slot) {
   return {
     seasons,
     first,
+    milestones: [...s.reports]
+      .reverse()
+      .filter((r) => r.rating > 0)
+      .flatMap((report, i) =>
+        [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].includes(i + 1)
+          ? [{ count: i + 1, report }]
+          : [],
+      ),
     apps,
     goals: seasons.reduce((a, x) => a + x.goals, 0),
     assists: seasons.reduce((a, x) => a + x.assists, 0),

@@ -125,8 +125,18 @@ export function selection(s: Slot, c = currentCampaign(s)) {
     ).random;
     const depth =
       Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()) * 0.5;
+    const recent = s.reports.slice(0, 5);
+    const minutes = recent.reduce(
+      (n, r) => n + (r.detail ? r.detail.off - r.detail.on : r.rating ? 90 : 0),
+      0,
+    );
+    const rhythm =
+      recent.length < 3
+        ? 0
+        : Math.max(-0.4, Math.min(0.22, (minutes / recent.length - 45) / 130));
     const score =
       b.rating +
+      rhythm +
       (b.morale - 60) * 0.012 +
       (clubFor(s.career!.active.id)!.level * 5 - 70) * 0.015 +
       Math.min(60, capBook(s).senior) * 0.006 +
@@ -154,10 +164,12 @@ export function selection(s: Slot, c = currentCampaign(s)) {
   return {
     target,
     score,
-    chance: Math.max(
-      0.015,
-      Math.min(0.985, 1 / (1 + Math.exp((target - score) * 1.5))),
-    ),
+    chance: s.circuit?.retired
+      ? 0
+      : Math.max(
+          0.015,
+          Math.min(0.985, 1 / (1 + Math.exp((target - score) * 1.5))),
+        ),
   };
 }
 function score(random: () => number, a: string, b: string, bonus = 0) {
@@ -472,7 +484,7 @@ function internationalMatch(s: Slot, day: number, legacy: boolean): Slot {
   const { chance, score: standing, target } = selection(s, c);
   const role: Role = legacy
     ? "Before update"
-    : condition(s, day) !== "Fit"
+    : s.circuit?.retired || condition(s, day) !== "Fit"
       ? "Unavailable"
       : (c.title && (s.energy < 35 || rand() < 0.12)) || rand() > chance
         ? "Not selected"
@@ -720,6 +732,8 @@ export function seasonAwards(s: Slot) {
     give("Team of the Season", s.career.bio.position + " · " + avg.toFixed(2));
   if (regular && avg >= bar.player)
     give("Player of the Season", avg.toFixed(2) + " league average");
+  if (regular && ageOf(s) <= 21 && avg >= bar.team && games.length >= 8)
+    give("Young Player of the Season", avg.toFixed(2) + " league average");
   // Allocate opponents' actual league goals to simulated scorers, including the player's teammates.
   let best = 0;
   for (const row of board.league.rows) {

@@ -1,6 +1,14 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
   `Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
+Young Player of the Season|Jugador joven de la temporada|Jeune joueur de la saison|Nachwuchsspieler der Saison|أفضل لاعب شاب في الموسم|Giovane della stagione|Jovem da época|Sezonun genç oyuncusu
+Club appearances|Partidos con clubes|Matchs en club|Vereinsspiele|مباريات النادي|Presenze nei club|Jogos por clubes|Kulüp maçları
+Tactical fit|Encaje táctico|Compatibilité tactique|Taktische Eignung|الملاءمة التكتيكية|Compatibilità tattica|Adequação tática|Taktik uyumu
+Strong fit|Encaje alto|Bonne compatibilité|Sehr passend|ملاءمة قوية|Ottima|Muito boa|Çok iyi
+Needs work|Por mejorar|À améliorer|Ausbaufähig|يحتاج إلى تحسين|Da migliorare|A melhorar|Geliştirilmeli
+Neutral fit|Encaje neutro|Compatibilité neutre|Neutral|محايد|Neutra|Neutra|Orta
+Higher signing bonus and release clause|Prima de fichaje y cláusula de rescisión más altas|Prime et clause libératoire plus élevées|Höheres Handgeld und höhere Ausstiegsklausel|مكافأة توقيع وشرط جزائي أعلى|Premio alla firma e clausola più alti|Prémio de assinatura e cláusula mais altos|Daha yüksek imza parası ve serbest kalma bedeli
+Lower signing bonus and release clause|Prima de fichaje y cláusula de rescisión más bajas|Prime et clause libératoire plus faibles|Geringeres Handgeld und niedrigere Ausstiegsklausel|مكافأة توقيع وشرط جزائي أقل|Premio alla firma e clausola più bassi|Prémio de assinatura e cláusula mais baixos|Daha düşük imza parası ve serbest kalma bedeli
 No transfers yet|Sin fichajes|Aucun transfert|Noch keine Transfers|لا انتقالات بعد|Nessun trasferimento|Sem transferências|Henüz transfer yok
 Retired|Retirado|Retraité|Karriere beendet|معتزل|Ritirato|Reformado|Emekli
 No data|Sin datos|Aucune donnée|Keine Daten|لا بيانات|Nessun dato|Sem dados|Veri yok

@@ -507,9 +507,18 @@ export function match(
             day +
             goals * 1.1 +
             assists * 0.72 +
-            detail.saves * 0.14 +
-            detail.tackles * 0.105 +
-            detail.chances * 0.065 +
+            Math.min(1.5, detail.saves * (gk ? 0.18 : 0.14)) +
+            Math.min(1.2, detail.tackles * (back ? 0.125 : 0.095)) +
+            detail.chances *
+              (["CM", "AM", "LW", "RW"].includes(position) ? 0.1 : 0.065) -
+            (position === "ST"
+              ? Math.min(
+                  0.4,
+                  shots
+                    .filter((x) => x.role === "Shot" && !x.target)
+                    .reduce((n, x) => n + (x.xg ?? 0), 0) * 0.45,
+                )
+              : 0) +
             (detail.completed - 0.78 * detail.passes) * 0.045 +
             (clean ? 0.48 : 0) +
             (home > away ? 0.26 : home < away ? -0.16 : 0) -
