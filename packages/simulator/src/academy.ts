@@ -145,7 +145,20 @@ export function upgrade(s: Slot): Slot {
     for (const k of roleSkills(a.hidden))
       if (!(k in positions[b.position][1]))
         attributes[k]! += max(0, a.limit[k]! - attributes[k]!) * 0.4;
-    s = { ...s, career: { ...s.career, bio: { ...b, attributes } } };
+    // Opening attributes include innate strengths, never first-week training gains.
+    const training = s.training;
+    s = {
+      ...s,
+      training:
+        training &&
+        !training.weeks &&
+        !training.log.length &&
+        !s.weeks &&
+        !s.trained
+          ? { ...training, baseline: { ...attributes } }
+          : training,
+      career: { ...s.career, bio: { ...b, attributes } },
+    };
   }
   let circuit = openCircuit(s);
   for (const d of circuitDays(s.year))
@@ -591,7 +604,10 @@ export function school(s: Slot, day: number) {
     );
     const room =
       clip(a.limit[k]! + (adjust[k] ?? 0) - loss, 1, 20) - b.attributes[k]!;
-    let rate = speed(age, GROUP[k], b.bloom > 0);
+    // A late development window needs game time. Taper gains near potential.
+    const developing = b.bloom > 0 && age <= 33 && minutes >= 30;
+    const ceiling = clip(0.82 + (b.potential - b.rating) * 0.065, 0.65, 1.12);
+    let rate = speed(age, GROUP[k], developing) * ceiling;
     if (a.learning > 0 && room > 0.6 && k in positions[a.target ?? pos][1])
       rate = max(rate, 0.13) * 1.9;
     b.attributes[k] = clip(

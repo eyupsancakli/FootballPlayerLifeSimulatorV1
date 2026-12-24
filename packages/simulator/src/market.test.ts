@@ -159,3 +159,18 @@ it("protects the last destination when the Breakthrough target is missed", () =>
   t.history[0]!.progress!.starts = 15;
   expect(reviewDeadline(t, () => 0.001)).toBe(t);
 });
+it("preserves agent commission through negotiations and the first season", () => {
+  const offers = ask(hire(fresh()), "Loan");
+  const dismiss: Command = {
+    kind: "market",
+    action: "agent",
+    agent: "No agent",
+  };
+  expect(go(offers, dismiss)).toBe(offers);
+  const signed = sign(offers);
+  expect(go(signed, dismiss)).toBe(signed);
+  const registered = go(finish(signed), next);
+  expect(go(registered, dismiss)).toBe(registered);
+  const returned = go(finish(registered), next);
+  expect(go(returned, dismiss).market!.agent).toBe("No agent");
+});

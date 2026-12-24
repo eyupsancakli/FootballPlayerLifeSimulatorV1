@@ -204,6 +204,7 @@ export function declineAge(b: Bio) {
   const body = BODY[b.build];
   return clamp(
     31 +
+      (b.position === "GK" ? 1.5 : 0) +
       ((b.care - 50) / 50) * 3 +
       body.decline +
       ((b.durability - 10) / 10) * 1.2 +
@@ -247,7 +248,10 @@ export function develop(s: Slot, roll: number) {
           0,
           b.legs -
             wear -
-            ((17 * starts) / 34 + 5) * (1.35 - b.care / 140) * body.legs,
+            (4 + Math.min(12, minutes / 250) + Math.max(0, age - 33) * 0.75) *
+              (1.35 - b.care / 140) *
+              body.legs *
+              (b.position === "GK" ? 0.72 : 1),
         );
   const nextAge = age + 1,
     young =

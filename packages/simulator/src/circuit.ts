@@ -409,18 +409,31 @@ export function continentalDay(s: Slot, day: number, background = false): Slot {
           won = at ? win : !win && (ko || x !== y);
         const rr = stream(s.seed ^ day ^ k).random,
           power = b.rating + formBoost(out, true),
-          chance = sigmoid((power - own.level) * 0.55 + 0.9),
+          chance =
+            condition(out, day) === "Limited"
+              ? 0
+              : sigmoid(
+                  (power - own.level) * 0.55 +
+                    0.9 -
+                    Math.max(0, 70 - out.energy) * 0.03,
+                ) *
+                (1 - (0.42 * Math.max(0, 45 - b.legs)) / 45),
           pick = rr();
         const minutes =
-          condition(out, day) === "Injured"
+          condition(out, day) === "Injured" || out.energy < 35
             ? 0
             : pick < chance
-              ? [90, 90, 90, 78, 66][Math.floor(rr() * 5)]!
-              : pick < chance + (1 - chance) * 0.55
+              ? b.position === "GK"
+                ? 90
+                : [90, 90, 90, 78, 66][Math.floor(rr() * 5)]!
+              : pick <
+                  chance + (1 - chance) * (b.position === "GK" ? 0.025 : 0.55)
                 ? [12, 20, 31][Math.floor(rr() * 3)]!
                 : 0;
         const [g, h] = SHARE[b.position],
-          boost = (Math.exp((power - own.level) * 0.1) * minutes) / 90;
+          boost =
+            (Math.min(1.45, Math.exp((power - own.level) * 0.1)) * minutes) /
+            90;
         let goals = 0,
           assists = 0;
         for (let i = 0; i < gf; i++) {

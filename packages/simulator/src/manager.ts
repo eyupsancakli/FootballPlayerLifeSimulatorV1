@@ -52,23 +52,32 @@ export function assessment(s: Slot, world: World, day: number) {
     short = !!last && day - last.day <= 4;
   const minutes = last?.detail ? last.detail.off - last.detail.on : 0;
   const tired = short && minutes >= 70;
+  const wear = Math.max(0, 45 - bio.legs) / 45;
+  const otherMinutes = [
+    ...(s.circuit?.games ?? []),
+    ...(s.international?.campaigns[0]?.games ?? []),
+  ].reduce((n, g) => n + (g.day < day && day - g.day <= 4 ? g.minutes : 0), 0);
   const form = limit((average - 6.7) * 0.4, -0.45, 0.45);
-  const fatigue = Math.max(0, 75 - s.energy) * 0.025 + (tired ? 0.55 : 0);
+  const fatigue =
+    Math.max(0, 75 - s.energy) * 0.025 +
+    (tired ? 0.75 : 0) +
+    wear * 0.8 +
+    Math.min(1, otherMinutes / 90) * 0.8;
   const competition = limit(
-    (level - rivals[xi[pos] - 1]!.rating) * 0.25,
+    (level - rivals[xi[pos] - 1]!.rating) * 0.4,
     -0.6,
     0.6,
   );
   const readiness = limit(form - fatigue + competition, -1.6, 0.85);
   const gap = ability - level + readiness;
   const chance =
-    1 /
+    (1 - 0.42 * wear - (tired ? 0.08 : 0)) /
     (1 +
       Math.exp(
         -(
           0.9 +
           gap * 0.55 +
-          (bio.trust - 50) * 0.02 +
+          (bio.trust - 50) * 0.016 +
           (bio.natural && pos === bio.position ? 0.15 : 0)
         ),
       ));

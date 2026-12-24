@@ -253,6 +253,8 @@ export function match(
     0.6,
     Math.min(1.4, 1 + support + (ability - level) * 0.04),
   );
+  // Keep the interactive moment, but scale its quality to time played and role.
+  const exposure = Math.min(1, 0.25 + mins / 100);
   const key = on + 1 + Math.floor(random() * Math.max(1, mins));
   let prompt:
     | undefined
@@ -306,7 +308,14 @@ export function match(
         ? [action(0.65, "goalkeeping"), action(0.77, "positioning")]
         : back
           ? [action(0.55, "tackling"), action(0.73, "positioning")]
-          : [action(0.26, "finishing"), action(0.38, "passing")];
+          : [
+              action(
+                (position === "ST" ? 0.19 : position === "CM" ? 0.09 : 0.14) *
+                  exposure,
+                "finishing",
+              ),
+              action((position === "ST" ? 0.12 : 0.17) * exposure, "passing"),
+            ];
       const options = gk
         ? ["Rush out", "Hold your line"]
         : back
@@ -353,7 +362,7 @@ export function match(
                   : "You won the tackle",
             );
           }
-          if (!safe) {
+          if (!safe && !gk) {
             detail.chances++;
             const goal = random() < 0.09;
             shots.push({
@@ -412,8 +421,30 @@ export function match(
       if (active && !visitor && !gk) {
         const touch = random() / involvement;
         mine =
-          touch < (back ? 0.045 : mid ? 0.105 : position === "ST" ? 0.3 : 0.18);
-        assist = !mine && touch < (back ? 0.12 : mid ? 0.36 : 0.41);
+          touch <
+          (back
+            ? 0.04
+            : position === "CM"
+              ? 0.067
+              : mid
+                ? 0.115
+                : position === "ST"
+                  ? 0.265
+                  : 0.15);
+        assist =
+          !mine &&
+          touch <
+            (back
+              ? position === "CB"
+                ? 0.065
+                : 0.1
+              : position === "CM"
+                ? 0.18
+                : mid
+                  ? 0.26
+                  : position === "ST"
+                    ? 0.335
+                    : 0.285);
         if (mine) prob = action(0.095, "finishing");
         if (assist) prob = action(0.095, "passing");
       }
@@ -465,7 +496,7 @@ export function match(
             assists * 0.72 +
             detail.saves * 0.14 +
             detail.tackles * 0.105 +
-            detail.chances * 0.08 +
+            detail.chances * 0.065 +
             (detail.completed - 0.78 * detail.passes) * 0.045 +
             (clean ? 0.48 : 0) +
             (home > away ? 0.26 : home < away ? -0.16 : 0) -

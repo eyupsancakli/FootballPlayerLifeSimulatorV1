@@ -151,11 +151,20 @@ export function talk(s: Slot) {
     lines: string[] = [];
   if (b.legs <= 20)
     lines.push(
-      "Doctor · Your legs are exhausted. Injuries are three times more likely now.",
+      "Doctor · Your legs are exhausted. Injury risk is higher and you need more rest between starts.",
     );
   else if (b.legs <= 45)
     lines.push(
       "Physio · You could have another good year or two if you rest between matches.",
+    );
+  const { minutes } = participation(s);
+  if (s.games >= 10 && minutes < s.games * 30)
+    lines.push(
+      "Coach · You average under 30 minutes per fixture. A smaller club or a coaching role could offer more time on the pitch.",
+    );
+  if (ageOf(s) >= 33 && b.legs > 50 && minutes >= s.games * 60 && s.games >= 10)
+    lines.push(
+      "Coach · You are still a regular starter. Another season looks realistic with a managed workload.",
     );
   if (b.rating < trainingOf(s).peak - 1.5)
     lines.push(

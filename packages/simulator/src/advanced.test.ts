@@ -1,5 +1,9 @@
 import { it, expect } from "vitest";
 import {
+  assessment,
+  createWorld,
+  risk,
+  condition,
   prepare,
   signCareer,
   decode,
@@ -162,3 +166,38 @@ it("can retire after playing through contracts and multiple tournament cycles", 
   }
   expect(decode(encode(go(s, { kind: "retire" }))).retired).toBe(true);
 }, 30000);
+it("counts innate skills in the initial baseline, never as earned gains", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const p = profile(16, "Ireland");
+    const offer = prepare(seed, 16, "Ireland", origin).offers.find(
+      (o) => o.join <= 16 && o.kind !== "One-week trial",
+    )!;
+    const s = upgrade(signCareer("Ada", "test", seed, p, origin, offer.id));
+    expect(s.training!.baseline).toEqual(s.career!.bio.attributes);
+  }
+});
+it("phases in long-injury returns and reduces starts for exhausted veterans", () => {
+  const s = upgrade(create());
+  const b = s.career!.bio,
+    world = createWorld(s.seed, s.year);
+  const chance = assessment(s, world, s.today).chance;
+  const healthy = risk(s);
+  b.legs = 0;
+  expect(assessment(s, world, s.today).chance).toBeLessThan(chance);
+  expect(risk(s)).toBeGreaterThan(healthy);
+  s.medical = [
+    {
+      name: "Hamstring strain",
+      weeks: 6,
+      source: "Match",
+      day: s.today,
+      missed: 0,
+      recurrence: false,
+      plan: "Accelerated",
+    },
+  ];
+  const { back, full } = dates(s.medical[0]!);
+  expect(condition(s, back)).toBe("Limited");
+  expect(condition(s, full)).toBe("Fit");
+  expect(risk(s, back)).toBeGreaterThan(risk(s, full));
+});

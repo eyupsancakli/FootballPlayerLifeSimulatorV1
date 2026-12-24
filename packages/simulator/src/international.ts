@@ -129,7 +129,13 @@ export function selection(s: Slot, c = currentCampaign(s)) {
       b.rating +
       (b.morale - 60) * 0.012 +
       (clubFor(s.career!.active.id)!.level * 5 - 70) * 0.015 +
-      Math.min(60, capBook(s).senior) * 0.008 -
+      Math.min(60, capBook(s).senior) * 0.006 +
+      (form.length
+        ? Math.max(-0.55, Math.min(0.55, (average(form) - 6.95) * 0.55))
+        : 0) -
+      (s.games >= 5 && form.length < 3 ? 0.55 : 0) -
+      Math.max(0, 60 - s.energy) * 0.02 -
+      Math.max(0, 40 - b.legs) * 0.025 -
       depth;
     return {
       target,
@@ -475,12 +481,12 @@ function internationalMatch(s: Slot, day: number, legacy: boolean): Slot {
               ? 1 / (1 + Math.exp(-(standing - target - 0.5) * 1.5))
               : 0.3 + 0.64 * chance)
           ? "Starting XI"
-          : rand() < 0.68
+          : rand() < (b.position === "GK" ? 0.035 : 0.68)
             ? "Substitute"
             : "Unused";
   const minutes =
     role === "Starting XI"
-      ? rand() < 0.7
+      ? rand() < (b.position === "GK" ? 0.98 : 0.7)
         ? 90
         : 65
       : role === "Substitute"
@@ -642,9 +648,9 @@ export function awardStandards(s: Slot, day: number) {
   const pos = s.career!.bio.position;
   const adjustment =
     pos === "GK"
-      ? 0.75
+      ? 0.38
       : ["CB", "LB", "RB", "DM"].includes(pos)
-        ? 0.5
+        ? 0.34
         : pos === "ST"
           ? 0
           : 0.22;
@@ -692,8 +698,14 @@ export function seasonAwards(s: Slot) {
   const reports = s.reports.slice(0, s.games).filter((r) => !r.fixture?.cup);
   const games = reports.filter((r) => r.rating > 0);
   const avg = average(games.map((g) => g.rating));
+  const minutes = games.reduce(
+    (n, r) => n + (r.detail ? r.detail.off - r.detail.on : 90),
+    0,
+  );
   const regular =
-    games.length > 0 && games.length >= Math.ceil(reports.length * 0.5);
+    games.length > 0 &&
+    games.length >= Math.ceil(reports.length * 0.5) &&
+    minutes >= reports.length * 36;
   const bar = awardStandards(s, day);
   const goals = games.reduce((a, g) => a + g.goals, 0);
   let out = monthAward(s, day);

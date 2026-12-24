@@ -40,7 +40,8 @@ export function dates(record: Injury, plan = record.plan ?? "Standard") {
               (record.weeks < 15 ? factor : 1 + (factor - 1) * 0.6),
           ),
         );
-    return { back, full: back };
+    // A longer injury requires a phased return, even if the pain has gone.
+    return { back, full: back + (record.weeks >= 3 ? p.limited : 0) };
   }
   const back =
     record.day +
@@ -60,8 +61,18 @@ export function condition(s: Slot, day = s.today) {
 }
 export function risk(s: Slot, day = s.today) {
   const b = s.career?.bio;
-  if (s.academy)
-    return Math.min(0.85, totalRisk(hazards(s, [], s.academy.base, 90)));
+  if (s.academy && b) {
+    const returning =
+      condition(s, day) === "Limited"
+        ? protocols[s.medical![0]!.plan ?? "Standard"].risk
+        : 1;
+    const fatigue =
+      1 + Math.max(0, 55 - s.energy) * 0.012 + Math.max(0, 40 - b.legs) * 0.014;
+    return Math.min(
+      0.35,
+      totalRisk(hazards(s, [], s.academy.base, 90)) * returning * fatigue,
+    );
+  }
   const base = 0.022 + Math.max(0, 60 - s.energy) * 0.001;
   if (!b) return base;
   const legs = b.legs <= 20 ? 3 : b.legs < 40 ? 2 : 1;

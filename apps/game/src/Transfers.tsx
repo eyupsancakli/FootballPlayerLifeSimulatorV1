@@ -3,6 +3,7 @@ import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   agents,
+  agentLocked,
   blocked,
   clubFor,
   division,
@@ -166,6 +167,12 @@ export function Transfers({
           )}
         </>
       )}
+      {tab === "Agents" && agentLocked(s) && (
+        <p>
+          Review or decline outstanding offers before changing agent. Once you
+          sign, your agent stays through the first season of the deal.
+        </p>
+      )}
       {tab === "Agents" &&
         (Object.keys(agents) as Agent[]).map((a) => {
           const info = agents[a],
@@ -179,18 +186,20 @@ export function Transfers({
               </b>
               <p>{info.note}</p>
               <button
-                disabled={busy || locked || m.agent === a}
+                disabled={busy || locked || agentLocked(s) || m.agent === a}
                 onClick={() =>
                   send({ kind: "market", action: "agent", agent: a })
                 }
               >
-                {locked
-                  ? "Requires 50 fame"
-                  : a === m.agent
-                    ? "Selected"
-                    : a === "No agent"
-                      ? "Represent myself"
-                      : "Hire " + a}
+                {agentLocked(s) && m.agent !== a
+                  ? tx("Agent locked")
+                  : locked
+                    ? "Requires 50 fame"
+                    : a === m.agent
+                      ? "Selected"
+                      : a === "No agent"
+                        ? "Represent myself"
+                        : "Hire " + a}
               </button>
             </article>
           );

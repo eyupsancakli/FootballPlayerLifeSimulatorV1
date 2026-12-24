@@ -141,8 +141,36 @@ export function valueOfPlayer(rating: number, age: number, years: number) {
     10000,
   );
 }
-export const marketValue = (s: Slot) =>
-  valueOfPlayer(s.career!.bio.rating, ageOf(s), yearsLeft(s));
+function performance(s: Slot) {
+  const form = s.ratings.slice(-10);
+  if (!form.length) return 0;
+  return clamp(form.reduce((n, r) => n + r - 7, 0) / 10, -0.8, 0.8);
+}
+export const marketValue = (s: Slot) => {
+  const b = s.career!.bio;
+  const upside =
+    ageOf(s) <= 23 ? clamp(b.potential - b.rating, 0, 5) * 0.045 : 0;
+  return Math.max(
+    10000,
+    rounded(
+      valueOfPlayer(b.rating, ageOf(s), yearsLeft(s)) *
+        (1 + upside + performance(s) * 0.16),
+      10000,
+    ),
+  );
+};
+export function agentLocked(s: Slot) {
+  const m = marketOf(s);
+  return (
+    !!m.agreed ||
+    !!m.offers.length ||
+    m.history.some(
+      (h) =>
+        h.year === s.year &&
+        ["Free transfer", "Transfer", "Renewal", "Loan"].includes(h.kind),
+    )
+  );
+}
 export function netPay(s: Slot) {
   return s.career
     ? Math.round(s.weeklyWage * (1 - agents[marketOf(s).agent].fee) * 0.55)
@@ -171,6 +199,20 @@ export function blocked(s: Slot, type: RequestType) {
   if (s.career?.future) return "Your move at 18 is already signed.";
   if (m.agreed) return "Next season’s agreement is signed.";
   if (m.listed) return "Choose a destination under Offers.";
+  // A new club wants a regular signing to settle. Allow exits for limited
+  // minutes, expiring deals, or a release clause that a buyer can meet.
+  if (
+    (type === "Transfer" || type === "Loan") &&
+    yearsLeft(s) > 1 &&
+    m.history.some(
+      (h) =>
+        h.year === s.year &&
+        (h.kind === "Transfer" || h.kind === "Free transfer"),
+    ) &&
+    (s.games < 6 || participation(s).minutes >= s.games * 45) &&
+    !(type === "Transfer" && m.clause > 0 && m.clause <= marketValue(s))
+  )
+    return "Your new club wants you to settle in this season.";
   if (m.parent && type === "Loan") return "Already on loan.";
   if (type === "Loan" && yearsLeft(s) <= 1)
     return "A loan needs a contract covering next season.";
@@ -198,7 +240,13 @@ function terms(
     gap = s.career!.bio.rating - c.level;
   const play = Math.round(100 * sigmoid(gap * 0.55 + 0.9));
   const wage = rounded(
-    (c.reputation ** 2.6 / 9) * a.wage * clamp(1 + gap * 0.06, 0.7, 1.2),
+    (c.reputation ** 2.6 / 9) *
+      a.wage *
+      clamp(
+        1 + gap * 0.06 + performance(s) * 0.1 - Math.max(0, age - 31) * 0.038,
+        0.58,
+        1.27,
+      ),
     100,
   );
   const years = pick(age >= 32 ? [1, 1, 2] : age >= 29 ? [2, 3] : [2, 3, 4, 5]);
@@ -264,7 +312,15 @@ function search(
           a.reach,
       ) *
       (gap < 2.5 ? 1 : 0.15);
-    if (random() > chance * demand) continue;
+    // Clubs have finite fee budgets. Expiring contracts and loans stay accessible.
+    const budget =
+      120000 * Math.exp((c.level - 8) * 0.7) + c.reputation ** 2 * 110;
+    if (
+      price > budget * 1.6 ||
+      random() >
+        chance * demand * clamp(1.15 - (price / budget) * 0.55, 0.15, 1)
+    )
+      continue;
     const deal = terms(s, c, type, price, random);
     const play = sigmoid(gap * 0.55 + 0.9);
     const score = {
@@ -339,6 +395,7 @@ export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
   const output = () => ({ market, career: { ...s.career!, bio } });
   if (cmd.action === "agent") {
     if (
+      agentLocked(s) ||
       !Object.hasOwn(agents, cmd.agent) ||
       cmd.agent === m.agent ||
       (cmd.agent === "Super agent" && bio.fame < 50)
@@ -403,7 +460,11 @@ export function negotiate(s: Slot, cmd: MarketCommand, random: Random) {
         0,
         random,
       );
-      deal.wage = Math.max(deal.wage, employer(s).active.wage);
+      const floor = ageOf(s) >= 32 && yearsLeft(s) <= 1 ? 0.85 : 1;
+      deal.wage = Math.max(
+        deal.wage,
+        Math.round(employer(s).active.wage * floor),
+      );
       deal.years = Math.min(5, Math.max(deal.years, yearsLeft(s)));
       offers = [deal];
       message = "Your club offered new terms. Negotiations cost 2 focus.";

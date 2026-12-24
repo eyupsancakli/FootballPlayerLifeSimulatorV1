@@ -53,6 +53,9 @@ export function Legacy({
     ended = seasonOver(s),
     final = farewell(s),
     contract = s.market?.agreed;
+  const continental = (s.circuit?.games ?? []).filter(
+    (game) => game.minutes > 0,
+  );
   const active = employer(s).active;
   const base = s.history.at(-1)?.progress?.before ?? trainingOf(s).baseline;
   const target = clubFor(contract?.id ?? active.id)!.name;
@@ -130,8 +133,14 @@ export function Legacy({
             {s.profile!.nation} · {b.position} {tx("· Age")} {ageOf(s)}
           </p>
           <strong>
-            {r.apps} apps · {r.goals} goals · {r.assists} assists
+            {tx("Domestic")} · {r.apps} apps · {r.goals} goals · {r.assists}{" "}
+            assists
           </strong>
+          <small>
+            {tx("Continental")} · {continental.length} apps ·{" "}
+            {continental.reduce((n, g) => n + g.goals, 0)} goals ·{" "}
+            {continental.reduce((n, g) => n + g.assists, 0)} assists
+          </small>
           <small>
             {r.senior.apps} senior caps · {r.youth.apps} youth caps ·{" "}
             {r.awards.length} honours
@@ -368,8 +377,8 @@ export function Legacy({
               {s.legacy?.returned === x.year && <b>Comeback </b>}
               {s.legacy?.coaching === x.year && <b>Player-coach </b>}
               <p>
-                {x.apps} apps · {x.starts} starts · {x.goals} G · {x.assists} A
-                · {x.average ? x.average.toFixed(2) : "—"} avg
+                {tx("Domestic")} · {x.apps} apps · {x.starts} starts · {x.goals}{" "}
+                G · {x.assists} A · {x.average ? x.average.toFixed(2) : "—"} avg
               </p>
               {[...new Set(x.awards.map((a) => a.title))].map((t) => (
                 <small key={t}>
