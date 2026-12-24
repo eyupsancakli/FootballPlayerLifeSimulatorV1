@@ -1,3 +1,4 @@
+import { useStoryLanguage } from "./StoryLanguage.tsx";
 import { identity31, ageOf, roles } from "@fpls/simulator";
 import { countries } from "./countries.ts";
 import { useState, useEffect } from "react";
@@ -127,6 +128,32 @@ export function Mail31({
     body?: React.ReactNode;
     read?: () => void;
   };
+  const a = s.academy,
+    q = a && TQ[a.question],
+    id = s.life?.pending,
+    l = id !== undefined ? questions[id] : undefined,
+    p = s.media?.pending,
+    m = p && mediaQuestions[p.key];
+  const letters = (ready ? (t?.box ?? []) : []).map((x) => ({
+    x,
+    l: letterText(s, x),
+  }));
+  const { local, controls } = useStoryLanguage([
+    ...letters.flatMap(({ x, l }) =>
+      l ? [l.text, ...l.answers, l.sender, x.reaction] : [],
+    ),
+    q?.[2],
+    q?.[3],
+    q?.[5],
+    l?.[0],
+    l?.[2],
+    l?.[3],
+    l?.[5],
+    m?.channel,
+    m?.prompt,
+    m?.a.label,
+    m?.b.label,
+  ]);
   const rows: Row[] = [];
   const update = (updates: Partial<NonNullable<Slot["stories"]>>) => {
     if (t)
@@ -171,8 +198,7 @@ export function Mail31({
       ),
     });
   if (ready)
-    for (const x of t?.box ?? []) {
-      const l = letterText(s, x);
+    for (const { x, l } of letters) {
       if (!l) continue;
       const need = x.choice === undefined;
       rows.push({
@@ -184,8 +210,8 @@ export function Mail31({
             : ["Coach", "Team"].includes(l.category)
               ? "Team"
               : "Career",
-        from: l.sender,
-        text: x.choice === -1 ? x.reaction! : l.text,
+        from: local(l.sender),
+        text: local(x.choice === -1 ? x.reaction! : l.text),
         need,
         due: x.due,
         day: x.day,
@@ -208,7 +234,7 @@ export function Mail31({
                   save(storiesAfter(s, { id: x.id, day: x.day, choice: i }))
                 }
               >
-                {l.answers[i]}
+                {local(l.answers[i])}
               </button>
             ))}
             <p>
@@ -220,9 +246,9 @@ export function Mail31({
           <div className="reaction31">
             <b>
               {tx(x.auto ? "Decided without you" : "Your answer")} ·{" "}
-              {l.answers[x.choice!]}
+              {local(l.answers[x.choice!])}
             </b>
-            <p>{!x.auto && tx(x.reaction ?? "")}</p>
+            <p>{!x.auto && local(x.reaction)}</p>
           </div>
         ) : null,
       });
@@ -240,18 +266,12 @@ export function Mail31({
   ) {
     rows.push({ id, from, group, text, need: true, day: s.today, body });
   }
-  const a = s.academy,
-    q = a && TQ[a.question],
-    id = s.life?.pending,
-    l = id !== undefined && questions[id],
-    p = s.media?.pending,
-    m = p && mediaQuestions[p.key];
   if (q)
     legacy(
       "academy",
       tx("Training"),
       "Body",
-      q[2],
+      local(q[2]),
       ([0, 1] as const).map((choice) => (
         <button
           disabled={busy || !!(s.sheet && q[4 + 2 * choice].rush)}
@@ -259,16 +279,16 @@ export function Mail31({
           key={choice}
           onClick={() => act({ kind: "academy", action: "answer", choice })}
         >
-          {q[3 + choice * 2]}
+          {local(q[3 + choice * 2])}
         </button>
       )),
     );
   if (l)
     legacy(
       "life",
-      l[0],
+      local(l[0]),
       "Home",
-      l[2],
+      local(l[2]),
       [true, false].map((yes) => {
         const effect = l[yes ? 4 : 6];
         return (
@@ -284,7 +304,7 @@ export function Mail31({
               act({ kind: "life", action: "answer", id: id!, yes })
             }
           >
-            {l[yes ? 3 : 5]}
+            {local(l[yes ? 3 : 5])}
           </button>
         );
       }),
@@ -292,9 +312,9 @@ export function Mail31({
   if (p && m)
     legacy(
       "press",
-      m.channel,
+      local(m.channel),
       "Career",
-      m.prompt,
+      local(m.prompt),
       [m.a, m.b].map((x, i) => (
         <button
           className="option"
@@ -302,7 +322,7 @@ export function Mail31({
           key={i}
           onClick={() => act({ kind: "media", id: p.id, yes: i === 0 })}
         >
-          {x.label}
+          {local(x.label)}
         </button>
       )),
     );
@@ -388,6 +408,7 @@ export function Mail31({
           {tx("Mark all as read")}
         </button>
       </div>
+      {controls}
       <div className={"inbox31 " + (active ? "reading31" : "")}>
         <section>
           <div className="tabs31">
@@ -465,6 +486,7 @@ export function QuestionPreview({ s }: { s: Slot }) {
     [pos, role] = useState(s.career!.bio.position);
   const [items, preview] = useState<string[]>([]),
     [number, roll] = useState(0);
+  const { local, controls } = useStoryLanguage(items);
   return (
     <details className="lab31">
       <summary>{tx("Your player and his questions")}</summary>
@@ -525,8 +547,9 @@ export function QuestionPreview({ s }: { s: Slot }) {
       >
         {tx("Get his next questions")}
       </button>
+      {controls}
       {items.map((x, i) => (
-        <p key={i}>{x}</p>
+        <p key={i}>{local(x)}</p>
       ))}
     </details>
   );

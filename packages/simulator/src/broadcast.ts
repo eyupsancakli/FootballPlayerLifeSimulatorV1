@@ -37,6 +37,7 @@ export function broadcast(s: Slot, r: Report) {
   const own: Side = f.travel ? "away" : "home",
     opp: Side = f.travel ? "home" : "away",
     players: Record<string, Player> = {},
+    passing: Record<string, number> = {},
     events: Play[] = [],
     seed = (s.seed ^ Math.imul(r.day, 997)) >>> 0;
   let state = seed;
@@ -66,6 +67,7 @@ export function broadcast(s: Slot, r: Report) {
       const a = pool[i],
         id = i === -1 ? "you" : side + i,
         name = a?.name ?? s.playerName;
+      passing[id] = a?.attributes["passing"] ?? 10;
       players[id] = {
         name,
         short: name.replace(/^(\S)\S+ /, "$1. "),
@@ -159,7 +161,7 @@ export function broadcast(s: Slot, r: Report) {
   }
   const home = team("home"),
     away = team("away");
-  function pick(side: Side, m: number, exclude = "") {
+  function pick(side: Side, m: number, exclude = "", shot = false) {
     const ids = Object.keys(players).filter((k) => {
       const p = players[k]!;
       return (
@@ -168,25 +170,45 @@ export function broadcast(s: Slot, r: Report) {
         p.off >= m &&
         k !== "you" &&
         k !== exclude &&
+        (r.model !== 2 ||
+          shot ||
+          exclude ||
+          !events.some((e) => e.type === "yellow" && e.player === k)) &&
         p.pos !== "GK"
       );
     });
+    if (!ids.length) return "";
+    if (shot && r.model === 2) {
+      const pool = ids.flatMap(
+        (id) =>
+          Array(
+            ({ ST: 10, LW: 6, RW: 6, AM: 5, CM: 3 } as Record<string, number>)[
+              players[id]!.pos
+            ] ?? 1,
+          ).fill(id) as string[],
+      );
+      return pool[Math.floor(rand() * pool.length)]!;
+    }
     return ids[Math.floor(rand() * ids.length)]!;
   }
   for (const e of d.events.filter((e) => e.label.startsWith("Yellow"))) {
     const team = e.away ? opp : own;
+    const player = e.label.includes("You") ? "you" : pick(team, e.minute);
+    if (!player) continue;
     events.push({
       team,
       min: e.minute,
       half: e.minute <= 45 ? 1 : 2,
       type: "yellow",
-      player: e.label.includes("You") ? "you" : pick(team, e.minute),
+      player,
     });
   }
   for (const x of r.shots) {
     const team = x.away ? opp : own,
       min = x.minute,
-      player = ["Shot", "Goal"].includes(x.role) ? "you" : pick(team, min),
+      player = ["Shot", "Goal"].includes(x.role)
+        ? "you"
+        : pick(team, min, "", true),
       assist = ["Assist", "Created"].includes(x.role)
         ? "you"
         : pick(team, min, player);
@@ -211,7 +233,136 @@ export function broadcast(s: Slot, r: Report) {
     (a, b) =>
       a.min - b.min || Number(a.type === "sub") - Number(b.type === "sub"),
   );
+  // Account for off-ball players without drawing from either the shot or career stream.
+  state = seed ^ 0x26acc;
+  const blank = () => ({
+    passes: 0,
+    completed: 0,
+    tackles: 0,
+    saves: 0,
+    chances: 0,
+    onTarget: 0,
+    xg: 0,
+    fouls: 0,
+    offsides: 0,
+    corners: 0,
+    yellow: 0,
+    red: 0,
+  });
+  const totals = { home: blank(), away: blank() };
+  const metrics: Record<string, ReturnType<typeof blank> & { rating: number }> =
+    {};
+  const ids = Object.keys(players);
+  for (const id of ids) metrics[id] = { ...blank(), rating: 0 };
+  const active = (side: Side, min: number) =>
+    ids.filter((id) => {
+      const p = players[id]!;
+      return p.team === side && p.on < min && p.off >= min;
+    });
+  for (const e of events) {
+    const a = metrics[e.player]!;
+    if (e.type === "yellow" || e.type === "red") {
+      a[e.type]++;
+      a.fouls++;
+    }
+    if (e.xg === undefined) continue;
+    a.xg += e.xg;
+    if (e.type !== "miss") a.onTarget++;
+    if (e.assist) metrics[e.assist]!.chances++;
+    if (e.type === "save") {
+      const keeper = active(e.team === "home" ? "away" : "home", e.min).find(
+        (id) => players[id]!.pos === "GK",
+      );
+      if (keeper) metrics[keeper]!.saves++;
+    }
+    if (e.type !== "goal" && rand() < (e.type === "save" ? 0.65 : 0.27))
+      a.corners++;
+  }
+  for (const [i, bit] of [...d.ball].entries()) {
+    const minute = Math.ceil(((i + 1) * 90) / d.ball.length);
+    const attack = active(bit === "1" ? own : opp, minute).filter(
+      (id) => id !== "you",
+    );
+    const defenders = active(bit === "1" ? opp : own, minute).filter(
+      (id) => players[id]!.pos !== "GK",
+    );
+    const defend = defenders.filter((id) => id !== "you");
+    const any = (arr: string[]) => arr[Math.floor(rand() * arr.length)]!;
+    const front = active(bit === "1" ? own : opp, minute).filter((id) =>
+      /^(ST|LW|RW|AM)$/.test(players[id]!.pos),
+    );
+    const backs = defend.filter((id) =>
+      /^(DM|CB|LB|RB)$/.test(players[id]!.pos),
+    );
+    const build = attack.filter((id) =>
+      /^(DM|CM|CB|AM)$/.test(players[id]!.pos),
+    );
+    if (front.length && rand() < 0.04) metrics[any(front)]!.offsides++;
+    if (rand() < 0.18) metrics[any(defenders)]!.fouls++;
+    const attempts = 5 + Math.floor(rand() * 8);
+    for (let j = 0; j < attempts; j++) {
+      const id = any(build.length && rand() < 0.27 ? build : attack),
+        a = metrics[id]!;
+      a.passes++;
+      if (
+        rand() <
+        0.72 + 0.009 * passing[id]! + (players[id]!.pos === "CB" ? 0.065 : 0)
+      )
+        a.completed++;
+      else if (rand() < 0.19)
+        metrics[any(backs.length && rand() < 0.55 ? backs : defend)]!.tackles++;
+    }
+  }
+  for (const id of ids) {
+    const p = players[id]!,
+      a = metrics[id]!,
+      total = totals[p.team];
+    if (id === "you") {
+      for (const field of [
+        "passes",
+        "completed",
+        "saves",
+        "tackles",
+        "chances",
+      ] as const)
+        a[field] = d[field];
+      a.rating = r.rating;
+    } else if (p.on < p.off) {
+      const conceded = events.filter(
+        (e) =>
+          e.team !== p.team &&
+          e.type === "goal" &&
+          e.min > p.on &&
+          e.min <= p.off,
+      ).length;
+      const defensive = /^(GK|CB|LB|RB)$/.test(p.pos);
+      const score =
+        6.35 +
+        p.goals * 0.95 +
+        p.assists * 0.59 +
+        a.chances * 0.075 +
+        a.saves * 0.19 +
+        a.tackles * 0.105 +
+        (a.completed - 0.8 * a.passes) * 0.026 +
+        (p.goals - a.xg) * 0.28 -
+        a.yellow * 0.24 -
+        a.red * 1.65 -
+        a.fouls * 0.035 +
+        (defensive
+          ? conceded
+            ? -0.22 * conceded
+            : p.off - p.on >= 60
+              ? 0.38
+              : 0
+          : 0);
+      a.rating = Math.round(Math.max(3, Math.min(10, score)) * 10) / 10;
+    }
+    for (const key of Object.keys(total) as (keyof typeof total)[])
+      total[key] += a[key];
+  }
   return {
+    metrics,
+    totals,
     seed,
     players,
     events,

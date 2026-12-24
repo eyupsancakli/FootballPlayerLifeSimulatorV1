@@ -88,8 +88,48 @@ for (let idx = 0; idx < 5; idx++)
         if (n === 1000) console.log({ goals, personal, pts, n, benches });
         const m = g.broadcast(s, r);
         assert(m);
+        if (s.games === 1) {
+          const copy = g.decode(g.encode(s));
+          assert.deepEqual(g.broadcast(copy, copy.reports[0]), m);
+        }
+        for (const [id, p] of Object.entries(m.players)) {
+          const a = m.metrics[id];
+          assert(a.completed <= a.passes && a.onTarget <= p.shots);
+          assert(a.yellow <= 1, "second booking");
+          if (!p.off || p.on === p.off)
+            assert.equal(p.shots || a.tackles || a.fouls || a.offsides || 0, 0);
+          assert(
+            p.on === p.off
+              ? !a.rating && !a.passes
+              : a.rating > 0 && a.rating <= 10,
+            "rating " + id + " " + a.rating,
+          );
+          if (id === "you")
+            for (const key of [
+              "passes",
+              "completed",
+              "saves",
+              "chances",
+              "tackles",
+              "rating",
+            ])
+              assert.equal(a[key], key === "rating" ? r.rating : d[key]);
+        }
+        for (const side of g.sides) {
+          const t = m.totals[side];
+          assert.equal(
+            t.onTarget,
+            m.score[side] + m.totals[side === "home" ? "away" : "home"].saves,
+            "shots on target",
+          );
+          assert(t.passes > 0 && t.completed <= t.passes);
+        }
         if (s.games === 1)
-          playback(m, i % 2 ? 390 : 770, i % 3 ? "highlights" : "full");
+          playback(
+            m,
+            [320, 390, 770, 844, 1280][i % 5],
+            i % 3 ? "highlights" : "full",
+          );
         for (let side of g.sides) {
           let ps = Object.values(m.players).filter((p) => p.team === side);
           assert.equal(

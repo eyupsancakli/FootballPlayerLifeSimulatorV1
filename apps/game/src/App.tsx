@@ -655,7 +655,7 @@ export function Game({
         e.metaKey ||
         document.querySelector("dialog[open]") ||
         (e.target as HTMLElement)?.closest?.(
-          "button,input,textarea,select,a,[contenteditable]",
+          "button,summary,input,textarea,select,a,[contenteditable]",
         )
       )
         return;

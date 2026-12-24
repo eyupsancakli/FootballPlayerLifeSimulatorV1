@@ -67,6 +67,7 @@ export type Detail = {
   decision?: string;
 };
 export type Report = {
+  model?: number;
   broadcast?: number;
   fixture?: {
     rival: number;
@@ -559,6 +560,7 @@ export function match(
                         " passes. Look for space between the lines.";
   events.sort((x, y) => x.minute - y.minute);
   const report: Report = {
+    model: 2,
     broadcast: s.year,
     day: s.today,
     opponent,

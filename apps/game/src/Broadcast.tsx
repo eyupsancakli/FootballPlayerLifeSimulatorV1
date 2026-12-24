@@ -90,10 +90,11 @@ export function AudioSettings() {
   );
 }
 type Match = NonNullable<ReturnType<typeof broadcast>>;
-function stats(m: Match, events: Play[], possession: number) {
+function stats(m: Match, events: Play[], possession: number, final: boolean) {
   const values = sides.map((side) => {
     const es = events.filter((e) => e.team === side),
       n = (v: string) => es.filter((e) => e.type === v).length;
+    const a = m.totals[side];
     return [
       es.filter((e) => e.xg != null).length,
       n("goal") + n("save"),
@@ -102,6 +103,16 @@ function stats(m: Match, events: Play[], possession: number) {
       n("red"),
       events.filter((e) => e.team !== side && e.type === "save").length,
       n("sub"),
+      ...(final
+        ? [
+            a.passes,
+            Math.round((a.completed * 100) / (a.passes || 1)),
+            a.tackles,
+            a.corners,
+            a.fouls,
+            a.offsides,
+          ]
+        : []),
     ];
   });
   values[0]!.unshift(possession);
@@ -118,13 +129,23 @@ function stats(m: Match, events: Play[], possession: number) {
         "Red cards",
         "Saves",
         "Substitutions",
+        ...(final
+          ? [
+              "Passes",
+              "Pass accuracy",
+              "Tackles",
+              "Corners",
+              "Fouls",
+              "Offsides",
+            ]
+          : []),
       ].map((k, i) => {
         const a = values[0]![i]!,
           b = values[1]![i]!,
           fmt = (n: number) =>
             k === "Expected goals"
               ? n.toFixed(2)
-              : n + (k === "Possession" ? "%" : "");
+              : n + (k === "Possession" || k === "Pass accuracy" ? "%" : "");
         return (
           <div key={k} className="stat31">
             <div className="vSplit">
@@ -289,7 +310,7 @@ export function Broadcast({
       if (
         live &&
         e.code === "Space" &&
-        !(e.target as HTMLElement)?.closest?.("button,a")
+        !(e.target as HTMLElement)?.closest?.("button,summary,a")
       ) {
         e.preventDefault();
         togglePause();
@@ -454,8 +475,8 @@ export function Broadcast({
           )}
           {!live && (
             <p>
-              {d.completed}/{d.passes} {tx("Passes")} · {d.tackles}{" "}
-              {tx("Tackles")} ·{" "}
+              {attacks.length} {tx("Shots")} · {d.completed}/{d.passes}{" "}
+              {tx("Passes")} · {d.tackles} {tx("Tackles")} ·{" "}
               {d.position === "GK"
                 ? d.saves + " " + tx("Saves")
                 : d.chances + " " + tx("Chances")}
@@ -633,11 +654,11 @@ export function Broadcast({
             {card}
             {!live && (
               <section>
-                <h3>{tx("Goal contributions")}</h3>
+                <h3>{tx("Best players")}</h3>
                 {Object.entries(m.players)
-                  .filter(([, p]) => p.goals + p.assists > 0)
+                  .filter(([id]) => m.metrics[id]!.rating > 0)
                   .sort(
-                    ([, a], [, b]) => b.goals + b.assists - a.goals - a.assists,
+                    ([a], [b]) => m.metrics[b]!.rating - m.metrics[a]!.rating,
                   )
                   .slice(0, 3)
                   .map(([id, p]) => (
@@ -645,15 +666,12 @@ export function Broadcast({
                       <span>
                         <Flag name={p.nat} /> {p.short}
                       </span>
-                      <b>
-                        {p.goals} G · {p.assists} A
-                      </b>
+                      <b>{m.metrics[id]!.rating.toFixed(1)}</b>
                     </div>
                   ))}
-                {goals.length === 0 && "—"}
               </section>
             )}
-            {stats(m, visible, possession)}
+            {stats(m, visible, possession, !live)}
             {live && (
               <section>
                 <h3>{tx("What happened")}</h3>
@@ -678,24 +696,80 @@ export function Broadcast({
                 <b>Min</b>
                 <b>G</b>
                 <b>A</b>
-                <b>{tx("Shots")}</b>
+                <b className="wide31">{tx("Shots")}</b>
+                <b className="wide31">{tx("Passes")} %</b>
+                <b className="wide31">{tx("Tackles")}</b>
+                <b>{tx("Rating")}</b>
               </div>
               {[...m[side].lineup, ...m[side].subs].map((k) => {
-                const p = m.players[k]!;
+                const p = m.players[k]!,
+                  a = m.metrics[k]!,
+                  minutes = p.off - p.on;
                 return (
-                  <div
-                    className={"players31 " + (k === "you" ? "mine31" : "")}
-                    key={k}
-                  >
-                    <span>
-                      {p.no} <Flag name={p.nat} /> {p.short}{" "}
-                      <small>{p.pos}</small>
-                    </span>
-                    <span>{p.off - p.on || "–"}</span>
-                    <span>{p.goals || "–"}</span>
-                    <span>{p.assists || "–"}</span>
-                    <span>{p.shots || "–"}</span>
-                  </div>
+                  <details className="lineup31" key={k}>
+                    <summary
+                      className={"players31 " + (k === "you" ? "mine31" : "")}
+                    >
+                      <span>
+                        {p.no} <Flag name={p.nat} /> {p.short}{" "}
+                        <small>{p.pos}</small>
+                      </span>
+                      <span>{minutes || "–"}</span>
+                      <span>{p.goals || "–"}</span>
+                      <span>{p.assists || "–"}</span>
+                      <span className="wide31">{minutes ? p.shots : "–"}</span>
+                      <span className="wide31">
+                        {a.passes
+                          ? Math.round((100 * a.completed) / a.passes) + "%"
+                          : "–"}
+                      </span>
+                      <span className="wide31">
+                        {minutes ? a.tackles : "–"}
+                      </span>
+                      <b
+                        className={
+                          !minutes
+                            ? ""
+                            : a.rating >= 8
+                              ? "great31"
+                              : a.rating >= 7
+                                ? "good31"
+                                : a.rating < 6
+                                  ? "poor31"
+                                  : "avg31"
+                        }
+                      >
+                        {a.rating ? a.rating.toFixed(1) : "–"}
+                      </b>
+                    </summary>
+                    <strong>
+                      {p.name} · {p.pos}
+                    </strong>
+                    {minutes ? (
+                      <dl>
+                        {Object.entries({
+                          Shots: p.shots,
+                          "On target": a.onTarget,
+                          "Expected goals": a.xg.toFixed(2),
+                          "Key passes": a.chances,
+                          Passes: a.completed + " / " + a.passes,
+                          Tackles: a.tackles,
+                          Saves: a.saves,
+                          Fouls: a.fouls,
+                          Offsides: a.offsides,
+                          "Yellow cards": a.yellow,
+                          "Red cards": a.red,
+                        }).map(([label, v]) => (
+                          <div key={label}>
+                            <dt>{tx(label)}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p>{tx("Unused substitute")}</p>
+                    )}
+                  </details>
                 );
               })}
             </section>
@@ -705,7 +779,7 @@ export function Broadcast({
       )}
       {!live && tab === 2 && (
         <div className="pair31">
-          {stats(m, visible, possession)}
+          {stats(m, visible, possession, !live)}
           <section>
             <h3>{tx("Shots")}</h3>
             <svg
@@ -736,16 +810,16 @@ export function Broadcast({
               )}
             </svg>
             <small>
-              Illustrative positions · Filled circles are goals. Size shows
-              chance quality.
+              {tx("Filled circles are goals. Size shows chance quality.")}
             </small>
           </section>
         </div>
       )}
       {!live && tab === 3 && <Round s={s} r={r} />}
       <small>
-        Simulated team assignments and pitch positions. Individual ratings are
-        available for your player only.
+        {tx(
+          "Team statistics and ratings are simulated. Pitch positions are illustrative.",
+        )}
       </small>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useStoryLanguage } from "./StoryLanguage.tsx";
 import { usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
@@ -31,6 +32,15 @@ export function Life({
   busy: boolean;
   send: (c: Command) => void;
 }) {
+  const { local } = useStoryLanguage(
+    (s.stories?.box ?? [])
+      .filter((x) => x.choice != null && x.choice >= 0)
+      .slice(0, 12)
+      .flatMap((x) => {
+        const line = letterText(s, x);
+        return [line?.sender, line?.answers[x.choice!], x.reaction];
+      }),
+  );
   const l = lifeOf(s),
     p = l.partner,
     t = trainingOf(s),
@@ -278,8 +288,9 @@ export function Life({
               .slice(0, 12)
               .map((x) => (
                 <p key={x.id + "-" + x.day}>
-                  {displayDay(x.day)} · {letterText(s, x)?.sender} ·{" "}
-                  {letterText(s, x)?.answers[x.choice!]} · {x.reaction}
+                  {displayDay(x.day)} · {local(letterText(s, x)?.sender)} ·{" "}
+                  {local(letterText(s, x)?.answers[x.choice!])} ·{" "}
+                  {local(x.reaction)}
                 </p>
               ))}
             {l.news.map((x, i) => (

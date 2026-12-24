@@ -401,3 +401,106 @@
 .board31 .score31 .row31:last-child {
   border: 0;
 }
+.board31 .pair31:not(.watch31) section {
+  container-type: inline-size;
+}
+.board31 .players31 {
+  grid-template-columns: minmax(0, 1fr) 30px 16px 16px 11% 13% 13% 12%;
+  font-size: 13px;
+  gap: 3px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.players31 > :first-child {
+  text-align: start;
+}
+.lineup31 summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.lineup31 summary::-webkit-details-marker {
+  display: none;
+}
+.lineup31 summary span:first-child:before {
+  content: "＋ ";
+  color: #75dbd1;
+}
+.lineup31[open] summary span:first-child:before {
+  content: "− ";
+}
+.lineup31[open] {
+  background: #182c3f;
+}
+.lineup31 strong {
+  display: block;
+  padding: 10px;
+}
+.lineup31 dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+  padding: 0 10px 14px;
+}
+.lineup31 dl > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.lineup31 dd {
+  margin: 0;
+  font-weight: bold;
+}
+.lineup31 b {
+  border-radius: 3px;
+  padding-block: 4px;
+}
+.great31 {
+  background: #c0fa39;
+  color: #102124;
+}
+.good31 {
+  background: #31664e;
+}
+.avg31 {
+  background: #283e50;
+}
+.poor31 {
+  background: #79343c;
+}
+@container (max-width:445px) {
+  .board31 .players31 {
+    grid-template-columns: minmax(0, 1fr) 30px 16px 16px 16%;
+  }
+  .players31 .wide31 {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .board31 .players31 {
+    grid-template-columns: minmax(0, 1fr) 30px 16px 16px 16%;
+  }
+  .players31 .wide31 {
+    display: none;
+  }
+}
+.vShell:has(+ main.vPage) .vBar {
+  position: fixed;
+  inset-inline: 0;
+}
+.vShell:has(+ main.vPage) {
+  padding-top: calc(65px + env(safe-area-inset-top));
+}
+@media (max-width: 760px) {
+  .vShell:has(+ main.vPage) {
+    padding-top: calc(57px + env(safe-area-inset-top));
+  }
+}
+.storyLang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 6px 12px;
+}

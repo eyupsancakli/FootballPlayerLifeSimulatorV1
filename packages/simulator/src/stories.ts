@@ -241,6 +241,24 @@ function dice(seed: number) {
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 function ask(s: Slot, t: Stories) {
+  // Public attention fades towards recent performances, not a fixed celebrity level.
+  // Settle only elapsed weeks, independent of how often the Inbox is opened.
+  const weeks = Math.min(12, Math.floor((s.today - t.day) / 7));
+  const b = s.career!.bio;
+  const recent = s.reports
+    .slice(0, 8)
+    .filter((x) => x.rating && s.today - x.day <= 84);
+  const form =
+    recent.reduce((n, x) => n + x.rating - 6.5, 0) / Math.max(4, recent.length);
+  const audience = Math.min(
+    85,
+    10 +
+      Math.log2(1 + s.weeklyWage / 50000) * 6 +
+      recent.length * 2 +
+      Math.max(0, form) * 12,
+  );
+  b.fame += (audience - b.fame) * (1 - Math.pow(0.977, weeks));
+  b.morale += (60 + form * 6 - b.morale) * (1 - Math.pow(0.94, weeks));
   const p = context(s, t),
     rand = dice(s.seed ^ Math.imul(s.today, 7919)),
     pool = questions.filter((q) => {
@@ -287,7 +305,15 @@ function ask(s: Slot, t: Stories) {
             : !/char=|nation=|age|position=/.test(q.when) &&
               q.how_often !== "often",
     );
-    const choices = group.length ? group : all,
+    const bucket = group.length ? group : all,
+      fresh = bucket.filter((x) => !t.asked[x.id]),
+      personal = fresh.filter((x) => x.when.includes("char=")),
+      choices =
+        personal.length && f < 0.4 && !event && rand() < 0.35
+          ? personal
+          : fresh.length && rand() < 0.8
+            ? fresh
+            : bucket,
       q = choices[Math.floor(rand() * choices.length)]!,
       last = t.asked[q.id],
       v = last ? (last[1] + 1) % (q.variants.length + 1) : 0;
@@ -320,6 +346,8 @@ function modify(s: ReturnType<typeof copyLife>, k: string, v: number) {
   const value = (
     { energy: s.energy, balance: s.training.balance, ...s.life, ...b } as any
   )[k];
+  if (k === "fame" && v > 0) v *= 0.38;
+  if (k === "morale" && v > 0) v *= 0.65;
   if (typeof value === "number")
     v *= Math.min(1, (v > 0 ? 100 - value : value) / 25);
   if (k === "skill") {

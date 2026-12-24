@@ -1,6 +1,107 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
-  `Watch the match|Ver el partido|Voir le match|Spiel ansehen|شاهد المباراة|Guarda partita|Ver jogo|Maçı izle
+  `Player|Jugador|Joueur|Spieler|اللاعب|Giocatore|Jogador|Oyuncu
+Red cards|Tarjetas rojas|Cartons rouges|Rote Karten|بطاقات حمراء|Cartellini rossi|Cartões vermelhos|Kırmızı kartlar
+Yellow cards|Tarjetas amarillas|Cartons jaunes|Gelbe Karten|بطاقات صفراء|Cartellini gialli|Cartões amarelos|Sarı kartlar
+Substitutions|Cambios|Remplacements|Wechsel|تبديلات|Sostituzioni|Substituições|Oyuncu değişiklikleri
+Expected goals|Goles esperados|Buts attendus|Erwartete Tore|الأهداف المتوقعة|Gol attesi|Golos esperados|Gol beklentisi
+Chances|Ocasiones|Occasions|Chancen|فرص|Occasioni|Oportunidades|Fırsatlar
+The coach nods.|El entrenador lo aprueba.|Le coach approuve.|Der Trainer ist zufrieden.|المدرب راضٍ.|Il mister approva.|O treinador aprova.|Hoca memnun.
+The coach noticed it.|El entrenador lo aprueba.|Le coach approuve.|Der Trainer ist zufrieden.|المدرب راضٍ.|Il mister approva.|O treinador aprova.|Hoca memnun.
+The coach remembers this.|El entrenador lo aprueba.|Le coach approuve.|Der Trainer ist zufrieden.|المدرب راضٍ.|Il mister approva.|O treinador aprova.|Hoca memnun.
+The coach raises an eyebrow.|El entrenador tiene dudas.|Le coach a des doutes.|Der Trainer hat Zweifel.|المدرب متردد.|Il mister ha dei dubbi.|O treinador tem dúvidas.|Hocanın şüpheleri var.
+The coach says nothing. That is not good.|El entrenador tiene dudas.|Le coach a des doutes.|Der Trainer hat Zweifel.|المدرب متردد.|Il mister ha dei dubbi.|O treinador tem dúvidas.|Hocanın şüpheleri var.
+The coach writes something down.|El entrenador tiene dudas.|Le coach a des doutes.|Der Trainer hat Zweifel.|المدرب متردد.|Il mister ha dei dubbi.|O treinador tem dúvidas.|Hocanın şüpheleri var.
+The team likes it.|El equipo está contigo.|L’équipe te soutient.|Das Team steht hinter dir.|الفريق يدعمك.|La squadra ti sostiene.|A equipa apoia-te.|Takım arkanda.
+The dressing room laughs with you.|El equipo está contigo.|L’équipe te soutient.|Das Team steht hinter dir.|الفريق يدعمك.|La squadra ti sostiene.|A equipa apoia-te.|Takım arkanda.
+Somebody saves you a seat in the bus.|El equipo está contigo.|L’équipe te soutient.|Das Team steht hinter dir.|الفريق يدعمك.|La squadra ti sostiene.|A equipa apoia-te.|Takım arkanda.
+The team goes quiet.|El vestuario se enfría.|Le vestiaire se refroidit.|Die Stimmung im Team kippt.|ساد الفتور في الفريق.|Cala il gelo nello spogliatoio.|O ambiente no balneário arrefece.|Soyunma odasında hava soğudu.
+The others talk about it.|El vestuario se enfría.|Le vestiaire se refroidit.|Die Stimmung im Team kippt.|ساد الفتور في الفريق.|Cala il gelo nello spogliatoio.|O ambiente no balneário arrefece.|Soyunma odasında hava soğudu.
+Nobody saves you a seat in the bus.|El vestuario se enfría.|Le vestiaire se refroidit.|Die Stimmung im Team kippt.|ساد الفتور في الفريق.|Cala il gelo nello spogliatoio.|O ambiente no balneário arrefece.|Soyunma odasında hava soğudu.
+People talk about you.|La afición habla de ti.|Les supporters parlent de toi.|Die Fans reden über dich.|الجماهير تتحدث عنك.|I tifosi parlano di te.|Os adeptos falam de ti.|Taraftarlar seni konuşuyor.
+The fans like it.|La afición habla de ti.|Les supporters parlent de toi.|Die Fans reden über dich.|الجماهير تتحدث عنك.|I tifosi parlano di te.|Os adeptos falam de ti.|Taraftarlar seni konuşuyor.
+Your name is on more phones today.|La afición habla de ti.|Les supporters parlent de toi.|Die Fans reden über dich.|الجماهير تتحدث عنك.|I tifosi parlano di te.|Os adeptos falam de ti.|Taraftarlar seni konuşuyor.
+The fans shrug.|Se habla menos de ti.|On parle moins de toi.|Es wird still um dich.|قلّ الحديث عنك.|Si parla meno di te.|Fala-se menos de ti.|Artık senden daha az söz ediliyor.
+It gets quiet around your name.|Se habla menos de ti.|On parle moins de toi.|Es wird still um dich.|قلّ الحديث عنك.|Si parla meno di te.|Fala-se menos de ti.|Artık senden daha az söz ediliyor.
+You smile all day.|Te sientes bien.|Tu te sens bien.|Du fühlst dich gut.|تشعر بالسعادة.|Ti senti bene.|Sentes-te bem.|Keyfin yerinde.
+You feel good.|Te sientes bien.|Tu te sens bien.|Du fühlst dich gut.|تشعر بالسعادة.|Ti senti bene.|Sentes-te bem.|Keyfin yerinde.
+You sing in the shower.|Te sientes bien.|Tu te sens bien.|Du fühlst dich gut.|تشعر بالسعادة.|Ti senti bene.|Sentes-te bem.|Keyfin yerinde.
+It hurts a little.|Se te borra la sonrisa.|Tu perds le sourire.|Dein Lächeln verschwindet.|اختفت ابتسامتك.|Perdi il sorriso.|Perdes o sorriso.|Gülümsemen kayboldu.
+Your smile is gone for now.|Se te borra la sonrisa.|Tu perds le sourire.|Dein Lächeln verschwindet.|اختفت ابتسامتك.|Perdi il sorriso.|Perdes o sorriso.|Gülümsemen kayboldu.
+You feel fresh.|Has recuperado fuerzas.|Tu as repris des forces.|Du hast neue Kraft.|استعدت طاقتك.|Hai ritrovato le forze.|Recuperaste forças.|Enerjin geri geldi.
+You sleep like a stone.|Has recuperado fuerzas.|Tu as repris des forces.|Du hast neue Kraft.|استعدت طاقتك.|Hai ritrovato le forze.|Recuperaste forças.|Enerjin geri geldi.
+Your legs are heavy.|Te pesan las piernas.|Tu as les jambes lourdes.|Deine Beine sind schwer.|تشعر بثقل في ساقيك.|Hai le gambe pesanti.|Sentes as pernas pesadas.|Bacakların ağırlaştı.
+You are tired now.|Te pesan las piernas.|Tu as les jambes lourdes.|Deine Beine sind schwer.|تشعر بثقل في ساقيك.|Hai le gambe pesanti.|Sentes as pernas pesadas.|Bacakların ağırlaştı.
+Your body says thank you.|Tu cuerpo te lo agradece.|Ton corps te remercie.|Dein Körper dankt dir.|جسمك يشكرك.|Il tuo corpo ti ringrazia.|O teu corpo agradece.|Vücuduna iyi geldi.
+You feel strong.|Tu cuerpo te lo agradece.|Ton corps te remercie.|Dein Körper dankt dir.|جسمك يشكرك.|Il tuo corpo ti ringrazia.|O teu corpo agradece.|Vücuduna iyi geldi.
+Your body complains.|Tu cuerpo se queja.|Ton corps proteste.|Dein Körper meldet sich.|جسمك يتذمر.|Il tuo corpo protesta.|O teu corpo queixa-se.|Vücudun şikâyetçi.
+Your trousers are a little tight.|Tu cuerpo se queja.|Ton corps proteste.|Dein Körper meldet sich.|جسمك يتذمر.|Il tuo corpo protesta.|O teu corpo queixa-se.|Vücudun şikâyetçi.
+Your head is clear.|Tienes la mente despejada.|Tu as les idées claires.|Der Kopf ist frei.|ذهنك صافٍ.|Hai la mente lucida.|Tens a mente clara.|Kafan rahat.
+You think only about the ball.|Tienes la mente despejada.|Tu as les idées claires.|Der Kopf ist frei.|ذهنك صافٍ.|Hai la mente lucida.|Tens a mente clara.|Kafan rahat.
+Your head is somewhere else.|Estás distraído.|Tu as la tête ailleurs.|Du bist abgelenkt.|ذهنك شارد.|Hai la testa altrove.|Estás distraído.|Aklın başka yerde.
+You forget where your boots are.|Estás distraído.|Tu as la tête ailleurs.|Du bist abgelenkt.|ذهنك شارد.|Hai la testa altrove.|Estás distraído.|Aklın başka yerde.
+A muscle pulls a little.|Notas un tirón.|Tu sens un tiraillement.|Es zieht im Muskel.|تشعر بشدّ عضلي.|Senti tirare un muscolo.|Sentes uma fisgada.|Kasın biraz çekti.
+Something in your leg makes a noise.|Notas un tirón.|Tu sens un tiraillement.|Es zieht im Muskel.|تشعر بشدّ عضلي.|Senti tirare un muscolo.|Sentes uma fisgada.|Kasın biraz çekti.
+Your muscles feel loose.|Se relajan los músculos.|Tes muscles se détendent.|Die Muskeln entspannen sich.|ارتخت عضلاتك.|I muscoli si rilassano.|Os músculos relaxam.|Kasların gevşedi.
+The physio is happy.|Se relajan los músculos.|Tes muscles se détendent.|Die Muskeln entspannen sich.|ارتخت عضلاتك.|I muscoli si rilassano.|Os músculos relaxam.|Kasların gevşedi.
+A little money comes in.|Entra algo de dinero.|Un peu d’argent rentre.|Etwas Geld kommt rein.|حصلت على بعض المال.|Entra un po’ di denaro.|Entra algum dinheiro.|Biraz para geldi.
+Your wallet is lighter.|Tu cartera pesa menos.|Ton portefeuille s’allège.|Dein Geldbeutel wird leichter.|محفظتك أخف.|Il portafoglio si alleggerisce.|A carteira fica mais leve.|Cüzdanın hafifledi.
+Your family is happy.|Tu familia está feliz.|Ta famille est heureuse.|Deine Familie freut sich.|عائلتك سعيدة.|La tua famiglia è felice.|A tua família está feliz.|Ailen mutlu.
+At home they tell it to everybody.|Tu familia está feliz.|Ta famille est heureuse.|Deine Familie freut sich.|عائلتك سعيدة.|La tua famiglia è felice.|A tua família está feliz.|Ailen mutlu.
+At home it is quiet.|Tu familia esperaba más.|Ta famille espérait mieux.|Deine Familie hatte mehr erwartet.|توقعت عائلتك أكثر.|La famiglia sperava di più.|A tua família esperava mais.|Ailen daha fazlasını bekliyordu.
+Your family hoped for more.|Tu familia esperaba más.|Ta famille espérait mieux.|Deine Familie hatte mehr erwartet.|توقعت عائلتك أكثر.|La famiglia sperava di più.|A tua família esperava mais.|Ailen daha fazlasını bekliyordu.
+Your friends laugh with you.|Te sientes cerca de tus amigos.|Tu te sens proche de tes amis.|Deine Freunde stehen dir nahe.|تشعر بقرب أصدقائك.|Ti senti vicino agli amici.|Sentes os amigos mais próximos.|Arkadaşlarınla yakınlaştın.
+Your friends feel close again.|Te sientes cerca de tus amigos.|Tu te sens proche de tes amis.|Deine Freunde stehen dir nahe.|تشعر بقرب أصدقائك.|Ti senti vicino agli amici.|Sentes os amigos mais próximos.|Arkadaşlarınla yakınlaştın.
+Your friends make plans without you.|Tus amigos se distancian.|Tes amis s’éloignent.|Deine Freunde gehen auf Abstand.|ابتعد أصدقاؤك.|I tuoi amici si allontanano.|Os teus amigos afastam-se.|Arkadaşların uzaklaştı.
+Your friends say it is fine. It is not.|Tus amigos se distancian.|Tes amis s’éloignent.|Deine Freunde gehen auf Abstand.|ابتعد أصدقاؤك.|I tuoi amici si allontanano.|Os teus amigos afastam-se.|Arkadaşların uzaklaştı.
+You two are close.|Estáis más unidos.|Vous vous rapprochez.|Ihr kommt euch näher.|ازداد التقارب بينكما.|Siete più uniti.|Estão mais próximos.|Birbirinize yakınlaştınız.
+A long hug.|Estáis más unidos.|Vous vous rapprochez.|Ihr kommt euch näher.|ازداد التقارب بينكما.|Siete più uniti.|Estão mais próximos.|Birbirinize yakınlaştınız.
+A short answer, a closed door.|Hay distancia entre vosotros.|La distance s’installe entre vous.|Ihr entfernt euch voneinander.|تباعدتما.|C’è distanza fra voi.|Há distância entre vocês.|Aranıza mesafe girdi.
+You sleep on the sofa.|Hay distancia entre vosotros.|La distance s’installe entre vous.|Ihr entfernt euch voneinander.|تباعدتما.|C’è distanza fra voi.|Há distância entre vocês.|Aranıza mesafe girdi.
+Life feels lighter.|La vida parece más fácil.|La vie paraît plus légère.|Das Leben fühlt sich leichter an.|الحياة تبدو أسهل.|La vita sembra più leggera.|A vida parece mais leve.|Hayat hafifledi.
+You breathe out.|La vida parece más fácil.|La vie paraît plus légère.|Das Leben fühlt sich leichter an.|الحياة تبدو أسهل.|La vita sembra più leggera.|A vida parece mais leve.|Hayat hafifledi.
+Life feels heavy.|Demasiadas cosas a la vez.|Trop de choses à la fois.|Zu viel auf einmal.|أمور كثيرة دفعة واحدة.|Troppe cose insieme.|Demasiadas coisas ao mesmo tempo.|Her şey üst üste geldi.
+Too many things at once.|Demasiadas cosas a la vez.|Trop de choses à la fois.|Zu viel auf einmal.|أمور كثيرة دفعة واحدة.|Troppe cose insieme.|Demasiadas coisas ao mesmo tempo.|Her şey üst üste geldi.
+The ball obeys a little more.|Controlas mejor el balón.|Tu maîtrises mieux le ballon.|Du kontrollierst den Ball besser.|تحكمك بالكرة أفضل.|Controlli meglio il pallone.|Controlas melhor a bola.|Top kontrolün iyileşti.
+The ball obeys a little less.|Te cuesta controlar el balón.|Tu contrôles moins bien le ballon.|Die Ballkontrolle fällt schwerer.|يصعب عليك التحكم بالكرة.|Fai fatica a controllare il pallone.|Custa-te controlar a bola.|Top kontrolünde zorlanıyorsun.
+You’ll hear more about this soon.|Pronto sabrás más.|Tu en sauras bientôt plus.|Bald erfährst du mehr.|ستعرف المزيد قريباً.|Presto ne saprai di più.|Em breve saberás mais.|Yakında haber alacaksın.
+You’re still thinking about it on the way home.|Sigues pensando en ello al volver a casa.|Tu y penses encore en rentrant.|Auf dem Heimweg denkst du noch daran.|ما زلت تفكر في ذلك وأنت عائد للبيت.|Ci pensi ancora tornando a casa.|Ainda pensas nisso a caminho de casa.|Eve dönerken hâlâ bunu düşünüyorsun.
+Best players|Mejores jugadores|Meilleurs joueurs|Beste Spieler|أفضل اللاعبين|Migliori giocatori|Melhores jogadores|En iyi oyuncular
+Key passes|Pases clave|Passes clés|Schlüsselpässe|تمريرات مفتاحية|Passaggi chiave|Passes-chave|Kilit paslar
+Pass accuracy|Precisión de pase|Passes réussies|Passquote|دقة التمرير|Precisione passaggi|Precisão de passe|Pas isabeti
+Corners|Córneres|Corners|Ecken|ركنيات|Calci d’angolo|Cantos|Kornerler
+Fouls|Faltas|Fautes|Fouls|أخطاء|Falli|Faltas|Fauller
+Offsides|Fueras de juego|Hors-jeu|Abseits|تسللات|Fuorigioco|Foras de jogo|Ofsaytlar
+Unused substitute|Suplente sin jugar|Remplaçant non utilisé|Ohne Einsatz|بديل لم يشارك|Riserva non utilizzata|Suplente não utilizado|Süre almayan yedek
+Team statistics and ratings are simulated. Pitch positions are illustrative.|Estadísticas y notas simuladas. Posiciones aproximadas.|Statistiques et notes simulées. Positions approximatives.|Simulierte Teamwerte und Noten. Positionen sind ungefähr.|إحصاءات الفريق والتقييمات محاكاة، والمواقع تقريبية.|Statistiche e voti simulati. Posizioni indicative.|Estatísticas e notas simuladas. Posições aproximadas.|Takım istatistikleri ve puanlar simüle edilir. Konumlar temsilidir.
+Filled circles are goals. Size shows chance quality.|Círculo lleno = gol. Tamaño = calidad de ocasión.|Cercle plein = but. Taille = qualité de l’occasion.|Volle Kreise zeigen Tore. Größe zeigt Chancenqualität.|الدوائر الممتلئة أهداف. الحجم يعكس جودة الفرصة.|Cerchio pieno = gol. Dimensione = qualità dell’occasione.|Círculo cheio = golo. Tamanho = qualidade da oportunidade.|Dolu daireler golü, boyutları fırsatın kalitesini gösterir.
+Translate questions on this device|Traducir preguntas en este dispositivo|Traduire les questions sur cet appareil|Fragen auf diesem Gerät übersetzen|ترجمة الأسئلة على هذا الجهاز|Traduci le domande sul dispositivo|Traduzir perguntas neste dispositivo|Soruları bu cihazda çevir
+Download language pack|Descargar idioma|Télécharger la langue|Sprachpaket laden|تنزيل حزمة اللغة|Scarica lingua|Transferir idioma|Dil paketini indir
+Show originals|Ver originales|Voir les originaux|Originale anzeigen|عرض النص الأصلي|Mostra originali|Ver originais|Özgün metni göster
+Some questions are in English.|Algunas preguntas están en inglés.|Certaines questions sont en anglais.|Einige Fragen sind auf Englisch.|بعض الأسئلة بالإنجليزية.|Alcune domande sono in inglese.|Algumas perguntas estão em inglês.|Bazı sorular İngilizce.
+Translating…|Traduciendo…|Traduction…|Übersetzung…|جارٍ الترجمة…|Traduzione…|A traduzir…|Çevriliyor…
+Mum|Mamá|Maman|Mama|أمي|Mamma|Mãe|Anne
+Dad|Papá|Papa|Papa|أبي|Papà|Pai|Baba
+Captain|Capitán|Capitaine|Kapitän|القائد|Capitano|Capitão|Kaptan
+Physio|Fisio|Kiné|Physio|أخصائي العلاج الطبيعي|Fisioterapista|Fisioterapeuta|Fizyoterapist
+Team-mate|Compañero|Coéquipier|Mitspieler|زميل الفريق|Compagno|Colega de equipa|Takım arkadaşı
+Fan club|Peña|Fan-club|Fanclub|رابطة المشجعين|Fan club|Claque|Taraftar grubu
+Assistant coach|Segundo entrenador|Entraîneur adjoint|Co-Trainer|مساعد المدرب|Viceallenatore|Treinador adjunto|Yardımcı antrenör
+Good news. Your choice paid off.|Buenas noticias. Tu elección dio fruto.|Bonne nouvelle. Ton choix a payé.|Gute Nachrichten. Deine Wahl hat sich gelohnt.|خبر سار. قرارك أتى بثماره.|Buone notizie. La tua scelta ha dato i suoi frutti.|Boas notícias. A tua escolha compensou.|İyi haber. Seçimin işe yaradı.
+There’s been a setback since we spoke.|Ha habido un revés desde que hablamos.|Il y a eu un contretemps depuis notre discussion.|Seit unserem Gespräch gab es einen Rückschlag.|حدثت انتكاسة منذ حديثنا.|C’è stato un intoppo dopo la nostra conversazione.|Houve um contratempo desde a nossa conversa.|Konuşmamızdan sonra bir aksilik oldu.
+You scored. Who pays the cake?|Marcaste. ¿Quién paga la tarta?|Tu as marqué. Qui paie le gâteau ?|Du hast getroffen. Wer zahlt den Kuchen?|سجلت هدفاً. من يدفع ثمن الكعكة؟|Hai segnato. Chi paga la torta?|Marcaste. Quem paga o bolo?|Gol attın. Pastayı kim alacak?
+I pay|Pago yo|Je paie|Ich zahle|أنا أدفع|Pago io|Pago eu|Ben alırım
+The one who passed pays|Paga quien dio el pase|Celui qui a fait la passe|Der Vorlagengeber|من مرر الكرة|Chi ha fatto l’assist|Quem fez o passe|Pası veren alır
+Good goal. Now forget it.|Buen gol. Ahora olvídalo.|Beau but. Maintenant oublie-le.|Gutes Tor. Jetzt vergiss es.|هدف جميل. انسه الآن.|Bel gol. Ora dimenticalo.|Bom golo. Agora esquece.|Güzel gol. Şimdi unut gitsin.
+Look at the mistakes with him|Revisar los errores juntos|Revoir les erreurs avec lui|Fehler mit ihm analysieren|أراجع الأخطاء معه|Rivedere gli errori con lui|Rever os erros com ele|Hataları onunla incele
+Enjoy it one more day|Disfrutar un día más|En profiter un jour de plus|Noch einen Tag genießen|أستمتع به يوماً آخر|Godermelo ancora un giorno|Aproveitar mais um dia|Bir gün daha tadını çıkar
+We won. Dinner together, all of us.|Ganamos. Cenamos todos juntos.|On a gagné. On dîne tous ensemble.|Gewonnen. Wir essen alle zusammen.|فزنا. سنتعشى كلنا معاً.|Abbiamo vinto. Cena tutti insieme.|Ganhámos. Vamos todos jantar juntos.|Kazandık. Hep birlikte yemeğe çıkıyoruz.
+Stay with the team|Quedarme con el equipo|Rester avec l’équipe|Beim Team bleiben|أبقى مع الفريق|Restare con la squadra|Ficar com a equipa|Takımla kal
+Go home to rest|Ir a casa a descansar|Rentrer me reposer|Zu Hause ausruhen|أعود للبيت لأرتاح|Andare a casa a riposare|Ir descansar para casa|Eve gidip dinlen
+We lost. I want to know what you saw.|Perdimos. Quiero saber qué viste.|On a perdu. Qu’as-tu vu ?|Wir haben verloren. Was hast du gesehen?|خسرنا. أريد أن أعرف ما رأيت.|Abbiamo perso. Cosa hai visto?|Perdemos. Quero saber o que viste.|Kaybettik. Ne gördüğünü bilmek istiyorum.
+Tell him honestly|Ser sincero|Lui dire la vérité|Ehrlich antworten|أخبره بصراحة|Dirgli la verità|Ser sincero|Dürüstçe anlat
+I need a day|Necesito un día|J’ai besoin d’un jour|Ich brauche einen Tag|أحتاج إلى يوم|Mi serve un giorno|Preciso de um dia|Bir güne ihtiyacım var
+Watch the match|Ver el partido|Voir le match|Spiel ansehen|شاهد المباراة|Guarda partita|Ver jogo|Maçı izle
 Back to the match|Volver al partido|Retour au match|Zurück zum Spiel|العودة للمباراة|Torna alla partita|Voltar ao jogo|Maça dön
 Only show the result|Solo el resultado|Voir le résultat|Nur Ergebnis|عرض النتيجة فقط|Solo risultato|Só resultado|Sadece sonucu göster
 Skip|Saltar|Passer|Überspringen|تخطّ|Salta|Saltar|Atla
