@@ -2,7 +2,8 @@ import { onRequest as career } from "../api/career.js";
 import { deployment } from "../../server/environment.js";
 
 // Check the game reviewer session before serving the page, independently of the stats API.
-export async function onRequest({ request, env, next }) {
+export const onRequest = context => protect(context,"stats");
+export async function protect({ request, env, next }, target) {
   const url = new URL(request.url);
   const headers = {
     "Cache-Control": "private, no-store",
@@ -26,7 +27,7 @@ export async function onRequest({ request, env, next }) {
   if (!auth.ok || !(await auth.json()).admin)
     return new Response(null, {
       status: 303,
-      headers: { ...headers, Location: "/play?admin=stats" },
+      headers: { ...headers, Location: "/play?admin="+target },
     });
   return next();
 }

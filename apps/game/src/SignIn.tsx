@@ -203,7 +203,7 @@ export function SessionGate({
     return landing ? <Site /> : children(session.owner, exit);
   const form = (
     <section className="fpsGate">
-      <h2>{ownerOnly ? "Player statistics" : tx("Choose how to play")}</h2>
+      <h2>{ownerOnly ? "FPS 27 admin" : tx("Choose how to play")}</h2>
       <p>
         {ownerOnly
           ? "Sign in with the FPS 27 owner’s Google account to open your private dashboard."

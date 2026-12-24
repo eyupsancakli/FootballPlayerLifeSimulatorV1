@@ -277,7 +277,21 @@ type List = {
   more: boolean;
   counts: { status: string; total: number }[];
 };
-export function Admin() {
+export function ClubEditor({expanded=false}={}) {
+ return (          <details open={expanded}>
+            <summary>Club identities</summary>
+            <button
+              onClick={async (e) => {
+                const box = e.currentTarget.parentElement!;
+                await loadIdentity();
+                (window as any).editClubs(box);
+              }}
+            >
+              Open editor
+            </button>
+          </details>)
+}
+export function Admin({reportsOnly=false}={}) {
   const [list, set] = useState<List>(),
     [detail, view] = useState<Ticket>(),
     [status, filter] = useState(""),
@@ -344,31 +358,19 @@ export function Admin() {
   }
   return (
     <section className="tickets admin" lang="en" dir="ltr">
+      {!reportsOnly && location.hostname==="test.footballplayersimulator.com" && <a href="/admin/">‹ Admin dashboard</a>}
       {error && (
         <p role="alert">
           {error} <a href="/play">Open game ↗</a>
         </p>
       )}
-      {list && !detail && (
+      {!reportsOnly && list && !detail && (
         <>
           <Operations />
-          <details>
-            <summary>Club identities</summary>
-            <button
-              onClick={async (e) => {
-                const box = e.currentTarget.parentElement!;
-                await loadIdentity();
-                (window as any).editClubs(box);
-              }}
-            >
-              Open editor
-            </button>
-          </details>
+          <ClubEditor/>
         </>
       )}
-      {list && !detail && <Players />}
-      {list && !detail && <Engagement />}
-      {list && !detail && <Traffic />}
+      {!reportsOnly && list && !detail && <><Players/><Engagement/><Traffic/></>}
       {detail ? (
         <>
           <button
@@ -519,8 +521,8 @@ export function ReviewLink() {
     };
   }, []);
   return allowed ? (
-    <a href="/admin-reports" target="_blank" rel="noopener noreferrer">
-      Report dashboard ↗
+    <a href={location.hostname==="test.footballplayersimulator.com"?"/admin/":"/admin-reports"} target="_blank" rel="noopener noreferrer">
+      Admin dashboard ↗
     </a>
   ) : null;
 }

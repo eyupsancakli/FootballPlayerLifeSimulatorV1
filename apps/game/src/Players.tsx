@@ -53,7 +53,7 @@ function History({
     </>
   );
 }
-export function Players() {
+export function Players({expanded=false}={}) {
   const [page, setPage] = useState<Page>(),
     [detail, setDetail] = useState<Detail>(),
     [events, setEvents] = useState<EventRow[]>();
@@ -115,7 +115,7 @@ export function Players() {
   }
   const p = detail?.player;
   return (
-    <details
+    <details open={expanded}
       className="traffic people"
       onToggle={(e) => {
         if (e.currentTarget.open && !busy) list();

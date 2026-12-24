@@ -116,7 +116,11 @@ assert(
 );
 const boardAssets = assets.filter(name=>/^Board-/.test(name))
 assert(boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)<8500,"Player board exceeds its budget")
-const core = assets.filter(name=>!boardAssets.includes(name)).reduce(
+const adminAssets=assets.filter(name=>/^AdminHub-/.test(name))
+const adminBytes=adminAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)
+assert(adminBytes<8000,"Lazy admin dashboard exceeds its budget")
+assert(!file("play.html").includes("AdminHub-"),"Admin must load on demand")
+const core = assets.filter(name=>!boardAssets.includes(name)&&!adminAssets.includes(name)).reduce(
   (n, name) =>
     n + gzipSync(readFileSync(join(directory, "assets", name))).length,
   0,
@@ -137,5 +141,5 @@ console.log({
   mode,
   entryBytes,
   pages: urls.length,
-  compressedJsAndCssBytes: core+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
+  compressedJsAndCssBytes: adminBytes+core+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
 });

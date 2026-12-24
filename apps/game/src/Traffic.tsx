@@ -48,8 +48,8 @@ function Bars({ rows, by }: { rows: Row[]; by: "day" | "lang" | "page" }) {
     </div>
   );
 }
-export function Traffic() {
-  const [active, toggle] = useState(false),
+export function Traffic({expanded=false}={}) {
+  const [active, toggle] = useState(expanded),
     [days, period] = useState(7),
     [refresh, reload] = useState(0),
     [data, set] = useState<Data>(),

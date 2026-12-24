@@ -155,3 +155,10 @@ const redirect=await statsPage({
 assert.equal(redirect.status,303);
 assert.equal(redirect.headers.get("location"),"/play?admin=stats");
 assert.match(redirect.headers.get("cache-control"),/no-store/);
+import {onRequest as hubPage} from "../functions/admin/index.js";
+const hub=await hubPage({request:new Request("https://test.footballplayersimulator.com/admin/"),env:{CAREERS_TEST:{}},next(){throw Error("Owner required")}});
+assert.equal(hub.headers.get("location"),"/play?admin=hub")
+await call(g,"tools",{},403)
+await call(b,"tools",{},403)
+assert((await call(a,"tools")).Cloudflare.length>0)
+assert.equal((await hubPage({request:new Request("https://footballplayersimulator.com/admin/"),env:{}})).status,404)

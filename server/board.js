@@ -78,7 +78,7 @@ export async function board({
     date = (i) => new Date(today - i * 86400000).toISOString().slice(0, 10),
     oldest = date(29);
   const active = "until>?";
-  if (x.action === "stats") {
+  if (x.action === "stats" || x.action === "tools") {
     if (
       !owner ||
       !reviewer ||
@@ -90,6 +90,16 @@ export async function board({
       ).first())
     )
       return fail(403);
+    if(x.action==="tools"){
+      const cf="https://dash.cloudflare.com/c408237cb12d9775a193c4f85bb47c8e"
+      const project=cf+"/pages/view/footballplayersimulator"
+      const git="https://github.com/eyupsancakli/FootballPlayerLifeSimulatorV1"
+      return reply({
+        "Cloudflare":[["Deployments",project],["TEST settings",project+"/settings/preview"],["Production settings",project+"/settings/production"],["D1 databases",cf+"/workers/d1"]],
+        "Google":[["Sign-in credentials","https://console.cloud.google.com/apis/credentials"],["Search Console","https://search.google.com/search-console"]],
+        "GitHub":[["TEST branch",git+"/tree/test"],["Production branch",git+"/tree/main"],["Compare changes",git+"/compare/main...test"]]
+      })
+    }
     const counts = await sql(
       "SELECT count(*) online,count(owner) signed FROM board_live WHERE " +
         active,

@@ -29,6 +29,7 @@ try {
 } catch {}
 apply35();
 mq35?.addEventListener?.("change", apply35);
+const Hub = lazy(()=>import("./AdminHub.tsx"));
 const Stats = lazy(()=>import("./Board.tsx"));
 const Review = lazy(async () => {
   const allowed = await api("reviewer", {}).then(
@@ -70,7 +71,8 @@ import "./style.css";
 
 prepareInstall();
 const path = location.pathname.replace(/\/$/, "");
-const statsPage = path === "/admin/stats" || (path === "/play" && location.search === "?admin=stats");
+const hub = location.hostname !== "footballplayersimulator.com" && (path === "/admin" || (path === "/play" && location.search === "?admin=hub"));
+const statsPage = hub || path === "/admin/stats" || (path === "/play" && location.search === "?admin=stats");
 const route = parsePublic(location.pathname);
 if (route) setLanguage(route.lang);
 const page = route?.page;
@@ -78,7 +80,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {statsPage ? (
       <SessionGate ownerOnly>
-        {(id,exit) => <Suspense fallback={<p role="status">Checking access…</p>}><Stats key={id} signOut={exit}/></Suspense>}
+        {(id,exit) => <Suspense fallback={<p role="status">Checking access…</p>}>{hub?<Hub key={id} signOut={exit}/>:<Stats key={id} signOut={exit}/>}</Suspense>}
       </SessionGate>
     ) : path === "/report" ? (
       <Site support="report" />

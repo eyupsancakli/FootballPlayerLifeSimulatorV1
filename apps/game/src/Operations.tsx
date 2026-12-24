@@ -29,7 +29,7 @@ const billingFields = [
   "D1 rows written",
   "Average storage in GB",
 ];
-export function Operations() {
+export function Operations({expanded=false}={}) {
   const [snapshot, set] = useState<Snapshot>(),
     [busy, wait] = useState(false),
     [error, warn] = useState(false);
@@ -60,7 +60,7 @@ export function Operations() {
     5,
   );
   return (
-    <details
+    <details open={expanded}
       className="traffic"
       onToggle={(e) => {
         if (e.currentTarget.open && !busy) void refresh();

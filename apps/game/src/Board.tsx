@@ -347,7 +347,7 @@ export default function Board({
         {close ? (
           <button onClick={close}>‹ Back</button>
         ) : (
-          <a href="/play">‹ FPS 27</a>
+          <a href="/admin/">‹ Dashboard</a>
         )}
         <h1>{admin ? "Player statistics" : "Player board"}</h1>
       </header>

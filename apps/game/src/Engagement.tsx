@@ -15,7 +15,7 @@ function fraction(a: number, b: number) {
     : "Awaiting data";
 }
 const date = (d: number) => new Date(d * 86400000).toISOString().slice(5, 10);
-export function Engagement() {
+export function Engagement({expanded=false}={}) {
   const [data, set] = useState<Metrics>(),
     [busy, wait] = useState(false),
     [error, warn] = useState(false);
@@ -34,7 +34,7 @@ export function Engagement() {
   const n = (key: string) => data?.totals[key] ?? 0;
   const peak = Math.max(1, ...(data?.trend.map((r) => r.active) ?? []));
   return (
-    <details
+    <details open={expanded}
       className="traffic engagement"
       onToggle={(e) => {
         if (e.currentTarget.open && !busy) void load();

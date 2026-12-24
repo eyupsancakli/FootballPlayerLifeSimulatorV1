@@ -197,6 +197,7 @@ for (const lang of locales) {
 }
 if(!live){
  mkdirSync(out+"/admin",{recursive:true})
+ writeFileSync(out+"/admin/index.html",shell.replaceAll('"./','"/').replace(/<title>.*?<\/title>/,"<title>Admin dashboard | FPS 27</title>"))
  writeFileSync(out+"/admin/stats.html",shell.replaceAll('"./','"/').replace(/<title>.*?<\/title>/,"<title>Player statistics | FPS 27</title>"))
 }
 for (const [route, title] of Object.entries({
