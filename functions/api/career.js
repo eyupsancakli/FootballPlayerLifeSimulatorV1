@@ -1,3 +1,4 @@
+import { players, playerSchema, addSession } from "../../server/players.js";
 import { validateBackup } from "../../server/backup.js";
 import { trafficSchema, countView, statistics } from "../../server/traffic.js";
 import { feedback, feedbackSchema } from "../../server/feedback.js";
@@ -8,6 +9,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires INTEGER NOT NULL)",
   ...feedbackSchema,
+  ...playerSchema,
   trafficSchema,
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",
@@ -24,6 +26,10 @@ const operations = new Set([
   "logout",
   "view",
   "traffic",
+  "directory",
+  "player",
+  "activity",
+  "manage",
   "operations",
   "reviewer",
   "report",
@@ -238,7 +244,7 @@ async function handle({ request, env }) {
       const secret = token(),
         sessionDigest = await digest("session:" + secret),
         expires = now + 86400000;
-      await db.batch([
+      const issued = await db.batch([
         sql(
           "DELETE FROM redeemed WHERE rowid IN (SELECT rowid FROM redeemed WHERE expires<=? LIMIT 256)",
           now,
@@ -252,16 +258,13 @@ async function handle({ request, env }) {
           bucket - 1,
         ),
         ...(sid ? [sql("DELETE FROM sessions WHERE digest=?", sid)] : []),
-        sql(
-          "INSERT INTO sessions VALUES(?,?,?)",
-          sessionDigest,
-          owner,
-          expires,
-        ),
+        sql(addSession, sessionDigest, expires, owner),
         ...(isReviewer
           ? [sql("INSERT INTO reviewers VALUES(?,?)", sessionDigest, reviewer)]
           : []),
       ]);
+      if (!issued[issued.length - (isReviewer ? 2 : 1)].meta.changes)
+        return fail(423);
       return reply({ owner, expires }, 200, secret);
     }
     const session = sid
@@ -274,6 +277,10 @@ async function handle({ request, env }) {
     const owner = session?.owner;
     if (
       [
+        "directory",
+        "player",
+        "activity",
+        "manage",
         "operations",
         "traffic",
         "reviewer",
@@ -294,6 +301,20 @@ async function handle({ request, env }) {
         ).first());
       if (op === "reviewer") return reply({ admin: !!admin });
       if (op !== "report" && !admin) return fail(403);
+      if (["directory", "player", "activity", "manage"].includes(op))
+        return await players({
+          op,
+          sql,
+          read,
+          reply,
+          fail,
+          request,
+          now,
+          owner,
+          db,
+          sid,
+          reviewer,
+        });
       if (op === "operations") return await overview(config, sql, reply, now);
       if (op === "traffic") return await statistics(sql, reply, now);
       return await feedback({

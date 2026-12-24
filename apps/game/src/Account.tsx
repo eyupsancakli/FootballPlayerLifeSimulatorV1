@@ -261,6 +261,9 @@ export function AccountPanel({
           <b>{tx("On this device")}</b>
           <button onClick={() => run("logout")}>{tx("Sign out")}</button>
         </div>
+        <p dir="ltr" style={{ overflowWrap: "anywhere" }}>
+          Support ID · {owner}
+        </p>
         <p>{label}</p>
         <p>
           {tx(

@@ -1,3 +1,4 @@
+import { Players } from "./Players.tsx";
 import { Operations } from "./Operations.tsx";
 import { Traffic } from "./Traffic.tsx";
 import { api } from "./feedbackApi.ts";
@@ -302,6 +303,7 @@ export function Admin() {
         </p>
       )}
       {list && !detail && <Operations />}
+      {list && !detail && <Players />}
       {list && !detail && <Traffic />}
       {detail ? (
         <>

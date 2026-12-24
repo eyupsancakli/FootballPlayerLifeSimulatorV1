@@ -64,7 +64,7 @@ export function paused(config, op) {
   if (op === "report" && !config.feedback) return true;
   return (
     config.mode === "read-only" &&
-    ["review", "report", "view", "google"].includes(op)
+    ["manage", "review", "report", "view", "google"].includes(op)
   );
 }
 

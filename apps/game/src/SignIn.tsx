@@ -52,7 +52,7 @@ export function SessionGate({
   }
   const [guest, play] = useState(false);
   const [session, set] = useState<Session>(),
-    [error, show] = useState(false),
+    [error, show] = useState<boolean | "locked">(false),
     [busy, wait] = useState(false);
   const button = useRef<HTMLDivElement>(null);
   const lang = useLanguage();
@@ -139,8 +139,9 @@ export function SessionGate({
             try {
               localStorage.setItem("fps.session", crypto.randomUUID());
             } catch {}
-          } catch {
-            if (live && turn === serial.current) show(true);
+          } catch (e) {
+            if (live && turn === serial.current)
+              show(e === 423 ? "locked" : true);
           } finally {
             if (live && turn === serial.current) wait(false);
           }
@@ -173,15 +174,17 @@ export function SessionGate({
         <div
           ref={button}
           className="googleAction"
-          hidden={!session?.clientId || busy || error}
+          hidden={!session?.clientId || busy || !!error}
         />
         {(error || !session || !session.clientId || busy) && (
           <p role="status">
-            {error
-              ? tx("Sign-in failed. Check your connection and try again.")
-              : !session || busy
-                ? tx("Connecting…")
-                : tx("Google sign-in is awaiting configuration.")}
+            {error === "locked"
+              ? tx("Cloud access suspended. Contact FPS27 support.")
+              : error
+                ? tx("Sign-in failed. Check your connection and try again.")
+                : !session || busy
+                  ? tx("Connecting…")
+                  : tx("Google sign-in is awaiting configuration.")}
           </p>
         )}
         {(error || (session && !session.clientId)) && (
