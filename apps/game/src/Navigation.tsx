@@ -136,6 +136,8 @@ export function Flag({
   return (
     <img
       className="vFlag"
+      decoding="async"
+      loading="lazy"
       width={size}
       height={size * 0.75}
       alt={alone ? countryName(name) : ""}
@@ -212,7 +214,11 @@ export function Country({
               b.length
           ]?.focus();
         }
-        if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+        if (
+          e.key === "Enter" &&
+          !e.nativeEvent.isComposing &&
+          e.target instanceof HTMLInputElement
+        )
           b[0]?.click();
       }}
     >
@@ -230,6 +236,10 @@ export function Country({
         <section>
           <input
             autoFocus
+            type="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            spellCheck={false}
             aria-label={tx("Search country")}
             placeholder={tx("Search country")}
             value={query}

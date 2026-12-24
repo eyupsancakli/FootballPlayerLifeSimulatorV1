@@ -109,6 +109,8 @@ import {
 } from "./Reports.tsx";
 import "./portal.css";
 import "./ui3.css";
+import "./mobile.css";
+import { useMobileViewport } from "./mobile.ts";
 function Icon({ i }: { i: number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -203,6 +205,7 @@ export function Game({
   exit: () => void;
   device?: Device;
 }) {
+  useMobileViewport();
   const offline = useOffline();
   const { boot, moveGuest, importPreviousDevice } = device;
   const [selected, select] = useState<number | null>(null);
@@ -851,7 +854,7 @@ export function Game({
             <span className="season">
               {tx("Season")} {season}
             </span>
-            <span>{saved ? "V 16.3   /   TEST" : "SESSION ONLY"}</span>
+            <span>{saved ? "V 16.4   /   TEST" : "SESSION ONLY"}</span>
           </footer>
         </div>
       ) : (
@@ -866,7 +869,7 @@ export function Game({
                 >
                   FPS <i>27</i>
                 </button>
-                <nav>
+                <nav aria-label={tx("Career")}>
                   {["", "Training", "League", "Personal life", "Inbox"].map(
                     (name) => (
                       <button

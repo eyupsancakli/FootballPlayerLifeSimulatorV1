@@ -1,3 +1,4 @@
+import { useForeground } from "./mobile.ts";
 import { Flag, usePage } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
@@ -114,6 +115,8 @@ export function WorldBrowser({
     [position, role] = usePage("position", ""),
     [page, go] = usePage("page", 0);
   const [sort, order] = usePage("sort", "Default");
+  const foreground = useForeground();
+  const language = localeTag();
   const [indexed, count] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -122,17 +125,40 @@ export function WorldBrowser({
   }, [club, person, page, people]);
   // Generate in small batches to keep search and scrolling responsive on phones.
   useEffect(() => {
-    if (!people || club || indexed >= catalogue.length) return;
+    if (!foreground || !people || club || person || indexed >= catalogue.length)
+      return;
     const timer = setTimeout(() => {
       let i = indexed;
-      const end = performance.now() + 9;
+      const end = performance.now() + 5;
       do {
         world.roster(catalogue[i++]!);
       } while (i < catalogue.length && performance.now() < end);
       count(i);
-    }, 0);
+    }, 8);
     return () => clearTimeout(timer);
-  }, [people, world, club, indexed, catalogue]);
+  }, [foreground, people, world, club, person, indexed, catalogue]);
+  // Reuse accent-folded names across keystrokes, scoped to this world and language.
+  const searchable = useMemo(() => {
+    const keys = new Map<number, string[]>();
+    return (team: Club, index: number, p: Footballer) => {
+      let roster = keys.get(team.id);
+      if (!roster) {
+        roster = [];
+        keys.set(team.id, roster);
+      }
+      return (roster[index] ??= fold(
+        [
+          p.name,
+          p.nation,
+          countryName(p.nation),
+          team.name,
+          team.country,
+          countryName(team.country),
+          p.position,
+        ].join(" "),
+      ));
+    };
+  }, [world, language, catalogue]);
   const results = useMemo(() => {
     const q = fold(query.trim());
     const found: { team: Club; p?: Footballer }[] = [];
@@ -143,21 +169,10 @@ export function WorldBrowser({
       )
         continue;
       if (people) {
-        for (const p of world.roster(team))
+        for (const [index, p] of world.roster(team).entries())
           if (
             (!position || p.position === position) &&
-            (!q ||
-              fold(
-                [
-                  p.name,
-                  p.nation,
-                  countryName(p.nation),
-                  team.name,
-                  team.country,
-                  countryName(team.country),
-                  p.position,
-                ].join(" "),
-              ).includes(q))
+            (!q || searchable(team, index, p).includes(q))
           )
             found.push({ team, p });
       } else if (
@@ -175,7 +190,18 @@ export function WorldBrowser({
     if (sort === "Academy")
       found.sort((a, b) => b.team.academy - a.team.academy);
     return found;
-  }, [people, indexed, world, country, div, query, position, sort, catalogue]);
+  }, [
+    searchable,
+    people,
+    indexed,
+    world,
+    country,
+    div,
+    query,
+    position,
+    sort,
+    catalogue,
+  ]);
   const roster = club ? world.roster(club) : [];
   const profile = club ? recruitmentProfile(club, roster) : null;
   const rating = club ? strength(roster) : null;
@@ -365,6 +391,13 @@ export function WorldBrowser({
           </div>
           <input
             type="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            spellCheck={false}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                e.currentTarget.blur();
+            }}
             aria-label={tx("World search")}
             placeholder={tx(
               people ? "Player, nationality or club" : "Club or country",

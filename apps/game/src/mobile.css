@@ -1,0 +1,172 @@
+/* Keep controls clear of cutouts in both orientations. */
+.vBar {
+  padding-top: env(safe-area-inset-top);
+}
+.vBar,
+.vBar nav,
+main.vPage,
+main.vHome,
+.creator {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  button,
+  a,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+  body input,
+  body select,
+  body textarea {
+    font-size: 16px !important;
+  }
+  .creator button,
+  button.pitchBars,
+  #start .languagePicker,
+  .creator .bench .link,
+  dialog .seedInput input,
+  .vPage .newsDesk .mailFilters button,
+  .languagePicker,
+  dialog .line,
+  dialog select,
+  .vPage .newsDesk button,
+  .transport button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  dialog[open] {
+    max-height: calc(100vh - 24px);
+    max-height: calc(
+      var(--visible-height, 100dvh) - 24px - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom)
+    );
+    max-width: calc(
+      100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)
+    );
+    overscroll-behavior: contain;
+  }
+  .vPage .vPicker section {
+    max-height: 45vh;
+    max-height: min(350px, var(--visible-height, 45dvh) * 0.85);
+    overscroll-behavior: contain;
+  }
+  .vPage .vPicker section input {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .vBar nav button {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+/* Legacy nav styles target every nav below 821px. Scope the dock to the main tabs. */
+@media (min-width: 761px) and (max-width: 820px) {
+  .vShell .vBar nav {
+    position: static;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .vShell .vBar nav button {
+    width: auto;
+    flex: 1;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 820px) {
+  .vPage nav {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .vPage .life nav,
+  .vPage .bank nav,
+  .vPage .mediaDesk nav,
+  .vPage .intl nav,
+  .vPage .transferDesk nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  .vPage nav button {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 7px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 760px) {
+  html {
+    scroll-padding-block: calc(62px + env(safe-area-inset-top))
+      calc(76px + env(safe-area-inset-bottom));
+  }
+  .vShell .vBar nav {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .vBar nav button {
+    line-height: 1.15;
+    hyphens: auto;
+  }
+  .vBar nav b {
+    inset-inline-start: auto;
+    inset-inline-end: 2px;
+  }
+  .vHome .vIdentity,
+  .vPage .vIdentity {
+    padding: 12px;
+    gap: 8px;
+  }
+  .vHome .vIdentity .metrics,
+  .vPage .vIdentity .metrics {
+    gap: 8px;
+    padding: 0;
+  }
+  .vHome .vIdentity .metrics b,
+  .vPage .vIdentity .metrics b {
+    font-size: 23px;
+  }
+  .vPage .newsDesk .mailFilters,
+  .review .transport {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .vPage .newsDesk .mailFilters button,
+  .review .transport button {
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .vPage .vTabs button {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .vBar {
+    position: relative;
+  }
+  .vBar nav button {
+    min-height: 48px;
+  }
+  .vBar > div {
+    height: 48px;
+  }
+}
+html[data-keyboard] .vBar nav {
+  display: none !important;
+}
+html[data-keyboard] .vBar {
+  position: relative;
+}
+html[data-keyboard] {
+  scroll-padding-block: 12px;
+}

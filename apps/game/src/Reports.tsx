@@ -1,7 +1,8 @@
+import { useForeground } from "./mobile.ts";
 import { matchSeason, seasonLabel, selectedReports } from "./results.ts";
 import { cue } from "./preferences.ts";
 import { tx } from "./language.ts";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { displayDay } from "./calendar.ts";
 import {
   divisionOf,
@@ -231,16 +232,26 @@ export function Review({
   impact?: string[];
   next?: React.ReactNode;
 }) {
-  if (r.clubId) clubs = divisionOf(r.clubId).map((c) => c.name);
-  if (r.fixture) clubs[r.opponent] = clubFor(r.fixture.rival)!.name;
+  const foreground = useForeground();
+  const names = useMemo(() => {
+    const list = r.clubId
+      ? divisionOf(r.clubId).map((c) => c.name)
+      : clubs.slice();
+    if (r.fixture) list[r.opponent] = clubFor(r.fixture.rival)!.name;
+    return list;
+  }, [clubs, r]);
   const [minute, tick] = useState(live ? 0 : 90),
     [paused, pause] = useState(false),
     [rate, speed] = useState(1);
   const done = minute >= 90;
-  const highlights = [
-    ...r.shots.filter((x) => x.goal || x.role),
-    ...(r.detail?.events ?? []),
-  ].sort((a, b) => a.minute - b.minute);
+  const highlights = useMemo(
+    () =>
+      [
+        ...r.shots.filter((x) => x.goal || x.role),
+        ...(r.detail?.events ?? []),
+      ].sort((a, b) => a.minute - b.minute),
+    [r],
+  );
   const upcoming = highlights.find((x) => x.minute > minute);
   useEffect(() => {
     if (!live) return;
@@ -248,13 +259,13 @@ export function Review({
     else if (r.shots.some((x) => x.goal && x.minute === minute)) cue("goal");
   }, [minute, r, live]);
   useEffect(() => {
-    if (reading || paused || done) return;
+    if (!foreground || reading || paused || done) return;
     const timer = setTimeout(
       () => tick((m) => Math.min(90, m + 1)),
       220 / rate,
     );
     return () => clearTimeout(timer);
-  }, [reading, paused, done, rate, minute]);
+  }, [foreground, reading, paused, done, rate, minute]);
   const shots = r.shots.filter((x) => x.minute <= minute);
   const sides = [shots.filter((x) => !x.away), shots.filter((x) => x.away)];
   const goals = sides.map((a) => a.filter((x) => x.goal).length);
@@ -293,7 +304,7 @@ export function Review({
       <div className="duel">
         <div>
           <Crest />
-          {clubs[0]}
+          {names[0]}
         </div>
         <div>
           <em aria-live="off">{done ? tx("Full time") : minute + "′"}</em>
@@ -301,7 +312,7 @@ export function Review({
         </div>
         <div>
           <Crest i={r.opponent} />
-          {clubs[r.opponent]}
+          {names[r.opponent]}
         </div>
       </div>
       <div className="matchRibbon" aria-label={tx("Match timeline")}>
@@ -513,12 +524,12 @@ export function Review({
                                     ? tx("Your shot saved")
                                     : tx("You shot wide")
                                   : tx("Shot saved")}
-                  <small>{clubs[x.away ? r.opponent : 0]}</small>
+                  <small>{names[x.away ? r.opponent : 0]}</small>
                 </span>
               </div>
             ))}
             <small>
-              {tx("0′ · Kick-off ·")} {clubs[0]}
+              {tx("0′ · Kick-off ·")} {names[0]}
             </small>
           </div>
         </div>
