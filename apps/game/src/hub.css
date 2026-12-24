@@ -1,0 +1,207 @@
+.hubSearch {
+  position: relative;
+  flex: 1;
+  max-width: 290px;
+  min-width: 0;
+  z-index: 8;
+}
+.hubSearch > svg {
+  position: absolute;
+  left: 13px;
+  top: 11px;
+  color: #99a8af;
+}
+.hubSearch input,
+.speedSelect {
+  border: 1px solid #354148;
+  background: #091114;
+  border-radius: 10px;
+  color: white;
+  font: 14px Arial;
+  padding: 12px;
+}
+.hubSearch input {
+  width: 100%;
+  padding-left: 42px;
+}
+.hubSearch input:focus,
+.speedSelect:focus {
+  outline: 1px solid var(--lime);
+}
+.gear {
+  font-size: 14px;
+  min-height: 44px;
+}
+.hits {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(360px, 92vw);
+  background: #162126;
+  border: 1px solid #38494f;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #0009;
+  max-height: 52vh;
+  overflow: auto;
+}
+.hits button {
+  width: 100%;
+  padding: 13px 10px;
+  justify-content: space-between;
+  font-size: 15px;
+  text-align: left;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.hits button:hover,
+.hits button:focus-visible {
+  background: #26353b;
+}
+.hits small {
+  flex-shrink: 0;
+}
+.timebar {
+  max-width: 1280px;
+  width: 92%;
+  margin: 22px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 12px 14px 12px 22px;
+  background: #131c20;
+  border: 1px solid #2a363a;
+  border-radius: 14px;
+}
+.timebar .date {
+  min-height: 36px;
+}
+.calendarStatus {
+  color: var(--lime);
+  font: bold 14px Arial;
+  border-left: 1px solid #415056;
+  padding-left: 22px;
+}
+.speed {
+  margin-left: auto;
+  font-size: 14px;
+  color: #c3d0d5;
+  min-height: 36px;
+}
+.advance {
+  margin: 0;
+  width: 164px;
+  padding: 10px;
+  font-size: 20px;
+}
+button.primary:disabled {
+  background: #263137;
+  color: #9daab0;
+  cursor: not-allowed;
+}
+.moment {
+  margin-top: 11px;
+  min-height: 26px;
+}
+.timebar + main {
+  padding-top: 18px;
+}
+@media (max-width: 1100px) {
+  header nav {
+    gap: 15px;
+  }
+  .gear {
+    font-size: 0;
+    gap: 0;
+    width: 36px;
+  }
+  .hubSearch {
+    max-width: 225px;
+  }
+  .timebar {
+    width: 95%;
+    gap: 12px;
+  }
+}
+@media (max-width: 820px) {
+  .timebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    padding: 10px 14px;
+    max-width: 590px;
+    width: 92%;
+    margin-top: 12px;
+  }
+  .calendarStatus {
+    border: 0;
+    padding: 0;
+    grid-row: 2;
+    grid-column: 1;
+    font-size: 13px;
+  }
+  .speed {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 13px;
+  }
+  .timebar .date {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .advance {
+    width: 126px;
+    padding: 9px;
+    font-size: 18px;
+  }
+  .hubSearch {
+    max-width: none;
+  }
+  .hubSearch input {
+    font-size: 16px;
+  }
+  .hits {
+    position: absolute;
+    left: auto;
+    right: -44px;
+    width: calc(92vw - 10px);
+    max-width: 540px;
+  }
+  .row {
+    gap: 7px;
+  }
+  .timebar + main {
+    padding-top: 12px;
+  }
+  .timebar .date,
+  .speed {
+    min-height: 32px;
+  }
+  .fixture .primary {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 440px) {
+  header .logo {
+    font-size: 21px;
+  }
+  .speed {
+    max-width: 121px;
+    text-align: right;
+  }
+  .timebar .date {
+    font-size: 15px;
+  }
+  .timebar {
+    padding: 9px;
+  }
+  .hubSearch input {
+    padding-left: 32px;
+  }
+  .hubSearch > svg {
+    left: 8px;
+  }
+  .advance {
+    width: 108px;
+  }
+}

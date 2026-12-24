@@ -4,42 +4,42 @@ Status: draft, 23 December 2026.
 
 ## Recommendation
 
-Build one TypeScript app with React, run it in the browser, and package the same code as iOS and Android apps with Capacitor. Supabase handles sign-in, saves careers and runs the match simulator, so there is no separate game server to pay for or maintain.
+Build one single-player TypeScript game with React. It runs in the browser on computers, tablets and phones, and Capacitor packages the same code as iOS and Android apps. The match simulator and the saved career live on the player's device, so the first version needs no server and has no running cost beyond web hosting.
 
 This assumes three things about the game:
 
 - You live the career of one footballer (soccer): training, transfers, contracts and decisions.
 - Matches play out by themselves, based on skills and choices, and are shown as a short match story.
-- Online means your career is saved to your account and you share leagues with other people.
+- The game is single player. Every other footballer and club is run by the computer, and time moves at your pace.
 
 ## Tech structure
 
 ```mermaid
 flowchart TD
-  B[Browser] --> C[Game client: React and TypeScript]
+  B[Browser on computer, tablet or phone] --> C[Game client: React and TypeScript]
   M[iOS and Android app: Capacitor] --> C
-  C <-->|choices in, match story out| S[Match simulator on Supabase]
-  C <-->|sign-in and profile| D[Accounts and careers: Supabase]
+  C <-->|choices in, match story out| S[Match simulator, on the device]
+  C <-->|save and load| D[Saved career, on the device]
   S -->|results| D
 ```
 
-Matches are simulated on the server, so a player cannot cheat by changing results on their own device.
+Because everything runs on the device, a career can also be played without an internet connection in the mobile apps.
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Language | TypeScript | One language for the app, the simulator and the shared rules |
+| Language | TypeScript | One language for the screens and the simulator |
 | Screens | React with Vite | The game is mostly screens, lists and choices, which suit a web app toolkit better than a game engine |
-| Mobile app | [Capacitor](https://capacitorjs.com/docs/v8/guides/games) | Wraps the same web app for iOS and Android |
-| Match simulator | TypeScript on Supabase Edge Functions | Can run [on a schedule](https://supabase.com/docs/guides/functions/schedule-functions.md). Each run gets [2 seconds of processor time](https://supabase.com/docs/guides/functions/limits.md), so matches are simulated in small batches |
-| Accounts and data | [Supabase](https://supabase.com/pricing.md) | Free up to 500 MB, 50,000 monthly users and 500,000 function calls, then from $25 a month. Free projects pause after a week without use |
-| Code | One GitHub repository | The app, simulator and shared rules change together |
+| Screen sizes | One layout that adapts | The same screens work on phone, tablet and computer, by touch or mouse |
+| Mobile apps | [Capacitor](https://capacitorjs.com/docs/v8/guides/games) | Wraps the same web app for iOS and Android |
+| Match simulator | A separate TypeScript package | Can be tested without the screens, and moved to a server later if needed |
+| Saved career | On the device | Free and simple. A cloud copy could be added with [Supabase](https://supabase.com/pricing.md), which is free up to 50,000 monthly users |
+| Code | One GitHub repository | The game and simulator change together |
 
-Planned layout:
+Layout:
 
 ```
-apps/game           React app, plus the iOS and Android projects
+apps/game           React app, later also the iOS and Android projects
 packages/simulator  match and career rules, with tests
-supabase            database, sign-in rules, scheduled matches
 docs                this plan and later design notes
 ```
 
@@ -47,17 +47,16 @@ An animated 2D match view can be added later with a game engine such as [Phaser]
 
 ## Plan
 
-1. **Agree the structure and set up GitHub.** Confirm the choices above, then add the layout, this plan and an empty app that opens in a browser. Done when it opens from a link.
+1. **Set up the project.** Add the layout, this plan and a starter app that opens in a browser. Done when it opens from a link on a computer, a tablet and a phone.
 2. **Design the gameplay and the look.** Decide the player's skills, the weekly routine, the big career choices, how matches are shown and the art style. Done when there is a one-page design and agreed sample screens.
 3. **Build one playable season.** Create a player, train, make choices, watch simulated matches and finish a season, in the browser. Done when you want to play a second season.
-4. **Go online and release.** Add accounts, shared leagues, final art and sound, then the iOS and Android apps. Done when the game is live on the web and submitted to both stores.
+4. **Finish the career and release.** Add full careers through to retirement, final art and sound, then the iOS and Android apps. Done when the game is live on the web and submitted to both stores.
 
-The single season comes before the online part because the game depends on careers and matches being fun to follow.
+The single season comes before full careers because the game depends on one season being fun to follow.
 
 ## Open decisions
 
-- [ ] What does online mean? The plan assumes shared leagues with other people. The lighter option is a solo career with online saves and rankings.
-- [ ] When are matches played? The plan assumes a fixed schedule for shared leagues, such as one match day each evening. A solo career could move at your own pace.
+- [ ] Should a career follow you between devices? The plan assumes not at first: a career started on a computer stays there. Moving it to a phone would need sign-in and a cloud copy, which can be added in step 4.
 
 ## Limits that affect the design
 

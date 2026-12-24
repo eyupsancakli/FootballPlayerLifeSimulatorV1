@@ -1,0 +1,67 @@
+.accountXI {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.accountXI fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.accountXI .cloudBanner,
+.accountXI section {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid #34494e;
+  border-radius: 12px;
+  background: #102026;
+}
+.accountXI .cloudBanner {
+  background: linear-gradient(115deg, #12423b, #112830);
+}
+.accountXI small,
+.accountXI [role="status"] {
+  color: var(--lime);
+}
+.accountXI h3,
+.accountXI p {
+  margin: 6px 0 12px;
+}
+.accountXI input,
+.accountXI code {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #48656c;
+  border-radius: 6px;
+  background: #080f14;
+  color: white;
+  font-size: 16px;
+  user-select: all;
+}
+.accountXI button:not(.primary):not(.option) {
+  min-height: 44px;
+  background: #263f46;
+  color: #effbf9;
+  padding: 9px 14px;
+  border-radius: 7px;
+  margin: 3px 6px 3px 0;
+  white-space: normal;
+  height: auto;
+}
+.accountXI button:hover {
+  outline: 1px solid var(--lime);
+}
+.accountXI button:disabled {
+  opacity: 0.55;
+}
+.accountXI [role="status"]:not(:empty) {
+  padding: 10px 12px;
+  margin-block: 10px;
+  background: #152b33;
+  border-inline-start: 3px solid currentColor;
+  border-radius: 5px;
+}
+.accountXI fieldset:disabled { opacity: .75; }
+.accountXI button { max-width: 100%; }

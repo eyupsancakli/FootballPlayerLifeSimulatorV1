@@ -1,0 +1,146 @@
+dialog:has(.bank) {
+  background: #101d2b;
+  width: min(650px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 20px);
+  overflow: auto;
+}
+.bank {
+  color: #eef7ff;
+  font: 14px/1.45 Arial;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bank header,
+.bank article,
+.bank aside {
+  background: linear-gradient(112deg, #183d46, #162c43);
+  border: 1px solid #315364;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.bank aside {
+  background: #402b28;
+  color: #ffdbc8;
+}
+.bank h3 {
+  font: 30px head;
+  color: var(--lime);
+  margin: 7px 0 0;
+}
+.bank h4 {
+  font: 21px head;
+  margin: 12px 0 5px;
+}
+.bank article h4 {
+  margin-top: 4px;
+}
+.bank small,
+.bankSplit span {
+  display: block;
+  color: #b9d1df;
+  font: 12px/1.5 Arial;
+}
+.bankSplit,
+.bank nav,
+.bankChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.bankSplit {
+  margin-bottom: 0;
+}
+.bankSplit b {
+  display: block;
+  font-size: 16px;
+  color: #fff;
+}
+.bank nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bankChoices {
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+}
+.bank button,
+.bank select {
+  background: #1b3347;
+  border: 1px solid #37536a;
+  border-radius: 7px;
+  color: #eef6ff;
+  font: 600 14px Arial;
+  min-height: 43px;
+  padding: 7px;
+  width: 100%;
+}
+.bank button[aria-pressed="true"],
+.bank button:enabled:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.bank nav button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #082023;
+}
+.bank button:disabled {
+  opacity: 0.62;
+}
+.bank .stylePick {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  padding: 12px;
+  margin: 8px 0;
+  gap: 4px;
+}
+.stylePick small {
+  grid-column: 1/-1;
+}
+.bank article > button {
+  margin-top: 10px;
+}
+.cashLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #294153;
+}
+.cashLine b {
+  text-align: right;
+  color: #9be5d2;
+}
+.bank .debit {
+  color: #ffb194;
+}
+.cashBar {
+  height: 6px;
+  background: #67d3bd;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 12px 0 5px;
+}
+.cashBar i {
+  display: block;
+  height: 100%;
+  background: #ffa87a;
+}
+@media (max-width: 500px) {
+  .bank nav,
+  .bankChoices {
+    gap: 3px;
+  }
+  .bank nav button,
+  .bankChoices button {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .bank .stylePick {
+    grid-template-columns: 1fr;
+  }
+  .bankSplit b {
+    font-size: 14px;
+  }
+}

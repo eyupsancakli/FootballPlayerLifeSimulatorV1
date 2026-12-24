@@ -1,0 +1,250 @@
+dialog[aria-label="Football world"] {
+  background: #101d2c;
+  width: min(760px, 95vw);
+  padding: 0 20px 20px;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+dialog[aria-label="Football world"] > .spread {
+  position: sticky;
+  top: 0;
+  background: #101d2c;
+  z-index: 1;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid #334455;
+}
+.world {
+  font-size: 14px;
+  --muted: #a9bfd2;
+}
+.worldTitle,
+.worldTabs,
+.worldFilters,
+.worldRow,
+.worldRatings,
+.worldSkills {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+}
+.worldTitle {
+  display: flex;
+  padding: 16px;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 30px, #ffffff05 30px 32px),
+    linear-gradient(100deg, #18415a, #102a40);
+  border-radius: 8px;
+  margin: 12px auto;
+}
+.worldTitle :last-child:not(:only-child).worldBack,
+.worldTitle strong {
+  margin-left: auto;
+}
+.worldTitle h3 {
+  font: 26px head;
+  margin-bottom: 3px;
+}
+.worldTitle strong {
+  color: var(--lime);
+  font: 32px head;
+  text-align: center;
+}
+.worldTitle strong small {
+  font: 13px Arial;
+}
+.worldBadge {
+  display: inline-grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 98% 12%, 91% 72%, 50% 100%, 9% 72%, 2% 12%);
+  height: 34px;
+  width: 30px;
+  font: 15px head;
+  color: #fff;
+  flex: none;
+}
+.worldTitle .worldBadge {
+  height: 57px;
+  width: 51px;
+  font-size: 23px;
+}
+.world small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.worldTabs,
+.worldSkills {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.worldTabs button,
+.worldPages button,
+.worldBack {
+  padding: 10px 12px;
+  background: #1f3547;
+  border-radius: 6px;
+  min-height: 40px;
+}
+.worldBack {
+  margin-top: 8px;
+  color: #7fe4d8;
+}
+.worldTabs [aria-pressed="true"] {
+  background: var(--lime);
+  color: #142014;
+  font-weight: bold;
+}
+.world input,
+.world select {
+  background: #09141f;
+  border: 1px solid #384e63;
+  border-radius: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 8px;
+  color: white;
+  font-size: 14px;
+}
+.world input {
+  margin: 12px auto;
+  font-size: 16px;
+}
+.worldFilters {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.worldCaption {
+  font: 17px head;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 16px 0 6px;
+  color: #b8d1e4;
+}
+.worldCaption button {
+  color: #7fe4d8;
+  font: 13px Arial;
+}
+.worldRow {
+  grid-template-columns: 35px 1fr auto 42px 10px;
+  width: 100%;
+  padding: 8px 4px;
+  min-height: 52px;
+  text-align: left;
+  border-bottom: 1px solid #28394b;
+}
+.worldRow:hover {
+  background: #1b3346;
+}
+.worldRow em {
+  color: #7fe4d8;
+  font: 18px head;
+}
+.worldRow strong {
+  font: 20px head;
+  text-align: center;
+}
+.worldPages {
+  position: sticky;
+  bottom: 0;
+  background: #101d2c;
+  padding: 9px 0;
+}
+.worldPages button:disabled {
+  opacity: 0.4;
+}
+.worldSkills {
+  gap: 20px 26px;
+  text-transform: capitalize;
+  margin: 18px auto;
+}
+.worldRatings {
+  grid-template-columns: repeat(6, 1fr);
+  text-align: center;
+  gap: 6px;
+}
+.worldRatings div {
+  background: #1b3143;
+  padding: 9px 1px;
+  border-radius: 6px;
+}
+.worldRatings b {
+  font: 22px head;
+}
+.world p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.worldLink {
+  color: #7fe4d8;
+}
+.portal .tableTile {
+  max-height: 345px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.portal .tableTile > .spread {
+  position: sticky;
+  top: -17px;
+  background: #111d2b;
+  padding-top: 10px;
+}
+@media (max-width: 640px) {
+  dialog[aria-label="Football world"] {
+    padding: 0 12px 12px;
+  }
+  .worldFilters {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .worldTitle {
+    padding: 10px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .worldTitle h3 {
+    font-size: 21px;
+  }
+  .worldTitle .worldBadge {
+    width: 37px;
+    height: 43px;
+    font-size: 17px;
+  }
+  .worldRatings {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .worldRow {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .worldRow small {
+    font-size: 11px;
+  }
+  .worldTabs button,
+  .worldBack {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .worldSkills {
+    font-size: 13px;
+    gap: 16px;
+  }
+  .portal .subnav {
+    font-size: 12px;
+    gap: 4px;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .portal .subnav button {
+    min-height: 40px;
+  }
+  .portal .tableTile {
+    max-height: none;
+  }
+}
+.depth summary {
+  cursor: pointer;
+  color: #7fe4d8;
+  padding: 8px 0;
+}
+.depth .spread {
+  gap: 4px;
+}

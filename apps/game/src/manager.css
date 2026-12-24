@@ -1,0 +1,139 @@
+dialog:has(.managerPanel) {
+  width: min(720px, 96vw);
+  max-height: 93dvh;
+  padding: 20px;
+  background: #101d2b;
+}
+.managerPanel {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.managerPanel p {
+  color: #d5e5f1;
+  margin: 10px 0;
+}
+.managerPanel small {
+  color: #a7c3d6;
+  font-size: 12px;
+  display: block;
+}
+.managerPanel h3 {
+  margin: 12px 0 5px;
+}
+.managerBanner,
+.managerTalk {
+  background: linear-gradient(115deg, #183d46, #162c43);
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 16px;
+}
+.managerBanner h3 {
+  color: var(--lime);
+  font: 26px head;
+  margin: 4px 0;
+}
+.managerBanner p:last-child {
+  margin-bottom: 0;
+}
+.managerTabs,
+.managerMetrics,
+.managerSquad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.managerTabs button,
+.managerTalk button,
+.managerTrain {
+  padding: 10px 6px;
+  border: 1px solid #ffffff1f;
+  background: #1b3247;
+  border-radius: 7px;
+  justify-content: center;
+}
+.managerTabs button[aria-pressed="true"] {
+  color: #091725;
+  background: var(--lime);
+  font-weight: bold;
+}
+.managerMetrics {
+  grid-template-columns: repeat(4, 1fr);
+  background: #192d40;
+  padding: 12px 6px;
+  border-radius: 8px;
+  text-align: center;
+}
+.managerMetrics strong {
+  font: 22px head;
+  display: block;
+  margin-top: 3px;
+}
+.managerSquad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.managerRow,
+.timeRow {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  padding: 10px 5px;
+  border-bottom: 1px solid #ffffff17;
+  text-align: left;
+  gap: 8px;
+  grid-template-columns: 34px 1fr 36px;
+  overflow-wrap: anywhere;
+}
+.managerRow b,
+.timeRow b {
+  text-align: right;
+}
+.timeRow {
+  grid-template-columns: 88px 1fr 24% 36px;
+}
+.timeRow .rail {
+  margin: 0;
+  height: 7px;
+}
+.managerTrain,
+.managerTalk button {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  color: var(--lime);
+}
+.managerTalk button {
+  display: block;
+  padding: 10px;
+}
+.managerTalk button small {
+  margin-top: 3px;
+}
+.managerPanel button:hover:not(:disabled) {
+  border-color: var(--lime);
+}
+@media (max-width: 580px) {
+  dialog:has(.managerPanel) {
+    padding: 12px;
+  }
+  .managerSquad {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .managerPanel {
+    font-size: 13px;
+  }
+  .managerMetrics strong {
+    font-size: 17px;
+  }
+  .managerMetrics {
+    gap: 4px;
+  }
+  .managerTabs {
+    gap: 4px;
+  }
+  .timeRow {
+    grid-template-columns: 63px 1fr 18% 30px;
+  }
+}

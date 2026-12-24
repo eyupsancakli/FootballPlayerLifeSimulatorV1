@@ -1,0 +1,738 @@
+.pitchSite,
+.pitchDialog {
+  --edge: #2b4046;
+  --ink: #091216;
+  --copy: #c0ced4;
+  --accent: #c0fa39;
+  color: #f5fbfb;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+}
+.pitchSite {
+  min-height: 100vh;
+  background: #091216;
+}
+.pitchSite a,
+.pitchDialog a {
+  color: inherit;
+  text-decoration: none;
+}
+.pitchSite :is(a, button, summary, select):focus-visible,
+.pitchDialog :focus-visible,
+.pitchBars:focus-visible {
+  outline: 3px solid #71e5d6;
+  outline-offset: 3px;
+}
+.pitchSite p,
+.pitchDialog p {
+  color: var(--copy);
+  max-width: 65ch;
+  line-height: 1.55;
+  margin: 9px 0 16px;
+}
+.pitchSite .pitchMain {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.pitchSite .pitchTop,
+.pitchSite footer,
+.pitchSite #updates {
+  display: flex;
+  gap: clamp(12px, 2vw, 38px);
+  align-items: center;
+  padding: 13px 6vw;
+  background: #091216;
+  border-block: 1px solid var(--edge);
+  position: relative;
+  z-index: 5;
+}
+.pitchSite .pitchTop .logo {
+  margin-inline-end: auto;
+  flex: none;
+}
+.pitchSite nav,
+.pitchSite footer {
+  font:
+    bold 14px/1.4 Arial,
+    sans-serif;
+  height: auto;
+  gap: clamp(12px, 1.65vw, 30px);
+}
+.pitchSite nav a,
+.pitchSite footer a,
+.pitchTools button {
+  padding: 10px 0;
+}
+.pitchSite a:hover,
+.pitchSite [aria-current="page"],
+.pitchDialog a:hover,
+.pitchHeading a {
+  color: var(--accent);
+}
+.pitchSite .languageSwitch {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+}
+.pitchSite .languagePicker {
+  min-height: 42px;
+  width: auto;
+  max-width: 124px;
+  font: bold 14px Arial;
+  margin: 0;
+  padding: 4px;
+  background: var(--ink);
+  border: 0;
+  color: white;
+  cursor: pointer;
+}
+.pitchSite .pitchPlay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 20px head;
+  text-transform: uppercase;
+  padding: 7px 21px;
+  border-radius: 7px;
+}
+.pitchSite .pitchPlay:hover {
+  background: #d6ff80;
+  color: #111;
+}
+button.pitchBars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 42px;
+  flex-shrink: 0;
+  color: #f0f9f9;
+}
+.pitchBars svg {
+  width: 24px;
+  height: 24px;
+}
+.pitchSite #siteLinks[hidden] {
+  display: none;
+}
+.pitchSite #siteLinks {
+  position: absolute;
+  inset-inline-end: 5vw;
+  top: calc(100% - 3px);
+  border: 1px solid #38505a;
+  box-shadow: 0 12px 42px #000b;
+  border-radius: 12px;
+  background: #102026;
+  padding: 12px;
+  width: min(310px, 90vw);
+  display: grid;
+  gap: 0;
+  max-height: 80svh;
+  overflow: auto;
+}
+.pitchSite #siteLinks a {
+  padding: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.pitchHero,
+.pitchHeading {
+  background:
+    linear-gradient(90deg, #050e13 3%, #071318c9 30%, transparent 73%),
+    linear-gradient(0deg, #091216, transparent 36%),
+    url(/firstxi/tunnel.webp) center 52% / cover;
+  padding: clamp(48px, 6vh, 100px) 7vw;
+  display: flex;
+  align-items: center;
+  min-height: clamp(630px, 85svh, 860px);
+}
+.pitchIntro {
+  max-width: 570px;
+  width: 100%;
+}
+.pitchIntro .brand {
+  font-size: clamp(86px, 9vw, 162px);
+  gap: 0;
+  letter-spacing: -0.03em;
+}
+.pitchIntro .brand:before {
+  margin-inline-end: 0.11em;
+}
+.pitchIntro h1 {
+  font: clamp(18px, 1.84vw, 28px) head;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 12px 0 30px;
+}
+.pitchIntro h2,
+.pitchBlock h2,
+.pitchInner h2,
+.pitchSite #updates h2,
+.pitchDialog h2 {
+  font: clamp(29px, 3vw, 48px)/1.1 head;
+  letter-spacing: 0.01em;
+}
+.pitchIntro h2 {
+  font-size: clamp(24px, 2.1vw, 36px);
+  color: var(--accent);
+}
+.pitchIntro > p {
+  max-width: 49ch;
+  color: #e3edef;
+  margin-bottom: 22px;
+}
+.pitchSite .fpsGate {
+  border: 1px solid #50606688;
+  background: #0a181ee8;
+  border-radius: 15px;
+  max-width: 363px;
+  padding: 17px 20px;
+  box-shadow: 0 14px 35px #0004;
+}
+.pitchSite .fpsGate h2 {
+  font: 22px head;
+  text-align: center;
+  color: #fff;
+}
+.pitchSite .fpsGate p {
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  margin: 8px auto 10px;
+}
+.pitchSite .fpsGate .guestChoice {
+  margin-top: 13px;
+  padding-top: 3px;
+}
+.pitchSite .guestChoice p {
+  margin: 8px auto 0;
+  max-width: 37ch;
+}
+.pitchSite .googleAction[hidden] {
+  display: none;
+}
+.pitchHeading {
+  min-height: 300px;
+  display: block;
+  padding-block: 70px;
+  background-image:
+    linear-gradient(90deg, #071014 10%, #08171ccc 55%, #07101440),
+    url(/firstxi/eren.webp);
+  font-weight: bold;
+}
+.pitchHeading h1 {
+  font: clamp(52px, 7vw, 100px)/1 head;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin: 20px 0 0;
+}
+.pitchInner {
+  width: min(1160px, 88%);
+  margin: 0 auto;
+  padding-block: clamp(35px, 5vw, 80px);
+  display: grid;
+  gap: clamp(36px, 6vw, 88px);
+}
+.pitchInner > a,
+.pitchShow a,
+.pitchDialog > a {
+  justify-self: start;
+  color: var(--accent);
+  font-weight: bold;
+}
+.pitchInner .pitchAbout {
+  font-size: clamp(18px, 1.8vw, 23px);
+}
+.pitchAbout h2 {
+  margin-top: 36px;
+}
+.pathList {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-block: 1px solid var(--edge);
+  margin-top: 27px;
+}
+.pathList article {
+  padding: 24px 18px;
+  border-inline-start: 1px solid var(--edge);
+}
+.pathList article:first-child {
+  padding-inline-start: 0;
+  border: 0;
+}
+.pathList b,
+.pitchRows span,
+.pitchSite small,
+.pitchReplay small {
+  color: var(--accent);
+  font: bold 13px/1.4 Arial;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.pathList h3,
+.pitchRows h3 {
+  margin-top: 6px;
+  line-height: 1.2;
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+.pathList p,
+.pitchRows p {
+  margin-bottom: 0;
+}
+.pitchReplay,
+.pitchShow {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 6%;
+}
+.pitchReplay {
+  background:
+    radial-gradient(ellipse at 75% 0, #174d50, transparent 70%), #10232a;
+  border: 1px solid #375860;
+  border-radius: 18px;
+  padding: clamp(22px, 4vw, 60px);
+}
+.pitchReplay h2 {
+  margin: 16px 0;
+}
+.pitchScore {
+  background: #071418cc;
+  border: 1px solid #ffffff30;
+  border-radius: 13px;
+  padding: 20px 12px;
+  text-align: center;
+}
+.pitchScore > div:first-child {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.pitchScore .crest {
+  display: block;
+  width: 52px;
+  height: 60px;
+  margin: 0 auto 6px;
+}
+.pitchScore span {
+  font-size: 14px;
+  font-weight: bold;
+}
+.pitchScore strong {
+  font: clamp(32px, 4vw, 58px) head;
+}
+.pitchScore b {
+  color: var(--accent);
+  font-size: 14px;
+}
+.pitchTicks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 20px 0 12px;
+  gap: 5px;
+}
+.pitchTicks button {
+  background: #20353c;
+  color: white;
+  border-radius: 6px;
+  min-height: 44px;
+  font-weight: bold;
+}
+.pitchTicks button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #071417;
+}
+.pitchPortrait {
+  display: grid;
+  place-items: center;
+  min-height: 410px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at center, #287274, #102429 72%);
+}
+.pitchPortrait .regen {
+  position: static;
+  transform: none;
+  width: 210px;
+  height: 370px;
+  filter: drop-shadow(0 9px 14px #0007);
+}
+.pitchRows article {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  border-bottom: 1px solid var(--edge);
+  padding: 20px 0;
+}
+.pitchRows {
+  margin-bottom: 18px;
+}
+.pitchFAQ {
+  margin: 24px 0;
+}
+.pitchFAQ details {
+  border-top: 1px solid var(--edge);
+  padding: 5px 0;
+}
+.pitchFAQ summary {
+  display: flex;
+  cursor: pointer;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  font: bold 18px/1.45 Arial;
+  padding: 12px 0;
+  list-style: none;
+}
+.pitchFAQ summary:after {
+  content: "+";
+  font: 27px Arial;
+  color: var(--accent);
+}
+.pitchFAQ details[open] summary:after {
+  content: "−";
+}
+.pitchSite #updates {
+  justify-content: space-between;
+  padding-block: 38px;
+  background: #102126;
+}
+.pitchSite footer {
+  flex-wrap: wrap;
+  padding-block: 26px;
+  color: var(--copy);
+}
+.pitchSite footer a:first-child {
+  font: 28px play;
+  color: white;
+  margin-inline-end: auto;
+}
+.gameMenuAccess {
+  position: absolute;
+  top: 24px;
+  inset-inline-end: calc(clamp(12px, 4vw, 70px) + 171px);
+}
+dialog.pitchDialog {
+  background: #0e1e25;
+  width: min(640px, 95vw);
+  padding: 0 24px 24px;
+  max-height: 86svh;
+  overflow: auto;
+  text-align: start;
+  border: 1px solid #446067;
+  border-radius: 15px;
+}
+.pitchDialog::backdrop {
+  background: #020a10bf;
+}
+.pitchDialog .pitchTools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: #0e1e25;
+  z-index: 1;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.pitchTools strong {
+  font: 29px play;
+  direction: ltr;
+}
+.pitchTools button:last-child {
+  font-size: 30px;
+  width: 44px;
+}
+.pitchDialog > button,
+.pitchDialog > a,
+.pitchDialog > label.line {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  padding: 13px 0;
+  min-height: 48px;
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+  font: bold 16px Arial;
+}
+.pitchDialog .pathList,
+.pitchDialog .pitchReplay {
+  display: block;
+  margin-top: 18px;
+}
+.pitchDialog .pathList article {
+  padding: 15px 0;
+  border: none;
+}
+.pitchDialog .pitchReplay {
+  padding: 14px;
+}
+.pitchDialog .pitchBlock {
+  margin-top: 18px;
+}
+.pitchDialog h2 {
+  font-size: 28px;
+}
+html[dir="rtl"] .pitchHero {
+  background-image:
+    linear-gradient(270deg, #040b10ed 0%, #071318d9 45%, #07131855),
+    url(/firstxi/tunnel.webp);
+}
+html[dir="rtl"] .pitchIntro .brand {
+  justify-content: flex-end;
+}
+html[dir="rtl"] .pitchSite :is(h1, h2, h3, a, button, small) {
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+@media (max-width: 1100px) {
+  .pitchSite .pitchWide {
+    display: none;
+  }
+  .pathList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pathList article,
+  .pathList article:first-child {
+    border: 0;
+    border-bottom: 1px solid var(--edge);
+    padding: 16px 10px;
+  }
+}
+@media (max-width: 740px) {
+  .pitchSite .pitchTop {
+    gap: 7px;
+    padding: 7px 4vw;
+  }
+  .pitchSite .pitchTop .logo {
+    font-size: 26px;
+  }
+  .pitchSite .pitchTop .pitchPlay {
+    display: none;
+  }
+  .pitchHero {
+    min-height: 0;
+    padding: 125px 6vw 40px;
+    background-image:
+      linear-gradient(0deg, #091216 2%, #030f17e8 55%, #030c1344 96%),
+      url(/firstxi/tunnel.webp);
+    background-position: 76% top;
+  }
+  .pitchIntro .brand {
+    font-size: clamp(62px, 17vw, 86px);
+  }
+  .pitchIntro h1 {
+    margin-bottom: 20px;
+    letter-spacing: 0.06em;
+  }
+  .pitchIntro .fpsGate {
+    max-width: none;
+    padding-inline: 8px;
+  }
+  .pitchHeading {
+    min-height: 200px;
+    padding-block: 45px;
+  }
+  .pitchReplay,
+  .pitchShow,
+  .pitchSite #updates {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .pitchPortrait {
+    min-height: 285px;
+  }
+  .pitchPortrait .regen {
+    height: 260px;
+  }
+  .gameMenuAccess {
+    top: 10px;
+  }
+  .pitchDialog .pitchScore {
+    padding-inline: 6px;
+  }
+  .pitchSite .languagePicker {
+    font-size: 13px;
+  }
+  .pitchScore span {
+    font-size: 12px;
+  }
+  .pitchSite footer {
+    gap: 12px;
+  }
+  .pitchSite footer a:first-child {
+    width: 100%;
+  }
+  .pathList h3 {
+    font-size: 21px;
+  }
+  .pathList p {
+    font-size: 14px;
+  }
+  .pitchDialog .pitchTicks {
+    gap: 3px;
+  }
+}
+@media (max-width: 430px) {
+  .pitchDialog .pathList,
+  .pathList {
+    display: block;
+  }
+  .pitchSite .pitchTop .logo:before {
+    display: none;
+  }
+  body:has(.portal) header .row {
+    gap: 5px;
+  }
+  .pitchSite .pitchReplay {
+    padding: 15px;
+  }
+}
+.pitchSite #siteLinks {
+  inset-inline-start: auto;
+  bottom: auto;
+  justify-content: stretch;
+  grid-template-columns: 1fr;
+}
+.pitchSite .pitchWide {
+  position: static;
+  background: none;
+  border: 0;
+}
+.pitchSite .pitchTop .logo:before {
+  display: block;
+}
+.pitchSite .pitchHero .brand {
+  gap: 0;
+}
+.pitchSite .pitchHero .brand em {
+  color: var(--accent);
+}
+dialog.pitchDialog:not([open]) {
+  display: none;
+}
+.pitchSite .fpsGate .guestChoice button {
+  background: var(--accent);
+  color: var(--ink);
+  font: 20px head;
+}
+.pitchSite .pitchTop .logo {
+  letter-spacing: -0.04em;
+}
+html[dir="rtl"] .pitchSite .pitchHero .brand em {
+  font-family: play;
+}
+@media (max-width: 350px) {
+  .pitchSite .pitchTop .logo:before {
+    display: none;
+  }
+}
+.pitchSite .pitchTop .logo {
+  white-space: nowrap;
+}
+.pitchSite .pitchWide a {
+  white-space: nowrap;
+}
+.pitchSite .pitchTop .pitchPlay {
+  white-space: nowrap;
+}
+@media (max-width: 1480px) {
+  .pitchSite .pitchWide {
+    display: none;
+  }
+}
+.pitchSite footer,
+.teamLine,
+.legalNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.pitchSite .notice,
+.pitchDialog .notice {
+  max-width: 760px;
+  margin: auto;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.notice .teamLine {
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  background: #102329;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.notice section:not(.tickets) {
+  padding: 18px 0;
+  border-top: 1px solid var(--edge);
+}
+.notice section h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+.notice small {
+  color: #abcac8;
+}
+.pitchSite .notice a,
+.pitchDialog .notice a,
+.pitchSite .legalNav a,
+.tickets p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legalNav {
+  font:
+    14px/1.6 Arial,
+    sans-serif;
+  margin: 15px 0;
+}
+.pitchSite .fpsGate .legalNav {
+  justify-content: center;
+  margin-bottom: 0;
+}
+.pitchDialog .notice .tickets {
+  padding: 10px 0;
+}
+.pitchSite .pitchTop .homeMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 44px;
+  border: 1px solid #39525a;
+  color: var(--accent);
+  background: #14262b;
+  border-radius: 9px;
+}
+.pitchSite .pitchTop .homeMark:hover {
+  background: #20393c;
+  border-color: var(--accent);
+}
+@media (max-width: 385px) {
+  .pitchSite .pitchTop .languageSwitch svg {
+    display: none;
+  }
+  .pitchSite .pitchTop .languagePicker {
+    max-width: 92px;
+  }
+  .pitchSite .pitchTop {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}

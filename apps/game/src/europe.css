@@ -1,0 +1,393 @@
+body .eu {
+  margin-block: 14px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--tx);
+  --blue: #85c9ff;
+  --orange: #ffc268;
+  --purple: #d19aff;
+}
+[data-theme="light"] body .eu {
+  --blue: #00589e;
+  --orange: #8a4900;
+  --purple: #7e3393;
+}
+.eu .EU1 {
+  color: var(--blue);
+}
+.eu .EU2 {
+  color: var(--orange);
+}
+.eu .EU3 {
+  color: var(--purple);
+}
+body .eu .euMe {
+  color: var(--acc);
+}
+body .eu small,
+.eu p {
+  display: block;
+  color: var(--mut);
+  margin: 3px 0;
+  font-size: 0.93em;
+  line-height: 1.45;
+}
+body .eu .euSign {
+  width: 44px;
+  min-width: 32px;
+  flex-shrink: 0;
+}
+body .eu section,
+body .eu button.euCard,
+.eu details {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+  color: var(--tx);
+  margin: 0;
+}
+body .eu h2,
+body .eu h3 {
+  margin: 0;
+  color: var(--tx);
+}
+body .eu h4 {
+  margin: 14px 0 7px;
+}
+.eu summary {
+  cursor: pointer;
+}
+.eu button,
+.eu select,
+.eu span,
+.eu div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body .eu button {
+  text-transform: none;
+  white-space: normal;
+  letter-spacing: normal;
+}
+body .eu .euLine,
+body .eu .euTeam,
+body .eu .euPager,
+body .eu .euHero,
+body .eu button.euCard,
+body .eu button.euLink {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+}
+body .eu .euTeam {
+  gap: 6px;
+  flex: 1;
+}
+body .eu .euTeam img {
+  flex: none;
+}
+body .eu .euHero {
+  flex-wrap: wrap;
+}
+.euHero > div:first-of-type {
+  flex: 1 1 200px;
+}
+body .eu button.euCard > span {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+body .eu .euCard strong,
+body .eu .euPager strong {
+  font-size: 1.13em;
+}
+.euGrid,
+.euPair,
+.euBracket,
+.euBoard {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.euPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body .eu button.euLink,
+body .eu button.euLine,
+body .eu button.euRow,
+body .eu button.euLeg {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  border-radius: 0;
+  text-align: start;
+}
+body .eu .euLine,
+body .eu button.euLine {
+  width: 100%;
+  justify-content: space-between;
+  border-top: 1px solid var(--soft);
+  padding: 9px 0;
+}
+.eu .euLine > b {
+  flex: none;
+}
+body .eu .euPager {
+  justify-content: space-between;
+  text-align: center;
+  margin: 6px 0 12px;
+}
+.euPager button {
+  min-width: 42px;
+}
+body .eu .euTile {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--raise);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  height: 100%;
+  font-weight: 400;
+}
+body .eu .euTile .euLine {
+  border: 0;
+  padding: 3px 0;
+}
+body .eu .euRow,
+body .eu button.euRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2em minmax(0, 1fr) repeat(4, 2.2em) 4em 2.5em 2.5em;
+  width: 100%;
+  padding: 10px 6px;
+  border-inline-start: 4px solid transparent;
+  border-top: 1px solid var(--soft);
+  text-align: center;
+  min-height: 44px;
+}
+body .eu button.euRow.last16 {
+  border-inline-start-color: var(--acc);
+}
+body .eu button.euRow.extra,
+.standings .standing .zone.z0 {
+  border-inline-start-color: var(--blue, #85c9ff);
+}
+body .eu button.euRow.out {
+  border-inline-start-color: var(--ctl);
+}
+.euRow > span:nth-child(2) {
+  text-align: start;
+}
+.euRow > span:last-child {
+  font-weight: bold;
+}
+body .eu button.euOwn {
+  background: var(--pick);
+  color: var(--acc);
+  font-weight: bold;
+}
+body .eu .euBracket {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  font-size: 0.92em;
+}
+.euBracket > div {
+  display: flex;
+  flex-direction: column;
+}
+.euBracket > div > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 7px;
+}
+body .eu .euBracket .euTile {
+  height: auto;
+  padding: 6px;
+}
+body .eu button.euLeg {
+  font-size: 0.9em;
+  color: var(--mut);
+  padding: 3px 5px;
+}
+.euCenter,
+.euBoard {
+  text-align: center;
+}
+body .eu .euBoard {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+body .eu .euBoard button.euLink,
+body .eu .euBoard .euTeam {
+  flex-direction: column;
+  text-align: center;
+  width: 100%;
+  font-weight: bold;
+}
+body .eu button:hover:enabled,
+body .eu button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+body .eu .euPhone {
+  display: none;
+}
+@media (max-width: 940px) {
+  body .eu .euBracket {
+    grid-template-columns: 1fr;
+  }
+  body .eu .euBracket .euExtra {
+    display: none;
+  }
+  body .eu div.euPhone {
+    display: block;
+  }
+  .euGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  body .eu .euExtra {
+    display: none;
+  }
+  body .eu .euPhone {
+    display: block;
+    margin-top: 8px;
+  }
+  .euGrid,
+  .euPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .eu section {
+    padding: 11px;
+  }
+  body .eu .euRow,
+  body .eu button.euRow {
+    grid-template-columns: 1.7em minmax(0, 1fr) 1.6em 2.1em 2em;
+    font-size: 0.92em;
+    padding-inline: 3px;
+  }
+  .euRow > span:nth-child(n + 4):nth-child(-n + 7) {
+    display: none;
+  }
+  body .eu select {
+    width: 100%;
+  }
+  body .eu .euPager strong {
+    font-size: 1em;
+  }
+  body .eu .euSign {
+    width: 34px;
+  }
+}
+
+body .eu button.euTile {
+  display: block;
+  text-align: start;
+}
+body .eu .euTile .euLine {
+  display: flex;
+  width: 100%;
+}
+body .eu .euTeam > span {
+  margin-inline-start: 4px;
+}
+body .eu .euHero h2 {
+  font-size: 1.55rem;
+  text-transform: none;
+}
+body .eu .vTabs {
+  display: flex;
+  flex-flow: row nowrap;
+  overflow: auto;
+  gap: 6px;
+}
+body .eu .vTabs button {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  min-height: 44px;
+}
+body .eu .vTabs button[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--acc);
+  border-color: var(--acc);
+}
+body .eu select {
+  padding: 10px;
+  background: var(--raise);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+body .eu .euHero .euSign {
+  width: 50px;
+}
+body .eu .euCard .euSign {
+  width: 40px;
+}
+body .eu .euHero > div {
+  margin-inline-start: 6px;
+}
+body .eu button.euRow.euOwn {
+  background: var(--pick);
+  color: var(--acc);
+}
+body .eu .euTeam img {
+  margin-inline-end: 3px;
+}
+
+html[data-theme] body .vPage .eu button.euTile {
+  display: block;
+}
+html[data-theme] body .vPage .eu .euTile button.euLine {
+  min-height: 32px;
+}
+html[data-theme] body .vPage .eu .euTile .euLeg {
+  min-height: 30px;
+}
+html[data-theme] body .vPage .eu .euHero h2 {
+  color: var(--tx);
+}
+html[data-theme] body .vPage .eu .euMe {
+  color: var(--acc);
+}
+html[data-theme] body .vPage .eu button.euRow.euOwn {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-theme] body .vPage .eu .vTabs button[aria-pressed="true"] {
+  color: var(--acc);
+  background: var(--pick);
+  border-color: var(--acc);
+}
+@media (max-width: 680px) {
+  html[data-theme] body .vPage .eu .euTile button.euLine,
+  html[data-theme] body .vPage .eu .euTile .euLeg {
+    min-height: 44px;
+  }
+}
+
+html[data-theme] body .vPage .standings .standing .zone.z0,
+html[data-theme] body .vPage .standings .standing .zone.z-1 {
+  border-inline-start: 4px solid #65b5ee;
+}
+html[data-theme] body .vPage .standings .standing .zone.z1 {
+  border-inline-start: 4px solid #ef9d4d;
+}
+html[data-theme] body .vPage .standings .standing .zone.z2 {
+  border-inline-start: 4px solid #b48be7;
+}
+html[data-theme] body .vPage .standings .standing .zone {
+  color: inherit;
+}

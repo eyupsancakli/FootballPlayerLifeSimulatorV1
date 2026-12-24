@@ -1,0 +1,196 @@
+dialog:has(.trainingPanel) {
+  width: min(720px, 96vw);
+  max-height: 93dvh;
+  padding: 20px;
+  background: #101d2b;
+}
+.trainingPanel {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.trainingPanel h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.trainingPanel small,
+.trainingPanel p {
+  color: #b4cad8;
+  font-size: 13px;
+}
+.trainingPanel p {
+  margin: 9px 0;
+}
+.trainingHeader,
+.trainingLine,
+.practiceAction,
+.skillPick,
+.skillName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trainingLine,
+.skillPick {
+  margin: 15px 0 9px;
+}
+.trainingHeader,
+.worked {
+  background: linear-gradient(112deg, #183d46, #162c43);
+  padding: 16px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.trainingHeader > div:first-child {
+  margin-right: auto;
+  min-width: 0;
+}
+.trainingHeader strong {
+  display: block;
+  font: 22px head;
+  color: var(--lime);
+}
+.trainingHeader > div:not(:first-child) {
+  text-align: center;
+  min-width: 52px;
+}
+.trainingTabs,
+.trainingPlans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.trainingPanel button,
+.trainingPanel select {
+  background: #1b3247;
+  border-radius: 7px;
+  padding: 10px;
+  color: white;
+  font: inherit;
+  border: 1px solid #ffffff1f;
+}
+.trainingPanel button:hover:not(:disabled),
+.trainingPlans button[aria-pressed="true"] {
+  border-color: var(--lime);
+  background: #263f3f;
+}
+.trainingTabs button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #091725;
+  font-weight: bold;
+}
+.trainingPlans button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  align-items: flex-start;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.trainingPlans span {
+  font-size: 12px;
+  color: #75dbc9;
+}
+.trainingPlans button[aria-pressed="true"] b,
+.worked b,
+.skillName i,
+.trainingPanel button.trainingLink,
+.trainingPanel .gain {
+  color: var(--lime);
+}
+.trainingPanel .loss {
+  color: #ff9797;
+}
+.trainingPanel .practiceAction,
+.trainingPanel button.trainingLink {
+  width: 100%;
+  margin: 7px 0;
+}
+.practiceAction small {
+  text-align: right;
+}
+.trainingPanel button:disabled {
+  opacity: 0.55;
+}
+.skillGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 28px;
+  margin: 18px 0 24px;
+}
+.skillName b {
+  margin-left: auto;
+}
+.skillName small {
+  width: 42px;
+  text-align: right;
+}
+.skillGrid .rail {
+  margin-top: 5px;
+}
+@media (max-width: 560px) {
+  dialog:has(.trainingPanel) {
+    padding: 12px;
+  }
+  .trainingPanel {
+    font-size: 13px;
+  }
+  .trainingHeader {
+    padding: 10px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .trainingHeader > div:first-child {
+    width: 100%;
+  }
+  .trainingPlans,
+  .skillGrid {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .trainingPlans button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 8px 10px;
+    gap: 3px;
+  }
+  .trainingPlans small {
+    grid-column: 1/-1;
+  }
+  .trainingPanel small,
+  .trainingPanel p {
+    font-size: 12px;
+  }
+  .trainingPanel select {
+    max-width: 65%;
+    padding: 8px;
+  }
+  .trainingLine small {
+    text-align: right;
+  }
+  .trainingPanel .practiceAction {
+    gap: 6px;
+  }
+  .practiceAction small {
+    max-width: 47%;
+  }
+}
+.ratingTrend button {
+  display: grid;
+  grid-template-columns: 58px 1fr 44px;
+  width: 100%;
+  margin: 5px 0;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.ratingTrend .rail {
+  margin: 0;
+  height: 6px;
+}
+.ratingTrend button[aria-pressed="true"] {
+  border-color: #68cabc;
+}
+.ratingTrend b {
+  text-align: right;
+}

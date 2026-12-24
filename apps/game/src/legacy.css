@@ -1,0 +1,132 @@
+dialog:has(.legacy) {
+  width: min(660px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 20px);
+  background: #0b1722;
+  overflow: auto;
+}
+.legacy {
+  font: 14px/1.5 Arial;
+  color: #edf6ff;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.legacy header,
+.legacy article,
+.legacyChoice,
+.legacyMeter,
+.legacy details {
+  border: 1px solid #335267;
+  border-radius: 10px;
+  padding: 14px;
+  background: #152838;
+  margin: 10px 0;
+}
+.legacy header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 27px, #ffffff05 27px 48px),
+    linear-gradient(115deg, #124d4e, #142841);
+}
+.legacy header .regen {
+  width: 26%;
+  height: 145px;
+  flex: none;
+  margin: -8px 0;
+}
+.legacy h3 {
+  font: clamp(25px, 6vw, 40px) head;
+  margin: 5px 0;
+  color: var(--lime);
+}
+.legacy h4 {
+  font: 23px head;
+  margin: 4px 0;
+}
+.legacy small {
+  display: block;
+  color: #b9d1df;
+  font: 12px/1.5 Arial;
+}
+.legacy p {
+  margin: 7px 0;
+}
+.legacy article p b {
+  color: #97eddb;
+}
+.legacyGrid,
+.legacy nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.legacy nav {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  margin: 10px 0;
+}
+.legacyMeter {
+  margin: 0;
+  padding: 10px;
+}
+.legacyMeter strong {
+  font: 23px head;
+}
+.legacy progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  accent-color: var(--lime);
+  margin-top: 5px;
+}
+.legacy button {
+  font: bold 14px/1.4 Arial;
+  background: #0b1c2a;
+  border: 1px solid #43637d;
+  border-radius: 7px;
+  color: #fff;
+  min-height: 44px;
+  padding: 8px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 6px;
+}
+.legacy .legacyGo,
+.legacy button[aria-pressed="true"] {
+  color: #10222f;
+  background: var(--lime);
+}
+.legacy button:hover,
+.legacy button:focus-visible {
+  border-color: var(--lime);
+}
+.legacy summary {
+  cursor: pointer;
+  color: var(--lime);
+}
+.legacy .legacyMoment {
+  text-align: left;
+  padding: 10px;
+}
+.legacyMoment small:first-child {
+  color: #9fe9d6;
+}
+@media (max-width: 500px) {
+  .legacy nav button {
+    font-size: 12px;
+    padding: 5px 1px;
+  }
+  .legacy header,
+  .legacyChoice,
+  .legacy article {
+    padding: 10px;
+  }
+  .legacy header .regen {
+    height: 115px;
+  }
+  .legacy nav {
+    gap: 4px;
+  }
+}

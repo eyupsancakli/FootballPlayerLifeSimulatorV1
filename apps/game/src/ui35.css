@@ -1,0 +1,1371 @@
+/* FPS 27 themes. Put data-theme="dark" or "light" on <html>, and data-contrast="high" if the user wants it.
+   bg page, top menu, card boxes, raise fields, line borders, soft lines between rows, tx text, mut quiet text,
+   lime main button, on text on the main button, acc green text and marks, pick chosen item, teal links, amb warning, ctl edges of switches */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a121d;
+  --top: #0d1a26;
+  --card: #111e2a;
+  --raise: #182a39;
+  --line: #2a3f4e;
+  --soft: #1f3140;
+  --tx: #f1f6fa;
+  --mut: #a9bbc8;
+  --lime: #c0fa39;
+  --on: #0a121d;
+  --acc: #c0fa39;
+  --pick: #263b1c;
+  --teal: #74e8d0;
+  --amb: #ffc35a;
+  --ctl: #6b8294;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef2f5;
+  --top: #ffffff;
+  --card: #ffffff;
+  --raise: #f3f6f8;
+  --line: #c3ced7;
+  --soft: #dde4ea;
+  --tx: #101c27;
+  --mut: #4a5c6a;
+  --lime: #b4ee2e;
+  --on: #101c27;
+  --acc: #3b6600;
+  --pick: #e6f6c4;
+  --teal: #00675a;
+  --amb: #8a5200;
+  --ctl: #6d7f8d;
+}
+[data-contrast="high"][data-theme="dark"] {
+  --bg: #000;
+  --top: #000;
+  --card: #0a0f14;
+  --line: #8fa6b6;
+  --soft: #5d7283;
+  --tx: #fff;
+  --mut: #dbe5ec;
+  --ctl: #b9c9d4;
+}
+[data-contrast="high"][data-theme="light"] {
+  --bg: #fff;
+  --line: #4a5c6a;
+  --soft: #7c8d9a;
+  --tx: #000;
+  --mut: #22303b;
+  --acc: #274500;
+  --ctl: #33434f;
+}
+html[data-theme] body:has(.vShell),
+html[data-theme] body:has(.vPage) {
+  background: var(--bg);
+  color: var(--tx);
+  --muted: var(--mut);
+  --aqua: var(--teal);
+}
+html[data-theme] :is(.vShell, .vPage, .settings35) {
+  --muted: var(--mut);
+  --aqua: var(--teal);
+}
+html[data-theme] :is(.vBar, .vBar nav) {
+  background: var(--top);
+}
+html[data-theme]
+  :is(.vPage, .vShell)
+  :is(
+    .vIdentity,
+    .vGrid > section,
+    .vWeek,
+    .inbox31 > *,
+    .living > section,
+    .life > header,
+    .score31,
+    .personal31,
+    .recent34,
+    .watch31 > aside > div,
+    .standings,
+    .competitions,
+    .life,
+    .trainingPanel > .ace
+  ) {
+  background: var(--card);
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme]
+  :is(.vPage, .vShell, .settings35)
+  button[aria-pressed="true"]:not(.go31),
+html[data-theme] :is(.vPage, .vShell) :is(.current31, .key32, .ours, .mine) {
+  background: var(--pick) !important;
+  color: var(--acc) !important;
+  border-color: var(--acc);
+}
+html[data-theme] :is(.vPage, .vShell, .settings35) :focus-visible {
+  outline: 2px solid var(--teal) !important;
+  outline-offset: 2px;
+}
+html[data-theme="light"]
+  :is(
+    .vShell,
+    .vPage,
+    .settings35,
+    dialog:has(.settings35),
+    .offerGrid,
+    .creator
+  ) {
+  --lime: var(--acc);
+  --line: #c3ced7;
+  --muted: var(--mut);
+  --aqua: var(--teal);
+  color: var(--tx);
+  background-color: var(--bg);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(
+    section,
+    article,
+    aside,
+    fieldset,
+    details,
+    thead,
+    tbody,
+    tr,
+    th,
+    td,
+    header,
+    footer,
+    .vTable,
+    .vReason,
+    .hero32,
+    .vWeek > div,
+    .row32,
+    .line,
+    .vTarget,
+    .event34,
+    .panel,
+    .tabs31,
+    .stat31,
+    .metrics > div,
+    .letter31,
+    .pair31 > *,
+    .card
+  ):not(.pitch31) {
+  color: var(--tx);
+  background: var(--card);
+  border-color: var(--line);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    b,
+    strong,
+    span,
+    p,
+    label,
+    legend,
+    summary,
+    li,
+    em,
+    time,
+    small,
+    i
+  ):not(.crest *) {
+  color: var(--tx);
+  text-shadow: none;
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(button, input:not([type="checkbox"]), select, textarea):not(
+    .go31,
+    .primary,
+    .club35,
+    .link32,
+    .vLink,
+    .vBrand
+  ) {
+  color: var(--tx);
+  background: var(--raise);
+  border-color: var(--line);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(small, th, button:disabled) {
+  color: var(--mut);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(.vLink, .link32, .club35, a) {
+  color: var(--teal);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage, .settings35, .offerGrid, .creator)
+  :is(.primary, .go31, .vBar nav b) {
+  background: #b4ee2e;
+  color: #101c27;
+}
+html[data-theme="light"] .vBar .vBrand i {
+  color: var(--acc);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage)
+  :is(.mine, .ours, .key32, [aria-current="true"], .current31)
+  > * {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-large="true"]
+  :is(.vShell, .vPage, .settings35)
+  :is(div, p, button, small, label, td, th, input, select, li, summary, span) {
+  font-size: max(18px, 1.15rem) !important;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+html[data-large="true"] .vBar nav button {
+  font-size: clamp(12px, 3.55vw, 18px) !important;
+}
+body .vShell .vTeams {
+  grid-template-columns: 1fr auto 1fr;
+}
+body .vShell .vTeams strong:last-child .club35 {
+  flex-direction: row-reverse;
+}
+body :is(.vShell, .vPage, .offerGrid) .club35 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-width: 100%;
+}
+body :is(.vShell, .vPage, .offerGrid) button:is(.club35, .link32) {
+  cursor: pointer;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ctl);
+}
+.club35 .crest {
+  flex-shrink: 0;
+}
+body .fixture35 {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr) 6em minmax(8em, auto);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--soft);
+  font-size: 16px;
+}
+.fixture35 time {
+  white-space: nowrap;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.fixture35 small,
+.grid35 small,
+.passport35 small,
+.summary35 small,
+.journal35 small {
+  display: block;
+  color: var(--mut);
+  font-weight: 400;
+  font-size: 15px;
+}
+.fixture35 > :last-child {
+  justify-self: end;
+}
+body .fixture35 .result35 {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  gap: 10px;
+  padding: 0;
+}
+.win35 {
+  color: var(--acc);
+}
+.loss35 {
+  color: #fb8588;
+}
+[data-theme="light"] .result35 .loss35 {
+  color: #a41625;
+}
+.draw35,
+.warn35 {
+  color: var(--amb) !important;
+}
+.next35 {
+  background: var(--raise);
+}
+.passport35,
+.themes35 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  grid-column: 1/-1;
+}
+body #hero3.vIdentity {
+  padding: 12px 18px 0 !important;
+  gap: 12px 16px;
+}
+body #hero3 .identity41 h1,
+body #hero3 .identity41 h1 button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tx);
+  font:
+    700 32px/1.1 "Barlow Condensed",
+    sans-serif;
+  min-height: 0;
+  text-align: start;
+}
+body #hero3 .identity41 h1 button:hover {
+  text-decoration: underline;
+}
+body #hero3 .identity41 > div {
+  color: var(--mut);
+  margin-top: 4px;
+}
+body #hero3 .passport35 {
+  gap: 0;
+  margin: 0 -18px;
+  border-top: 1px solid var(--line);
+  width: auto;
+  max-width: none;
+  align-items: stretch;
+}
+body #hero3 .passport35 > * + * {
+  border-inline-start: 1px solid var(--line);
+}
+body #hero3 .passport35 > button,
+body #hero3 .passport35 > div > button.club35 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  align-items: center;
+  gap: 3px 8px;
+  position: relative;
+  padding: 12px 18px;
+  margin: 0;
+  width: 100%;
+  text-align: start;
+  font:
+    600 16px/1.35 Barlow,
+    sans-serif;
+  white-space: normal;
+  text-decoration: none;
+  background: transparent;
+  border-radius: 0;
+  color: var(--tx);
+  border-block: 0;
+  border-inline-end: 0;
+}
+body #hero3 .passport35 > div > button.club35 {
+  border: 0;
+}
+body #hero3 .passport35 button:hover {
+  background: var(--raise);
+}
+body #hero3 .passport35 button > small,
+body #hero3 .passport35 button > b {
+  grid-column: 1;
+  display: block;
+  font:
+    400 15px/1.35 Barlow,
+    sans-serif;
+  color: var(--mut);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+body #hero3 .passport35 button > b {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 24px;
+  color: var(--tx);
+  font-weight: 600;
+  font-size: 17px;
+}
+body #hero3 .passport35 button > b > span {
+  color: inherit;
+}
+body #hero3 .passport35 button > b img {
+  flex: none;
+  margin-inline-end: 8px;
+  outline: 1px solid var(--line);
+}
+body #hero3 .passport35 > button::after,
+body #hero3 .passport35 > div > button.club35::after {
+  content: "›";
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  color: var(--acc);
+  font:
+    700 21px/1 Barlow,
+    sans-serif;
+}
+body #hero3 .passport35 > div > small {
+  padding-inline: 18px;
+}
+@media (max-width: 760px) {
+  body #hero3 .passport35 {
+    grid-template-columns: 1fr;
+  }
+  body #hero3 .passport35 > * + * {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  body #hero3 .identity41 h1 button {
+    font-size: 26px;
+    min-height: 44px;
+  }
+}
+body .settings35 {
+  display: grid;
+  grid-template-columns: minmax(135px, 21%) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  font-size: 17px;
+}
+.settings35 *,
+.grid35 * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body dialog:has(.settings35) {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+}
+.settings35 nav {
+  display: grid;
+  position: sticky;
+  top: 76px;
+  background: var(--bg);
+  z-index: 2;
+}
+.settings35 section {
+  scroll-margin: 110px;
+}
+.settings35 h3,
+.grid35 h3 {
+  font: 700 24px/1.2 "Barlow Condensed";
+  margin: 12px 0;
+}
+body .settings35 :is(button, select) {
+  min-height: 44px;
+  font-size: 17px;
+  white-space: normal;
+}
+body .settings35 .line,
+.session35,
+.pager35,
+body button.fold35 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  min-height: 68px;
+  border-bottom: 1px solid var(--soft);
+  font-size: 17px;
+  flex-wrap: wrap;
+}
+body button.fold35 {
+  width: 100%;
+  min-height: 48px;
+  color: var(--acc);
+  padding: 10px;
+}
+body .settings35 .audio31 {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.audio31 legend {
+  display: none;
+}
+.settings35 .line:has(:disabled),
+.session35[aria-disabled="true"] {
+  opacity: 0.66;
+}
+body .settings35 input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  min-height: 30px;
+  background: radial-gradient(circle at 14px, var(--mut) 9px, transparent 10px)
+    var(--raise);
+  border: 1px solid var(--ctl);
+  border-radius: 30px;
+  cursor: pointer;
+}
+body .settings35 input[type="checkbox"]:checked {
+  background: radial-gradient(circle at 36px, #0a121d 9px, transparent 10px)
+    #b4ee2e;
+}
+.themes35 i {
+  display: block;
+  height: 86px;
+  background:
+    linear-gradient(#c0fa39 0 0) 92% 10%/25% 12% no-repeat,
+    linear-gradient(#789 0 0) 15% 50%/45% 10% no-repeat,
+    linear-gradient(#789 0 0) 11% 72%/30% 7% no-repeat,
+    var(--sample, #0a121d);
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.themes35 .light {
+  --sample: #fff;
+}
+.themes35 .system {
+  --sample: linear-gradient(105deg, #0a121d 50%, white 50%);
+}
+.settings35 section > div,
+.grid35 section,
+.summary35,
+.journal35 {
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.grid35 {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr);
+  gap: 14px;
+}
+.grid35 section h3 {
+  margin-top: 0;
+}
+.cards35,
+.summary35 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+body .grid35 button,
+.settings35 .themes35 button {
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  min-height: 44px;
+  text-align: start;
+}
+.session35 span {
+  flex: 1;
+}
+body .session35 select {
+  width: 9em;
+  max-width: 42%;
+}
+.summary35 progress {
+  width: 100%;
+  accent-color: var(--acc);
+}
+body .players35 {
+  display: grid !important;
+  grid-template-columns: 1.3fr 1fr 0.4fr 1.4fr 0.5fr 0.55fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.players35 > :nth-last-child(-n + 2) {
+  text-align: end;
+}
+body .players35 .link32 {
+  text-align: start;
+  white-space: normal;
+  max-width: 100%;
+  font-size: 16px;
+}
+.head35 {
+  color: var(--mut);
+  padding: 10px;
+}
+.filters35 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+body .filters35 select {
+  max-width: 100%;
+}
+body .inbox31 button.letter31 span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body .pager35 button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 900px) {
+  .grid35 {
+    grid-template-columns: 1fr;
+  }
+  .cards35,
+  .summary35 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body .settings35 {
+    display: block;
+  }
+  .settings35 nav {
+    display: flex;
+    overflow-x: auto;
+    top: 0;
+  }
+  body .settings35 nav button {
+    flex: none;
+  }
+  body .fixture35 {
+    grid-template-columns: 8em 1fr;
+    gap: 4px 12px;
+    padding: 8px 0;
+  }
+  .fixture35 > span {
+    grid-row: 2;
+  }
+  .fixture35 > :last-child {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  body .players35 {
+    grid-template-columns: 1fr 3em 4.5em;
+    gap: 4px;
+  }
+  .players35 > :is(:nth-child(2), :nth-child(3), :nth-child(4)) {
+    grid-column: 1;
+  }
+  .players35 > :nth-child(5) {
+    grid-area: 1/2/4/3;
+  }
+  .players35 > :nth-child(6) {
+    grid-area: 1/3/4/4;
+  }
+  body .head35 > :is(:nth-child(2), :nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .passport35 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  body .vShell .vTeams strong .club35,
+  body .vShell .vTeams strong:last-child .club35 {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    font-size: 19px;
+  }
+  body .vShell .vTeams strong {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  body .vShell .vTeams > span {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .themes35 {
+    gap: 4px;
+  }
+  .themes35 i {
+    height: 55px;
+  }
+  body .settings35 .themes35 button {
+    padding: 4px;
+    font-size: 15px;
+  }
+  .settings35 section > div,
+  .grid35 section,
+  .summary35 {
+    padding: 10px;
+  }
+  body .fixture35 {
+    grid-template-columns: 7.6em 1fr;
+    font-size: 14px;
+  }
+  body .fixture35 .result35 {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}
+body .settings35 nav button {
+  min-width: 44px;
+  padding-inline: 12px;
+}
+@media (max-width: 600px) {
+  body .vPage .score31 .club35 {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    font-size: 16px;
+  }
+  body .vPage .score31 .club35 .crest {
+    width: 30px !important;
+    height: 33px !important;
+  }
+  body .vPage .score31 .row31:first-child {
+    gap: 4px;
+  }
+  body main.live34 .watch31 .tabs31 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+  }
+  body main.live34 .watch31 .tabs31 button {
+    padding: 3px;
+    font-size: 14px;
+  }
+  body main.live34 .watch31 .tabs31 button:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+@media (max-height: 610px) and (max-width: 600px) {
+  body main.live34 .pitch31 canvas {
+    max-height: 30vh;
+  }
+  body main.live34 .score31 {
+    padding: 5px;
+  }
+  body main.live34 {
+    padding-top: 2px;
+  }
+}
+body .settings35 .line button,
+body .settings35 button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+body .settings35 nav {
+  z-index: 3;
+}
+body .settings35 .line > span {
+  display: flex;
+  flex-wrap: wrap;
+}
+body .settings35 nav button[aria-pressed="true"] {
+  border-inline-start: 3px solid var(--acc);
+}
+
+html[data-theme="light"]
+  :is(.vShell, .vPage)
+  :is(
+    .recap31,
+    .vTasks button,
+    .vReason,
+    .vTable,
+    .vSubfilter,
+    .lineup31,
+    .aceGrid > div,
+    .analysisFilters,
+    .vSplit,
+    .vTabs,
+    .row31,
+    .vBar > div,
+    .vHeader,
+    .vFace + .vName,
+    .stats31,
+    .session35,
+    .vTarget,
+    .number32,
+    .vPlans,
+    .timeControl,
+    .lifeMeters
+  ) {
+  background: transparent;
+  color: var(--tx);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage)
+  :is(.vBar button.vBrand, .vBar nav button, .vBar button.vSettings) {
+  background: transparent;
+  color: var(--tx);
+}
+html[data-theme="light"]
+  :is(.vShell, .vPage)
+  :is(.vTable.ours, .mine31, .standing.ours, .current31, .key32, .ours > *) {
+  background: var(--pick) !important;
+  color: var(--acc) !important;
+}
+body .settings35 nav button {
+  border: 0;
+  text-align: start;
+  padding: 9px;
+}
+body .settings35 section > div > .line {
+  margin: 0;
+}
+body .settings35 nav {
+  top: 0;
+}
+html[data-theme] body .settings35 section .line button {
+  padding: 10px;
+}
+body .vPage:has(.settings35) h2,
+body dialog:has(.settings35) h2 {
+  font-size: 32px;
+}
+html[data-theme="light"] dialog:has(.settings35) h2 {
+  color: var(--tx);
+}
+body .passport35 img:not(.crest) {
+  max-width: 28px;
+}
+body .vPage .fixture35 time {
+  font-size: 15px;
+}
+body .vPage .fixture35 .club35 img {
+  width: 20px !important;
+  height: 20px !important;
+}
+body .vShell .fixture35 .club35 {
+  gap: 8px;
+}
+body .vPage .players35 button.link32 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 901px) {
+  body .vHome .fixture35 {
+    grid-template-columns: 8em minmax(0, 1fr) auto auto;
+  }
+}
+@media (max-width: 600px) {
+  body main.live34 .watch31 .tabs31 button:nth-child(5) {
+    grid-column: auto;
+  }
+  body main.live34 .watch31 .tabs31 button:nth-child(7) {
+    grid-column: span 2;
+  }
+}
+
+/* Keep the career card and navigation readable when device appearance changes. */
+html[data-theme] #hero3.vIdentity {
+  background: var(--card);
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme] #hero3 .metrics > div {
+  background: transparent;
+  color: var(--tx);
+}
+html[data-theme] #hero3 .metrics b {
+  color: var(--tx);
+}
+html[data-theme] #hero3 .metrics small {
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell {
+  background: var(--bg);
+  color: var(--tx);
+  color-scheme: light;
+  --lime: var(--acc);
+  --line: #c3ced7;
+  --muted: var(--mut);
+  --aqua: var(--teal);
+}
+html[data-theme="light"][data-contrast="high"] .vShell {
+  --line: #4a5c6a;
+}
+html[data-theme="light"] .vShell .vBar nav button b,
+html[data-theme="light"] .vShell .vBar .go31,
+html[data-theme="light"] .vShell .primary {
+  background: #b4ee2e;
+  color: #101c27;
+}
+html[data-theme="light"] .vShell .vBar .vBrand i {
+  color: var(--acc);
+}
+html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+  box-shadow: inset 0 -3px var(--acc);
+}
+@media (max-width: 760px) {
+  html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+    box-shadow: inset 0 3px var(--acc);
+  }
+}
+
+html[data-theme="light"] .vShell .vBar,
+html[data-theme="light"] .vShell .vBar nav {
+  background: var(--top);
+  border-color: var(--line);
+}
+html[data-theme="light"] .vShell .vBar nav button {
+  border-color: transparent;
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+  color: var(--tx);
+}
+@media (max-width: 760px) {
+  html[data-theme="light"] .vShell .vBar nav button[aria-current="page"] {
+    border-color: transparent;
+  }
+}
+html[data-theme="light"] .vShell .vBar .vBrand,
+html[data-theme="light"] .vShell .vBar button.vSettings,
+html[data-theme="light"] .vShell .vHome .vGrid > section,
+html[data-theme="light"] .vShell .vHome .vGrid .vTasks button,
+html[data-theme="light"] .vShell .vHome .vGrid h3,
+html[data-theme="light"] .vShell .vHome .vReason b,
+html[data-theme="light"] .vShell .vHome .vTarget b,
+html[data-theme="light"] .vShell .vHome .vTable,
+html[data-theme="light"] .vShell .vHome .recap31 {
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme="light"] .vShell .vBar small,
+html[data-theme="light"] .vShell .vHome small,
+html[data-theme="light"] .vShell .vHome .vReason {
+  color: var(--mut);
+}
+html[data-theme="light"] .vShell .vHome .vReason {
+  background: var(--raise);
+  border-inline-start-color: var(--teal);
+}
+html[data-theme="light"] .vShell .vHome .recap31 {
+  border-inline-start-color: var(--teal);
+}
+html[data-theme="light"] .vShell .vHome .vGrid > section {
+  background: var(--card);
+}
+html[data-theme="light"] .vShell .vHome .vGrid .vTable.vOwn {
+  background: var(--pick);
+  color: var(--acc) !important;
+}
+html[data-theme="light"] .vShell .vHome .vTable.vOwn span {
+  color: inherit;
+}
+html[data-theme="light"] .vShell .vHome .vLink {
+  color: var(--teal);
+}
+html[data-theme="light"] .vShell progress {
+  accent-color: var(--acc);
+  background: var(--line);
+}
+html[data-theme="light"] .vShell progress::-webkit-progress-bar {
+  background: var(--line);
+}
+html[data-theme="light"] .vShell progress::-webkit-progress-value {
+  background: var(--acc);
+}
+html[data-theme="light"] .vShell progress::-moz-progress-bar {
+  background: var(--acc);
+}
+
+html[data-theme] .vShell .vBar button:focus-visible,
+html[data-theme] #hero3 button:focus-visible {
+  outline: 2px solid var(--teal) !important;
+  outline-offset: -3px;
+}
+body #hero3 .identity41 h1 button {
+  min-height: 44px;
+  min-width: 44px;
+}
+html[data-theme] #hero3 .passport35 button:hover {
+  background: var(--raise);
+}
+
+/* Shared game surfaces also work in browsers without :has(). */
+html[data-theme] body main.vPage,
+html[data-theme] body main.vHome {
+  color: var(--tx);
+  background: var(--bg);
+}
+html[data-theme="light"] body .vPage .head35,
+html[data-theme="light"] body .creator .introOffer,
+html[data-theme="light"] body .vPage .fixture35,
+html[data-theme="light"] body .vPage .eu > button,
+html[data-theme="light"] body .settings35 .line {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--tx);
+}
+html[data-theme="light"] body main.vPage .competitions .fixture35.next35 {
+  background: var(--pick);
+  color: var(--tx);
+  box-shadow: inset 3px 0 var(--acc);
+}
+html[data-theme="light"] body .creator .introOffer h2,
+html[data-theme="light"] body .creator .introOffer span,
+html[data-theme="light"] body main.vPage .grid35 h3,
+html[data-theme="light"] body main.vPage .session35 span,
+html[data-theme="light"] body main.vPage .journal35 h3,
+html[data-theme="light"] body .settings35 nav button,
+html[data-theme="light"] body .settings35 h3 {
+  color: var(--tx);
+}
+html[data-theme="light"] body .creator .introOffer small,
+html[data-theme="light"] body main.vPage .grid35 p:not(.warn35),
+html[data-theme="light"] body main.vPage .fixture35 small,
+html[data-theme="light"] body .settings35 p {
+  color: var(--mut);
+}
+html[data-theme="light"] body main.vPage .grid35 button[aria-pressed="true"],
+html[data-theme="light"] body .settings35 nav button[aria-pressed="true"] {
+  background: var(--pick) !important;
+  color: var(--acc) !important;
+}
+html[data-theme="light"] body .creator .introOffer em,
+html[data-theme="light"] body .creator .introOffer strong {
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .pager35 button {
+  color: var(--acc);
+  background: var(--raise);
+}
+html[data-contrast="high"] body :is(.vPage, .vShell, .settings35, .creator) {
+  --line: var(--ctl);
+}
+html[data-theme]
+  body
+  :is(.vPage, .vHome, .settings35, .creator, .vBar, dialog)
+  :focus-visible {
+  outline: 3px solid var(--teal) !important;
+  outline-offset: -3px;
+  scroll-margin-block: 96px;
+}
+html[data-theme] body :is(.primary, .go31):focus-visible {
+  outline-color: var(--on) !important;
+}
+body .skip45 {
+  position: fixed;
+  inset-block-start: 6px;
+  inset-inline-start: 8px;
+  z-index: 9999;
+  background: var(--card);
+  color: var(--tx);
+  padding: 12px;
+  transform: translateY(-160%);
+}
+body .skip45:focus {
+  transform: none;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.18;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(p, small, label) {
+  line-height: 1.4;
+}
+body :is(.vPage, .vHome, .settings35, .creator) small {
+  font-size: max(0.875rem, 14px);
+}
+body
+  :is(.vPage, .vHome, .settings35, .creator)
+  :is(.vTable, .players35, .fixture35, .euLine, .metrics, .result35) {
+  font-variant-numeric: tabular-nums;
+}
+body :is(.vPage, .vHome, .settings35, .creator) :is(select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+body :is(.vTabs, .trainingTabs, .tabs31, .settings35 nav) {
+  scroll-padding-inline: 8px;
+  overscroll-behavior-inline: contain;
+}
+body :is(.vTabs, .trainingTabs, .tabs31, .settings35 nav) button {
+  min-height: 44px;
+  min-width: 44px;
+}
+body .vPage .vTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--acc);
+}
+body .vPage .vTabs {
+  overflow-x: auto;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+body .vPage .vTabs button {
+  flex-shrink: 0;
+}
+html[dir="rtl"] :is(.pager35, .euPager) button {
+  transform: scaleX(-1);
+}
+html[dir="rtl"]
+  :is(.vPage, .vHome, .settings35)
+  :is(.session35, .players35, .fixture35, .euTeam, .cards35 button) {
+  text-align: start;
+}
+html[dir="rtl"] :is(.result35, .vTeams, .metrics b, .euBoard h2) {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+html[dir="rtl"] .settings35 input[type="checkbox"] {
+  transform: scaleX(-1);
+}
+@media (max-width: 760px) {
+  body :is(main.vHome, main.vPage) {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  body :is(.settings35, .vPage, .vHome, .creator) :is(button, select, summary) {
+    min-height: 44px;
+  }
+  body .vBar nav button {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.18;
+  }
+  body .vPage .filters34 select {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body :is(.vShell, .vPage, .creator, .settings35, dialog) * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  body .settings35 input[type="checkbox"] {
+    appearance: auto;
+  }
+  body [aria-pressed="true"],
+  body [aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+/* Older Android WebViews ignore selector lists containing :is() or :has(). */
+@supports not selector(:is(section)) {
+  html[data-theme="light"] body .vShell,
+  html[data-theme="light"] body .creator,
+  html[data-theme="light"] body .settings35 {
+    background: var(--bg);
+    color: var(--tx);
+    --muted: var(--mut);
+    --lime: var(--acc);
+    --aqua: var(--teal);
+  }
+  html[data-theme="light"] body .vPage section:not(.pitch31),
+  html[data-theme="light"] body .vPage aside,
+  html[data-theme="light"] body .vPage article,
+  html[data-theme="light"] body .vPage header,
+  html[data-theme="light"] body .vPage .standings,
+  html[data-theme="light"] body .vPage .standing,
+  html[data-theme="light"] body .vPage .event34,
+  html[data-theme="light"] body .vPage .lineup31,
+  html[data-theme="light"] body .settings35 section,
+  html[data-theme="light"] body .settings35 section > div,
+  html[data-theme="light"] body .vPage .hero32,
+  html[data-theme="light"] body .vPage .intlNumbers div {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--tx);
+  }
+  html[data-theme="light"] body .vPage .vTabs button,
+  html[data-theme="light"] body .vPage .trainingTabs button,
+  html[data-theme="light"] body .vPage .filters34 button,
+  html[data-theme="light"] body .vPage .filters34 select,
+  html[data-theme="light"] body .vPage select,
+  html[data-theme="light"] body .settings35 nav button,
+  html[data-theme="light"] body .settings35 select,
+  html[data-theme="light"] body .settings35 button {
+    background: var(--raise);
+    color: var(--tx);
+    border-color: var(--line);
+  }
+  html[data-theme="light"] body .vPage button[aria-pressed="true"],
+  html[data-theme="light"] body .vPage .standing.ours,
+  html[data-theme="light"] body .settings35 button[aria-pressed="true"] {
+    background: var(--pick) !important;
+    color: var(--acc) !important;
+    border-color: var(--acc);
+  }
+  html[data-theme="light"] body main.vPage .vLink,
+  html[data-theme="light"] body main.vPage .hero32 button.link32 {
+    color: var(--teal);
+  }
+  html[data-theme="light"] body main.vPage .vSplit p,
+  html[data-theme="light"] body main.vPage .competitions p,
+  html[data-theme="light"] body main.vPage .hero32 p,
+  html[data-theme="light"] body main.vPage .intl p,
+  html[data-theme="light"] body main.vPage .intl small,
+  html[data-theme="light"] body main.vPage .board31 small,
+  html[data-theme="light"] body main.vPage .life header small,
+  html[data-theme="light"] body .settings35 section p,
+  html[data-theme="light"] body main.vPage .hero32 .numbers32 div {
+    color: var(--mut);
+  }
+  html[data-theme="light"] body main.vPage .life header strong,
+  html[data-theme="light"] body main.vPage .hero32 .numbers32 strong,
+  html[data-theme="light"] body main.vPage .life header h3,
+  html[data-theme="light"] body main.vPage .grid35 h4,
+  html[data-theme="light"] body main.vPage .hero32 h2,
+  html[data-theme="light"] body .settings35 section h3 {
+    color: var(--tx);
+  }
+  html[data-large="true"] body .vPage button,
+  html[data-large="true"] body .vPage small,
+  html[data-large="true"] body .vPage p,
+  html[data-large="true"] body .vPage select,
+  html[data-large="true"] body .vPage label {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  body .vPage :focus,
+  body .settings35 :focus {
+    outline: 2px solid var(--teal);
+    outline-offset: -2px;
+  }
+}
+/* Avoid mixed-theme controls when a legacy screen sets its own palette. */
+html[data-theme="light"] body main.vPage #close,
+html[data-theme="light"] body .creator .creatorTop button {
+  color: var(--teal);
+}
+html[data-theme="light"] body main.vPage .standing small,
+html[data-theme="light"] body main.vPage .personal31 p,
+html[data-theme="light"] body main.vPage .living section p,
+html[data-theme="light"] body main.vPage .living .numbers32 div,
+html[data-theme="light"] body .settings35 .seedInput small,
+html[data-theme="light"] body .settings35 section label,
+html[data-theme="light"] body .creator .steps {
+  color: var(--mut);
+}
+html[data-theme="light"] body main.vPage .vPicker > button,
+html[data-theme="light"] body main.vPage .living .controls32 button,
+html[data-theme="light"] body main.vPage .living th button,
+html[data-theme="light"] body main.vPage .trainingPanel .aceGrid > div,
+html[data-theme="light"] body main.vPage .letter31,
+html[data-theme="light"] body .creator .caption,
+html[data-theme="light"] body main.vPage .board31 .stat31,
+html[data-theme="light"] body main.vPage .board31 .avg31 {
+  background: var(--raise);
+  color: var(--tx);
+  border-color: var(--line);
+}
+html[data-theme="light"] body main.vPage .letter31.current31,
+html[data-theme="light"] body main.vPage .board31 .good31,
+html[data-theme="light"] body main.vPage .living .key32,
+html[data-theme="light"] body .creator .steps .passed {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .living .key32 b,
+html[data-theme="light"] body main.vPage .personal31 h3 strong {
+  color: var(--acc);
+}
+html[data-theme="light"] body main.vPage .living .numbers32 strong,
+html[data-theme="light"] body main.vPage .intl h3,
+html[data-theme="light"] body main.vPage .intl h4,
+html[data-theme="light"] body .creator .caption h2,
+html[data-theme="light"] body main.vPage .board31 .stat31 .vSplit,
+html[data-theme="light"] body main.vPage .board31 .stat31 b,
+html[data-theme="light"] body main.vPage .letter31 b,
+html[data-theme="light"] body main.vPage .letter31 span,
+html[data-theme="light"] body main.vPage .letter31 small,
+html[data-theme="light"] body main.vPage .letter31 em,
+html[data-theme="light"] body main.vPage .grid35 .aceGrid,
+html[data-theme="light"] body main.vPage .pathway summary {
+  color: var(--tx);
+}
+html[data-theme="light"] body .vShell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+html[data-theme="light"] body .vShell .vBar {
+  background: var(--top);
+}
+html[data-theme="light"] body .vShell .vPage .settings35 section div {
+  border-color: var(--line);
+}
+html[data-theme="light"] body .creator .steps div,
+html[data-theme="light"] body .creator .offers > p {
+  color: var(--mut);
+}
+html[data-theme="light"] body .creator .steps .passed {
+  color: var(--acc);
+}
+html[data-theme="light"] body .creator .bench .link,
+html[data-theme="light"] body .creator .bench .roll,
+html[data-theme="light"] body .creator .offers .pathway summary,
+html[data-theme="light"] body .creator .offers .offerTop button,
+html[data-theme="light"] body .creator .offers .worldBack,
+html[data-theme="light"] body .creator .offers .inspectClub {
+  color: var(--teal);
+  background: var(--card);
+}
+html[data-theme="light"] body .creator .offerGrid section,
+html[data-theme="light"] body .creator .offers .signature,
+html[data-theme="light"] body .creator .bench form,
+html[data-theme="light"] body .creator .bench aside,
+html[data-theme="light"] body .creator .offers .pathway,
+html[data-theme="light"] body .creator .offers .terms div,
+html[data-theme="light"] body .settings35 label.seedInput {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--tx);
+}
+html[data-theme="light"] body .creator .offerGrid section.chosen34 {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+html[data-theme="light"] body .creator .bench form h2,
+html[data-theme="light"] body .creator .bench form label,
+html[data-theme="light"] body .creator .offerGrid p,
+html[data-theme="light"] body .creator .offerGrid small,
+html[data-theme="light"] body .creator .offerGrid .terms b,
+html[data-theme="light"] body .creator .offerGrid button.club35,
+html[data-theme="light"] body main.vPage .board31 .mine31 small {
+  color: var(--tx);
+}
+html[data-theme="light"] body main.vPage .board31 .mine31 {
+  background: var(--pick);
+  color: var(--acc);
+}
+html[data-theme="light"] body .creator .bench form p,
+html[data-theme="light"] body .creator .offers .signature p {
+  color: var(--mut);
+}
+html[data-theme="light"] body .creator button.primary {
+  background: #b4ee2e;
+  color: var(--on);
+}
+html[data-theme="light"] body .creator .kitNo {
+  display: none;
+}
+html[data-theme="light"] body main.vPage .inbox31 article p,
+html[data-theme="light"] body main.vPage .storyLang small {
+  color: var(--mut);
+}
+body main.vPage .eu .euPager button {
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+}

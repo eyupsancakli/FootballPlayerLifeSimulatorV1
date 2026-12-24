@@ -1,0 +1,116 @@
+dialog:has(.life) {
+  width: min(670px, 96vw);
+  max-height: 93dvh;
+  padding: clamp(12px, 3vw, 21px);
+  background: #101d2b;
+  overflow: auto;
+}
+.life {
+  font: 14px/1.45 Arial;
+  color: #edf6ff;
+}
+.life fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.life header,
+.life article {
+  background: linear-gradient(112deg, #183d46, #162c43);
+  border: 1px solid #315364;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.life h3,
+.life h4 {
+  font: 23px head;
+  margin: 6px 0;
+  color: var(--lime);
+}
+.life h4 {
+  font-size: 20px;
+  color: white;
+}
+.life small {
+  display: block;
+  color: #b9d1df;
+  font: 12px/1.45 Arial;
+}
+.lifeMeters,
+.life nav,
+.life .preset,
+.timeControl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0;
+}
+.lifeMeters {
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+}
+.lifeMeters strong {
+  display: block;
+  font-size: 20px;
+}
+.life meter {
+  width: 95%;
+  height: 11px;
+}
+.life button,
+.life select {
+  min-height: 42px;
+  font: 600 14px Arial;
+  background: #1a3246;
+  color: #edf6ff;
+  border: 1px solid #37536a;
+  border-radius: 7px;
+  padding: 7px;
+}
+.life button[aria-pressed="true"],
+.life .lifeSave {
+  background: var(--lime);
+  color: #082023;
+}
+.life button:enabled:hover {
+  border-color: var(--lime);
+}
+.life button:disabled {
+  opacity: 0.6;
+}
+.life article button {
+  margin-top: 8px;
+}
+.life .prefer,
+.life select,
+.life .lifeSave {
+  width: 100%;
+  margin: 4px 0;
+}
+.life .prefer {
+  text-align: left;
+  padding: 12px;
+}
+.timeControl {
+  grid-template-columns: 1fr 44px 30px 44px;
+  align-items: center;
+}
+.timeControl b {
+  text-align: center;
+}
+@media (max-width: 540px) {
+  .life .preset {
+    grid-template-columns: 1fr 1fr;
+  }
+  .life nav button {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .life nav {
+    gap: 3px;
+  }
+  .life header {
+    padding: 10px;
+  }
+}

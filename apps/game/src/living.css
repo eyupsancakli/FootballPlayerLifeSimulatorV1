@@ -1,0 +1,288 @@
+.vPage:has(.living) .vSplit,
+.vPage:has(.living) .vTabs {
+  flex-wrap: wrap;
+}
+.living {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 16px auto;
+  color: #eaf4fc;
+  font-variant-numeric: tabular-nums;
+}
+.living section,
+.living article {
+  border: 1px solid #304554;
+  background: #111e2c;
+  border-radius: 9px;
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.living h2,
+.living h3 {
+  margin: 0 0 12px;
+}
+.living h2 {
+  font-style: italic;
+}
+.living p,
+.living small,
+.numbers32 {
+  color: #b4c6d3;
+}
+.living small {
+  font-size: 0.875rem;
+}
+.living button,
+.living select,
+.living > input {
+  border: 1px solid #435b70;
+  background: #102031;
+  color: #e6f4ff;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 6px;
+  max-width: 100%;
+  font: inherit;
+  cursor: pointer;
+}
+.living button:hover,
+.living button:focus-visible {
+  border-color: #76dfd1;
+  color: #76dfd1;
+}
+.living button[aria-pressed="true"] {
+  background: #ecf6ff;
+  color: #081522;
+}
+.living .link32,
+.living th button {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #587181;
+  padding: 3px 0;
+  min-height: 30px;
+  text-align: start;
+}
+.living .link32 img {
+  vertical-align: middle;
+}
+.controls32,
+.hero32,
+.row32,
+.numbers32 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.living .hero32 {
+  background: linear-gradient(112deg, #123e46, #15293f 49%, #101d2b);
+  gap: 18px;
+}
+.numbers32 {
+  margin-inline-start: auto;
+  justify-content: space-around;
+  gap: 22px;
+  text-align: center;
+  font-size: 0.87rem;
+}
+.numbers32 strong {
+  display: block;
+  color: white;
+  font-size: 1.55rem;
+}
+.numbers32 > div:first-child strong,
+.living .key32,
+.living .key32 button {
+  color: #beff34;
+}
+.row32 {
+  padding: 9px 0;
+  justify-content: space-between;
+}
+.row32 + .row32,
+.living td {
+  border-block-start: 1px solid #304554;
+}
+.shirt32 {
+  display: grid;
+  place-items: center;
+  clip-path: polygon(
+    0 26%,
+    26% 5%,
+    50% 15%,
+    74% 5%,
+    100% 26%,
+    88% 49%,
+    79% 44%,
+    79% 94%,
+    21% 94%,
+    21% 44%,
+    12% 49%
+  );
+  background: #ffa365;
+  width: 84px;
+  height: 80px;
+  color: #0c1c2a;
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+.grid32,
+.skills32 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.skills32 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+}
+.skills32 b {
+  float: inline-end;
+}
+.skills32 meter {
+  width: 100%;
+  accent-color: #c3ff30;
+}
+.skills32 article {
+  background: #192a3d;
+  display: grid;
+  padding: 14px;
+}
+.skills32 strong {
+  color: #ffcb6b;
+}
+.living svg {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  margin: auto;
+}
+.pitch32 {
+  background:
+    linear-gradient(90deg, transparent 49.6%, #72ab91 50%, transparent 50.4%),
+    radial-gradient(circle, transparent 17%, #72ab91 17.4%, transparent 18%),
+    #103c2d;
+  border: 2px solid #72ab91;
+  position: relative;
+  aspect-ratio: 1.6;
+}
+.pitch32 span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #ffc270;
+}
+.stands32 {
+  border: 24px double coral;
+  border-radius: 18%;
+  padding: 6px;
+  background: #763d38;
+  margin: 5%;
+}
+.scroll32 {
+  overflow: auto;
+}
+.living table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.living td,
+.living th {
+  text-align: start;
+  padding: 7px;
+}
+.living th button {
+  color: #afc5d5;
+}
+@media (max-width: 760px) {
+  .grid32 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .living section {
+    padding: 13px;
+  }
+  .living .hero32 {
+    gap: 9px;
+  }
+  .shirt32 {
+    width: 52px;
+    height: 52px;
+    font-size: 1rem;
+  }
+  .numbers32 {
+    width: 100%;
+    gap: 7px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+    font-size: 0.77rem;
+  }
+  .numbers32 strong {
+    font-size: 1.15rem;
+  }
+  .living button {
+    padding: 8px;
+  }
+  .controls32 {
+    gap: 5px;
+  }
+  .controls32 button {
+    flex: auto;
+  }
+  .living td:nth-child(5),
+  .living td:nth-child(6),
+  .living td:nth-child(7),
+  .living td:nth-child(9),
+  .living th:nth-child(5),
+  .living th:nth-child(6),
+  .living th:nth-child(7),
+  .living th:nth-child(9) {
+    display: none;
+  }
+  .living .link32 {
+    min-height: 38px;
+  }
+}
+.vPage .clubLink32,
+.vTeams .clubLink32 {
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+}
+.clubLink32:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.cupFixture .clubLink32:disabled {
+  opacity: 1;
+}
+
+/* Keep linked names and table controls usable on touch screens and in landscape. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .living .link32,
+  .living th button {
+    min-height: 44px;
+    min-width: 44px;
+    overflow-wrap: anywhere;
+  }
+  .living .row32 > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .living .controls32 button,
+  .vPage .row31 button.vLink {
+    min-width: 44px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .living .numbers32 > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

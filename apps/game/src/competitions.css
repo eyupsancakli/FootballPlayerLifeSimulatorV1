@@ -1,0 +1,155 @@
+dialog:has(.competitions) {
+  width: min(760px, 96vw);
+  max-height: 92dvh;
+  background: #101d2b;
+  padding: 20px;
+}
+.competitions {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.competitions p,
+.competitions small {
+  font-size: 12px;
+  color: #acc4d7;
+  line-height: 1.55;
+}
+.compHeading,
+.compTabs,
+.compActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.compHeading {
+  justify-content: space-between;
+}
+.compHeading h3 {
+  margin: 4px 0;
+}
+.competitions select,
+.compTabs button,
+.compActions button {
+  background: #20374c;
+  border: 1px solid #ffffff20;
+  border-radius: 6px;
+  color: white;
+  padding: 10px;
+  font: inherit;
+}
+.compTabs button {
+  flex: auto;
+  justify-content: center;
+}
+.competitions button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #091725;
+  font-weight: bold;
+}
+.compActions select {
+  margin-left: auto;
+}
+.standing,
+.calendarLine,
+.cupFixture {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 6px;
+  border-bottom: 1px solid #ffffff16;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.standing {
+  grid-template-columns: 24px minmax(0, 1fr) repeat(8, 36px);
+  border-left: 3px solid transparent;
+}
+.standing span:nth-child(2),
+.standing small:nth-child(2),
+.calendarLine span {
+  text-align: left;
+}
+.standing.goingUp {
+  border-color: #58d4b8;
+}
+.standing.goingDown {
+  border-color: #ff8171;
+}
+.competitions button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.competitions button:not(:disabled):hover {
+  background: #ffffff18;
+  color: white;
+}
+.calendarLine {
+  grid-template-columns: 96px 24px minmax(0, 1fr) 68px;
+}
+.calendarLine small,
+.cupFixture small {
+  display: block;
+}
+.calendarLine.nextTie,
+.seasonFinish {
+  background: #193248;
+  border-radius: 8px;
+  padding-block: 14px;
+}
+.calendarLine b,
+.nextTie strong,
+.seasonFinish b {
+  color: var(--lime);
+}
+.cupFixture {
+  grid-template-columns: 94px 1fr 72px 1fr;
+}
+.cupFixture span:nth-child(2) {
+  text-align: right;
+}
+.cupFixture span:last-child {
+  text-align: left;
+}
+.seasonFinish {
+  padding: 16px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+@media (max-width: 620px) {
+  dialog:has(.competitions) {
+    padding: 12px;
+  }
+  .competitions {
+    font-size: 12px;
+  }
+  .standing {
+    grid-template-columns: 18px minmax(0, 1fr) repeat(6, 21px);
+    gap: 2px;
+    padding: 10px 0;
+  }
+  .standing :nth-child(7),
+  .standing :nth-child(8) {
+    display: none;
+  }
+  .compTabs,
+  .compActions {
+    gap: 4px;
+  }
+  .compTabs button,
+  .compActions button,
+  .competitions select {
+    padding: 10px 5px;
+  }
+  .calendarLine {
+    grid-template-columns: 63px 16px minmax(0, 1fr) 52px;
+  }
+  .cupFixture {
+    grid-template-columns: 1fr 64px 1fr;
+  }
+  .cupFixture > small {
+    grid-column: 1/-1;
+  }
+}

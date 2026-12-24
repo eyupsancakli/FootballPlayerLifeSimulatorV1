@@ -1,0 +1,110 @@
+.guideBook {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article.guideBook,
+.guideBook article {
+  max-width: 740px;
+  margin-inline: auto;
+}
+.guideBook h3 {
+  margin: 18px 0 8px;
+  font:
+    700 22px/1.3 Arial,
+    sans-serif;
+}
+.guideBook article {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.guideBook label {
+  display: grid;
+  gap: 8px;
+  font: 600 15px/1.5 Arial;
+  color: var(--copy);
+}
+.guideBook input[type="search"] {
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  color: white;
+  background: #091619;
+  border: 1px solid #47737c;
+  border-radius: 9px;
+  padding: 12px;
+  font: 16px Arial;
+}
+.guideGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.guideBook .guideGrid a,
+.guideExample {
+  display: block;
+  border: 1px solid #31494d;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #142b2e, #101c21);
+  padding: 20px;
+}
+.guideBook .guideGrid a:hover {
+  border-color: var(--accent);
+}
+.guideBook .guideGrid strong {
+  display: block;
+  font:
+    700 19px/1.35 Arial,
+    sans-serif;
+  margin-top: 8px;
+}
+.guideBook :is(b, small, span),
+.guideBook > a,
+.guideBook h2 a,
+.guideBook h3 a {
+  color: var(--accent);
+}
+.guideBook .guideGrid p {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+.guideStep {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  padding: 20px 0;
+  border-top: 1px solid var(--edge);
+}
+.guideBook .guideStep p {
+  margin: 0;
+  font-size: 17px;
+}
+.guideExample {
+  margin: 4px 0 24px;
+}
+.guideExample label {
+  margin: 14px 0;
+}
+.guideExample input[type="range"] {
+  accent-color: var(--accent);
+  width: 100%;
+  margin: 0;
+  min-height: 32px;
+  padding: 0;
+}
+.guideExample output {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.guideExample output span {
+  color: white;
+}
+.pitchDialog .guideGrid {
+  grid-template-columns: 1fr;
+}
+.pitchSite .pitchHeading h1 {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,40 @@
+.people fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.people .auditEntry,
+.people .confirmPlayer {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  background: #0a171f;
+  border-inline-start: 3px solid #65dcc8;
+  padding: 12px;
+  line-height: 1.55;
+}
+.people .confirmPlayer {
+  border-color: #ffbf59;
+}
+.tickets .people button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.people button:disabled {
+  opacity: 0.52;
+}
+.people p {
+  line-height: 1.5;
+  font-size: 14px;
+  color: #c3d9dd;
+}
+.people p[role="status"] {
+  color: var(--accent);
+}
+.people .ticketFilters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
