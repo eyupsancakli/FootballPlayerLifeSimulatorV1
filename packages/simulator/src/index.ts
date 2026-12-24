@@ -16,3 +16,5 @@ export * from "./finance.ts";
 export * from "./media.ts";
 export * from "./international.ts";
 export * from "./legacy.ts";
+export * from "./stories.ts";
+export * from "./broadcast.ts";

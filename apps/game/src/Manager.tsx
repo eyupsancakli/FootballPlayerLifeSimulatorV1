@@ -26,9 +26,9 @@ export function Manager({
   s,
   world,
   sheet,
-  send,
+
   review,
-  busy,
+
   train,
 }: {
   s: Slot;
@@ -116,7 +116,7 @@ export function Manager({
       </select>
       {page === 0 && (
         <>
-          {question && <Talk s={s} busy={busy} send={send} />}
+          {question && <p>{tx("Inbox")} ›</p>}
           <div className="managerMetrics">
             {[
               ["Trust", trustLabel(b.trust)],
@@ -266,11 +266,9 @@ export function Talk({
           </p>
           <button disabled={busy} onClick={() => send(true)}>
             {tx("Talk to the manager")}
-            <small>You could gain or lose trust.</small>
           </button>
           <button disabled={busy || s.energy < 8} onClick={() => send(false)}>
             {tx("Train harder")}
-            <small>Build trust · −8 energy</small>
           </button>
         </>
       ) : (
@@ -282,11 +280,9 @@ export function Talk({
           </p>
           <button disabled={busy} onClick={() => send(true)}>
             {tx("Accept the role")}
-            <small>Gain trust. Actions are harder while adapting.</small>
           </button>
           <button disabled={busy} onClick={() => send(false)}>
             {tx("Keep my position")}
-            <small>Improve focus at a cost to trust.</small>
           </button>
         </>
       )}

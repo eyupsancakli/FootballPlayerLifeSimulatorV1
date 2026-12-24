@@ -253,7 +253,7 @@ export function projectsFor(s: Slot) {
     (k) => !s.academy!.done.includes(k) && fits(s, PROJECTS[k][3]),
   );
 }
-function change(s: Slot, e: Record<string, number>) {
+export function change(s: Slot, e: Record<string, number>) {
   const a = s.academy!,
     b = s.career!.bio;
   for (let [k, v] of Object.entries(e)) {

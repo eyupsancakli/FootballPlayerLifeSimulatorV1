@@ -3,7 +3,6 @@ import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   mediaOf,
-  mediaQuestions,
   expectation,
   trustLabel,
   marketOf,
@@ -21,8 +20,6 @@ const standing = (v: number) =>
         : "Emerging";
 export function MediaPanel({
   s,
-  busy,
-  send,
 }: {
   s: Slot;
   busy: boolean;
@@ -30,9 +27,7 @@ export function MediaPanel({
 }) {
   const [tab, select] = useState("Newsroom");
   const m = mediaOf(s),
-    b = s.career!.bio,
-    p = m.pending,
-    q = p && mediaQuestions[p.key];
+    b = s.career!.bio;
   const stories = m.feed.filter(
     (x) => (tab === "Social") === ["Social", "Supporter"].includes(x.channel),
   );
@@ -66,35 +61,6 @@ export function MediaPanel({
           </span>
         </div>
       </header>
-      {p && q && (
-        <section>
-          <small>
-            {q.channel} · {displayDay(p.day)}
-          </small>
-          <h4>{q.prompt}</h4>
-          {[q.a, q.b].map((c, i) => (
-            <button
-              disabled={busy}
-              key={c.label}
-              onClick={() => {
-                select(q.channel === "Social" ? "Social" : "Newsroom");
-                send({ kind: "media", id: p.id, yes: i === 0 });
-              }}
-            >
-              {c.label}
-              <small>
-                {Object.entries(c.effects)
-                  .map(([k, v]) => k + (v > 0 ? " ↑" : " ↓"))
-                  .join(" · ")}
-                {p.key === "fight" && !i
-                  ? " · 10% chance of increased injury risk"
-                  : ""}
-              </small>
-            </button>
-          ))}
-          <small>Optional · Expires at the next match or season change.</small>
-        </section>
-      )}
       {m.due && (
         <p role="status">
           Your comments about the manager are making headlines. Follow-up in{" "}

@@ -265,6 +265,7 @@ export function fresh(
 ) {
   return {
     ...createCareer(name),
+    stories: undefined as import("./stories.ts").Stories | undefined,
     top: undefined as number[] | undefined,
     id,
     seed: seed >>> 0,

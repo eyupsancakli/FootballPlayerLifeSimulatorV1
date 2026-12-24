@@ -1,5 +1,40 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
-const rows = `Domestic|Nacional|National|National|محلي|Nazionale|Nacional|Yurt içi
+const rows =
+  `Watch the match|Ver el partido|Voir le match|Spiel ansehen|شاهد المباراة|Guarda partita|Ver jogo|Maçı izle
+Back to the match|Volver al partido|Retour au match|Zurück zum Spiel|العودة للمباراة|Torna alla partita|Voltar ao jogo|Maça dön
+Only show the result|Solo el resultado|Voir le résultat|Nur Ergebnis|عرض النتيجة فقط|Solo risultato|Só resultado|Sadece sonucu göster
+Skip|Saltar|Passer|Überspringen|تخطّ|Salta|Saltar|Atla
+To the result|Al resultado|Au résultat|Zum Ergebnis|إلى النتيجة|Al risultato|Ver resultado|Sonuca git
+New season|Nueva temporada|Nouvelle saison|Neue Saison|موسم جديد|Nuova stagione|Nova época|Yeni sezon
+Highlights|Resumen|Temps forts|Höhepunkte|أبرز اللقطات|Momenti salienti|Destaques|Özet
+Full match|Partido completo|Match complet|Ganzes Spiel|المباراة كاملة|Partita intera|Jogo completo|Tam maç
+Sound on|Sonido activado|Son activé|Ton an|الصوت مفعّل|Audio attivo|Som ligado|Ses açık
+Sound off|Sin sonido|Son coupé|Ton aus|الصوت مكتوم|Audio spento|Sem som|Ses kapalı
+Whistle and ball|Silbato y balón|Sifflet et ballon|Pfiff und Ball|الصافرة والكرة|Fischio e palla|Apito e bola|Düdük ve top
+Crowd|Público|Public|Publikum|الجمهور|Pubblico|Público|Seyirci
+Volume|Volumen|Volume|Lautstärke|مستوى الصوت|Volume|Volume|Ses düzeyi
+Round and table|Jornada y tabla|Journée et classement|Spieltag und Tabelle|الجولة والترتيب|Turno e classifica|Jornada e tabela|Hafta ve puan durumu
+Watch again|Volver a ver|Revoir|Wiederholen|إعادة المشاهدة|Rivedi|Rever|Tekrar izle
+Goals and big chances|Goles y ocasiones|Buts et occasions|Tore und Chancen|الأهداف والفرص|Gol e occasioni|Golos e ocasiões|Goller ve pozisyonlar
+Your match|Tu partido|Ton match|Dein Spiel|مباراتك|La tua partita|O teu jogo|Maçın
+Goal contributions|Goles y asistencias|Buts et passes décisives|Torbeteiligungen|المساهمات التهديفية|Gol e assist|Golos e assistências|Gol katkıları
+You watch from the stand|Ves el partido desde la grada|Tu regardes des tribunes|Du sitzt auf der Tribüne|تشاهد من المدرجات|Segui dalla tribuna|Vês da bancada|Tribünden izliyorsun
+You are on the pitch|Estás en el campo|Tu es sur le terrain|Du bist auf dem Platz|أنت في الملعب|Sei in campo|Estás em campo|Sahadasın
+What happened|Qué pasó|Les actions|Spielverlauf|أحداث المباراة|Cronaca|O que aconteceu|Maç olayları
+To answer|Por responder|À traiter|Offen|للرد|Da rispondere|A responder|Yanıt bekliyor
+Answer by|Responde antes del|Répondre avant le|Antwort bis|آخر موعد|Rispondi entro|Responder até|Son gün
+Next question|Siguiente pregunta|Question suivante|Nächste Frage|السؤال التالي|Prossima domanda|Pergunta seguinte|Sonraki soru
+Your answer|Tu respuesta|Ta réponse|Deine Antwort|إجابتك|La tua risposta|A tua resposta|Cevabın
+Decided without you|Decidido sin ti|Décidé sans toi|Ohne dich entschieden|تقرر دونك|Deciso senza di te|Decidido sem ti|Sensiz karar verildi
+Choose two|Elige dos|Choisis deux traits|Wähle zwei|اختر صفتين|Scegline due|Escolhe dois|İki özellik seç
+Festivals at home|Fiestas en casa|Fêtes en famille|Feste zu Hause|أعياد العائلة|Feste in famiglia|Festas em casa|Aile bayramları
+Christmas|Navidad y Pascua|Noël et Pâques|Weihnachten und Ostern|الميلاد والفصح|Natale e Pasqua|Natal e Páscoa|Noel ve Paskalya
+Eid|Ramadán y Eid|Ramadan et Aïd|Ramadan und Eid|رمضان والعيد|Ramadan e Eid|Ramadão e Eid|Ramazan ve bayram
+Joker|Bromista|Farceur|Spaßvogel|مرح|Burlone|Brincalhão|Şakacı
+Hot-headed|Impulsivo|Impulsif|Hitzkopf|سريع الغضب|Impulsivo|Impulsivo|Çabuk sinirlenen
+Homebody|Casero|Casanier|Häuslich|بيتوتي|Casalingo|Caseiro|Evcil
+Curious|Curioso|Curieux|Neugierig|فضولي|Curioso|Curioso|Meraklı
+Domestic|Nacional|National|National|محلي|Nazionale|Nacional|Yurt içi
 Agent locked|Agente bloqueado|Agent verrouillé|Berater gesperrt|الوكيل مقفل|Agente bloccato|Agente bloqueado|Menajer kilitli
 Offline|Sin conexión|Hors ligne|Offline|غير متصل|Offline|Sem ligação|Çevrimdışı
 Offline · Cloud backup unavailable|Sin conexión · Copia en la nube no disponible|Hors ligne · Sauvegarde cloud indisponible|Offline · Cloud-Sicherung nicht verfügbar|غير متصل · النسخ السحابي غير متاح|Offline · Backup cloud non disponibile|Sem ligação · Cópia na nuvem indisponível|Çevrimdışı · Bulut yedeklemesi kullanılamıyor
@@ -52,6 +87,6 @@ Details|Detalles|Détails|Details|التفاصيل|Dettagli|Detalhes|Ayrıntıla
 No results|Sin resultados|Aucun résultat|Keine Ergebnisse|لا نتائج|Nessun risultato|Sem resultados|Sonuç yok
 Try again|Reintentar|Réessayer|Erneut versuchen|حاول مجددًا|Riprova|Tentar novamente|Tekrar dene
 Reputation and relationships|Reputación y relaciones|Réputation et relations|Ruf und Beziehungen|السمعة والعلاقات|Reputazione e rapporti|Reputação e relações|İtibar ve ilişkiler`
-  .split("\n")
-  .map((row) => row.split("|"));
+    .split("\n")
+    .map((row) => row.split("|"));
 export const interfaceText = new Map(rows.map((row) => [row[0]!, row]));

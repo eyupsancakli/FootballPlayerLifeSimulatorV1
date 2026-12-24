@@ -1,3 +1,4 @@
+import { validStories } from "./stories.ts";
 import { validAcademy } from "./academy.ts";
 import { validCircuit } from "./circuit.ts";
 import { validLegacy } from "./legacy.ts";
@@ -102,6 +103,12 @@ function validDetail(d: NonNullable<Report["detail"]>) {
 }
 function report(r: Report, size: number) {
   return (
+    (r.broadcast === undefined || int(r.broadcast, 2200, 2026)) &&
+    (r.detail?.touches === undefined ||
+      list(
+        r.detail.touches,
+        (x) => Number.isInteger(x) && x >= -90 && x <= 190,
+      )) &&
     (r.detail === undefined || validDetail(r.detail)) &&
     (!r.fixture ||
       (!!r.clubId &&
@@ -132,6 +139,8 @@ function report(r: Report, size: number) {
       r.shots,
       (x) =>
         int(x.minute, 90, 1) &&
+        (x.xg === undefined ||
+          (Number.isFinite(x.xg) && x.xg >= 0 && x.xg <= 1)) &&
         typeof x.role === "string" &&
         [x.away, x.goal, x.target].every((v) => typeof v === "boolean") &&
         (!x.goal || x.target),
@@ -269,6 +278,7 @@ function validate(s: Slot) {
         (condition(s) === "Limited" && s.sheet.status === "Starting XI"))) ||
     (s.market !== undefined && !validMarket(s)) ||
     (s.training !== undefined && (!s.career || !validTraining(s.training))) ||
+    !validStories(s) ||
     !Number.isFinite(s.energy) ||
     s.energy < 0 ||
     s.energy > 100 ||

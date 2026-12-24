@@ -10,7 +10,6 @@ import {
   INTENSITY,
   TEAM,
   SESSIONS,
-  TQ,
   PROJECTS,
   projectsFor,
   teamPlan,
@@ -85,8 +84,7 @@ export function School({
         presets[k][0].join() === a.sessions.join() &&
         presets[k][1] === a.intensity,
     ) ?? "Custom";
-  const q = TQ[a.question],
-    available = projectsFor(s),
+  const available = projectsFor(s),
     project = available.includes(choice) ? choice : available[0];
   const options = roles.filter((v) => v !== b.position && v !== "GK"),
     pos = options.find((v) => v === target) ?? a.target ?? options[0]!;
@@ -100,22 +98,6 @@ export function School({
       <fieldset disabled={busy || seasonOver(s)}>
         {page === 0 && (
           <>
-            {q && (
-              <div className="aceQuestion">
-                <p>{q[2]}</p>
-                {([0, 1] as const).map((choice) => (
-                  <button
-                    key={choice}
-                    onClick={() =>
-                      send({ kind: "academy", action: "answer", choice })
-                    }
-                  >
-                    {q[3 + choice * 2]}
-                  </button>
-                ))}
-              </div>
-            )}
-
             <div className="vWeekGrid">
               <div>
                 <h3>{tr("Training plan")}</h3>

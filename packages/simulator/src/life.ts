@@ -177,7 +177,7 @@ function ask(s: Slot, l: Life) {
   );
   return fresh[Math.floor(draw(s, l, 13) * fresh.length)]!;
 }
-function copy(s: Slot) {
+export function copyLife(s: Slot) {
   const l = lifeOf(s),
     b = s.career!.bio;
   return {
@@ -187,7 +187,7 @@ function copy(s: Slot) {
     training: { ...trainingOf(s) },
   };
 }
-type Working = ReturnType<typeof copy>;
+type Working = ReturnType<typeof copyLife>;
 function boost(s: Working, k: string, n: number) {
   const b = s.career.bio;
   const key = k as
@@ -200,7 +200,7 @@ function improve(s: Working, k: string, n: number) {
   b.rating = overall(b.attributes, b.position, b.legs);
   s.training.peak = Math.max(s.training.peak, b.rating);
 }
-function apply(s: Working, e: Effects) {
+export function applyLife(s: Working, e: Effects) {
   const l = s.life;
   for (const [k, v] of Object.entries(e)) {
     if (k === "stage" && l.partner) {
@@ -243,7 +243,7 @@ export function hireBlock(s: Slot, name: string, level: number) {
 }
 export function decide(slot: Slot, c: LifeCommand) {
   if (!slot.career) return;
-  const s = copy(slot),
+  const s = copyLife(slot),
     l = s.life;
   if (c.action === "plan") {
     if (!validTime(c.time) || (!l.partner && c.time[3])) return;
@@ -271,7 +271,7 @@ export function decide(slot: Slot, c: LifeCommand) {
       effect = q[c.yes ? 4 : 6];
     if ((effect.skill && condition(s) !== "Fit") || overLimit(s, effect))
       return;
-    apply(s, effect);
+    applyLife(s, effect);
     note(l, q[2] + " — " + q[c.yes ? 3 : 5]);
     l.pending = undefined;
   } else return;
@@ -285,7 +285,7 @@ export function personalWeek(
   onFee?: (amount: number) => void,
 ) {
   if (!slot.career) return slot;
-  const s = copy(slot),
+  const s = copyLife(slot),
     l = s.life,
     b = s.career.bio,
     fit = condition(s, day) === "Fit";

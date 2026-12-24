@@ -106,8 +106,8 @@ export function Engagement() {
             ["Setup cancellations", n("cancelled")],
             ["Careers created", n("created")],
             ["Matches completed", n("matches")],
-            ["Simulated without a decision", n("simulated")],
-            ["With a decision", n("matches") - n("simulated")],
+            ["Result only / legacy simulations", n("simulated")],
+            ["Viewer opened / legacy decisions", n("matches") - n("simulated")],
           ].map(([label, value]) => (
             <div className="metricPair" key={label}>
               <span>{label}</span>

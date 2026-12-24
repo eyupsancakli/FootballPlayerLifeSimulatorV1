@@ -38,6 +38,7 @@ export function stream(seed: number) {
   };
 }
 export type Shot = {
+  xg?: number;
   minute: number;
   away: boolean;
   goal: boolean;
@@ -61,9 +62,12 @@ export type Detail = {
   reason: string;
   events: Incident[];
   ball: string;
+  touches?: number[];
+  form?: number;
   decision?: string;
 };
 export type Report = {
+  broadcast?: number;
   fixture?: {
     rival: number;
     travel: boolean;
@@ -239,6 +243,8 @@ export function match(
     reason: "",
     events,
     ball: "",
+    touches: [],
+    form: day,
   };
   const shots: Shot[] = [];
   let home = 0,
@@ -300,6 +306,7 @@ export function match(
     if (!visitor) owned++;
     const attack = visitor ? b : own,
       defence = visitor ? own : b;
+    let expected: number | undefined;
     let mine = false,
       assist = false,
       prob = actionChance(0.095, attack.attack / 5, defence.defence / 5);
@@ -334,6 +341,11 @@ export function match(
       };
       const automatic = random() < 0.5;
       const safe = pass ?? automatic;
+      expected = gk
+        ? 1 - odds[Number(safe)]!
+        : back
+          ? undefined
+          : odds[Number(safe)]!;
       const success = random() < odds[Number(safe)]!;
       detail.decision = options[Number(safe)]!;
       event(
@@ -347,6 +359,7 @@ export function match(
             shots.push({
               minute,
               away: true,
+              xg: expected,
               goal: false,
               target: true,
               role: "Save",
@@ -368,6 +381,7 @@ export function match(
             shots.push({
               minute,
               away: false,
+              xg: 0.09,
               goal,
               target: goal || random() < 0.32,
               role: goal ? "Assist" : "Created",
@@ -396,8 +410,13 @@ export function match(
         random() < (gk ? 0.13 : mid ? 0.73 : 0.45) * involvement
       ) {
         detail.passes++;
-        if (random() < action(0.83, "passing")) detail.completed++;
-        else continue;
+        if (random() < action(0.83, "passing")) {
+          detail.completed++;
+          detail.touches!.push(minute);
+        } else {
+          detail.touches!.push(-minute);
+          continue;
+        }
       }
       if (
         active &&
@@ -407,6 +426,7 @@ export function match(
         random() < action(0.62, "tackling")
       ) {
         detail.tackles++;
+        detail.touches!.push(100 + minute);
         continue;
       }
       if (
@@ -469,6 +489,7 @@ export function match(
     shots.push({
       minute,
       away: visitor,
+      xg: expected ?? prob,
       goal,
       target,
       role: mine
@@ -538,6 +559,7 @@ export function match(
                         " passes. Look for space between the lines.";
   events.sort((x, y) => x.minute - y.minute);
   const report: Report = {
+    broadcast: s.year,
     day: s.today,
     opponent,
     home,

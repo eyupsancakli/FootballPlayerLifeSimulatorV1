@@ -318,7 +318,10 @@ function search(
     if (
       price > budget * 1.6 ||
       random() >
-        chance * demand * clamp(1.15 - (price / budget) * 0.55, 0.15, 1)
+        chance *
+          (1 + (s.stories?.interest ?? 0) / 100) *
+          demand *
+          clamp(1.15 - (price / budget) * 0.55, 0.15, 1)
     )
       continue;
     const deal = terms(s, c, type, price, random);

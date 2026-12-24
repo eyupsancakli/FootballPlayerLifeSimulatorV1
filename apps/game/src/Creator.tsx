@@ -1,3 +1,4 @@
+import { Character31 } from "./Mail31.tsx";
 import { Flag } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
 import { tx } from "./language.ts";
@@ -11,6 +12,7 @@ import {
   feet,
   builds,
   characters,
+  identity31,
   childhoods,
   pathsByNation,
   canonical,
@@ -100,6 +102,8 @@ export function Creator({
     [nation, N] = useState(""),
     [look, set] = useState(base),
     [traits, T] = useState(["", "", ""]);
+  const [identity, personality] = useState(["Professional", "Curious"]),
+    [festival, celebrate] = useState("None");
   const [error, warn] = useState("");
   const [seed] = useState(() =>
     seedText === ""
@@ -244,7 +248,12 @@ export function Creator({
             traits,
           }}
           back={() => change(4)}
-          start={start}
+          start={(slot) =>
+            start({
+              ...slot,
+              stories: identity31(slot, identity, festival, false),
+            })
+          }
         />
       ) : (
         <div className="bench">
@@ -286,6 +295,8 @@ export function Creator({
               }
               if (step === 1 && !mapped && !origin.base)
                 return warn("Choose where to begin your football career.");
+              if (step === 4 && identity.length !== 2)
+                return warn(tx("Choose two"));
               if (step < 4) return change(step + 1);
               if (traits.some((x) => !x))
                 return warn("Choose one answer for each question.");
@@ -481,7 +492,19 @@ export function Creator({
             )}
             {step === 4 && (
               <>
-                {options("character", "Character", characters)}
+                <Character31
+                  traits={identity}
+                  festival={festival}
+                  set={(t, f) => {
+                    personality(t);
+                    celebrate(f);
+                    update({
+                      ...origin,
+                      character:
+                        characters.find((k) => t.includes(k)) ?? "Professional",
+                    });
+                  }}
+                />
                 {questions.map(({ q, answers }, i) => (
                   <fieldset key={q}>
                     <legend>{tx(String(q))}</legend>

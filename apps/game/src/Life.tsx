@@ -4,7 +4,7 @@ import { tx } from "./language.ts";
 import { useState } from "react";
 import {
   ageOf,
-  overLimit,
+  letterText,
   lifeOf,
   activities,
   timeUsed,
@@ -15,7 +15,6 @@ import {
   questions,
   wants,
   stages,
-  condition,
   hireBlock,
   trainingOf,
   money,
@@ -37,7 +36,7 @@ export function Life({
     t = trainingOf(s),
     age = ageOf(s),
     q = l.pending === undefined ? undefined : questions[l.pending];
-  const [page, show] = usePage("life", q ? 3 : 0),
+  const [page, show] = usePage("life", 0),
     [level, setLevel] = useState(0),
     [draft, set] = usePage<number[] | undefined>("draft", undefined);
   const time = draft ?? normalizePlan(l.time, !!p),
@@ -75,7 +74,19 @@ export function Life({
           ].map(([label, n]) => (
             <div key={label}>
               <small>{tx(String(label))}</small>
-              <strong>{Math.round(Number(n))}</strong>
+              <strong>
+                {tx(
+                  Number(n) > 80
+                    ? "Very good"
+                    : Number(n) > 60
+                      ? "Good"
+                      : Number(n) > 40
+                        ? "Balanced"
+                        : Number(n) > 20
+                          ? "Low"
+                          : "Very low",
+                )}
+              </strong>
               <meter
                 value={Number(n)}
                 max={100}
@@ -261,63 +272,16 @@ export function Life({
         )}
         {page === 3 && (
           <>
-            {q ? (
-              <article>
-                <small>{q[0]} · Choose one</small>
-                <h4>{q[2]}</h4>
-                {[true, false].map((yes) => {
-                  const e = q[yes ? 4 : 6],
-                    restricted = e.skill && condition(s) !== "Fit";
-                  return (
-                    <button
-                      className="prefer"
-                      key={String(yes)}
-                      disabled={!!restricted || overLimit(s, e)}
-                      onClick={() =>
-                        send({
-                          kind: "life",
-                          action: "answer",
-                          id: l.pending!,
-                          yes,
-                        })
-                      }
-                    >
-                      {q[yes ? 3 : 5]}
-                      <small>
-                        {overLimit(s, e)
-                          ? "Credit unavailable"
-                          : restricted
-                            ? "Medical restriction"
-                            : Object.entries(e)
-                                .map(([k, v]) =>
-                                  k === "wage"
-                                    ? (v < 0 ? "Spend " : "Receive ") +
-                                      money(
-                                        Math.abs(
-                                          Math.round(v * s.weeklyWage * 0.55),
-                                        ) / 100,
-                                      )
-                                    : k === "meet"
-                                      ? "Chance to meet someone"
-                                      : k === "stage"
-                                        ? stages[v]
-                                        : k === "skill"
-                                          ? "Skill improves"
-                                          : k + (v > 0 ? " ↑" : " ↓"),
-                                )
-                                .join(" · ")}
-                      </small>
-                    </button>
-                  );
-                })}
-              </article>
-            ) : (
-              <p>
-                Next question in {3 - (l.week % 3)} active weeks. Unanswered
-                questions stay available while relevant.
-              </p>
-            )}
-            <h4>Life journal</h4>
+            <h4>{tx("Life journal")}</h4>
+            {s.stories?.box
+              .filter((x) => x.choice !== undefined && x.choice >= 0)
+              .slice(0, 12)
+              .map((x) => (
+                <p key={x.id + "-" + x.day}>
+                  {displayDay(x.day)} · {letterText(s, x)?.sender} ·{" "}
+                  {letterText(s, x)?.answers[x.choice!]} · {x.reaction}
+                </p>
+              ))}
             {l.news.map((x, i) => (
               <p key={i}>{x}</p>
             ))}
