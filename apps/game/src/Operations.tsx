@@ -6,6 +6,8 @@ type Snapshot = {
   invited: number;
   pilotReports: number;
   suspectSlots: number;
+  oldestNew: number | null;
+  lastUpload: number | null;
   elapsed: number;
   openBugs: number;
   recoverable: number;
@@ -27,7 +29,7 @@ const billingFields = [
   "D1 rows written",
   "Average storage in GB",
 ];
-export function Operations() {
+export function Operations({expanded=false}={}) {
   const [snapshot, set] = useState<Snapshot>(),
     [busy, wait] = useState(false),
     [error, warn] = useState(false);
@@ -39,7 +41,7 @@ export function Operations() {
     try {
       const start = performance.now();
       const result = await api("operations", {});
-      set({...result, elapsed: Math.round(performance.now()-start)});
+      set({ ...result, elapsed: Math.round(performance.now() - start) });
     } catch {
       set(undefined);
       warn(true);
@@ -58,7 +60,7 @@ export function Operations() {
     5,
   );
   return (
-    <details
+    <details open={expanded}
       className="traffic"
       onToggle={(e) => {
         if (e.currentTarget.open && !busy) void refresh();
@@ -76,6 +78,7 @@ export function Operations() {
           <h3>
             {snapshot.stage.toUpperCase()} · {snapshot.mode}
           </h3>
+          <a href={expanded?"#stats":"/admin/stats"}>Player statistics</a>
           <p>
             Backup uploads {snapshot.uploads ? "on" : "paused"} · Player reports{" "}
             {snapshot.reports ? "on" : "paused"}
@@ -126,16 +129,38 @@ export function Operations() {
               )}
             </>
           )}
-          {snapshot.stage === "test" && (
-            <section aria-label="Launch review">
-              <h3>Launch review · Production closed</h3>
-              <p>Beta reports: {snapshot.pilotReports} · Search for [Beta 16.15.5 in reports. Counts include repeat submissions.</p>
-              <p>Slots with missing or short copies: {snapshot.suspectSlots} · Metadata check only</p>
-              <p>Dashboard round trip: {snapshot.elapsed} ms</p>
-              {(snapshot.openBugs > 0 || snapshot.suspectSlots > 0 || !snapshot.uploads || !snapshot.reports || snapshot.mode !== "normal") &&
-                <p role="alert">Hold beta expansion. Review reported bugs, backup copies and service availability.</p>}
-            </section>
-          )}
+          <section aria-label="Service checks">
+            <h3>Service checks</h3>
+            <p>Dashboard round trip: {snapshot.elapsed} ms</p>
+            <p>
+              Latest cloud upload:{" "}
+              {snapshot.lastUpload
+                ? new Date(snapshot.lastUpload).toLocaleString()
+                : "None"}
+            </p>
+            <p>
+              Oldest new report:{" "}
+              {snapshot.oldestNew
+                ? new Date(snapshot.oldestNew).toLocaleString()
+                : "None"}
+            </p>
+            <p>
+              Slots with missing or short copies: {snapshot.suspectSlots} ·
+              Metadata only
+            </p>
+            {snapshot.suspectSlots > 0 && (
+              <p role="alert">
+                Verify affected backups before replacing any copies.
+              </p>
+            )}
+            {(!snapshot.uploads ||
+              !snapshot.reports ||
+              snapshot.mode !== "normal") && (
+              <p role="alert">
+                Check service availability before making changes.
+              </p>
+            )}
+          </section>
           <p>Checked {new Date(snapshot.checked).toLocaleString()}</p>
         </>
       )}

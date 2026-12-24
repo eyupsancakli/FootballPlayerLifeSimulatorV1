@@ -35,6 +35,7 @@ const urls = [...file("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(
 );
 const languages = ["en", "es", "fr", "de", "ar", "it", "pt", "tr"];
 assert.equal(new Set(urls).size, urls.length);
+const sitemap = new Set(urls);
 const counts = new Map(languages.map((code) => [code, 0]));
 for (const url of urls) {
   const { pathname, origin: host } = new URL(url);
@@ -58,8 +59,35 @@ for (const url of urls) {
   );
   assert(page.includes('<link rel="canonical" href="' + url + '"'), url);
   assert.equal(page.includes('name="robots" content="noindex'), !live, url);
-  for (const tag of [...languages, "x-default"])
-    assert(page.includes('hreflang="' + tag + '"'), url);
+  const alternatives = [
+    ...page.matchAll(
+      /<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g,
+    ),
+  ];
+  assert.equal(alternatives.length, languages.length + 1, url);
+  const local = code === "en" ? pathname : pathname.slice(code.length + 1);
+  for (const tag of [...languages, "x-default"]) {
+    const target =
+      origin + (tag === "en" || tag === "x-default" ? "" : "/" + tag) + local;
+    assert(sitemap.has(target), target);
+    assert(
+      alternatives.some(([, lang, href]) => lang === tag && href === target),
+      url + " " + tag,
+    );
+  }
+  assert.equal((page.match(/rel="canonical"/g) || []).length, 1, url);
+  if (!live || pathname !== "/")
+    assert(!page.includes('name="google-site-verification"'), url);
+  if (live && pathname === "/" && process.env.GOOGLE_SITE_VERIFICATION)
+    assert(
+      page.includes(
+        'name="google-site-verification" content="' +
+          process.env.GOOGLE_SITE_VERIFICATION +
+          '"',
+      ),
+    );
+  if (live)
+    assert(!page.includes("https://test.footballplayersimulator.com/"), url);
 }
 for (const count of counts.values())
   assert(count >= 17 && count === counts.get("en"));
@@ -68,6 +96,7 @@ for (const route of ["play", "report", "admin-reports", "404"]) {
   assert(file(route + ".html").includes('name="robots" content="noindex'));
 }
 const headers = file("_headers");
+for (const path of ["admin/index.html","admin/stats.html"]) assert.match(file(path),/noindex, nofollow/);
 if (!live) assert(headers.includes("/*\n  X-Robots-Tag: noindex"));
 else
   for (const route of ["play", "report", "admin-reports"])
@@ -86,12 +115,18 @@ assert(
   assets.some((n) => /^App-.*\.js$/.test(n)),
   "Game must remain lazy loaded",
 );
-const total = assets.reduce(
+const boardAssets = assets.filter(name=>/^Board-/.test(name))
+assert(boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)<8500,"Player board exceeds its budget")
+const adminAssets=assets.filter(name=>/^AdminHub-/.test(name))
+const adminBytes=adminAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)
+assert(adminBytes<8000,"Lazy admin dashboard exceeds its budget")
+assert(!file("play.html").includes("AdminHub-"),"Admin must load on demand")
+const core = assets.filter(name=>!boardAssets.includes(name)&&!adminAssets.includes(name)).reduce(
   (n, name) =>
     n + gzipSync(readFileSync(join(directory, "assets", name))).length,
   0,
 );
-assert(total < 380000, "Review mobile JS and CSS bundle growth");
+assert(core < 380000, "Review mobile JS and CSS bundle growth");
 const entryBytes = [
   ...file("play.html").matchAll(/(?:src|href)="\.?\/assets\/([^"/]+\.js)"/g),
 ].reduce(
@@ -107,5 +142,5 @@ console.log({
   mode,
   entryBytes,
   pages: urls.length,
-  compressedJsAndCssBytes: total,
+  compressedJsAndCssBytes: adminBytes+core+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
 });

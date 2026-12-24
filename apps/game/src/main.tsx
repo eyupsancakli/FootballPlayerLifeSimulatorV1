@@ -29,14 +29,28 @@ try {
 } catch {}
 apply35();
 mq35?.addEventListener?.("change", apply35);
+const Hub = lazy(()=>import("./AdminHub.tsx"));
+const Stats = lazy(()=>import("./Board.tsx"));
 const Review = lazy(async () => {
   const allowed = await api("reviewer", {}).then(
     (r) => r.admin === true,
-    () => false,
+    () => null,
   );
   return {
     default: () =>
-      allowed ? <Site support="admin" /> : <a href="/play">FPS 27</a>,
+      allowed ? (
+        <Site support="admin" />
+      ) : (
+        <main role="status">
+          <p>
+            {allowed === null
+              ? "Unable to check access. Please retry."
+              : "Reviewer sign-in required."}
+          </p>
+          <a href="/play">FPS 27</a>
+          <button onClick={() => location.reload()}>{tx("Try again")}</button>
+        </main>
+      ),
   };
 });
 const Game = lazy(async () => {
@@ -57,12 +71,18 @@ import "./style.css";
 
 prepareInstall();
 const path = location.pathname.replace(/\/$/, "");
+const hub = (path === "/admin" || (path === "/play" && location.search === "?admin=hub"));
+const statsPage = hub || path === "/admin/stats" || (path === "/play" && location.search === "?admin=stats");
 const route = parsePublic(location.pathname);
 if (route) setLanguage(route.lang);
 const page = route?.page;
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {path === "/report" ? (
+    {statsPage ? (
+      <SessionGate ownerOnly>
+        {(id,exit) => <Suspense fallback={<p role="status">Checking access…</p>}>{hub?<Hub key={id} signOut={exit}/>:<Stats key={id} signOut={exit}/>}</Suspense>}
+      </SessionGate>
+    ) : path === "/report" ? (
       <Site support="report" />
     ) : path === "/admin-reports" ? (
       <Suspense fallback={null}>

@@ -24,6 +24,8 @@ const origin = live
   ? "https://footballplayersimulator.com"
   : "https://test.footballplayersimulator.com";
 const verification = live ? process.env.GOOGLE_SITE_VERIFICATION : "";
+if (verification && !/^[a-zA-Z0-9_-]{10,256}$/.test(verification))
+  throw Error("Set GOOGLE_SITE_VERIFICATION to the content value only");
 const shell = readFileSync(out + "/index.html", "utf8");
 const escape = (s: string) =>
   s
@@ -193,6 +195,11 @@ for (const lang of locales) {
     );
   }
 }
+{
+ mkdirSync(out+"/admin",{recursive:true})
+ writeFileSync(out+"/admin/index.html",shell.replaceAll('"./','"/').replace(/<title>.*?<\/title>/,"<title>Admin dashboard | FPS 27</title>"))
+ writeFileSync(out+"/admin/stats.html",shell.replaceAll('"./','"/').replace(/<title>.*?<\/title>/,"<title>Player statistics | FPS 27</title>"))
+}
 for (const [route, title] of Object.entries({
   play: "Play FPS27 | Football Player Simulator 27",
   report: "Report &amp; feedback | FPS27",
@@ -227,7 +234,7 @@ writeFileSync(
   headers +
     "\n" +
     (live
-      ? ["/play", "/report", "/admin-reports"]
+      ? ["/play", "/report", "/admin-reports","/admin","/admin/*"]
           .map((path) => path + "\n" + guard)
           .join("\n")
       : "/*\n" + guard),
