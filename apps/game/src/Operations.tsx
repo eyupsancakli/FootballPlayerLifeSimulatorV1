@@ -4,6 +4,9 @@ type Snapshot = {
   stage: string;
   restricted: number;
   invited: number;
+  pilotReports: number;
+  suspectSlots: number;
+  elapsed: number;
   openBugs: number;
   recoverable: number;
   mode: string;
@@ -34,7 +37,9 @@ export function Operations() {
     warn(false);
 
     try {
-      set(await api("operations", {}));
+      const start = performance.now();
+      const result = await api("operations", {});
+      set({...result, elapsed: Math.round(performance.now()-start)});
     } catch {
       set(undefined);
       warn(true);
@@ -120,6 +125,16 @@ export function Operations() {
                 </p>
               )}
             </>
+          )}
+          {snapshot.stage === "test" && (
+            <section aria-label="Launch review">
+              <h3>Launch review · Production closed</h3>
+              <p>Beta reports: {snapshot.pilotReports} · Search for [Beta 16.15.5 in reports. Counts include repeat submissions.</p>
+              <p>Slots with missing or short copies: {snapshot.suspectSlots} · Metadata check only</p>
+              <p>Dashboard round trip: {snapshot.elapsed} ms</p>
+              {(snapshot.openBugs > 0 || snapshot.suspectSlots > 0 || !snapshot.uploads || !snapshot.reports || snapshot.mode !== "normal") &&
+                <p role="alert">Hold beta expansion. Review reported bugs, backup copies and service availability.</p>}
+            </section>
           )}
           <p>Checked {new Date(snapshot.checked).toLocaleString()}</p>
         </>

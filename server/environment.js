@@ -84,7 +84,7 @@ export async function overview(config, sql, reply, now) {
       (config.stage === "test"
         ? ", " +
           gate +
-          " AS restricted, (SELECT count(*) FROM beta_invites WHERE expires>?) AS invited"
+          " AS restricted, (SELECT count(*) FROM beta_invites WHERE expires>?) AS invited, (SELECT count(*) FROM tickets WHERE subject LIKE '[Beta 16.15.5 %') AS pilotReports, (SELECT count(*) FROM backups WHERE rev<1 OR length(coalesce(data,''))<20 OR (rev>1 AND length(coalesce(prior,''))<20)) AS suspectSlots"
         : ""),
     now,
     ...(config.stage === "test" ? [now] : []),

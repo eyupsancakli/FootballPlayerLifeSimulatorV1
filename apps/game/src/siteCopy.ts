@@ -2,6 +2,7 @@ import { currentLanguage } from "./language.ts";
 // One row per phrase, in the same order as the language selector.
 const order = ["en", "es", "fr", "de", "ar", "it", "pt", "tr"];
 const text = {
+  pilotTasks: "Sign-in,Install,Rotate,Match resume,Cloud save,Offline retry|Inicio de sesión,Instalar,Girar,Reanudar partido,Guardado en la nube,Reintento sin conexión|Connexion,Installation,Rotation,Reprise du match,Sauvegarde cloud,Nouvel essai hors ligne|Anmeldung,Installation,Drehen,Spiel fortsetzen,Cloud-Speicher,Offline erneut versuchen|تسجيل الدخول,التثبيت,تدوير الشاشة,استئناف المباراة,الحفظ السحابي,إعادة المحاولة دون اتصال|Accesso,Installazione,Rotazione,Ripresa partita,Salvataggio cloud,Riprova offline|Entrar,Instalar,Rodar,Retomar jogo,Guardar na nuvem,Tentar offline|Giriş,Kurulum,Ekranı döndürme,Maça devam,Bulut kaydı,Çevrimdışı tekrar deneme",
   playStats:
     "Share gameplay statistics|Compartir estadísticas de juego|Partager les statistiques de jeu|Spielstatistiken teilen|مشاركة إحصاءات اللعب|Condividi statistiche di gioco|Partilhar estatísticas de jogo|Oyun istatistiklerini paylaş",
   playInfo:

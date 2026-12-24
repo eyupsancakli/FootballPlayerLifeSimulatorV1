@@ -65,6 +65,8 @@ export function Feedback({
     [error, warn] = useState(""),
     [id, done] = useState(""),
     [include, toggle] = useState(false);
+  const [pilot, choose] = useState("");
+  const prefix = pilot ? "[Beta 16.15.5 " + pilot + "] " : "";
   const [dimensions, measure] = useState("");
   useEffect(() => {
     if (!include) return;
@@ -94,6 +96,7 @@ export function Feedback({
         <button
           onClick={() => {
             done("");
+            choose("");
             attach("");
             toggle(false);
           }}
@@ -110,11 +113,16 @@ export function Feedback({
         e.preventDefault();
         if (busy) return;
         const fields = Object.fromEntries(new FormData(e.currentTarget));
+        if (pilot && String(fields.subject).length + prefix.length > 120) {
+          warn(t("subject") + " · ≤ " + (120 - prefix.length));
+          return;
+        }
         wait(true);
         warn("");
         try {
           const response = await api("report", {
             ...fields,
+            ...(pilot && !contact ? {subject: prefix + fields.subject} : {}),
             kind,
             image,
             diagnostics,
@@ -148,9 +156,20 @@ export function Feedback({
           ))}
         </select>
       </label>
+      {!contact && globalThis.location?.hostname === "test.footballplayersimulator.com" && (
+        <label>
+          Beta 16.15.5 · {t("optional")}
+          <select value={pilot} onChange={(e) => choose(e.target.value)}>
+            <option value="">—</option>
+            {["iPhone Safari", "Android Chrome", "Desktop"].flatMap(device =>
+              t("pilotTasks").split(",").map(task =>
+                <option key={device+task}>{device} · {task}</option>))}
+          </select>
+        </label>
+      )}
       <label>
         {t("subject")}
-        <input name="subject" required pattern=".*\S.*" maxLength={120} />
+        <input name="subject" required pattern=".*\S.*" maxLength={pilot ? 120 - prefix.length : 120} />
       </label>
       <label>
         {t("details")}
