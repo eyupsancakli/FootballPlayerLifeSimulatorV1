@@ -797,30 +797,6 @@ export function Game({
         "Summer",
       );
     }
-    const due = pending31(s).filter((x) => x.due === s.today).length;
-    if (
-      due &&
-      !window.confirm(
-        due + " · " + tx("Answer today") + " — " + tx("Continue anyway?"),
-      )
-    ) {
-      openPanel("Inbox");
-      return;
-    }
-    const decision = choice35(s);
-    if (
-      !matchday &&
-      decision &&
-      decision <= (smart ? s.today + 1 : until) &&
-      !window.confirm(
-        tx("A senior match could affect your national team choice.") +
-          " " +
-          tx("Continue anyway?"),
-      )
-    ) {
-      openPanel("Inbox");
-      return;
-    }
     if (!matchday) return advance();
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
@@ -928,6 +904,7 @@ export function Game({
   }, [panel, serial]);
   const tasks = actions(s);
   const letters = pending31(s);
+  const decision41 = choice35(s);
   const needs =
     letters.length +
     Number(!!s.stories?.setup) +
@@ -971,19 +948,27 @@ export function Game({
           />
         </div>
       )}
-      <div>
-        <h1>{s.playerName}</h1>
+      <div className="identity41">
+        <h1>
+          {panel === "Player details" ? (
+            s.playerName
+          ) : (
+            <button
+              title={tx("Open your profile")}
+              onClick={() => openPanel("Player details")}
+            >
+              {s.playerName}
+            </button>
+          )}
+        </h1>
         <div>
-          {role} {s.profile && " · " + ageOf(s)}{" "}
+          {role}
+          {s.profile &&
+            ", " + tx("{age} years old").replace("{age}", String(ageOf(s)))}
         </div>
-        {panel !== "Player details" && (
-          <button className="vLink" onClick={() => openPanel("Player details")}>
-            {tx("Open your profile")} ›
-          </button>
-        )}
       </div>
       <div className="metrics">
-        {["Overall", "Energy", "Goals", "Avg rating"].map((label, i) => (
+        {["Overall", "Energy", "Goals", "Rating"].map((label, i) => (
           <div key={label}>
             <small>{tx(String(label))}</small>
             <b>
@@ -1218,15 +1203,7 @@ export function Game({
                             : "Continue",
                     )}
                   </b>
-                  <span aria-live="polite">
-                    {busy
-                      ? tx("Saving…")
-                      : !live && letters.some((x) => x.due === s.today)
-                        ? letters.filter((x) => x.due === s.today).length +
-                          " · " +
-                          tx("Answer today")
-                        : dest}
-                  </span>
+                  <span aria-live="polite">{busy ? tx("Saving…") : dest}</span>
                 </button>
               </div>
             </div>
@@ -1263,6 +1240,19 @@ export function Game({
 
             {!panel && (
               <main className="vHome">
+                {!matchday &&
+                  decision41 &&
+                  decision41 <= (smart ? s.today + 1 : until) && (
+                    <button
+                      className="vLink"
+                      onClick={() => openPanel("International")}
+                    >
+                      {tx(
+                        "A senior match could affect your national team choice.",
+                      )}{" "}
+                      ›
+                    </button>
+                  )}
                 {identity}
                 {week && (
                   <section className="recap31">

@@ -318,28 +318,125 @@ body .fixture35 .result35 {
   gap: 10px;
   grid-column: 1/-1;
 }
-body #hero3 .passport35 > * {
-  font:
-    600 16px Barlow,
-    sans-serif;
-  line-height: 1.45;
-  text-align: start;
+body #hero3.vIdentity {
+  padding: 12px 18px 0 !important;
+  gap: 12px 16px;
+}
+body #hero3 .identity41 h1,
+body #hero3 .identity41 h1 button {
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
   background: transparent;
-  padding: 10px;
   color: var(--tx);
+  font:
+    700 32px/1.1 "Barlow Condensed",
+    sans-serif;
+  min-height: 0;
+  text-align: start;
 }
-.passport35 img {
-  outline: 1px solid var(--ctl);
-  margin-inline-end: 6px;
+body #hero3 .identity41 h1 button:hover {
+  text-decoration: underline;
 }
-.passport35 b {
+body #hero3 .identity41 > div {
+  color: var(--mut);
+  margin-top: 4px;
+}
+body #hero3 .passport35 {
+  gap: 0;
+  margin: 0 -18px;
+  border-top: 1px solid var(--line);
+  width: auto;
+  max-width: none;
+  align-items: stretch;
+}
+body #hero3 .passport35 > * + * {
+  border-inline-start: 1px solid var(--line);
+}
+body #hero3 .passport35 > button,
+body #hero3 .passport35 > div > button.club35 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  align-items: center;
+  gap: 3px 8px;
+  position: relative;
+  padding: 12px 18px;
+  margin: 0;
+  width: 100%;
+  text-align: start;
+  font:
+    600 16px/1.35 Barlow,
+    sans-serif;
+  white-space: normal;
+  text-decoration: none;
+  background: transparent;
+  border-radius: 0;
+  color: var(--tx);
+  border-block: 0;
+  border-inline-end: 0;
+}
+body #hero3 .passport35 > div > button.club35 {
+  border: 0;
+}
+body #hero3 .passport35 button:hover {
+  background: var(--raise);
+}
+body #hero3 .passport35 button > small,
+body #hero3 .passport35 button > b {
+  grid-column: 1;
+  display: block;
+  font:
+    400 15px/1.35 Barlow,
+    sans-serif;
+  color: var(--mut);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+body #hero3 .passport35 button > b {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  flex-wrap: wrap;
+  gap: 0;
+  min-height: 24px;
+  color: var(--tx);
+  font-weight: 600;
+  font-size: 17px;
+}
+body #hero3 .passport35 button > b > span {
+  color: inherit;
+}
+body #hero3 .passport35 button > b img {
+  flex: none;
+  margin-inline-end: 8px;
+  outline: 1px solid var(--line);
+}
+body #hero3 .passport35 > button::after,
+body #hero3 .passport35 > div > button.club35::after {
+  content: "›";
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  color: var(--acc);
+  font:
+    700 21px/1 Barlow,
+    sans-serif;
+}
+body #hero3 .passport35 > div > small {
+  padding-inline: 18px;
+}
+@media (max-width: 760px) {
+  body #hero3 .passport35 {
+    grid-template-columns: 1fr;
+  }
+  body #hero3 .passport35 > * + * {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  body #hero3 .identity41 h1 button {
+    font-size: 26px;
+    min-height: 44px;
+  }
 }
 body .settings35 {
   display: grid;

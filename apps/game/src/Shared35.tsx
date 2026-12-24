@@ -99,7 +99,9 @@ export function Passport35({
     club = s.career?.active.id,
     parent = s.market?.parent?.active.id,
     team = club && clubFor(club);
+  const visit = useContext(Clubs35);
   if (!home) return null;
+  const appearances = caps(s, "Senior").apps;
   const alternate =
     c?.second && !c.switched && !c.retired && capBook(s).allowed
       ? c.second
@@ -107,17 +109,31 @@ export function Passport35({
   return (
     <div className="passport35">
       <div>
-        <small>{tx("Club")}</small>
-        {team ? (
-          <>
-            <Team35 id={team.id} />
-            <small>
-              {countryName(team.country)} · {tx("Division")} {team.division}
-            </small>
-          </>
-        ) : (
-          <button onClick={() => open("Transfers")}>{tx("No club")} ›</button>
-        )}
+        <button
+          className="club35"
+          onClick={() => (team && visit ? visit(team.id) : open("Transfers"))}
+        >
+          <small>{tx("Club")}</small>
+          <b>
+            {team ? (
+              <>
+                <Crest i={team.id} />
+                <span>{team.name}</span>
+              </>
+            ) : (
+              tx("No club")
+            )}
+          </b>
+          <small>
+            {team
+              ? countryName(team.country) +
+                ", " +
+                (team.division
+                  ? tx("Division") + " " + team.division
+                  : tx("Academy"))
+              : tx("Review offers")}
+          </small>
+        </button>
         {parent && (
           <small>
             {tx("On loan from")} <Team35 id={parent} />
@@ -128,16 +144,14 @@ export function Passport35({
         <small>{tx("Nationality")}</small>
         <b>
           <Flag name={home} />
-          {countryName(home)} ›
+          <span>{countryName(home)}</span>
         </b>
         <small>
           {c?.retired
             ? tx("Retired")
-            : tx("National team") +
-              " · " +
-              caps(s, "Senior").apps +
-              " " +
-              tx("Matches")}
+            : !appearances
+              ? tx("Not in the national team yet")
+              : tx("National team") + " · " + appearances + " " + tx("Matches")}
         </small>
       </button>
       <button
@@ -151,27 +165,21 @@ export function Passport35({
         <small>{tx("Can play for")}</small>
         <b>
           <Flag name={home} />
-          {countryName(home)}{" "}
-          {alternate && (
-            <>
-              {" "}
-              / <Flag name={alternate} />
-              {countryName(alternate)}
-            </>
-          )}{" "}
-          ›
+          {alternate && <Flag name={alternate} />}
+          <span>
+            {countryName(home)}
+            {alternate && " " + tx("or") + " " + countryName(alternate)}
+          </span>
         </b>
         <small>
           {tx(
             c?.retired
               ? "Retired"
-              : alternate && s.international?.campaigns[0]?.year === s.year
-                ? "Next season"
-                : alternate
-                  ? "You can still choose"
-                  : c?.switched || c?.second
-                    ? "Decided"
-                    : "National team",
+              : alternate
+                ? "You can still choose"
+                : c?.switched || c?.second
+                  ? "Decided"
+                  : "National team",
           )}
         </small>
       </button>
