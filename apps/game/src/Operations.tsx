@@ -35,8 +35,8 @@ export function Operations() {
 
     try {
       set(await api("operations", {}));
-      set(undefined);
     } catch {
+      set(undefined);
       warn(true);
     } finally {
       wait(false);
