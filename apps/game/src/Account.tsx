@@ -1,7 +1,7 @@
 import { localeTag } from "./language.ts";
 import { useEffect, useState, useRef } from "react";
 import { NewerSave } from "./careerRuntime.ts";
-import { readBackup, upload } from "./cloudBackup.ts";
+import { readBackup, upload, checkReplacement } from "./cloudBackup.ts";
 import { release } from "./release.ts";
 import type { useCloudSync } from "./useCloudSync.ts";
 import { type Slot } from "@fpls/simulator";
@@ -106,10 +106,13 @@ export function AccountPanel({
         exit();
         return;
       } else if (op === "save") {
+        await checkReplacement(owner, slot, rev);
+        if (!alive.current || call !== sequence.current) return;
         const result = await upload(s, owner, slot, rev, label, () => {
           uploaded = true;
           say(tx("Checking cloud copy…"));
         });
+        if (!alive.current || call !== sequence.current) return;
         sync.stop();
         verify({ owner: account.owner!, slot, rev: result.rev });
         say(tx("Cloud backup saved and verified."));
@@ -241,7 +244,9 @@ export function AccountPanel({
       )
         void run("list");
     }
-    const resume = (e: PageTransitionEvent) => { if (e.persisted) refresh(); };
+    const resume = (e: PageTransitionEvent) => {
+      if (e.persisted) refresh();
+    };
     window.addEventListener("pageshow", resume);
     window.addEventListener("online", refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -366,6 +371,7 @@ export function AccountPanel({
                 {!supported ? null : confirm === i ? (
                   <>
                     <p>
+                      {row?.label} · v{row?.rev} →{" "}
                       {tx("Replace this backup with")} {label}?
                     </p>
                     <button onClick={() => ask(0)}>{tx("Cancel")}</button>

@@ -1,10 +1,12 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { fresh, encode } from "@fpls/simulator";
-import { upload, readBackup } from "./cloudBackup.ts";
+import { upload, readBackup, checkReplacement } from "./cloudBackup.ts";
 import { NewerSave } from "./careerRuntime.ts";
 const s = fresh("Ana", "a", 33);
 const packed = (data = encode(s)) =>
-  new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip")));
+  new Response(
+    new Blob([data]).stream().pipeThrough(new CompressionStream("gzip")),
+  );
 afterEach(() => vi.unstubAllGlobals());
 it("verifies the next revision after a lost response without submitting twice", async () => {
   let bytes: Blob;
@@ -59,5 +61,30 @@ it("does not fetch an old revision after a conflict", async () => {
     .mockResolvedValueOnce(new Response("", { status: 409 }));
   vi.stubGlobal("fetch", fetch);
   await expect(readBackup("owner", 1, 3, false, true)).rejects.toBe(409);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("checks only the current revision before replacing a used slot", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(packed())
+    .mockResolvedValueOnce(packed("corrupt"));
+  vi.stubGlobal("fetch", fetch);
+  await checkReplacement("owner", 1, 0);
+  expect(fetch).not.toHaveBeenCalled();
+  await checkReplacement("owner", 1, 1);
+  await expect(checkReplacement("owner", 1, 2)).rejects.toBe(422);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls.every(([url]) => url.includes("op=load"))).toBe(true);
+});
+it("blocks replacement of saves from newer builds", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      packed(JSON.stringify({ format: "firstxi", schema: 99 })),
+    );
+  vi.stubGlobal("fetch", fetch);
+  await expect(checkReplacement("owner", 1, 3)).rejects.toBeInstanceOf(
+    NewerSave,
+  );
   expect(fetch).toHaveBeenCalledTimes(1);
 });

@@ -56,7 +56,7 @@ const operations = new Set([
   "login",
 ]);
 const listSlots =
-  "SELECT slot,rev,label,stamp,oldLabel FROM backups INDEXED BY backup_summary WHERE owner=? ORDER BY slot";
+  "SELECT slot,rev,label,stamp,oldLabel FROM backups INDEXED BY backup_summary WHERE owner=?";
 
 const token = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(24)), (v) =>
@@ -425,7 +425,7 @@ async function handle({ request, env }) {
       ).first();
       if (limit.hits > (op === "import" ? 8 : 60)) return fail(429);
     }
-    // Recheck the session in the same statement as a backup write.
+    // Recheck session validity in each backup read and write.
     const active =
       " EXISTS (SELECT 1 FROM sessions WHERE digest=? AND owner=? AND expires>?)";
     if (op === "import") {
@@ -451,7 +451,7 @@ async function handle({ request, env }) {
         : fail(409);
     }
     if (op === "list") {
-      const rows = await sql(listSlots, owner).all();
+      const rows = await sql(listSlots + " AND" + active + " ORDER BY slot", owner, sid, owner, Date.now()).all();
       return reply({ owner, expires: session.expires, slots: rows.results });
     }
     const slots = url.searchParams.getAll("slot"),
@@ -471,10 +471,13 @@ async function handle({ request, env }) {
       const row = await sql(
         "SELECT " +
           (op === "load" ? "data" : "prior") +
-          " AS payload FROM backups WHERE owner=? AND slot=? AND rev=?",
+          " AS payload FROM backups WHERE owner=? AND slot=? AND rev=? AND" + active,
         owner,
         slot,
         rev,
+        sid,
+        owner,
+        Date.now(),
       ).first();
       if (!row?.payload) return fail(409);
       return new Response(new Uint8Array(row.payload), {

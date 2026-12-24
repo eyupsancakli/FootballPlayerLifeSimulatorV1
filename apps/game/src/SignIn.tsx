@@ -1,4 +1,4 @@
-import {prepareInstall} from "./Install.tsx";
+import { prepareInstall } from "./Install.tsx";
 import { parsePublic, localized, routes } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
 import { useLanguage } from "./LanguageMenu.tsx";
@@ -59,11 +59,13 @@ export function SessionGate({
   const button = useRef<HTMLDivElement>(null);
   const lang = useLanguage();
   const serial = useRef(0);
+  const exchanging = useRef(false);
   async function check() {
     const turn = ++serial.current;
     try {
       const result = await auth.session();
       if (turn === serial.current) {
+        if (result.owner && !activeSession(result, Date.now())) throw Error();
         set(result);
         show(false);
       }
@@ -105,7 +107,9 @@ export function SessionGate({
     const logout = (e: StorageEvent) => {
       if (e.key === "fps.session") exit();
     };
-    const resume = (e: PageTransitionEvent) => { if (e.persisted) focus(); };
+    const resume = (e: PageTransitionEvent) => {
+      if (e.persisted) focus();
+    };
     window.addEventListener("pageshow", resume);
     window.addEventListener("online", focus);
     window.addEventListener("storage", logout);
@@ -119,7 +123,7 @@ export function SessionGate({
     };
   }, [session?.owner, session?.expires]);
   useEffect(() => {
-    if (!session?.clientId || !session.nonce) return;
+    if (guest || !session?.clientId || !session.nonce) return;
     const { clientId, nonce } = session;
     let live = true;
     if (!button.current) return;
@@ -131,12 +135,13 @@ export function SessionGate({
         nonce,
         localeTag(),
         async (credential) => {
-          if (!live) return;
+          if (!live || exchanging.current || !credential) return;
+          exchanging.current = true;
           const turn = ++serial.current;
           wait(true);
           try {
             const reply = await auth.exchange(credential);
-            if (!live || turn !== serial.current) return;
+            if (turn !== serial.current) return;
             if (!activeSession(reply, Date.now())) throw Error();
             enterGame();
             set(reply);
@@ -145,10 +150,10 @@ export function SessionGate({
               localStorage.setItem("fps.session", crypto.randomUUID());
             } catch {}
           } catch (e) {
-            if (live && turn === serial.current)
-              show(e === 423 ? "locked" : true);
+            if (turn === serial.current) show(e === 423 ? "locked" : true);
           } finally {
-            if (live && turn === serial.current) wait(false);
+            exchanging.current = false;
+            if (turn === serial.current) wait(false);
           }
         },
       )
@@ -163,7 +168,33 @@ export function SessionGate({
       live = false;
       dispose?.();
     };
-  }, [session?.clientId, session?.nonce, lang, auth]);
+  }, [session?.clientId, session?.nonce, lang, auth, guest]);
+  // The provider challenge cookie lasts ten minutes. Renew it after an
+  // idle phone resumes and on long-lived sign-in screens.
+  useEffect(() => {
+    if (guest || busy || error || !session?.nonce) return;
+    const renewAt = Date.now() + 540000;
+    let renewed = false;
+    const renew = () => {
+      if (
+        !renewed &&
+        !document.hidden &&
+        !exchanging.current &&
+        Date.now() >= renewAt
+      ) {
+        renewed = true;
+        void check();
+      }
+    };
+    const timer = setTimeout(renew, 540000);
+    document.addEventListener("visibilitychange", renew);
+    window.addEventListener("pageshow", renew);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", renew);
+      window.removeEventListener("pageshow", renew);
+    };
+  }, [guest, busy, error, session?.nonce]);
   if (guest) return children(GUEST, exit);
   if (session?.owner && activeSession(session, Date.now()))
     return landing ? <Site /> : children(session.owner, exit);

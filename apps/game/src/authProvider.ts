@@ -19,14 +19,23 @@ function google() {
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
-    script.onload = () =>
-      ok(
-        (window as Window & { google?: { accounts: { id: Google } } }).google!
-          .accounts.id,
-      );
-    script.onerror = () => {
+    const reset = () => {
+      clearTimeout(timer);
+      script.onload = script.onerror = null;
+      script.remove();
       loader = undefined;
-      fail();
+      fail(new Error("Google sign-in unavailable"));
+    };
+    const timer = setTimeout(reset, 12000);
+    script.onerror = reset;
+    script.onload = () => {
+      const api = (
+        window as Window & { google?: { accounts?: { id?: Google } } }
+      ).google?.accounts?.id;
+      if (!api?.initialize || !api.renderButton) return reset();
+      clearTimeout(timer);
+      script.onload = script.onerror = null;
+      ok(api);
     };
     document.head.appendChild(script);
   }));
@@ -45,7 +54,8 @@ export interface AuthProvider {
 }
 export function activeSession(s: Session | undefined, now: number) {
   return (
-    !!s?.owner &&
+    typeof s?.owner === "string" &&
+    !!s.owner.trim() &&
     s.owner !== GUEST &&
     typeof s.expires === "number" &&
     Number.isFinite(s.expires) &&
@@ -75,7 +85,7 @@ export const browserAuth: AuthProvider = {
       shape: "pill",
       text: "continue_with",
       locale,
-      width: 260,
+      width: Math.min(260, Math.max(200, target.clientWidth || 260)),
     });
     return () => holder.remove();
   },

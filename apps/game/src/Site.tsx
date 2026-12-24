@@ -46,7 +46,7 @@ function Paths() {
 function FAQ() {
   return (
     <div className="pitchFAQ">
-      {(["1", "2", "3", "4"] as const).map((n) => (
+      {(["1", "2", "3", "4", "5", "6"] as const).map((n) => (
         <details key={n}>
           <summary>{t(`q${n}`)}</summary>
           <p>{t(`a${n}`)}</p>

@@ -44,7 +44,7 @@ describe("Public FPS27 pages", () => {
             expect(html).toContain('method="post"');
           } else expect(html).toContain("2026-12-23");
         }
-        if (page === "faq") expect(html.match(/<summary>/g)).toHaveLength(4);
+        if (page === "faq") expect(html.match(/<summary>/g)).toHaveLength(6);
       }
     });
   }

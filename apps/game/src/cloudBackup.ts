@@ -51,6 +51,16 @@ export async function readBackup(
   }
 }
 
+// Only manual replacements need preflight. Automatic backups already
+// begin with a verified revision and use conditional writes thereafter.
+export async function checkReplacement(
+  owner: string,
+  slot: number,
+  rev: number,
+) {
+  if (rev > 0) await readBackup(owner, slot, rev, false, false);
+}
+
 export async function upload(
   s: Slot,
   owner: string,
