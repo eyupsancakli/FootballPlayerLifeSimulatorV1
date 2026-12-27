@@ -187,7 +187,7 @@ export function Flag({
 }) {
   if (!name) return null;
   const svg75:Record<string,string>={RU:'<path fill="white" d="M0 0h30v18H0z"/><path fill="#0039a6" d="M0 6h30v6H0z"/><path fill="#d52b1e" d="M0 12h30v6H0z"/>',CD:'<path fill="#007fff" d="M0 0h30v18H0z"/><path stroke="#ffda00" stroke-width="7" d="M-1 19L31 -1"/><path stroke="#ce1021" stroke-width="5" d="M-1 19L31 -1"/><path fill="#ffda00" d="M5 1l1 3h3L6.5 6l1 3L5 7 2 9l1-3-2-2h3z"/>',PS:'<path d="M0 0h30v18H0z"/><path fill="white" d="M0 6h30v6H0z"/><path fill="#007a3d" d="M0 12h30v6H0z"/><path fill="#ce1126" d="M0 0l11 9L0 18z"/>'}
-  const code75=countryCode(name)
+  const code75=countryCode(name)??""
   if(svg75[code75])return <svg role="img" aria-label={countryName(name)} className="vFlag" width={size} height={size*.75} viewBox="0 0 30 18" dangerouslySetInnerHTML={{__html:svg75[code75]!}}/>
   const file = (flags as Record<string, string>)[
     name === "United States" ? "USA" : name === "Türkiye" ? "Turkey" : name
@@ -294,7 +294,7 @@ export function Country({
   const aliases:Record<string,string>={TR:"turkey turkiye",US:"usa united states america",CI:"ivory coast cote d'ivoire",NL:"holland netherlands"}
   const norm=(x:string)=>x.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/ı/g,"i").trim()
   const options = items.filter((c) =>
-    norm([countryName(c),c,aliases[countryCode(c)]].join(" ")).includes(norm(query)),
+    norm([countryName(c),c,aliases[countryCode(c)??""]].join(" ")).includes(norm(query)),
   );
   useEffect(() => {
     function outside(e: PointerEvent) {

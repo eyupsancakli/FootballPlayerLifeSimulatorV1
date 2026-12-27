@@ -355,7 +355,6 @@ export function Game({
   const [stale,conflict75]=useState(false)
   const [leaving75,warn75]=useState(false)
   const [skip75,confirm75]=useState<boolean|null>(null)
-  useEffect(()=>{confirm75(null)},[panel,s.revision])
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -416,6 +415,7 @@ export function Game({
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  useEffect(()=>{confirm75(null)},[panel,s.revision,s.id])
   const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
   const [importSlot, askImport]=useState<Slot>();
