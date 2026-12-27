@@ -67,7 +67,7 @@ export function International({
       {!awards && s.circuit && (
         <section tabIndex={-1} id="eligibility35">
           <h3>{tx("Who can you play for?")}</h3>
-          {[s.circuit.country, s.circuit.second].map(
+          {[s.circuit.country, s.circuit.second].filter((n,i,a)=>a.indexOf(n)===i).map(
             (n, i) =>
               n && (
                 <div className="line" key={n}>

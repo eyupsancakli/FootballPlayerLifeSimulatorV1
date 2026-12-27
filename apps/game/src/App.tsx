@@ -1,3 +1,4 @@
+import {finish47,nextStop47} from "./review47.ts"
 import {tableHeading75} from "./language.ts"
 import {overall as currentOverall75} from "./playerLog.ts"
 import {Profile75,profileIndex} from "./Profile75.tsx"
@@ -850,7 +851,14 @@ export function Game({
   const date = displayDay(s.today, true);
 
   const season = s.year + " / " + String(s.year + 1).slice(-2);
-  const until = Math.min(fixture, deadline(s, speed));
+  const until = useMemo(()=>nextStop47(s,Math.min(fixture,deadline(s,speed))),[s,fixture,speed])
+  const finished47=useMemo(()=>ended&&career?finish47(s):null,[ended,s,career])
+  useEffect(()=>{
+    if(skip75===null)return
+    const box=document.querySelector<HTMLElement>(".deadline75")
+    box?.focus({preventScroll:true})
+    box?.scrollIntoView({block:"center"})
+  },[skip75])
   const talkDue = !!career && ended && ageOf(s) >= 30;
   const advance = () =>
     s.retired || talkDue
@@ -882,7 +890,11 @@ export function Game({
     setPanel("Match report");
   };
   const go = (instant = false,confirmed=false) => {
-    if(!live&&!pendingView&&!ended&&expiring&&!confirmed){confirm75(instant);return}
+    if(!live&&!pendingView&&!ended&&expiring&&!confirmed){
+      confirm75(instant)
+      document.querySelector(".deadline75")?.scrollIntoView({block:"center"})
+      return
+    }
     if (lock.current || performance.now() - lastClick.current < 500) return;
     lastClick.current = performance.now();
     if (live) return finish();
@@ -1321,7 +1333,7 @@ export function Game({
                 </button>
               </div>
             </div>
-            {skip75!==null&&<section role="alert" className="deadline75"><b>{expiring} {tx("questions will be decided without you.")}</b> <button onClick={()=>{confirm75(null);openPanel("Inbox")}}>{tx("Answer now")}</button> <button onClick={()=>{confirm75(null);go(skip75,true)}}>{tx("Continue")}</button></section>}
+            {skip75!==null&&<section role="alert" tabIndex={-1} className="deadline75"><b>{expiring} {tx(expiring===1?"question will be decided without you.":"questions will be decided without you.")}</b> <button onClick={()=>{confirm75(null);openPanel("Inbox")}}>{tx("Answer now")}</button> <button onClick={()=>{confirm75(null);go(skip75,true)}}>{tx("Continue")}</button></section>}
             {worldError && (
               <button onClick={() => void enter(s, panel)}>
                 Football world offline · Retry
@@ -1426,7 +1438,8 @@ export function Game({
                     ) : (
                       <h2>
                         <Team35 id={career?.active.id ?? 0} name={clubs[0]} /> ·{" "}
-                        {s.games} {tx("Matches")}
+                        {finished47?.apps??s.games} {tx("Matches")}
+                        {finished47&&<small className="summary47">{tx("Goals")} {finished47.goals} · {tx("Assists")} {finished47.assists} · {tx("Rating")} {finished47.rating?.toFixed(1)??"–"}</small>}
                       </h2>
                     )}
                     <div
@@ -1438,7 +1451,7 @@ export function Game({
                       }
                     >
                       <b>
-                        {tie ? (
+                        {ended&&board?<>{tx("League")} #{board.rank} · {tx("Cup")} · {board.cupWinner===board.club.id?tx("Cup winners"):board.cupWinner?<Team35 id={board.cupWinner}/>:"–"}</>:tie ? (
                           <>
                             <Flag name={board?.club.country} />
                             {competitionName(tie)} ·{" "}
@@ -1452,11 +1465,7 @@ export function Game({
                       </b>
                       <div>
                         {ended
-                          ? tx(
-                              s.retired
-                                ? "Playing career ended."
-                                : "Season complete",
-                            )
+                          ? s.retired?tx("Playing career ended."):finished47?.awards.map(a=>tx(a.title)).join(" · ")
                           : calendarOnly
                             ? tx("Season ends")
                             : message}{" "}
@@ -1503,7 +1512,7 @@ export function Game({
                   </section>
                   <section className="vTasks">
                     <h3>
-                      {ended ? tx("Season complete") : needs || s.market?.offers.length ? ux("focus") : tx("Before the match")}
+                      {ended ? tx("Next season") : needs || s.market?.offers.length ? ux("focus") : tx("Before the match")}
                     </h3>
                     {!!s.market?.offers.length && <button onClick={()=>openPanel("Transfers")}>{tx("Review offers")} · {s.market.offers.length} ›</button>}
                     {needs > 0 && (
@@ -1545,7 +1554,7 @@ export function Game({
                   </section>
                   <div className="after75"><CupSummary s={s} />
                 {week && (
-                  <section className="recap31"><b>{tx("Since your last match")} · </b>
+                  <section className="recap31"><b>{tx("Since your last match")}</b>
                     {week.map((line, i) => (
                       <span key={i}>{line}</span>
                     ))}
@@ -1579,7 +1588,7 @@ export function Game({
                       </button>
                     )}
                   </section></section>
-                  <section>
+                  <section className="table47">
                     <div className="vSplit">
                       <h3>
                         <Flag name={board?.club.country} />
@@ -1621,7 +1630,7 @@ export function Game({
                       </button>
                     ))}
                   </section>
-                  <section>
+                  <section className="matches47">
                     <div className="vSplit">
                       <h3>{tx("Your matches")}</h3>
                       <button
@@ -2382,7 +2391,7 @@ export function Game({
               </>
             )}
             {panel==="Match report"&&result&&<div className="fixture75">
-              {result.fixture&&<strong>{tx(result.fixture.tier===0&&result.fixture.cup?"Continental":result.fixture.cup?"National cup":"League")} · {tx(result.fixture.round)}</strong>}
+              {result.fixture&&<strong>{result.fixture.cup&&result.fixture.tier!==0?tx("National cup")+" · ":""}{result.fixture.round.split(" · ").map(x=>tx(x)).join(" · ")}</strong>}
               {issue&&issue.day===result.day&&<section role="status">⚕ {tx(issue.name)} · {displayDay(dates(issue).back)} <button className="option" onClick={()=>openPanel("Medical")}>{tx("Open Medical")} ›</button></section>}
               </div>}
             {(panel === "Match centre" || panel === "Match report") &&

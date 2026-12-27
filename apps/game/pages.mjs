@@ -14,6 +14,20 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
 } else {
   // Check the bytes that will actually ship, including the last player.
   const output = process.env.SITE_OUTPUT || "dist";
+  // Ship real flags even on platforms without regional emoji support.
+  const {execFileSync:installFlags}=await import("node:child_process")
+  const {mkdtemp:tempFlags,mkdir:mkdirFlags,copyFile:copyFlag}=await import("node:fs/promises")
+  const temp=await tempFlags("/tmp/fps-flags-")
+  try {
+    installFlags(process.execPath,[process.env.npm_execpath,"install","--ignore-scripts","--no-audit","--no-fund","flag-icons@7.2.3"],{cwd:temp,env:{PATH:process.env.PATH,HOME:temp},timeout:90000})
+    const dest=output+"/flags/extra"
+    await mkdirFlags(dest,{recursive:true})
+    const src=temp+"/node_modules/flag-icons"
+    const list=JSON.parse((await readFile("src/flags47.ts","utf8")).split("=")[1])
+    for(const code of new Set(Object.values(list)))await copyFlag(src+"/flags/4x3/"+code+".svg",dest+"/"+code+".svg")
+    await copyFlag(src+"/LICENSE",dest+"/LICENSE.txt")
+    console.log("QA extra flag files",Object.keys(list).length)
+  }finally{await rm(temp,{recursive:true,force:true})}
   const world = JSON.parse(await readFile(output + "/world_start.json", "utf8"));
   const players = world.players.split("\n");
   const clubs = new Set(world.clubs.map(([id]) => id));

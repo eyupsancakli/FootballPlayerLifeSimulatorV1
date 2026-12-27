@@ -1,3 +1,5 @@
+import {finish47,playerValue47,clubStanding47} from "./review47.ts"
+import {money as exactMoney47} from "@fpls/simulator"
 import {fixtureDay as firstFixture75} from "@fpls/simulator"
 import {gameDay as date75} from "./language.ts"
 import {overall} from "./playerLog.ts"
@@ -316,7 +318,7 @@ export function Living({
           </div>
           {metrics({
             Overall: p.me&&s.career?overall(s):p.level,
-            Value: money(p.value),
+            Value: (p.me?exactMoney47(playerValue47(s,p)):money(p.value)),
             "Wage a week": p.c ? "≈" + money(p.w) : "–",
             Contract: p.c ? p.y : "–",
           })}
@@ -346,10 +348,10 @@ export function Living({
             </section>
             <section>
               <h3>{tx("This season")}</h3>
-              {line("League", [p.st[0], p.st[2], p.st[3]].join(" · "))}
+              <div className="scroll32"><table className="stats47"><thead><tr>{["Competition","Matches","Goals","Assists","Rating"].map(t=><th key={t}>{tx(t)}</th>)}</tr></thead>
+              <tbody>{[p.st,p.ct].map((row,i)=><tr key={i}><th>{tx(i?"Continental":"League")}</th><td>{row[0]}</td><td>{row[2]}</td><td>{row[3]}</td><td>{avg(row)}</td></tr>)}
+              <tr><th>{tx("National team")}</th><td>{p.caps||0}</td><td>{p.cg||0}</td><td>–</td><td>–</td></tr></tbody></table></div>
               {p.pos==="GK"&&line("Clean sheets",String(p.st[5]??"—"))}
-              {line("Continental", [p.ct[0], p.ct[2], p.ct[3]].join(" · "))}
-              {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
               {p.aw.length>0&&<h3>{tx("Prizes")}</h3>}
               {p.aw.map((x: any[], i: number) => (
                 <p key={i}>
@@ -358,7 +360,7 @@ export function Living({
                     .join(" · ")}
                 </p>
               ))}
-              <h3>{tx("Transfers")}</h3>
+              {(p.mv.length>0||p.history.some((row:number[],i:number)=>row[1]&&p.history[i+1]?.[1]&&row[1]!==p.history[i+1][1]))&&<h3>{tx("Transfers")}</h3>}
               {!p.mv.length?p.history.map(([y,i]:number[],j:number)=>{
                 const previous=p.history[j+1]?.[1]
                 return previous&&i&&previous!==i?<div className="row32" key={j}>{year(y!)} {team(previous)} → {team(i)}</div>:null
@@ -466,6 +468,7 @@ export function Living({
   }
   function clubPage() {
     if (!c) return <p>–</p>;
+    const standing=clubStanding47(s,c.id)
     const b = c.estimate,
       info = c.books ?? b;
     const keys: Record<string, (x: any) => any> = {
@@ -479,7 +482,7 @@ export function Living({
       Matches: (x) => x.st[0],
       Goals: (x) => x.st[2],
       Rating: (x) => +avg(x.st) || 0,
-      Value: (x) => x.value,
+      Value: (x) => playerValue47(s,x),
       Contract: (x) => x.y,
     };
     const sorted = [...c.squad].sort((a, b) => {
@@ -496,8 +499,8 @@ export function Living({
           <Crest i={c.id} size={88} />
           <div>
             <h2>{c.n}</h2>
-            <Flag name={c.c} /> {countryName(c.c)} · {tx("Division")} {c.d} · #
-            {c.rank} · {c.points} {tx("Points")}
+            <Flag name={c.c} /> {countryName(c.c)} · {tx("Division")} {standing?.tier??c.d} · #
+            {standing?.rank??c.rank} · {standing?.points??c.points} {tx("Points")}
             <p>
               {tx("Founded")} {c.year}
             </p>
@@ -522,7 +525,7 @@ export function Living({
           <section>
             <h3>
               {sorted.length} {tx("Players")} ·{" "}
-              {money(sorted.reduce((v, p) => v + p.value, 0))} · Ø{" "}
+              {money(sorted.reduce((v, p) => v + playerValue47(s,p), 0))} · Ø{" "}
               {(sorted.reduce((v, p) => v + p.a, 0) / sorted.length).toFixed(1)}
             </h3>
             <div className="scroll32">
@@ -554,7 +557,7 @@ export function Living({
                       <td>{p.st[0]}</td>
                       <td>{p.st[2]}</td>
                       <td>{avg(p.st)}</td>
-                      <td>{money(p.value)}</td>
+                      <td>{(p.me?exactMoney47(playerValue47(s,p)):money(p.value))}</td>
                       <td>{p.y}</td>
                     </tr>
                   ))}
@@ -822,6 +825,7 @@ export function Living({
   function listing() {
     if (end && d.report) {
       const r = d.report;
+      const final=finish47(s);
       return (
         <>
           {(board.rank===1||board.cupWinner===board.club.id||r.up.includes(board.club.id))&&<section className="cup75"><h2>🏆 <Team35 id={board.club.id}/></h2>
@@ -834,11 +838,11 @@ export function Living({
               {s.playerName} · <Team35 id={board.club.id} /> · #{board.rank}
             </div>
             {metrics({
-              Matches: s.apps ?? s.games,
-              Goals: s.goals,
-              Assists: s.assists,
+              Matches: final.apps,
+              Goals: final.goals??0,
+              Assists: final.assists??0,
             })}
-            <div>{tx("Rating")} · {s.ratings.length?(s.ratings.reduce((n,x)=>n+x,0)/s.ratings.length).toFixed(1):"–"}<br/>{tx("Cup")} · {board.cupWinner===board.club.id?tx("Cup winners"):board.cupWinner?team(board.cupWinner):"–"}</div><button onClick={go}>{tx("Go to summer")} ›</button>
+            <div>{tx("Rating")} · {final.rating?.toFixed(1)??"–"}<br/>{tx("Cup")} · {board.cupWinner===board.club.id?tx("Cup winners"):board.cupWinner?team(board.cupWinner):"–"}</div><button onClick={go}>{tx("Go to summer")} ›</button>
           </section>
           {awards()}
           <section>
@@ -1008,7 +1012,7 @@ export function Living({
               assists: a[3],
               rating: avg(a),
               clean: a[5],
-              value: money(x.value),
+              value: (x.me?exactMoney47(playerValue47(s,x)):money(x.value)),
             } as any
           )[kind];
           return (
@@ -1026,7 +1030,7 @@ export function Living({
                   ? score
                   : mode === "Team of the season"
                     ? avg(x.st)
-                    : money(x.value)}
+                    : (x.me?exactMoney47(playerValue47(s,x)):money(x.value))}
               </b>
             </div>
           );

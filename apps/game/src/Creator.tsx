@@ -236,7 +236,7 @@ export function Creator({
   if(welcome)return <Welcome74 cancel={cancel} next={(q,skip)=>{if(skip)write74("fps74.skip","yes");shortcut(q);show(false);window.scrollTo(0,0)}}/>
   return (
     <div className={"creator"+(quick?" quick74":"")} inert={busy}>
-      {exit75&&<section role="alert"><p>{tx("Leave? Your player will be lost.")}</p><button onClick={()=>exit(false)}>{tx("Cancel")}</button><button onClick={cancel}>{tx("Exit setup")}</button></section>}
+      {exit75&&<section className="leave47" role="alert" tabIndex={-1} ref={el=>{if(el&&!el.contains(document.activeElement)){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}}}><p>{tx("Leave? Your player will be lost.")}</p><button onClick={()=>exit(false)}>{tx("Cancel")}</button><button onClick={cancel}>{tx("Exit setup")}</button></section>}
       <div className="spread creatorTop">
         <button
           type="button"
