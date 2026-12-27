@@ -1,0 +1,62 @@
+// Run from apps/game after building. Needs puppeteer-core and @sparticuz/chromium.
+import {createServer} from 'node:http'
+import {resolve,sep,extname} from 'node:path'
+import {readFile} from 'node:fs/promises'
+import chromium from '@sparticuz/chromium'
+import puppeteer from 'puppeteer-core'
+const root=resolve(process.argv[2]||'dist')
+const server=createServer(async(req,res)=>{
+ const path=new URL(req.url,'http://localhost').pathname
+ const file=resolve(root,'.'+(/^(\/play|\/([a-z]{2}\/)?)$/.test(path)?'/index.html':path))
+ if(!file.startsWith(root+sep)||path.startsWith('/api/'))return res.writeHead(404).end()
+ try{const b=await readFile(file);res.setHeader("Content-Type",({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
+})
+await new Promise(r=>server.listen(0,"127.0.0.1",r))
+const host="http://127.0.0.1:"+server.address().port
+const browser=await puppeteer.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:true})
+let failures=0, checks=0
+try{
+ const page=await browser.newPage()
+ page.setDefaultTimeout(4800)
+ await page.setRequestInterception(true)
+ page.on('request',r=>r.url().startsWith(host+'/')||r.url().startsWith('data:')||r.url().startsWith('blob:')?r.continue():r.abort())
+ page.on('pageerror',e=>console.log("QA JS",e.message.slice(0,100)))
+ for (const lang of ['en','es','fr','de','ar','it','pt','tr']){
+ try{
+ const inspect=async name=>{
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+ const data=await page.evaluate(([lang,name])=>{
+ const d=document.documentElement
+ const issues=[]
+ if(d.scrollWidth>innerWidth+1)issues.push("overflow "+d.scrollWidth)
+ if(d.lang!==lang||d.dir!==(lang==='ar'?'rtl':'ltr'))issues.push('locale '+d.lang+d.dir)
+ for(const el of document.querySelectorAll('.routes72 button,.menu button,.pitchTop .pitchPlay,.guestChoice button,.creatorTop button')){
+ if(!el.offsetWidth)continue
+ if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2||el.offsetHeight<40)issues.push(el.innerText.slice(0,20)+' '+el.offsetWidth+'x'+el.offsetHeight)
+ }
+ return issues},[lang,name])
+ checks++
+ if(data.length){console.log('QA layout',lang,name,data.join(';'));failures++}
+ }
+ const size=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1})
+ await size(390)
+ await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
+ await page.waitForSelector('.pitchReplay')
+ await inspect('home')
+ await page.goto(host+'/play')
+ await page.waitForSelector('.guestChoice button')
+ await inspect('guest')
+ await page.click('.guestChoice button')
+ await page.waitForSelector('#start .menu button')
+ await inspect('menu')
+ await page.click('#start .menu button')
+ await page.waitForSelector('.routes72 button')
+ await inspect('custom')
+ await page.click('.routes72 button')
+ for(const w of [390,320,430,768]){await size(w);await inspect('quick'+w)}
+ console.log('QA completed',lang,checks,failures)
+ }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}
+ }
+ console.log('QA TOTAL',checks,failures)
+ if(failures)process.exitCode=1
+}finally{await browser.close();server.close()}
