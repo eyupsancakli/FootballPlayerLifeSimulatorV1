@@ -1,3 +1,4 @@
+import {overall as currentOverall75} from "./playerLog.ts"
 import {Profile75,profileIndex} from "./Profile75.tsx"
 import {trace} from "./playerLog.ts"
 import {Budget} from "./Legacy.tsx"
@@ -1186,7 +1187,7 @@ export function Game({
                {s.profile && <Avatar number={number} club={career.active.id} look={s.profile.look}/>}
                <div><small>{ux("last")} · {displayDay(s.today)}</small><h2>{s.playerName}</h2><b>{position} · {clubs[0]}</b></div>
               </div>
-              <div className="stats72">{[Math.min(99,Math.round(career.bio.rating*5)+Math.floor(s.skill/3)),Math.round(s.energy)+"%",s.goals,average(s.ratings)].map((x,i)=><div key={i}><b>{x}</b><small>{tx(["Overall","Energy","Goals","Rating"][i]!)}</small></div>)}</div>
+              <div className="stats72">{[currentOverall75(s),Math.round(s.energy)+"%",s.goals,average(s.ratings)].map((x,i)=><div key={i}><b>{x}</b><small>{tx(["Overall","Energy","Goals","Rating"][i]!)}</small></div>)}</div>
               {!calendarOnly && !ended && <div className="next72"><Crest i={tie&&board?other(tie,board.club.id):0} size={34}/><span>{tx("Next match")} · {displayDay(fixture)}<br/><b>{rival??clubs[opponent]}</b></span></div>}
               <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
               <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>

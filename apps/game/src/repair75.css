@@ -48,3 +48,5 @@ html[data-theme] body #hero3 .passport35>button:last-child{grid-column:1/-1}
 html[data-theme] body #hero3 .passport35 small{display:none}
 .history75{grid-template-columns:repeat(3,1fr)}.history75>:nth-child(2){grid-column:span 2}
 }
+html[dir=rtl] .vBrand{direction:ltr;unicode-bidi:isolate}
+html body .cookieChoice p a{font:inherit!important;line-height:inherit!important;text-transform:none!important;text-decoration:underline}

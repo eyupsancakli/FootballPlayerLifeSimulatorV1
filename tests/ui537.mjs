@@ -130,7 +130,7 @@ try{
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
    for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
-     await page.setViewport({width,height:width>600?720:800})
+     await page.setViewport({width,height:width>600?720:800,isMobile:true,hasTouch:true,deviceScaleFactor:1})
      await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.scrollTo(0,0)},theme)
      await inspect(selector+width+theme)
      const issue=await page.evaluate(()=>{

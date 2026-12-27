@@ -827,7 +827,7 @@ export function CupSummary({
               </b>
               <small>
                 {date(m.date)} · {tx(m.h === id ? "Home" : "Away")} ·{" "}
-                {name(m.h === id ? m.a : m.h)}
+                <Team id={m.h===id?m.a:m.h} me={me} />
               </small>
               {m.hg != null && (
                 <b>
