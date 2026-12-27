@@ -1,0 +1,37 @@
+export type Week={from:number;end:number;arrivals:number;starts:number;active:number;careers:number;matches:number;retention:{n:number;eligible:number;returned:number}[]};
+const date=(n:number)=>new Date(n*86400000).toISOString().slice(0,10);
+const ratio=(a:number,b:number)=>b?a+" / "+b+" ("+(a*100/b).toFixed(1)+"%)":"—";
+export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:number;views:number;load_ms:number;samples:number}[]}){
+  const reports=weeks.map(w=>{
+    const v=views.filter(r=>r.day>=w.from && r.day<=w.end);
+    const sum=(k:"views"|"load_ms"|"samples")=>v.reduce((n,x)=>n+x[k],0);
+    const phone=v.filter(r=>r.mobile);
+    const samples=phone.reduce((n,x)=>n+x.samples,0);
+    return [
+      ["UTC",date(w.from)+" – "+date(w.end)],["Page views",sum("views")],
+      ["Phone load · mean",samples?Math.round(phone.reduce((n,x)=>n+x.load_ms,0)/samples)+" ms":"—"],
+      ["Search visits",w.arrivals],["Visits starting a career",ratio(w.starts,w.arrivals)],
+      ["Active browsers",w.active],["Careers started",w.careers],["Matches",w.matches],
+      ...w.retention.map(r=>["Day "+r.n+" return",ratio(r.returned,r.eligible)])
+    ]
+  });
+  function download(){
+    const csv=reports[0]!.map(([label],i)=>[label,...reports.map(r=>r[i]![1])].join(",")).join("\r\n");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="FPS27-week-"+date(weeks[0]!.end)+".csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  return <section style={{minWidth:0}}>
+    <h3>Weekly search &amp; retention</h3>
+    <p>Last seven complete UTC days compared with the previous seven. Opted-in activity only. Earlier days may have incomplete coverage.</p>
+    <div style={{overflowX:"auto"}} tabIndex={0} role="region" aria-label="Weekly comparison">
+      <table style={{width:"100%",textAlign:"start",fontVariantNumeric:"tabular-nums"}}>
+        <thead><tr><th>Metric</th><th>Latest</th><th>Previous</th></tr></thead>
+        <tbody>{reports[0]!.map(([label],i)=><tr key={label}><th scope="row" style={{textAlign:"start"}}>{label}</th>{reports.map((r,j)=><td key={j} style={{padding:"6px"}}>{r[i]![1]}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <p>Search estimates require both opt-ins and a recognised search referrer. One conversion per tab within 30 minutes, credited to the arrival date. Missing referrers and consent choices affect totals. Returns count browsers due back on each exact day. A dash means no eligible sample.</p>
+    <button onClick={download}>Download comparison (.csv)</button>{" "}
+    <a target="_blank" rel="noreferrer" href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Afootballplayersimulator.com&amp;num_of_days=7">Production Search Console ↗</a>
+  </section>
+}

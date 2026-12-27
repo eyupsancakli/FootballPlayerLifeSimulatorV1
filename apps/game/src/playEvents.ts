@@ -1,3 +1,4 @@
+import {searchStep} from "./Consent.tsx";
 import { useEffect } from "react";
 import { playId } from "./PlayConsent.tsx";
 import { countries } from "./countries.ts";
@@ -12,6 +13,7 @@ export function playEvent(
   try {
     const id = playId();
     if (!id) return;
+    if(kind==="create")searchStep("start");
     const choices =
       kind === "create" && slot?.career && slot.profile
         ? {

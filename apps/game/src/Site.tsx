@@ -159,7 +159,7 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
     <article className="notice">
       {page !== "contact" && (
         <small>
-          FPS 27 · <time dateTime="2026-12-24">2026-12-24</time>
+          FPS 27 · <time dateTime={page==="policy"?"2026-12-27":"2026-12-24"}>{page==="policy"?"2026-12-27":"2026-12-24"}</time>
         </small>
       )}
       <Team />
@@ -174,7 +174,7 @@ function Notice({ page }: { page: "policy" | "terms" | "contact" }) {
           {sections.map(([title, copy]) => (
             <section key={title}>
               <h2>{t(title)}</h2>
-              <p>{t(copy)}</p>
+              <p>{t(copy)}{copy==="playInfo" ? " "+t("searchInfo") : ""}</p>
             </section>
           ))}
           {page === "policy" && (

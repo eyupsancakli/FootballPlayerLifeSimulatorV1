@@ -17,6 +17,8 @@ export const guides = {
   minutesGuide: ["a4", "formTip", "rotationTip", "market"],
   movesGuide: ["market", "dealTip", "askTip", "signTip"],
   awardsGuide: ["awardTip", "barTip", "seasonTip"],
+  energyGuide: ["rotationTip", "loadTip", "restTip", "train"],
+  saveGuide: ["saveTip", "a2", "a3", "verifyTip"],
   capsGuide: ["callTip", "capTip", "world"],
 } as const;
 const labels = [
@@ -27,6 +29,8 @@ const labels = [
   "Transfers",
   "Awards",
   "International",
+  "Training",
+  "Load career",
 ];
 const versions = [
   ["2.0", "engineRelease", "skillsGuide"],
@@ -171,7 +175,8 @@ export function Reading({ page, move }: { page: Guide; move?: Move }) {
     );
   if (!isArticle(page)) return null;
   const i = articles.indexOf(page),
-    next: Article = articles[(i + 1) % articles.length]!;
+    next: Article = articles[(i + 1) % articles.length]!,
+    related: Article = (["saveGuide","minutesGuide","energyGuide","skillsGuide","goPro","minutesGuide","awardsGuide","skillsGuide","firstSeason"] as const)[i]!;
   return (
     <article className="guideBook">
       <Link to="guides" move={move}>
@@ -184,9 +189,10 @@ export function Reading({ page, move }: { page: Guide; move?: Move }) {
           <p>{t(key)}</p>
         </div>
       ))}
-      {(page === "skillsGuide" || page === "awardsGuide") && (
+      {(page === "skillsGuide" || page === "energyGuide" || page === "awardsGuide") && (
         <Example key={page} award={page === "awardsGuide"} />
       )}
+      <p><Link to={related} move={move}>{t(related)} ↗</Link></p>
       <Link to={next} move={move}>
         {t("nextGuide")} · {t(next)} →
       </Link>

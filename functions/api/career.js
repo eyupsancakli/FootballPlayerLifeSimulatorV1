@@ -1,3 +1,4 @@
+import {growthSchema} from "../../server/growth.js";
 import {board, boardSchema} from "../../server/board.js";
 import {
   engagementSchema,
@@ -19,6 +20,7 @@ const schema = [
   ...feedbackSchema,
   ...playerSchema,
   trafficSchema,
+  ...growthSchema,
   ...engagementSchema,
   "CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)",
   "CREATE TABLE IF NOT EXISTS backups (owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, slot INTEGER NOT NULL, rev INTEGER NOT NULL, label TEXT, stamp INTEGER, data BLOB, prior BLOB, oldLabel TEXT, PRIMARY KEY(owner,slot))",

@@ -1,3 +1,4 @@
+import {validSearch,searchVisit,weekly} from "./growth.js";
 // Fixed dimensions only. No raw URLs, query strings, referrers, IPs or account IDs in the counters.
 const pages = new Set([
   "home",
@@ -10,6 +11,7 @@ const pages = new Set([
   "movesGuide",
   "awardsGuide",
   "capsGuide",
+  "energyGuide", "saveGuide",
   "how",
   "features",
   "about",
@@ -39,10 +41,12 @@ export async function countView({
   } catch {
     return fail(400);
   }
-  if (!event || typeof event !== "object" || Object.keys(event).length !== 6)
+  if (!event || typeof event !== "object") return fail(400);
+  const search = validSearch(event);
+  if (!search && Object.keys(event).length !== 6)
     return fail(400);
   const { page, lang, mobile, first, ms, consent } = event;
-  if (
+  if (!search && (
     consent !== true ||
     !pages.has(page) ||
     !languages.has(lang) ||
@@ -51,7 +55,7 @@ export async function countView({
     !Number.isInteger(ms) ||
     ms < 0 ||
     ms > 60000
-  )
+  ))
     return fail(400);
   const bucket = Math.floor(now / 600000),
     day = Math.floor(now / 86400000);
@@ -67,6 +71,7 @@ export async function countView({
     bucket,
   ).first();
   if (rate.hits > 240) return fail(429);
+  if (search) return searchVisit(event,{db,sql,now,digest,reply});
   await db.batch([
     sql(
       "INSERT INTO traffic VALUES(?,?,?,?,1,?,?,?) ON CONFLICT(day,page,lang,mobile) DO UPDATE SET views=views+1,firsts=firsts+excluded.firsts,samples=samples+excluded.samples,load_ms=load_ms+excluded.load_ms",
@@ -97,5 +102,5 @@ export async function statistics(sql, reply, now) {
     today - 29,
     today,
   ).all();
-  return reply({ today, rows: results });
+  return reply({ today, rows: results, weeks: await weekly(sql,today) });
 }
