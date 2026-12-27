@@ -1,4 +1,4 @@
-import { Physical } from "./Advanced.tsx";
+
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
 import { useState } from "react";
@@ -117,7 +117,7 @@ export function Legacy({
   }
   return (
     <div className="legacy">
-      {s.academy && <Physical s={s} />}
+      
       <header>
         <div>
           <small>
@@ -146,7 +146,7 @@ export function Legacy({
             {r.awards.length} honours
           </small>
         </div>
-        <Avatar number={number} look={s.profile!.look} />
+        <Avatar club={s.career!.active.id} number={number} look={s.profile!.look} />
       </header>
       <div className="legacyGrid">
         {(
@@ -167,7 +167,7 @@ export function Legacy({
           ...(!s.retired && ageOf(s) >= 30 ? ["Decision"] : []),
           "Story",
           "Timeline",
-          "Finances",
+
         ].map((t) => (
           <button
             key={t}
@@ -406,8 +406,16 @@ export function Legacy({
           </button>
         </>
       )}
-      {tab === "Finances" && (
-        <article>
+
+
+    </div>
+  );
+}
+function activeClub(s: Slot) {
+  return clubFor(employer(s).active.id)!.name;
+}
+
+export function Budget({s,open}:{s:Slot,open:(p:string)=>void}){const r=legacyReview(s);return <div className="legacy"><article>
           <small>RETIREMENT BUDGET</small>
           <h4>{euro(r.wealth)} net worth</h4>
           {(
@@ -432,11 +440,4 @@ export function Legacy({
           <button onClick={() => open("Finances")}>
             Financial statements ›
           </button>
-        </article>
-      )}
-    </div>
-  );
-}
-function activeClub(s: Slot) {
-  return clubFor(employer(s).active.id)!.name;
-}
+        </article></div>}

@@ -109,6 +109,7 @@ type Cup = {
   playoff?: number[];
 };
 type Game = {
+  clubId?: number; start?: boolean; saves?: number; tackles?: number;
   day: number;
   cup: number;
   opponent: number;
@@ -578,6 +579,7 @@ export function continentalDay(s: Slot, day: number, background = false): Slot {
         c.games = [
           {
             day,
+            clubId: s.career?.active.id, start: pick < chance,
             cup: k,
             opponent: opp.id,
             stage,

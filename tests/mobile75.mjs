@@ -102,6 +102,52 @@ try{
   await page.click('.cab7310:not(.rec15) summary')
   await page.waitForSelector('.cab7310:not(.rec15)[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
+  await page.click('#hero3 h1 button')
+  await page.waitForSelector('.pfTabs')
+  const session=await page.createCDPSession()
+  await session.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:process.env.TMPDIR})
+  await page.click('.pfDownload')
+  await page.waitForFunction(()=>document.querySelector('.pf75 a[download] img')?.naturalWidth===1080)
+  let png;for(let i=0;i<40&&!png;i++){try{png=await readFile(resolve(process.env.TMPDIR,"FPS27.png"))}catch{await new Promise(r=>setTimeout(r,100))}}
+  if(png.toString('ascii',1,4)!=='PNG'||png.readUInt32BE(16)!==1080||png.readUInt32BE(20)!==550)throw Error('PNG export')
+  console.log('QA profile PNG',png.length)
+  for(let i=0;i<8;i++){
+   await page.evaluate(j=>document.querySelectorAll('.pfTabs button')[j].click(),i)
+   await page.waitForSelector('.pfTab'+i,{timeout:5000})
+   for(const [width,height] of [[360,600],[390,664],[568,320],[667,331],[844,340],[1280,860]]){
+    await page.setViewport({width,height,isMobile:true,hasTouch:true,deviceScaleFactor:1})
+    for(const theme of ['dark','light'])for(const large of ['false','true']){
+     await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
+     await inspect('profile'+i+' '+width+theme+large)
+     if(i<2){
+      const error=await page.evaluate(()=>{
+       const rect=e=>e.getBoundingClientRect(),pitch=document.querySelector('.pfPitch'),field=rect(pitch),svg=rect(pitch.querySelector('svg'))
+       if(svg.height<240||svg.width<field.width-16)return 'collapsed pitch'
+       const dots=[...pitch.querySelectorAll('b')].map(rect)
+       for(const [j,d] of dots.entries()){
+        if(d.top<field.top||d.bottom>field.bottom||d.left<field.left||d.right>field.right)return 'outside'
+        if(dots.slice(j+1).some(q=>Math.hypot(d.x+d.width/2-q.x-q.width/2,d.y+d.height/2-q.y-q.height/2)<(d.width+q.width)/2))return 'collision'
+       }
+       if(innerWidth>920)for(const button of document.querySelectorAll('.pfInfo>button')){
+        const [label,value,description]=Array.from(button.children).map(rect)
+        if(label.bottom>value.top+1||value.bottom>description.top+1)return 'header'
+       }
+       if(parseFloat(getComputedStyle(document.querySelector('.pfTabs button')).paddingLeft)<10)return 'tab padding'
+      })
+      if(error){failures++;console.log('QA profile geometry',error,i,width,theme,large)}
+     }
+     const issue=await page.evaluate(()=>{
+       const e=document.querySelector('.pfTabs button[aria-pressed=true]'),p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect()
+       return r.left<p.left-1||r.right>p.right+1||r.height<44
+     })
+     if(issue){failures++;console.log('QA tab clipping',i,width,theme,large)}
+    }
+   }
+   console.log('QA profile',i,checks,failures)
+  }
+  await page.goBack()
+  await page.waitForSelector('.pfTab6',{timeout:5000})
+  console.log('QA profile back')
  }
  console.log('QA completed',lang,checks,failures)
  }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}

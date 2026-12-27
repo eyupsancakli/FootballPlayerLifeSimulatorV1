@@ -28,11 +28,13 @@ const count = (n: number, label: string) =>
   n + " " + label + (n === 1 ? "" : "s");
 export function International({
   s,
+  profile=false,
   awards = false,
   send,
   busy,
 }: {
   s: Slot;
+  profile?: boolean;
   awards?: boolean;
   send?: (c: Command) => void;
   busy?: boolean;
@@ -97,7 +99,7 @@ export function International({
           )}
         </section>
       )}
-      <header>
+      {!profile&&<><header>
         <small>
           <Flag name={country} />
           {country.toUpperCase()} · {s.playerName}
@@ -134,8 +136,8 @@ export function International({
             {tx(String(t))}
           </button>
         ))}
-      </nav>
-      {tab === "National team" && (
+      </nav></>}
+      {(profile||tab === "National team") && (
         <>
           {s.circuit && send && <Passport s={s} send={send} busy={!!busy} />}
           <select
@@ -259,7 +261,7 @@ export function International({
           </small>
         </>
       )}
-      {tab === "Awards" && (
+      {!profile&&tab === "Awards" && (
         <>
           <article>
             <h4>
@@ -288,14 +290,14 @@ export function International({
             ).map(([k, v]) => (
               <div className="intlRow" key={k}>
                 {tx(String(k))}
-                <b>{v.toFixed(2)}</b>
+                <b>{tx(Number(avg)>=v-.25?"Very close":"Far away this season")}</b>
               </div>
             ))}
             <small>
               {ageOf(s) <= 21 && (
                 <span>
                   {tx("Young Player of the Season")} · ≤21 · ≥8 {tx("Matches")}{" "}
-                  · ≥{bar.team.toFixed(2)}
+                 
                   <br />
                 </span>
               )}
@@ -329,7 +331,7 @@ export function International({
           ))}
         </>
       )}
-      {tab === "Records" && (
+      {!profile&&tab === "Records" && (
         <>
           <article>
             <h4>Personal bests</h4>
