@@ -1,7 +1,47 @@
 {
-"I washed your lucky socks. They were alive.":["Uğurlu çoraplarını yıkadım. Neredeyse canlanmışlardı.","Ich habe deine Glückssocken gewaschen. Die hatten schon ein Eigenleben.","غسلت جوارب الحظ الخاصة بك. كادت تدب فيها الحياة."],
-"Thank her and find new luck":["Teşekkür et ve yeni bir uğur bul","Bedank dich und such dir einen neuen Glücksbringer","اشكرها وابحث عن تميمة حظ جديدة"],
-"Tell her never to touch them again":["Bir daha onlara dokunmamasını söyle","Sag ihr, sie soll die Socken nie wieder anfassen","اطلب منها ألا تلمسها مرة أخرى"],
-"I will be there":["Orada olacağım","Ich bin dabei","سأكون هناك"],
-"Not this week":["Bu hafta olmaz","Diese Woche nicht","ليس هذا الأسبوع"]
+  "I washed your lucky socks. They were alive.": [
+    "Uğurlu çoraplarını yıkadım. Neredeyse canlanmışlardı.",
+    "Ich habe deine Glückssocken gewaschen. Die hatten schon ein Eigenleben.",
+    "غسلت جوارب الحظ الخاصة بك. كادت تدب فيها الحياة."
+  ],
+  "Thank her and find new luck": [
+    "Teşekkür et ve yeni bir uğur bul",
+    "Bedank dich und such dir einen neuen Glücksbringer",
+    "اشكرها وابحث عن تميمة حظ جديدة"
+  ],
+  "Tell her never to touch them again": [
+    "Bir daha onlara dokunmamasını söyle",
+    "Sag ihr, sie soll die Socken nie wieder anfassen",
+    "اطلب منها ألا تلمسها مرة أخرى"
+  ],
+  "I will be there": [
+    "Orada olacağım",
+    "Ich bin dabei",
+    "سأكون هناك"
+  ],
+  "Not this week": [
+    "Bu hafta olmaz",
+    "Diese Woche nicht",
+    "ليس هذا الأسبوع"
+  ],
+  "\"{hello}\"": [
+    "Selamı şöyle: “{hello}”",
+    "Der Gruß lautet „{hello}“",
+    "التحية هي «{hello}»"
+  ],
+  "Speak {lang} with them": [
+    "Onlarla {lang} konuş",
+    "Sprich mit ihnen auf {lang}",
+    "تحدث معهم بلغة {lang}"
+  ],
+  "Hold eleven cats": [
+    "On bir kediyi kucağına al",
+    "Halte elf Katzen",
+    "احمل إحدى عشرة قطة"
+  ],
+  "Hold one cat": [
+    "Bir kediyi kucağına al",
+    "Halte eine Katze",
+    "احمل قطة واحدة"
+  ]
 }

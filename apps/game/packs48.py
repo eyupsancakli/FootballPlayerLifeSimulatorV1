@@ -45,6 +45,8 @@ for lang,v in [('tr','1_5'),('de','1_0'),('ar','1_0')]:
     dup=[q['id'] for q in json.loads(Path('public/stories31.json').read_text())[0] if len(set(result.get(a['text'],a['text']).casefold().strip('.!?') for a in q['answers']))<len(q['answers'])]
     print('QA duplicate',lang,dup,flush=True)
     print('QA pack results',lang,len(result),sum(k==x for k,x in result.items()),result.get('I will be there'),flush=True)
-    if len(result)<.98*len(pool):raise ValueError('incomplete')
+    if set(result)!=pool or dup: raise ValueError('Check missing or ambiguous answers')
+    for key,value in result.items():
+        if re.findall(r'\{\w+\}',key)!=re.findall(r'\{\w+\}',value):raise ValueError('Invalid template')
     Path('dist/inbox48-'+lang+'.json').write_text(json.dumps(result,ensure_ascii=False))
     del trans

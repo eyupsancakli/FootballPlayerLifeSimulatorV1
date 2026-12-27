@@ -148,16 +148,22 @@ try{
  }
  await sibling.goto(host+'/play')
  await resume48()
- const before48=await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
+ const before48=await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent).catch(()=>null)
+  await sibling.click('.guide74 .focus74 button[aria-pressed=false]')
+  await sibling.waitForFunction(old=>{const el=document.querySelector('.guide74 .focus74 button[aria-pressed=true]');return el&&!el.disabled&&el.textContent!==old},{timeout:10000},before48)
+  const expected48=await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
+  await page.bringToFront()
+  await page.click('.guide74 .focus74 button[aria-pressed=false]')
+  await page.waitForFunction(()=>document.body.innerText.includes('Load the newest'),{timeout:10000})
+  await Promise.all([page.waitForNavigation(),page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
+  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
+  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
+  await page.click('#start .save72 .play72')
+  await page.waitForSelector('.guide74 .focus74 button[aria-pressed=true]:enabled',{timeout:12000})
+  if(await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
   await page.click('.guide74 .focus74 button[aria-pressed=false]')
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
-  await page.waitForFunction(old=>{const el=document.querySelector('.guide74 .focus74 button[aria-pressed=true]');return el&&!el.disabled&&el.textContent!==old},{timeout:10000},before48)
-  const expected48=await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
-  await sibling.click('.guide74 .focus74 button[aria-pressed=false]')
-  await sibling.waitForFunction(()=>document.body.innerText.includes('Load the newest'),{timeout:10000})
-  await Promise.all([sibling.waitForNavigation(),sibling.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
-  await resume48()
-  if(await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
   await sibling.close()
   console.log('QA two tabs recovered')
   await page.setOfflineMode(true)
@@ -287,9 +293,60 @@ try{
   await page.goBack()
   await page.waitForSelector('.vHome',{timeout:5000})
   console.log('QA profile back')
+  // Disposable localhost-only guest. Use the actual simulator serializer.
+  const g=await import(resolve('../../packages/simulator/src/index.ts'))
+  g.installPack(JSON.parse(await readFile(resolve(root,'stories31.json'),'utf8')))
+  const db48=async serialized=>{
+    const dbs=await indexedDB.databases()
+    const name=dbs.find(d=>d.name.startsWith("fps27-"))?.name
+    if(!name)throw Error('Missing local guest')
+    return new Promise((ok,fail)=>{
+      const req=indexedDB.open(name)
+      req.onsuccess=()=>{
+        const db=req.result,tx=db.transaction("slots","readwrite"),store=tx.objectStore("slots"),query=store.getAll()
+        let current
+        query.onsuccess=()=>{
+          const row=query.result[0]
+          current=row?.current
+          if(serialized&&row)store.put({...row,current:serialized})
+        }
+        tx.oncomplete=()=>{db.close();ok(current)}
+        tx.onabort=()=>fail(tx.error)
+      }
+    })
+  }
+  const guest48=await page.evaluate(db48)
+  const sample=g.decode(guest48)
+  sample.stories??=g.identity31(sample)
+  sample.stories.box=[{id:1,day:sample.today,due:sample.today,v:0,rival:"Rival"}]
+  sample.medical=[{day:sample.today,source:'Training',name:'Calf strain',recurrence:false,missed:0}]
+  await page.evaluate(db48,g.encode(sample))
+  const enter48=async()=>{
+    await page.reload()
+    await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
+    if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+    await page.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
+    await page.click('#start .save72 .play72')
+    await page.waitForSelector('.vHome',{timeout:12000})
+  }
+  await enter48()
+  await page.waitForSelector('.rehab31')
+  await page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Only show the result')).click())
+  await page.waitForSelector('.deadline75')
+  await page.waitForFunction(()=>{const e=document.querySelector('.deadline75'),r=e.getBoundingClientRect();return e.textContent.includes('1 question will')&&r.top>0&&r.bottom<innerHeight&&document.activeElement===e})
+  console.log('QA injury visible and single question focused')
+  for(const [language,word] of [['tr','çoraplarını'],['de','Glückssocken'],['ar','جوارب']]){
+    await page.evaluate(l=>{sessionStorage.clear();localStorage.setItem('xi.language',l)},language)
+    await enter48()
+    await page.evaluate(()=>document.querySelector('.vBar nav button:nth-child(5)').click())
+    await page.waitForFunction(w=>document.body.innerText.includes(w),{timeout:8000},word)
+    console.log('QA inbox visible',language)
+  }
+  await page.evaluate(db48,guest48)
+
  }
  console.log('QA completed',lang,checks,failures)
- }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}
+ }catch(e){failures++;console.log('QA incomplete',lang,e.stack.slice(0,550),await page.evaluate(()=>document.body.innerText.slice(-95)))}
  }
  console.log('QA TOTAL',checks,failures)
  if(failures)process.exitCode=1

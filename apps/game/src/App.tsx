@@ -497,7 +497,7 @@ export function Game({
     issue = s.medical?.[0];
   const message =
     health !== "Fit" && issue
-      ? issue.name + " · " + tx(health)
+      ? tx(issue.name) + " · " + tx(health)
       : selection
         ? tx(status) + ". " + tx(positionNames[assigned] ?? assigned) + "."
         : conversation(s)

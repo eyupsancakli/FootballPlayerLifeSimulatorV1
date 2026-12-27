@@ -52,6 +52,12 @@ Comeback|Geri dönüş|Comeback|العودة
 Transfers|Transferler|Transfers|الانتقالات
 Fans|Taraftarlar|Fans|الجماهير
 Pause|Duraklat|Pause|إيقاف مؤقت
+Calf strain|Baldır zorlanması|Wadenzerrung|شد في عضلة الساق
+Thigh bruise|Uyluk ezilmesi|Oberschenkelprellung|كدمة في الفخذ
+Ankle sprain|Ayak bileği burkulması|Knöchelverstauchung|التواء الكاحل
+Hamstring tear|Arka adale yırtığı|Muskelfaserriss im hinteren Oberschenkel|تمزق العضلة الخلفية للفخذ
+Knee ligament injury|Diz bağı sakatlığı|Kniebandverletzung|إصابة في أربطة الركبة
+Burnout|Tükenmişlik|Burnout|الإرهاق الشديد
 Offline|Çevrimdışı|Offline|غير متصل`
 const local48=new Map(revision48.split("\n").map(line=>{const parts=line.split("|");return [parts[0]!,parts] as const}))
 export const reviewed48=(key:string,lang:string)=>local48.get(key)?.[["","tr","de","ar"].indexOf(lang)]
