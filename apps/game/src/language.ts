@@ -157,3 +157,7 @@ export function storyText(text: string, channel: string) {
   }
   return tx(text);
 }
+export function tableHeading75(key:string){
+ const tr:Record<string,string>={P:"O",W:"G",D:"B",L:"M",GF:"AG",GA:"YG",GD:"AV",Pts:"P"}
+ return locale==="tr"&&Object.hasOwn(tr,key)?tr[key]!:tx(key)
+}

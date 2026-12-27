@@ -1,4 +1,5 @@
-const rows=`See offer|Ver oferta|Voir l’offre|Angebot ansehen|عرض العرض|Vedi offerta|Ver oferta|Teklifi gör
+const rows=`Pre-season starts|Inicio de pretemporada|Reprise|Vorbereitungsbeginn|بداية التحضير|Inizio preparazione|Início da pré-época|Sezon hazırlıkları başlıyor
+See offer|Ver oferta|Voir l’offre|Angebot ansehen|عرض العرض|Vedi offerta|Ver oferta|Teklifi gör
 Change appearance|Cambiar aspecto|Modifier l’apparence|Aussehen ändern|تغيير المظهر|Cambia aspetto|Mudar aparência|Görünümü değiştir
 Letters, spaces, hyphens and apostrophes only.|Solo letras, espacios, guiones y apóstrofos.|Lettres, espaces, traits d’union et apostrophes uniquement.|Nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe.|حروف ومسافات وشرطات وفواصل عليا فقط.|Solo lettere, spazi, trattini e apostrofi.|Apenas letras, espaços, hífens e apóstrofos.|Yalnızca harf, boşluk, kısa çizgi ve kesme işareti kullan.
 Leave? Your player will be lost.|¿Salir? Perderás al jugador.|Quitter ? Ton joueur sera perdu.|Verlassen? Dein Spieler geht verloren.|مغادرة؟ ستفقد لاعبك.|Uscire? Perderai il giocatore.|Sair? Perderás o jogador.|Çıkarsan oyuncun silinecek. Çıkmak istiyor musun?

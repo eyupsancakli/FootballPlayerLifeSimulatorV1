@@ -1,3 +1,5 @@
+import {fixtureDay as firstFixture75} from "@fpls/simulator"
+import {gameDay as date75} from "./language.ts"
 import {overall} from "./playerLog.ts"
 import "./Ground.css";
 import { Ground } from "./Ground.tsx";
@@ -313,7 +315,7 @@ export function Living({
             {p.injured ? " · " + tx("Injured") : ""}
           </div>
           {metrics({
-            Overall: p.level,
+            Overall: p.me&&s.career?overall(s):p.level,
             Value: money(p.value),
             "Wage a week": p.c ? "≈" + money(p.w) : "–",
             Contract: p.c ? p.y : "–",
@@ -345,6 +347,7 @@ export function Living({
             <section>
               <h3>{tx("This season")}</h3>
               {line("League", [p.st[0], p.st[2], p.st[3]].join(" · "))}
+              {p.pos==="GK"&&line("Clean sheets",String(p.st[5]??"—"))}
               {line("Continental", [p.ct[0], p.ct[2], p.ct[3]].join(" · "))}
               {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
               {p.aw.length>0&&<h3>{tx("Prizes")}</h3>}
@@ -892,6 +895,7 @@ export function Living({
             {tx("Season")} {year(s.year + 1)} · {tx("Finished")}
           </p>
           <p>{s.market?.offers.length?tx("Offers")+" · "+s.market.offers.length:tx("No offers yet")}</p>
+          <p>{tx("Pre-season starts")} · {date75(firstFixture75(s.year+1,0)-3,true)}</p>
           <div className="bar73"><button onClick={() => open("Transfers")}>{tx("Transfers")} ›</button>
           <button onClick={go}>{tx("Start")} {year(s.year+2)} ›</button></div>
         </section>

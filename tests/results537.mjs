@@ -14,3 +14,8 @@ assert.equal(JSON.stringify(slot),copy)
 assert.deepEqual(profileHonours({}),[])
 for(const row of corrections75.values())assert.ok(row.length===8&&row.every(x=>x.trim()))
 console.log('PASS 5 outcomes, seasonal awards, repeated seasons, reload, legacy save, translations',corrections75.size)
+import {countries} from '../apps/game/src/countries.ts'
+import flags from '../apps/game/src/flagMap.ts'
+import {countryCode} from '../apps/game/src/language.ts'
+assert.deepEqual(countries.filter(name=>!flags[name]&&!countryCode(name)),[])
+console.log("PASS flag source or Unicode code",countries.length)

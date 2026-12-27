@@ -1,3 +1,4 @@
+import {tableHeading75} from "./language.ts"
 import { EuroCards, CupSummary } from "./Europe.tsx";
 import { Fixture35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
@@ -271,7 +272,7 @@ export function Competitions({
                       )}
                       key={h}
                     >
-                      {tx(h)}
+                      {tableHeading75(h)}
                     </small>
                   ))}
                 </div>

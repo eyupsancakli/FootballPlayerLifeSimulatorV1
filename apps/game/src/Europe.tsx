@@ -1,3 +1,4 @@
+import {tableHeading75} from "./language.ts"
 import { cupTeam } from "@fpls/simulator";
 import { getClub } from "./identity33.ts";
 import {
@@ -602,7 +603,7 @@ export function Europe({
                   <span>#</span>
                   <span>{tx("Club")}</span>
                   {["P", "W", "D", "L", "Goals", "GD", "Pts"].map((v) => (
-                    <span key={v}>{tx(v)}</span>
+                    <span key={v}>{tableHeading75(v)}</span>
                   ))}
                 </div>
                 {T.slice(12 * p, 12 * p + 12).map((v: any) => (

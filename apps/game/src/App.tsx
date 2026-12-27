@@ -1,3 +1,4 @@
+import {tableHeading75} from "./language.ts"
 import {overall as currentOverall75} from "./playerLog.ts"
 import {Profile75,profileIndex} from "./Profile75.tsx"
 import {trace} from "./playerLog.ts"
@@ -1594,9 +1595,9 @@ export function Game({
                     <div className="vTable homeTable34">
                       <span>#</span>
                       <span>{tx("Club")}</span>
-                      <span title={tx("Matches")}>P</span>
-                      <span title={tx("Goal difference")}>GD</span>
-                      <span>{tx("Pts")}</span>
+                      <span title={tx("Matches")}>{tableHeading75("P")}</span>
+                      <span title={tx("Goal difference")}>{tableHeading75("GD")}</span>
+                      <span>{tableHeading75("Pts")}</span>
                     </div>
                     {ranked.slice(firstRank, firstRank + 5).map((r, i) => (
                       <button
