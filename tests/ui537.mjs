@@ -23,8 +23,10 @@ try{
  const page=await browser.newPage()
  page.setDefaultTimeout(4800)
  await page.setRequestInterception(true)
+ let disconnected=false
  const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
  page.on('request',r=>{
+   if(disconnected)return r.abort('internetdisconnected')
    if(!r.url().startsWith(host+'/'))return /^(data:|blob:)/.test(r.url())?r.continue():r.abort()
    const path=new URL(r.url()).pathname
    if(faults.delete(path))return path==='/clubs33.json'?r.respond({status:200,body:'{}'}):r.respond({status:503,body:'test fault'})
@@ -166,10 +168,17 @@ try{
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
   await sibling.close()
   console.log('QA two tabs recovered')
-  await page.setOfflineMode(true)
+  disconnected=true
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:false})
+    dispatchEvent(new Event('offline'))
+  })
+  if(await page.evaluate(()=>fetch('/clubs33.json',{cache:'no-store'}).then(()=>true,()=>false)))throw Error('offline request succeeded')
   await page.waitForSelector('.saveNotice',{timeout:4000})
   await page.waitForFunction(()=>document.body.innerText.includes('Offline'),{timeout:4000})
-  await page.setOfflineMode(false)
+  disconnected=false
+  await page.evaluate(()=>{delete navigator.onLine;dispatchEvent(new Event('online'))})
+  if(!await page.evaluate(()=>fetch('/clubs33.json',{cache:'no-store'}).then(r=>r.ok)))throw Error('reconnect failed')
   await page.waitForFunction(()=>!document.body.innerText.includes('Offline · Cloud backup unavailable'),{timeout:4000})
   console.log('QA offline online recovered')
   for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
@@ -331,11 +340,13 @@ try{
     })
   }
   const guest48=await page.evaluate(db48)
+  console.log('QA guest read',guest48?.length)
   const sample=g.decode(guest48)
   sample.stories??=g.identity31(sample)
   sample.stories.box=[{id:1,day:sample.today,due:sample.today,v:0,rival:"Rival"}]
   sample.medical=[{day:sample.today,source:'Training',name:'Calf strain',recurrence:false,missed:0}]
   await page.evaluate(db48,g.encode(sample))
+  await page.evaluate(()=>sessionStorage.clear())
   const enter48=async()=>{
     await page.reload()
     await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
@@ -346,15 +357,17 @@ try{
   }
   await enter48()
   await page.waitForSelector('.rehab31')
+  console.log('QA recovery bar')
   await page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Only show the result')).click())
   await page.waitForSelector('.deadline75')
+  console.log('QA warning',await page.$eval('.deadline75',e=>[e.textContent,e.getBoundingClientRect().top,document.activeElement===e]))
   await page.waitForFunction(()=>{const e=document.querySelector('.deadline75'),r=e.getBoundingClientRect();return e.textContent.includes('1 question will')&&r.top>0&&r.bottom<innerHeight&&document.activeElement===e})
   console.log('QA injury visible and single question focused')
   for(const [language,word] of [['tr','çoraplarını'],['de','Glückssocken'],['ar','جوارب']]){
     await page.evaluate(l=>{sessionStorage.clear();localStorage.setItem('xi.language',l)},language)
     await enter48()
     await page.evaluate(()=>document.querySelector('.vBar nav button:nth-child(5)').click())
-    await page.waitForFunction(w=>document.body.innerText.includes(w),{timeout:8000},word)
+    try{await page.waitForFunction(w=>document.body.innerText.includes(w),{timeout:8000},word)}catch{failures++;console.log('QA missing inbox',language,await page.evaluate(()=>document.body.innerText.slice(0,420)));continue}
     console.log('QA inbox visible',language)
   }
 const origin = {
@@ -406,6 +419,7 @@ throw Error("Shootout example not found")
   const shoot48=pen48(g,sample.id)
   await page.evaluate(db48,g.encode(shoot48))
   await enter48()
+  console.log('QA penalty sample opened')
   await page.waitForSelector('.matches47 .result35 .win35')
   await page.evaluate(()=>{
     const win=Array.from(document.querySelectorAll('.matches47 .result35 .win35')).find(e=>e.textContent.includes('6–5'))
@@ -418,7 +432,7 @@ throw Error("Shootout example not found")
 
  }
  console.log('QA completed',lang,checks,failures)
- }catch(e){failures++;console.log('QA incomplete',lang,e.stack.split('\n').filter(l=>!l.includes('node_modules')).join(' ').slice(0,520),await page.evaluate(()=>[location.pathname,document.body.innerText.slice(0,125),document.body.innerText.slice(-95)]))}
+ }catch(e){failures++;console.log('QA incomplete',lang,e.stack.split('\n').filter(l=>!l.includes('node_modules')).join(' ').slice(0,520),await page.evaluate(()=>[location.pathname,document.body.innerText.slice(0,340),document.body.innerText.slice(-95)]))}
  }
  console.log('QA TOTAL',checks,failures)
  if(failures)process.exitCode=1
