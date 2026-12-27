@@ -9,7 +9,7 @@ const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
  if(path==='/api/career'&&req.url.includes('op=board')){
    res.setHeader('Content-Type','application/json')
-   return res.end(JSON.stringify({week:1,rows:[{place:1,nickname:'LongNickname1234',goals:120,matches:440,seasons:12}]}))
+   return res.end(JSON.stringify({week:1,rows:[{season:2026,score:120,ties:2,place:1,nickname:'LongNickname1234',goals:120,matches:440,seasons:12}]}))
  }
  const file=resolve(root,'.'+(path==='/play'?'/play.html':path.endsWith('/')?path+'index.html':path))
  if(!file.startsWith(root+sep)||path.startsWith('/api/'))return res.writeHead(404).end()
@@ -60,6 +60,12 @@ try{
  await page.select('.rank73 select','2026')
  await page.waitForSelector('.rank73 li')
  await inspect('seasonRanks')
+ await page.click('.archive15')
+ await page.waitForSelector('.rank73 li button')
+ await inspect('leaders')
+ await page.click('.rank73 li button')
+ await page.waitForSelector('.rank73 select')
+ if(await page.$eval('.rank73 select',s=>s.value)!=='2026')throw Error('wrong season')
  await page.click('.fpsBoard header button')
  await page.waitForSelector('#start .menu button')
  await page.click('#start .menu button')
@@ -81,8 +87,10 @@ try{
   await page.waitForSelector('.season73 summary',{timeout:15000})
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
-  await page.click('.cab7310 summary')
-  await page.waitForSelector('.cab7310[open]')
+  await page.click('.rec15 summary')
+  await page.waitForSelector('.rec15[open] select')
+  await page.click('.cab7310:not(.rec15) summary')
+  await page.waitForSelector('.cab7310:not(.rec15)[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
  }
  console.log('QA completed',lang,checks,failures)

@@ -15,3 +15,9 @@ body :is(.season73,.rank73) button[aria-pressed=true],.badge73[data-earned=true]
 .cab7310 .grid73{max-height:360px;overflow:auto;align-items:stretch}
 .cab7310 small{display:block;margin-top:8px;line-height:1.45}
 :is(.rank73,.card73) select{max-width:100%;min-height:44px;font-size:16px;margin-block:8px;padding-inline:10px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px}
+.rec15 strong{font-size:1.55rem;display:block;margin-block:6px}
+.rec15 table{width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+.rec15 th:first-child{width:44%;text-align:start}
+.rec15 td,.rec15 th{padding:9px 3px;text-align:end;border-bottom:1px solid var(--line);white-space:normal}
+.pick15{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.pick15 select{display:block;width:100%;min-height:44px;background:var(--card);color:var(--tx);border:1px solid var(--line);padding:6px;border-radius:6px;font-size:16px}

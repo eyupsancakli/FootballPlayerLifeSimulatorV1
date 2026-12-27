@@ -1,5 +1,13 @@
 import {currentLanguage} from './language.ts'
 const copy={
+records:"Personal records|Récords personales|Records personnels|Persönliche Rekorde|الأرقام الشخصية|Record personali|Recordes pessoais|Kişisel rekorlar",
+compare15:"Compare careers|Comparar carreras|Comparer les carrières|Karrieren vergleichen|مقارنة المسيرات|Confronta carriere|Comparar carreiras|Kariyerleri karşılaştır",
+oneGame:"Best in one match|Mejor en un partido|Record en un match|Bestwert pro Spiel|الأفضل في مباراة|Record in una partita|Melhor num jogo|Tek maç rekoru",
+run15:"Longest scoring streak|Mejor racha goleadora|Meilleure série de buts|Längste Torserie|أطول سلسلة تهديف|Serie di gol più lunga|Maior série a marcar|En uzun gol serisi",
+rate15:"Goals + assists per match|Goles y asistencias por partido|Buts et passes par match|Tore und Vorlagen pro Spiel|الأهداف والتمريرات لكل مباراة|Gol e assist a partita|Golos e assistências por jogo|Maç başına gol ve asist",
+local15:"Club appearances on this device. ▲ Higher value. — No data.|Partidos de club en este dispositivo. ▲ Mayor. — Sin datos.|Matchs en club sur cet appareil. ▲ Plus élevé. — Sans données.|Vereinseinsätze auf diesem Gerät. ▲ Höher. — Keine Daten.|مشاركات النادي على هذا الجهاز. ▲ أعلى. — لا بيانات.|Presenze nel club su questo dispositivo. ▲ Più alto. — Nessun dato.|Jogos pelo clube neste dispositivo. ▲ Superior. — Sem dados.|Bu cihazdaki kulüp maçları. ▲ Daha yüksek. — Veri yok.",
+history15:"Season leaders|Líderes por temporada|Leaders par saison|Saisonführende|متصدرو المواسم|Leader per stagione|Líderes por época|Sezon liderleri",
+live15:"Updates with eligible entries and privacy choices.|Cambia según las participaciones y la privacidad.|Varie selon les participations et la confidentialité.|Ändert sich mit Teilnahme und Datenschutzwahl.|تتحدث حسب المشاركات وإعدادات الخصوصية.|Si aggiorna con partecipazioni e privacy.|Atualizado conforme participações e privacidade.|Katılım ve gizlilik tercihlerine göre güncellenir.",
 allYears:"All seasons|Todas las temporadas|Toutes les saisons|Alle Saisons|كل المواسم|Tutte le stagioni|Todas as épocas|Tüm sezonlar",
 seasonCup:"Season standings|Clasificación de temporada|Classement de saison|Saisontabelle|ترتيب الموسم|Classifica stagionale|Classificação da época|Sezon sıralaması",
 cabinet:"Trophy cabinet|Vitrina de trofeos|Palmarès|Trophäenschrank|خزانة الكؤوس|Bacheca|Sala de troféus|Kupa dolabı",

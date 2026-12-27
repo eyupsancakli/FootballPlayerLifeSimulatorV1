@@ -45,3 +45,14 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
     await rm(temp, { recursive: true, force: true });
   }
 }
+if (CF_PAGES_BRANCH==="test") {
+ const {execFileSync}=await import("node:child_process");
+ const {mkdtemp,copyFile}=await import("node:fs/promises");
+ const dir=await mkdtemp("/tmp/fps-check-");
+ try{
+ const env={PATH:process.env.PATH,HOME:dir,TMPDIR:dir};
+ execFileSync(process.execPath,[process.env.npm_execpath,"install","--ignore-scripts","--no-audit","--no-fund","--fetch-retries=1","puppeteer-core@24.12.1","@sparticuz/chromium@137.0.1"],{cwd:dir,env,stdio:"inherit",timeout:90000});
+ await copyFile("../../tests/mobile75.mjs",dir+"/check.mjs");
+ execFileSync(process.execPath,[dir+"/check.mjs","dist"],{env,stdio:"inherit",timeout:150000});
+ }finally{await rm(dir,{recursive:true,force:true})}
+}

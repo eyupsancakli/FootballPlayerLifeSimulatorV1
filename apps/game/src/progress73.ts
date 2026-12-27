@@ -4,7 +4,7 @@ export function period(now:number){
  const day=Math.floor(now/dayMs)
  return {day,week:day-(day+3)%7}
 }
-export type Progress={bonusDay?:number;bonusWeek?:number;coral?:boolean;day:number;week:number;total:number;streak:number;gold:boolean;blue:boolean;last:number;high:number}
+export type Progress={teal?:boolean;rose?:boolean;bonusDay?:number;bonusWeek?:number;coral?:boolean;day:number;week:number;total:number;streak:number;gold:boolean;blue:boolean;last:number;high:number}
 export function readProgress(key:string):Progress{
  try {const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&Number.isInteger(v.high))return v}catch{}
  return {day:-1,week:-1,total:0,streak:0,gold:false,blue:false,last:0,high:0}
@@ -15,7 +15,7 @@ export function advance(p:Progress,before:number,after:number,now:number){
  const {day,week}=period(now)
  const total=(p.week===week?p.total:0)+delta
  const streak=p.day===day?p.streak:p.day===day-1?p.streak+1:1
- return {...p,day,week,total,streak,gold:p.gold||total>=3,blue:true,high:after}
+ return {...p,teal:!!p.teal||total>=5,rose:!!p.rose||total>=10,day,week,total,streak,gold:p.gold||total>=3,blue:true,high:after}
 }
 export const progressKey=(owner:string,s:Slot)=>"fps73."+owner+"."+s.id+"."+s.seed
 type Result=Pick<Slot["reports"][number],"home"|"away"|"goals"|"assists"|"rating"|"detail">
