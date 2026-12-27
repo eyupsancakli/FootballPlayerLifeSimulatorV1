@@ -40,7 +40,7 @@ vm.runInContext(stripTypeScriptTypes(code),ctx);
 ctx.Weekly({weeks:[w,prev],views:rows});
 const csv=await blob.text();
 console.log(filename,csv);
-assert.equal(csv.split("\r\n").length,13);
+assert.equal(csv.split("\r\n").length,20);
 assert(csv.split("\r\n").every(x=>x.split(",").length===3));
 assert.match(csv,/2 \/ 3 \(66.7%\)/);
 assert.match(csv,/350 ms/);
@@ -60,3 +60,12 @@ assert.match(csv,/Day 7 return,1 \/ 1 \(100.0%\),Awaiting data/);
 ctx.Weekly({weeks:[{...w,retention:[{n:7,eligible:3,returned:0}]}],views:[]});
 assert.match(await blob.text(),/Day 7 return,0 \/ 3 \(0.0%\)/);
 console.log("PASS sample counts, unmeasured returns and measured zero returns");
+assert.match(csv,/Returning from earlier weeks,1 \/ 1 \(100.0%\),0 \/ 1 \(0.0%\)/)
+assert.match(csv,/Browsers completing a match,1 \/ 1 \(100.0%\)/)
+assert.match(csv,/Matches per active browser,4.00,2.00/)
+conn.prepare("update play_days set sessions=2,seconds=120,setups=3,cancelled=1 where day=21000 and visitor='A'").run()
+const updated=await statistics(sql,x=>x,t+day)
+ctx.Weekly({weeks:updated.weeks,views:rows})
+const actual=await blob.text()
+for(const x of ['Game sessions,2,','Active minutes,2.0,','Career setups opened,3,','Setups cancelled,1,'])assert(actual.includes(x))
+console.log("PASS seven new weekly measures, previous comparison and CSV export")

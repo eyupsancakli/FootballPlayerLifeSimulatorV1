@@ -198,20 +198,26 @@ type Snapshot = {
 };
 type Rank73={nickname:string;place:number;matches:number;seasons:number;goals:number;assists:number;trophies:number}
 function Ladder({revision}:{revision:number}){
+ const [year,setYear]=useState(0)
  const [metric,choose]=useState<"goals"|"assists"|"matches"|"trophies">("goals")
  const [rows,show]=useState<Rank73[]>(),[failed,error]=useState(false),[retry,reload]=useState(0)
  useEffect(()=>{
  let live=true
  show(undefined);error(false)
- void send("ranks",{metric}).then(v=>{if(live)show(v.rows)},()=>{if(live)error(true)})
+ void send("ranks",{metric,season:year||undefined}).then(v=>{if(live)show(v.rows)},()=>{if(live)error(true)})
  return ()=>{live=false}
- },[metric,revision,retry])
+ },[metric,year,revision,retry])
  return <section className="rank73"><h2>{ux('rank')}</h2><p>{ux('best')}</p>
+ <label>{tx("Season")} <select value={year} onChange={e=>setYear(Number(e.target.value))}>
+ <option value={0}>{ux("allYears")}</option>
+ {Array.from({length:35},(_,i)=>2026+i).map(y=><option key={y} value={y}>{y}/{String(y+1).slice(-2)}</option>)}
+ </select></label>
+ {year>0&&<p>{ux("seasonCup")} · {year}/{String(year+1).slice(-2)}</p>}
  <div className="bar73">{(["goals","assists","matches","trophies"] as const).map(k=><button key={k} aria-pressed={metric===k} onClick={()=>choose(k)}>{tx(k[0]!.toUpperCase()+k.slice(1))}</button>)}
  <button onClick={()=>reload(retry+1)}>{tx('Refresh')}</button></div>
  {failed?<p role="status">{tx("Try again")}</p>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')}</p>:
- <ol>{rows.map(r=><li key={r.nickname}><b>#{r.place}　<bdi>{r.nickname}</bdi>　{r[metric]}</b>
- <small>{r.matches} {tx("Matches")} · {r.seasons} {tx("Seasons")}</small></li>)}</ol>}
+ <ol>{rows.map(r=><li key={r.nickname}><b>{year>0&&r.place<=3?["🥇","🥈","🥉"][r.place-1]+" ":""}#{r.place}　<bdi>{r.nickname}</bdi>　{r[metric]}</b>
+ <small>{tx("Matches")} · {r.matches}　{year?year+"/"+String(year+1).slice(-2):tx("Seasons")+" · "+r.seasons}</small></li>)}</ol>}
  </section>
 }
 function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {

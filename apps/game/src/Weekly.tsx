@@ -1,4 +1,4 @@
-export type Week={from:number;end:number;arrivals:number;starts:number;active:number;careers:number;matches:number;retention:{n:number;eligible:number;returned:number}[]};
+export type Week={from:number;end:number;arrivals:number;starts:number;active:number;returningBrowsers:number;played:number;sessions:number;seconds:number;setups:number;cancelled:number;careers:number;matches:number;retention:{n:number;eligible:number;returned:number}[]};
 const date=(n:number)=>new Date(n*86400000).toISOString().slice(0,10);
 const ratio=(a:number,b:number)=>b?a+" / "+b+" ("+(a*100/b).toFixed(1)+"%)":"—";
 export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:number;views:number;load_ms:number;samples:number}[]}){
@@ -15,6 +15,11 @@ export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:numb
       ["Page views on phones",phone.reduce((n,x)=>n+x.views,0)],
       ["Search visits",w.arrivals],["Visits starting a career",ratio(w.starts,w.arrivals)],
       ["Active browsers",w.active],["Careers started",w.careers],["Matches",w.matches],
+      ["Returning from earlier weeks",ratio(w.returningBrowsers,w.active)],
+      ["Browsers completing a match",ratio(w.played,w.active)],
+      ["Matches per active browser",w.active?(w.matches/w.active).toFixed(2):"—"],
+      ["Game sessions",w.sessions],["Active minutes",(w.seconds/60).toFixed(1)],
+      ["Career setups opened",w.setups],["Setups cancelled",w.cancelled],
       ...w.retention.map(r=>["Day "+r.n+" return",r.eligible?ratio(r.returned,r.eligible):"Awaiting data"])
     ]
   });
@@ -29,6 +34,8 @@ export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:numb
     <p>Last seven complete UTC days compared with the previous seven. Opted-in activity only. Earlier days may have incomplete coverage.</p>
     <p>{weeks[0]!.retention.filter(r=>r.n===1||r.n===7).map(r=>
       <span key={r.n} style={{display:"block"}}>Day {r.n} · {r.eligible ? r.returned+" returned out of "+r.eligible+" eligible browsers" : "No eligible browsers yet"}</span>)}</p>
+    {weeks[0]!.active<20&&<p role="note">Small sample · {weeks[0]!.active} active browsers. Treat percentage changes with caution.</p>}
+    <p>Returning browsers first played before this reporting week. Match participation counts each browser once. A session can start in a different week from its matches.</p>
     <div style={{overflowX:"auto"}} tabIndex={0} role="region" aria-label="Weekly comparison">
       <table style={{width:"100%",textAlign:"start",fontVariantNumeric:"tabular-nums"}}>
         <thead><tr><th>Metric</th><th>Latest</th><th>Previous</th></tr></thead>

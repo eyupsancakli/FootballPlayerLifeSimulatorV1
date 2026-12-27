@@ -31,7 +31,10 @@ export async function weekly(sql,today) {
   for(const end of [today-1,today-8]){
     const from=end-6;
     const search=await sql("SELECT coalesce(sum(arrivals),0) arrivals,coalesce(sum(starts),0) starts FROM search_days WHERE day BETWEEN ? AND ?",from,end).first();
-    const game=await sql("SELECT count(DISTINCT visitor) active,coalesce(sum(created),0) careers,coalesce(sum(matches),0) matches FROM play_days WHERE day BETWEEN ? AND ?",from,end).first();
+    const game=await sql(`SELECT count(DISTINCT visitor) active,count(DISTINCT CASE WHEN first_day< ? THEN visitor END) returningBrowsers,
+      count(DISTINCT CASE WHEN matches>0 THEN visitor END) played,
+      coalesce(sum(sessions),0) sessions,coalesce(sum(seconds),0) seconds,coalesce(sum(setups),0) setups,coalesce(sum(cancelled),0) cancelled,
+      coalesce(sum(created),0) careers,coalesce(sum(matches),0) matches FROM play_days WHERE day BETWEEN ? AND ?`,from,from,end).first();
     const retention=(await sql(`WITH intervals(n) AS (VALUES(1),(7),(30))
       SELECT n,count(a.visitor) eligible,count(b.visitor) returned FROM intervals
       LEFT JOIN play_days a ON a.day=a.first_day AND a.day BETWEEN ?-n AND ?-n

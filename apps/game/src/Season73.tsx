@@ -1,16 +1,30 @@
+import {artwork} from "./artwork7310.ts";
 import {useEffect,useState,useRef} from 'react'
 import {type Slot,clubFor} from '@fpls/simulator'
-import {period,progressKey,readProgress} from './progress73.ts'
+import {targets,period,progressKey,readProgress} from './progress73.ts'
 import {tx,localeTag} from './language.ts'
 import {displayDay} from './calendar.ts'
 import {ux} from './ux.ts'
 import './season73.css'
 
+function Cabinet({s,apps}:{s:Slot;apps:number}){
+ const [filter,pick]=useState(0)
+ const awards=s.international?.awards??[]
+ const team=(a:typeof awards[number])=>/^(League champions|Cup winners)$/.test(a.title)||a.detail.endsWith("· Champions")
+ const shown=awards.filter(a=>filter===0||team(a)===(filter===1)).sort((a,b)=>b.day-a.day)
+ const next=[1,10,25,50,100,250,500].find(n=>n>apps)
+ return <details className="cab7310"><summary>{ux("cabinet")} · {awards.length}</summary>
+ <div className="bar73">{[ux('allYears'),tx('Trophies'),tx('Awards')].map((x,i)=><button key={i} aria-pressed={i===filter} onClick={()=>pick(i)}>{i===0?tx('All'):x} · {i===0?awards.length:awards.filter(a=>team(a)===(i===1)).length}</button>)}</div>
+ {next&&<p>{ux("nextTarget")} · {tx("Matches")} {apps} / {next}</p>}
+ {!shown.length&&<p>{ux("noneYet")}</p>}
+ <div className="grid73">{shown.map((a,i)=><div key={a.day+"."+i}><b>{team(a)?"🏆":"🏅"} {tx(a.title)}</b><small>{displayDay(a.day,true)} · {a.detail}</small></div>)}</div></details>
+}
 function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;assists:number;unlocks:boolean[]}){
  const ref=useRef<HTMLCanvasElement>(null)
  const [match,pick]=useState(false),[style,paint]=useState(0),[message,say]=useState("")
- const r=match?s.reports[0]:undefined
- const accent=['#bafa3f','#69d9ff','#ffcd59','#e2a1ff'][style]!
+ const [index,select]=useState(0)
+ const r=match?s.reports[index]:undefined
+ const accent=['#bafa3f','#69d9ff','#ffcd59','#e2a1ff','#ff927d'][style]!
  const lines=r?[displayDay(r.day,true),r.home+' – '+r.away,tx('Goals')+'  '+r.goals+'     '+tx('Assists')+'  '+r.assists+'     '+tx('Rating')+'  '+(r.rating?r.rating.toFixed(1):'—')]:
  [tx('Career')+'   /   '+s.year,tx("Matches")+" · "+apps,tx('Goals')+'  '+goals+'     '+tx('Assists')+'  '+assists]
  const opponent=r?.fixture?clubFor(r.fixture.rival)?.name:undefined
@@ -21,9 +35,9 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  const ctx=ref.current?.getContext('2d');if(!ctx)return
  const g=ctx.createLinearGradient(0,0,1080,540);g.addColorStop(0,'#091622');g.addColorStop(1,'#174057')
  ctx.fillStyle=g;ctx.fillRect(0,0,1080,540)
- ctx.strokeStyle='#ffffff21';ctx.lineWidth=6;ctx.strokeRect(730,65,430,410)
- ctx.beginPath();ctx.arc(944,270,99,0,Math.PI*2);ctx.stroke();ctx.fillStyle=accent;ctx.fillRect(0,0,12,540)
- function line(text:string,y:number,size:number,color='#fff'){ctx!.fillStyle=color;ctx!.font='bold '+size+'px sans-serif';ctx!.fillText(text,58,y,958)}
+ ctx.fillStyle=accent;ctx.fillRect(0,0,12,540)
+ artwork(ctx,accent,!r)
+ function line(text:string,y:number,size:number,color='#fff'){ctx!.fillStyle=color;ctx!.font='bold '+size+'px sans-serif';ctx!.fillText(text,58,y,620)}
  line('FPS 27    /    '+lines[0],76,32,accent);line(title,160,52);line(lines[1]!,298,110,accent);line(lines[2]!,385,38)
  line('footballplayersimulator.com',485,29,'#c9dce6')
  },[caption,accent])
@@ -39,9 +53,10 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  }
  return <div className="card73">
  <div className="bar73"><button aria-pressed={!match} onClick={()=>{pick(false);say("")}}>{tx("Career")}</button>
- <button disabled={!s.reports.length} aria-pressed={match} onClick={()=>{pick(true);say("")}}>{tx("Last match")}</button></div>
+ <button disabled={!s.reports.length} aria-pressed={match} onClick={()=>{select(0);pick(true);say("")}}>{tx("Last match")}</button></div>
+ {match&&<label>{tx("Match report")} <select value={index} onChange={e=>{select(Number(e.target.value));say("")}}>{s.reports.slice(0,10).map((a,i)=><option value={i} key={i}>{displayDay(a.day,true)} · {a.home}–{a.away}</option>)}</select></label>}
  <canvas dir="ltr" width="1080" height="540" ref={ref} role="img" aria-label={caption}/>
- <div className="bar73">{['Lime','Ice','Gold','Violet'].map((x,i)=><button key={x} disabled={!unlocks[i]} aria-pressed={style===i} onClick={()=>paint(i)}>{!unlocks[i]?'🔒 ':''}{x}</button>)}</div>
+ <div className="bar73">{['Lime','Ice','Gold','Violet','Coral'].map((x,i)=><button key={x} disabled={!unlocks[i]} aria-pressed={style===i} onClick={()=>paint(i)}>{!unlocks[i]?'🔒 ':''}{x}</button>)}</div>
  <p>{ux('safeShare')}</p>
  <div className="bar73"><button onClick={()=>void send(false)}>{ux("png")}</button><button onClick={()=>void send(true)}>{ux("share")}</button><span role="status">{message}</span></div>
  </div>
@@ -67,19 +82,27 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  const apps=s.reports.filter(r=>r.detail?r.detail.off>r.detail.on:r.rating>0).length
  const goals=s.reports.reduce((n,r)=>n+r.goals,0),assists=s.reports.reduce((n,r)=>n+r.assists,0)
  const streak=daily||p.day===periodNow.day-1?p.streak:0
- const unlocks=[true,p.blue,p.gold,apps>=25]
+ const unlocks=[true,p.blue,p.gold,apps>=25,!!p.coral]
+ const [todayTask,weekTask]=targets(now)
+ const dailyBonus=!!(daily&&p.bonusDay),weeklyBonus=!!(weekly&&p.bonusWeek)
  const r=s.reports[0]
  return <section className="season73">
  {welcome&&<div className="bar73"><b>{ux("welcome")}</b>{r&&<span>{tx('Last match')} · {displayDay(r.day)} · {r.home}–{r.away}</span>}
  <button onClick={()=>open(needs?'Inbox':'Fixtures')}>{needs?tx('Inbox')+' · '+needs:tx('Fixtures')} ›</button><button onClick={()=>dismiss(false)}>{tx('Done')}</button></div>}
- <details onToggle={e=>expand(e.currentTarget.open)}><summary>{ux("quests")} · {Number(daily)+Number(weekly>=3)}/2　 {ux("cards")} ›</summary>
+ <details onToggle={e=>expand(e.currentTarget.open)}><summary>{ux("quests")} · {Number(daily)+Number(weekly>=3)+Number(dailyBonus)+Number(weeklyBonus)}/4　 {ux("cards")} ›</summary>
  {expanded&&<>
  <div className="grid73">
  {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} · {color} {n>=max?'✓':''}</div>)}
  </div>
+ <div className="grid73">
+ <div><b>{tx("Today")} · {dailyBonus?"✓":"0 / 1"}</b><p>{ux(todayTask)}</p></div>
+ <div><b>{tx("This week")} · {weeklyBonus?"✓":"0 / 1"}</b><p>{ux(weekTask)}</p></div>
+ </div>
+ <small>{ux("coralHint")} {p.coral?"✓":""}</small>
  <p>{ux("reset")} · {ux("streak")} {streak}</p>
  <div className="bar73">{[1,10,25,50,100,250,500].map(n=><span className="badge73" key={n} data-earned={n<=apps}>{n<=apps?'✓ ':''}{tx("Matches")} · {n}</span>)}</div>
  <p>{tx("Goals")} · {goals.toLocaleString(localeTag())}　{tx("Assists")} · {assists}　{tx("Matches")} · {apps}</p>
+ <Cabinet s={s} apps={apps}/>
  <Card s={s} apps={apps} goals={goals} assists={assists} unlocks={unlocks}/>
  <button onClick={()=>open("Player board")}>{ux('rank')} ›</button>
  </>}
