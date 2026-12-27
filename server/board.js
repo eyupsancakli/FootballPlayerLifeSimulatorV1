@@ -130,19 +130,20 @@ export async function board({
   }
   if (x.action === "ranks") {
     const metrics = ["goals","assists","trophies","matches"];
-    if(!metrics.includes(x.metric))return fail(400);
+    if(!metrics.includes(x.metric)|| (x.season!==undefined&&!int(x.season,2026,2060)))return fail(400);
+    const year=x.season??0;
     // Aggregate per career, then allow one best entry per consenting account.
     const rows=await sql(`WITH totals AS (
       SELECT s.owner,s.career,n.nickname,sum(s.goals) goals,sum(s.assists) assists,
         sum(s.matches) matches,sum(s.trophies) trophies,count(*) seasons
       FROM board_rank_opt o JOIN board_names n ON o.owner=n.owner
       JOIN board_seasons s ON s.owner=o.owner
-      WHERE n.nickname IS NOT NULL AND s.matches>0 GROUP BY s.owner,s.career
+      WHERE n.nickname IS NOT NULL AND s.matches>0 AND (?=0 OR s.season=?) GROUP BY s.owner,s.career
     ), best AS (
       SELECT *,row_number() OVER(PARTITION BY owner ORDER BY ${x.metric} DESC,matches DESC,career) pos FROM totals
     ) SELECT nickname,goals,assists,matches,trophies,seasons,
       rank() OVER(ORDER BY ${x.metric} DESC) place
-      FROM best WHERE pos=1 AND ${x.metric}>0 ORDER BY place,nickname LIMIT 50`).all();
+      FROM best WHERE pos=1 AND ${x.metric}>0 ORDER BY place,nickname LIMIT 50`,year,year).all();
     return reply({rows:rows.results});
   }
   if (x.action === "list") {
@@ -245,6 +246,10 @@ export async function board({
       !/^\d{1,3}(\.\d{1,3}){2,3}$/.test(version)
     )
       return fail(400);
+    // A season can arrive out of order after an offline session. The birth year must still agree.
+    if (goals+assists>matches*10 || await sql(
+      "SELECT 1 FROM board_seasons WHERE owner=? AND career=? AND season-age<>? LIMIT 1",owner,id,season-age
+    ).first()) return fail(400);
     const inserted = await sql(
       "INSERT OR IGNORE INTO board_seasons SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM board_seasons WHERE owner=? AND stamp>?)<5",
       owner,

@@ -40,7 +40,7 @@ vm.runInContext(stripTypeScriptTypes(code),ctx);
 ctx.Weekly({weeks:[w,prev],views:rows});
 const csv=await blob.text();
 console.log(filename,csv);
-assert.equal(csv.split("\r\n").length,13);
+assert.equal(csv.split("\r\n").length,20);
 assert(csv.split("\r\n").every(x=>x.split(",").length===3));
 assert.match(csv,/2 \/ 3 \(66.7%\)/);
 assert.match(csv,/350 ms/);

@@ -1,5 +1,17 @@
 import {currentLanguage} from './language.ts'
 const copy={
+allYears:"All seasons|Todas las temporadas|Toutes les saisons|Alle Saisons|كل المواسم|Tutte le stagioni|Todas as épocas|Tüm sezonlar",
+seasonCup:"Season standings|Clasificación de temporada|Classement de saison|Saisontabelle|ترتيب الموسم|Classifica stagionale|Classificação da época|Sezon sıralaması",
+cabinet:"Trophy cabinet|Vitrina de trofeos|Palmarès|Trophäenschrank|خزانة الكؤوس|Bacheca|Sala de troféus|Kupa dolabı",
+nextTarget:"Next milestone|Próximo hito|Prochain objectif|Nächstes Ziel|الهدف التالي|Prossimo traguardo|Próxima meta|Sonraki hedef",
+noneYet:"No honours here yet.|Aún sin premios.|Aucune récompense.|Noch keine Ehrungen.|لا جوائز بعد.|Nessun premio.|Sem prémios.|Henüz ödül yok.",
+playTime:"Play 30 minutes in one match|Juega 30 minutos en un partido|Jouer 30 minutes dans un match|30 Minuten in einem Spiel|العب 30 دقيقة في مباراة|Gioca 30 minuti in una partita|Joga 30 minutos num jogo|Bir maçta 30 dakika oyna",
+seven:"Earn a 7.0 rating or better|Nota de 7 o más|Note de 7 ou plus|Note ab 7,0|تقييم 7 أو أكثر|Voto di almeno 7|Nota mínima de 7|En az 7 puan al",
+unbeaten:"Play in a win or draw|Juega y gana o empata|Jouer sans perdre|Ungeschlagen mitspielen|شارك في فوز أو تعادل|Gioca senza perdere|Joga sem perder|Oynadığın maçta yenilme",
+impact:"Score, assist or earn a 7.5 rating|Gol, asistencia o nota de 7,5|But, passe décisive ou note de 7,5|Tor, Vorlage oder Note ab 7,5|هدف أو تمريرة حاسمة أو تقييم 7.5|Gol, assist o voto di 7,5|Golo, assistência ou nota de 7,5|Gol, asist veya 7,5 puan",
+shutout:"Play in a team clean sheet|Juega sin encajar goles|Jouer sans encaisser|Ohne Gegentor mitspielen|شارك دون استقبال أهداف|Gioca senza subire gol|Joga sem sofrer golos|Gol yemeden oyna",
+winGame:"Play in a victory|Juega y gana|Participer à une victoire|Bei einem Sieg mitspielen|شارك في انتصار|Gioca e vinci|Joga e vence|Oynadığın bir maçı kazan",
+coralHint:"Complete both bonus goals before the daily reset to unlock Coral.|Completa ambos antes del reinicio diario para conseguir Coral.|Réussis les deux avant minuit UTC pour Coral.|Beide vor Mitternacht UTC für Coral.|أكمل الهدفين قبل منتصف الليل UTC للون Coral.|Completa entrambi prima del reset giornaliero per Coral.|Conclui ambos antes da renovação diária para Coral.|Coral için iki hedefi günlük sıfırlamadan önce tamamla.",
 quests:"Challenges|Desafíos|Défis|Aufgaben|التحديات|Sfide|Desafios|Görevler",
 cards:"Milestones & cards|Hitos y tarjetas|Jalons et cartes|Meilensteine & Karten|الإنجازات والبطاقات|Traguardi e carte|Marcos e cartões|Başarılar ve kartlar",
 welcome:"Welcome back|Te damos la bienvenida|Bon retour|Willkommen zurück|مرحبًا بعودتك|Bentornato|Boas-vindas|Tekrar hoş geldin",

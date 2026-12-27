@@ -57,6 +57,9 @@ try{
  await page.click('#start .menu button:nth-last-child(2)')
  await page.waitForSelector('.rank73 li')
  await inspect('ranks')
+ await page.select('.rank73 select','2026')
+ await page.waitForSelector('.rank73 li')
+ await inspect('seasonRanks')
  await page.click('.fpsBoard header button')
  await page.waitForSelector('#start .menu button')
  await page.click('#start .menu button')
@@ -78,6 +81,8 @@ try{
   await page.waitForSelector('.season73 summary',{timeout:15000})
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
+  await page.click('.cab7310 summary')
+  await page.waitForSelector('.cab7310[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
  }
  console.log('QA completed',lang,checks,failures)
