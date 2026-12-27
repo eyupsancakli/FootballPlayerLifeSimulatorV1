@@ -339,6 +339,7 @@ try{
   sample.stories??=g.identity31(sample)
   sample.stories.box=[{id:1,day:sample.today,due:sample.today,v:0,rival:"Rival"}]
   sample.medical=[{day:sample.today,source:'Training',name:'Calf strain',recurrence:false,missed:0}]
+  delete sample.sheet // recalculate selection after the training injury
   await page.evaluate(db48,g.encode(sample))
   await page.evaluate(()=>sessionStorage.clear())
   const enter48=async()=>{
