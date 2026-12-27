@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core'
 const root=resolve(process.argv[2]||'dist')
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
- const file=resolve(root,'.'+(/^(\/play|\/([a-z]{2}\/)?)$/.test(path)?'/index.html':path))
+ const file=resolve(root,'.'+(path==='/play'?'/play.html':path.endsWith('/')?path+'index.html':path))
  if(!file.startsWith(root+sep)||path.startsWith('/api/'))return res.writeHead(404).end()
  try{const b=await readFile(file);res.setHeader("Content-Type",({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
 })
@@ -32,7 +32,7 @@ try{
  if(d.lang!==lang||d.dir!==(lang==='ar'?'rtl':'ltr'))issues.push('locale '+d.lang+d.dir)
  for(const el of document.querySelectorAll('.routes72 button,.menu button,.pitchTop .pitchPlay,.guestChoice button,.creatorTop button')){
  if(!el.offsetWidth)continue
- if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2||el.offsetHeight<40)issues.push(el.innerText.slice(0,20)+' '+el.offsetWidth+'x'+el.offsetHeight)
+ if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2||el.offsetHeight<44)issues.push(el.innerText.slice(0,20)+' '+el.offsetWidth+'x'+el.offsetHeight)
  }
  return issues},[lang,name])
  checks++
@@ -41,8 +41,9 @@ try{
  const size=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1})
  await size(390)
  await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
- await page.waitForSelector('.pitchReplay')
+ await page.waitForSelector('.pitchReplay');await page.waitForFunction(l=>localStorage.getItem('xi.language')===l,{},lang)
  await inspect('home')
+ await size(320);await inspect('smallHome');await size(390)
  await page.goto(host+'/play')
  await page.waitForSelector('.guestChoice button')
  await inspect('guest')
@@ -51,8 +52,8 @@ try{
  await inspect('menu')
  await page.click('#start .menu button')
  await page.waitForSelector('.routes72 button')
- await inspect('custom')
- await page.click('.routes72 button')
+ await inspect('custom');await page.waitForFunction(()=>!document.querySelector('.creator').inert)
+ await page.click('.routes72 button');await page.waitForSelector('.routes72 button[aria-pressed=true]:first-child')
  for(const w of [390,320,430,768]){await size(w);await inspect('quick'+w)}
  console.log('QA completed',lang,checks,failures)
  }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}

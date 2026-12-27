@@ -95,3 +95,15 @@ body .form72{gap:5px}
 body .form72 b{width:100%}
 }
 @media(prefers-reduced-motion:reduce){body #start .menu button:hover{transform:none}}
+/* Flexible translated controls and touch targets. */
+#start .menu button, .creator .routes72 button, .creator .creatorTop button{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.creator .routes72 button{min-width:0;flex:1 1 0;padding-inline:8px}
+html[dir=rtl] :is(.cover72,.next72,.hint72,.awards72,.compare72){text-align:start}
+html[dir=rtl] :is(.stats72,.routes72,.menu,.creatorTop) button{letter-spacing:normal}
+@media(max-width:480px){
+  .creator .creatorTop{flex-wrap:wrap;gap:6px}
+  .creator :is(input,select,textarea),#start :is(input,select),.search72{font-size:16px}
+  .creator,.creator .steps,.creator .bench,.creator .routes72{min-width:0;max-width:100%}
+  #start .menu button{height:auto;min-height:48px}
+  body .vShell :is(.vHome,.vPage){padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}

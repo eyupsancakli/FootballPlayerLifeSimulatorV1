@@ -1,5 +1,6 @@
 import {currentLanguage} from './language.ts'
 const copy={
+retryGame:"Game unavailable · Retry|Juego no disponible · Reintentar|Jeu indisponible · Réessayer|Spiel nicht verfügbar · Erneut versuchen|اللعبة غير متاحة · أعد المحاولة|Gioco non disponibile · Riprova|Jogo indisponível · Tentar novamente|Oyun yüklenemedi · Tekrar dene",
 quick:"Quick career|Carrera rápida|Carrière rapide|Schnellstart|مسيرة سريعة|Carriera rapida|Carreira rápida|Hızlı kariyer",
 custom:"Custom career|Personalizar|Personnaliser|Anpassen|تخصيص المسيرة|Personalizza|Personalizar|Özel kariyer",
 guest:"Free · No account needed|Gratis · Sin cuenta|Gratuit · Sans compte|Kostenlos · Ohne Konto|مجاني دون حساب|Gratis · Senza account|Grátis · Sem conta|Ücretsiz · Hesap gerekmez",
