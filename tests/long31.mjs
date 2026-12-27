@@ -194,7 +194,11 @@ for (
     assert(s.retired);
     const restored = g.decode(g.encode(s));
     assert(restored.retired);
-    for(const yr of [...restored.history,g.summary(restored)]){const highlights=memories(restored.reports,yr.year);assert.equal(Boolean(highlights.length),Boolean(yr.apps));assert.ok(highlights.length<=4)}; console.log("JOURNAL PASS",age,nation,restored.history.length+1,restored.reports.length)
+    for (const yr of [...restored.history, g.summary(restored)]) {
+      const highlights = memories(restored.reports, yr.year);
+      assert.equal(Boolean(highlights.length), Boolean(yr.apps));
+      assert.ok(highlights.length <= 4);
+    }
     assert.equal(
       g.step(restored, { kind: "advance", speed: "Weekly" }, restored.revision),
       restored,
