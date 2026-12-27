@@ -1,0 +1,18 @@
+.journal75{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-block:12px;color:var(--tx);overflow-wrap:anywhere}
+.journal75 h3{margin:0}
+.journal75 .jline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-block:5px}
+.journal75 .jnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+body .journal75 :is(button,select){min-height:44px;max-width:100%;min-width:0;white-space:normal;line-height:1.35;padding:8px;border:1px solid var(--line);border-radius:6px;color:inherit;background:var(--card)}
+body .journal75 button[aria-expanded=true],.earned75{color:#102018;background:#c1fa48;border-radius:6px;padding:6px 9px}
+.jbody{padding-top:12px;line-height:1.55}
+.jbody progress{width:100%;accent-color:var(--lime)}
+body .journal75 .jrow{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);padding:10px 0;border-radius:0}
+body .journal75 button:hover{border-color:var(--teal);text-decoration:underline}
+.journal75 small{font-size:14px}
+.venue72[open]{background:linear-gradient(140deg,#122a3a,#07121e);color:#fff;border-radius:9px;padding:12px;box-shadow:inset 0 1px 0 #80e8d766}
+.venue72[open] summary{color:#bcfa39}
+.venue72[open] figure{background:radial-gradient(ellipse,#285368,transparent 72%)}
+@media(max-width:680px){.journal75 .jnav{grid-template-columns:repeat(2,minmax(0,1fr))}.journal75{padding:10px}}
+.stadium75{text-align:center;letter-spacing:.04em}
+body .vFixture .venue72[open] figure{max-width:430px!important}
+body .vFixture .venue72[open] summary{color:#bcfa39}

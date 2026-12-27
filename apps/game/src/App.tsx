@@ -1,3 +1,4 @@
+import {Journal} from "./Journal.tsx"
 import {Guide74,Story74} from "./DebutPanel.tsx"
 import {read74,write74,key74} from "./debut74.ts"
 import {credit} from "./progress73.ts";
@@ -243,8 +244,8 @@ function label(s: Slot) {
     displayDay(s.today)
   );
 }
-function Venue72({slot,id}:{slot:Slot;id:number}){
-  const [expanded,toggle]=useState(false);
+function Venue72({slot,id,ready}:{slot:Slot;id:number;ready:boolean}){
+  const [expanded,toggle]=useState(ready);
   const [venue,setVenue]=useState<{cap:number;std:string}|null>();
   useEffect(()=>{
     if(!expanded||venue)return;
@@ -255,8 +256,9 @@ function Venue72({slot,id}:{slot:Slot;id:number}){
       .catch(()=>{if(active)setVenue(null)});
     return ()=>{active=false}
   },[expanded,id,slot]);
-  return <details className="venue72" onToggle={e=>toggle(e.currentTarget.open)}>
+  return <details open={expanded} className="venue72" onToggle={e=>toggle(e.currentTarget.open)}>
     <summary>{tx("Stadium")} · {venue?venue.std+" · "+venue.cap.toLocaleString():clubFor(id)?.name}</summary>
+    <div className="stadium75">{expanded&&ready&&venue&&<b>{tx("Match day")} · {tx("Seats")} {venue.cap.toLocaleString()}</b>}</div>
     {expanded&&(venue?<Ground id={id} cap={venue.cap} name={venue.std}/>:<p role="status">{tx(venue===null?"No results":"Loading…")}</p>)}
   </details>
 }
@@ -1353,6 +1355,7 @@ export function Game({
                 {career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
                 {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
                 {!career && <p className="hint72">{ux("demoInfo")}</p>}
+                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
                 <CupSummary s={s} />
                 {week && (
                   <section className="recap31"><b>{ux("week")} · </b>
@@ -1482,7 +1485,7 @@ export function Game({
                         )}
                       />
                     )}
-                    {stadium&&s.living&&!worldError&&<Venue72 key={stadium.id} slot={s} id={stadium.id}/>}
+                    {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
                     {matchday && !pendingView && <button className="play72" disabled={busy||jumping} onClick={()=>go()}>{tx("Watch the match")} ›</button>}
                     {matchday && !pendingView && (
                       <button disabled={busy} onClick={() => go(true)}>

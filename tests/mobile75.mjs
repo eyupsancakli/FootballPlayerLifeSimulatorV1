@@ -95,6 +95,14 @@ try{
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
   for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
   await size(390)
+  for(let i=1;i<=4;i++){
+   await page.click('.journal75 .jnav button:nth-child('+i+')')
+   await page.waitForSelector('.journal75 .jbody')
+   for(const w of [320,390,430,768,1280]){await size(w);await inspect('journal'+i+'-'+w)}
+   await size(390)
+  }
+  await page.waitForSelector('.earned75')
+  console.log('QA first week badge, four panels')
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
   await page.click('.rec15 summary')
