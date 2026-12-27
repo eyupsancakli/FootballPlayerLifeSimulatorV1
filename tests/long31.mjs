@@ -208,7 +208,7 @@ for (
     const ledger=book(restored), domestic=ledger.club.filter(r=>r.report), t=totals(domestic);
     assert.deepEqual(book(s).records,ledger.records);assert.equal(domestic.length,review.apps);assert.equal(t.goals,review.goals);assert.equal(t.assists,review.assists);assert.equal(t.minutes,s.reports.reduce((n,r)=>n+r.detail.off-r.detail.on,0));
     const seasons=groups(ledger.club,r=>r.year); for(const k of ["minutes","goals","assists"])assert.equal(seasons.reduce((a,b)=>a+totals(b)[k],0),totals(ledger.club)[k]);
-    console.log("TABLE",seasons.map(a=>[a[0].year,totals(a).matches,totals(a).minutes,totals(a).goals,totals(a).assists,totals(a).rating?.toFixed(2)].join("/")).join(" "),JSON.stringify(totals(ledger.club)));
+    if(process.env.FPS_PROFILE_TABLE)console.error("TABLE",seasons.map(a=>[a[0].year,totals(a).matches,totals(a).minutes,totals(a).goals,totals(a).assists,totals(a).rating?.toFixed(2)].join("/")).join(" "),JSON.stringify(totals(ledger.club)));
     assert.equal(review.seasons.at(-1).rank, g.schedule(restored).rank);
     assert.equal(
       review.apps,
