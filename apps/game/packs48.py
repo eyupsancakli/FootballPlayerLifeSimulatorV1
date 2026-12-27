@@ -10,15 +10,16 @@ pool=set()
 for q in json.loads(Path('public/stories31.json').read_text())[0]:
     pool.update([q['text'],*q['variants'],*[a['text'] for a in q['answers']]])
 keys=sorted({s.strip() for key in pool for s in re.split(r'\{\w+\}',key) if re.search('[a-zA-Z]',s)})
-for lang,v in [('tr','1_5'),('de','1_3'),('ar','1_0')]:
+for lang,v in [('tr','1_5'),('de','1_0'),('ar','1_0')]:
     print('QA pack',lang,len(keys),flush=True)
+    rev='0ef3207d6d277935db52fdb7a77334026a7b1f9c' if lang=='tr' else 'da0645fca7c79794f632f394627a6784528006c9'
     file=root/'model.zip'
-    with urllib.request.urlopen(f'https://argos-net.com/v1/translate-en_{lang}-{v}.argosmodel',timeout=50) as src,file.open('wb') as dst: shutil.copyfileobj(src,dst)
+    with urllib.request.urlopen(f'https://huggingface.co/TiberiuCristianLeon/Argostranslate/resolve/{rev}/translate-en_{lang}-{v}.argosmodel',timeout=50) as src,file.open('wb') as dst: shutil.copyfileobj(src,dst)
     print('model digest',lang,hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
     folder=root/lang
     with zipfile.ZipFile(file) as z:
         for name in z.namelist():
-            if name.endswith(('.model','.bin','.json','.txt')):z.extract(name,folder)
+            if Path(name).name in ['model.bin','sentencepiece.model','config.json','shared_vocabulary.txt','shared_vocabulary.json','source_vocabulary.txt','target_vocabulary.txt','source_vocabulary.json','target_vocabulary.json']:z.extract(name,folder)
     model=next(folder.rglob('model.bin')).parent
     tok=sp.SentencePieceProcessor(model_file=str(next(folder.rglob('sentencepiece.model'))))
     trans=ct.Translator(str(model),device='cpu',compute_type='int8',intra_threads=2)
