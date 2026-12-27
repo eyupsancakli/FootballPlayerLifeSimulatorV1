@@ -51,3 +51,28 @@ p=advance(p,7,8,sun+dayMs)
 assert(p.gold&&p.total===1&&p.streak===2&&period(sun).week!==p.week)
 assert.equal(advance(p,8,9,sun+dayMs*3).streak,1)
 console.log("PASS leaderboard privacy, ties, aggregation, four categories, replay, limits, opt-out, UTC rollover, streaks and rewards")
+for(let n=0;n<55;n++){
+ const id="user"+n
+ db.prepare("INSERT INTO players VALUES(?)").run(id)
+ await call("save",id,{nickname:"Match"+n,visible:false})
+ await call("rankConsent",id,{enabled:true})
+ await season(id,n+1)
+}
+const top=await ranks()
+assert.equal(top.length,50)
+assert.equal(top[0].goals,55)
+assert.equal(top.at(-1).goals,6)
+db.prepare("DELETE FROM players WHERE id=?").run("user54")
+assert.equal((await ranks())[0].goals,54)
+console.log("PASS 50-entry cap, order and account deletion")
+const saved=new Map()
+globalThis.localStorage={getItem:key=>saved.get(key),setItem:(k,v)=>saved.set(k,v)}
+const {credit,progressKey}=await import("../apps/game/src/progress73.ts")
+const first={career:{},id:'A',seed:42,reports:[]}
+const third={...first,reports:[{},{},{}]}
+credit('guest',first,third)
+assert.equal(readProgress(progressKey('guest',third)).gold,true)
+assert.equal(readProgress(progressKey('another',third)).gold,false)
+credit('guest',first,third)
+assert.equal(readProgress(progressKey('guest',third)).total,3)
+console.log("PASS career progress persistence, account isolation and replay prevention")
