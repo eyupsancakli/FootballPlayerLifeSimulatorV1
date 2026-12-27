@@ -110,6 +110,19 @@ try{
   await page.click('.cab7310:not(.rec15) summary')
   await page.waitForSelector('.cab7310:not(.rec15)[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
+  await size(390)
+  await page.click('.guide74 .begin74')
+  await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
+  await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
+  await inspect('matchday390')
+  console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
+  await page.reload()
+  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:12000})
+  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('#start .play72',{timeout:12000})
+  await page.click('#start .play72')
+  await page.waitForSelector('.earned75',{timeout:12000})
+  console.log('QA badge after reload')
  }
  console.log('QA completed',lang,checks,failures)
  }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}

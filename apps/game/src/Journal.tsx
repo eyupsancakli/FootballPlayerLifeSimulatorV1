@@ -1,5 +1,5 @@
 import {useState} from "react"
-import {type Slot,type Report,summary,clubFor,fixtureDay,conversation,seasonOver,coachIndex,trustLabel,teamPlan,condition,schedule,other} from "@fpls/simulator"
+import {type Slot,type Report,summary,clubFor,fixtureDay,matchDate,conversation,seasonOver,coachIndex,trustLabel,teamPlan,condition,schedule,other} from "@fpls/simulator"
 import {Talk} from "./Manager.tsx"
 import {displayDay} from "./calendar.ts"
 import {tx} from "./language.ts"
@@ -23,7 +23,7 @@ export function Journal({s,owner,review,send,busy,open}:Props){
  const recent=games.filter(r=>r.clubId===club&&minutes74(r)&&r.rating>0).slice(0,5)
  const mean=(rows:Report[])=>rows.length?(rows.reduce((n,r)=>n+r.rating,0)/rows.length).toFixed(1):"—"
  const ended=seasonOver(s)||s.retired
- const talk=!ended&&!s.sheet&&conversation(s)
+ const talk=matchDate(s)!==s.today&&!ended&&!s.sheet&&conversation(s)
  const labels=[tx("Manager"),ux("match75"),ux("news75"),ux("time75")]
  const seasons=[summary(s),...s.history]
  const season=seasons.find(x=>x.year===year)??seasons[0]!
@@ -64,7 +64,7 @@ export function Journal({s,owner,review,send,busy,open}:Props){
  </div>}
  {tab===3&&<div className="jbody"><div className="jline"><b>{s.playerName}</b>
  <select aria-label={tx("Season")} value={season.year} onChange={e=>select(Number(e.target.value))}>{seasons.map(x=><option key={x.year} value={x.year}>{x.year}/{x.year+1}</option>)}</select></div>
- <p>{tx("Matches")} {season.apps} · {tx("Goals")} {season.goals} · {tx("Assists")} {season.assists}</p>
+ <p>{tx("Matches")} {season.apps??season.games} · {tx("Goals")} {season.goals} · {tx("Assists")} {season.assists}</p>
  {s.history.filter(x=>x.year===season.year&&x.outcome).map(x=><b key={x.year}>{name(x.outcome!.club)} · #{x.outcome!.rank} · {tx(x.outcome!.status)}</b>)}
  {s.market?.history.filter(x=>x.year===season.year).map((x,i)=><p key={i}>{tx(x.kind)} · {name(x.from)} → {name(x.to)}</p>)}
  {memories(games,season.year).map(({r,tags})=><button key={r.day} className="jrow" onClick={()=>review(r)}><small>{displayDay(r.day,true)} · {r.fixture?name(r.fixture.rival):tx("Match report")}</small><br/>{tags.map(i=>[ux("first75"),ux("goal75"),ux("assist75"),ux("best75")][i]).join(" · ")} {r.rating?r.rating.toFixed(1):""} ›</button>)}
