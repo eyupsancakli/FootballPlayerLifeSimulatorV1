@@ -310,7 +310,8 @@ export function Legacy({
                 ))}
               </details>
             )}
-            {r.awards.slice(0, 3).map((a) => (
+            <details className="awards72" open><summary>{tx("Awards")} · {r.awards.length}</summary>
+            {r.awards.map((a) => (
               <p key={a.day + a.title}>
                 {tx(a.title)}
                 <small>
@@ -318,7 +319,7 @@ export function Legacy({
                 </small>
               </p>
             ))}
-            <button onClick={() => open("Awards")}>
+            </details><button onClick={() => open("Awards")}>
               Trophy cabinet and records ›
             </button>
           </article>

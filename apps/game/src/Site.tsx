@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { Consent } from "./Consent.tsx";
 import "./traffic.css";
 import { Reading, Shelf } from "./Guides.tsx";
@@ -9,6 +10,7 @@ import { siteText as t } from "./siteCopy.ts";
 import { Avatar, base } from "./Player.tsx";
 import { Crest } from "./Crest.tsx";
 import "./site.css";
+import "./landing72.css";
 
 import {
   localized,
@@ -81,7 +83,7 @@ function Rows({ how = false }) {
   );
 }
 // Round 1 of a seeded Breakthrough career. The display never touches a player's save.
-function Replay() {
+function Replay({compact=false}:{compact?:boolean}) {
   const [minute, select] = useState(76);
   return (
     <div className="pitchReplay">
@@ -91,6 +93,10 @@ function Replay() {
         <p>{t("replay")}</p>
       </div>
       <div className="pitchScore">
+        {compact&&<div className="pitch72" aria-hidden="true" dir="ltr">
+          <i/><i/><i/>{[0,1].flatMap(team=>[[5,50],[18,23],[21,39],[19,65],[21,82],[32,35],[35,54],[33,77],[46,20],[46,66],[55,47]].map(([x,y],i)=><span key={team+"-"+i} className={team?"away72":""} style={{left:(team?100-x!:x!)+"%",top:y!+"%"}}>{i+1}</span>))}
+          <b style={{left:({27:17,40:25,60:75,76:85} as Record<number,number>)[minute]+"%",top:(minute%3)*15+35+"%"}}/>
+        </div>}
         <div aria-live="polite" dir="ltr">
           <span>
             <Crest i={395} />
@@ -248,7 +254,7 @@ export function GuideBody({
       <h2>
         <a href={localized(routes.news)}>{t("updates")} ↗</a>
       </h2>
-      <p>{t("statsRelease")}</p>
+      <p>{ux("quick")} · {ux("form")} · {ux("compare")}</p>
     </div>
   );
 }
@@ -397,7 +403,7 @@ export function Site({
           </>
         ) : (
           <>
-            <div className="pitchHero" id="play">
+            <div className={"pitchHero"+(!children?" landing72":"")} id="play">
               <div className="pitchIntro">
                 <div className="brand" dir="ltr">
                   FPS<em>27</em>
@@ -410,11 +416,13 @@ export function Site({
                     {t("play")} ↗
                   </a>
                 )}
+                {!children && <div className="guest72">{ux("guest")} · <a href={localized(routes.how)}>{t("how")} ›</a></div>}
               </div>
+              {!children && <Replay compact/>}
             </div>
             <div className="pitchInner">
               <Paths />
-              <Replay />
+              {children && <Replay />}
               <div className="pitchShow">
                 <div className="pitchPortrait">
                   <Avatar look={base} number={9} />
@@ -444,12 +452,12 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 2.0</small>
+          <small>FPS27 / 17.2</small>
           <h2>
             <a href={localized(routes.news)}>{t("updates")} ↗</a>
           </h2>
         </div>
-        <p>{t("statsRelease")}</p>
+        <p>{ux("quick")} · {ux("form")} · {ux("compare")}</p>
       </div>
       <footer>
         <a dir="ltr" href={localized("/")}>

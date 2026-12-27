@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { Character31 } from "./Mail31.tsx";
 import { Flag, Country } from "./Navigation.tsx";
 import { countryName, localeTag } from "./language.ts";
@@ -112,6 +113,7 @@ export function Creator({
   error: string;
   start: (slot: Slot) => void;
 }) {
+  const [quick, shortcut] = useState(false);
   const [step, go] = useState(0),
     [first, F] = useState(""),
     [last, L] = useState(""),
@@ -241,7 +243,11 @@ export function Creator({
           {tx("Exit setup ×")}
         </button>
       </div>
-      <div className="steps">
+      {step===0 && <div className="routes72">
+  <button type="button" aria-pressed={quick} onClick={()=>{shortcut(true);warn("")}}>{ux("quick")}</button>
+  <button type="button" aria-pressed={!quick} onClick={()=>{shortcut(false);warn("")}}>{ux("custom")}</button>
+ </div>}
+ <div className="steps" hidden={quick}>
         {stages.map((s, i) => (
           <div
             key={s}
@@ -264,9 +270,9 @@ export function Creator({
             age: Number(age),
             nation,
             look,
-            traits,
+            traits: quick ? ["Coachable","Composed","Ambitious"] : traits,
           }}
-          back={() => change(4)}
+          back={() => change(quick ? 0 : 4)}
           start={(slot) =>
             start({
               ...slot,
@@ -289,7 +295,7 @@ export function Creator({
               <small>
                 <Flag name={nation} />
                 {countryName(nation) || tx("Nationality pending")} {tx("· Age")}{" "}
-                {age || "—"}
+                {age || "—"} · {origin.position} · #{number}
               </small>
             </div>
             <button className="roll" type="button" onClick={regen}>
@@ -299,7 +305,11 @@ export function Creator({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!first.trim()) {
+              if (quick && nation && !first.trim()) {
+                const generated=identityFor(nation) ?? identityFor(randomCountries[0]!);
+                if (!generated) return warn("Enter a first name or use Random name.");
+                F(generated.first); L(generated.last)
+              } else if (!quick && !first.trim()) {
                 warn("Enter a first name or use Random name.");
                 return;
               }
@@ -312,7 +322,8 @@ export function Creator({
                 warn("Choose a nationality and a starting age from 16 to 35.");
                 return;
               }
-              if (step === 1 && !mapped && !origin.base)
+              if (quick && (mapped || origin.base)) return change(5);
+              if ((quick || step === 1) && !mapped && !origin.base)
                 return warn("Choose where to begin your football career.");
               if (step === 4 && identity.length !== 2)
                 return warn(tx("Choose two"));
@@ -334,7 +345,7 @@ export function Creator({
                   ][step]!,
                 )}
               </h2>
-              {step === 0 && (
+              {step === 0 && !quick && (
                 <button type="button" className="link" onClick={randomName}>
                   ⚄ &nbsp; {tx("Random name")}
                 </button>
@@ -346,10 +357,10 @@ export function Creator({
                   {+age >= 16 && +age <= 35 && Number.isInteger(+age) ? (
                     <em>{tx(modeFor(+age))} · </em>
                   ) : null}
-                  {tx("Your age and nationality shape your first offers.")}
+                  {quick?ux("quickHint"):tx("Your age and nationality shape your first offers.")}
                 </p>
                 <div className="fields">
-                  <label>
+                  {!quick && <><label>
                     {tx("First name")}
                     <input
                       type="text"
@@ -374,7 +385,7 @@ export function Creator({
                       placeholder={tx("Surname")}
                       onChange={(e) => L(e.target.value)}
                     />
-                  </label>
+                  </label></>}
                   <label>
                     {tx("Starting age")}
                     <input
@@ -399,11 +410,19 @@ export function Creator({
                       )}
                       choose={(c) => {
                         N(c);
+                        if(quick){const g=identityFor(c); F(g?.first??"");L(g?.last??"")}
                         update({ ...origin, base: "" });
                       }}
                     />
                   </div>
                 </div>
+                {quick && <div className="fields">
+                    <label>{tx("Position ·")}<select value={origin.position} onChange={e=>update({...origin,position:e.target.value as Origin["position"]})}>
+                      {roles.map(pos=><option key={pos} value={pos}>{pos} · {tx(positionNames[pos])}</option>)}
+                    </select></label>
+                    {nation&&!mapped&&<label>{tx("Football base")}<select required value={origin.base} onChange={e=>update({...origin,base:e.target.value})}><option value="">{tx("Select league country")}</option>{leagues.map(n=><option key={n} value={n}>{countryName(n)}</option>)}</select></label>}
+                    <button className="link" type="button" onClick={()=>shortcut(false)}>{tx("First name")} · {tx("Player appearance")} ›</button>
+                  </div>}
               </>
             )}
             {step === 1 && (
@@ -552,7 +571,7 @@ export function Creator({
                 {step ? tx("Back") : tx("Cancel")}
               </button>
               <button className="primary" type="submit">
-                {step === 4 ? tx("View offers") : tx("Continue")}
+                {quick || step === 4 ? tx("View offers") : tx("Continue")}
               </button>
             </div>
           </form>

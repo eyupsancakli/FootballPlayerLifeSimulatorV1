@@ -1,0 +1,31 @@
+.pitchSite .landing72{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px, .95fr);gap:5vw;min-height:min(80svh,780px);padding:clamp(34px,6vh,72px) 7vw}
+.pitchSite .landing72 .pitchReplay{display:grid;gap:12px;grid-template-columns:100%;padding:18px;border-radius:12px;background:#0d1d2bf0;max-width:530px;justify-self:end;width:100%}
+.landing72 .pitchReplay h2{margin:4px 0;font-size:23px}
+.landing72 .pitchReplay p{margin:0;font-size:14px}
+.landing72 .pitchScore{padding:10px;background:#0b1520}
+.landing72 .pitchScore>div[aria-live]{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;overflow-wrap:anywhere}
+.landing72 .pitchScore .crest{height:30px;width:28px}
+.landing72 .pitchScore strong{font-size:30px}
+.pitchSite .landing72 .pitch72{display:block;position:relative;aspect-ratio:1.88;background:repeating-linear-gradient(90deg,#12523b 0 10%,#134935 10% 20%);border:1px solid #8cc2a8;margin:2px 0 10px;overflow:hidden}
+.pitch72 i{position:absolute;top:25%;left:-1px;height:50%;width:16%;border:1px solid #91cdaf}
+.pitch72 i+i{left:auto;right:-1px}
+.pitch72 i+i+i{left:41%;width:18%;top:33%;height:34%;border-radius:100%}
+.pitch72:before{content:"";position:absolute;inset:0 50% 0 auto;border-right:1px solid #91cdaf}
+.landing72 .pitch72 span,.pitch72 b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:5.7%;aspect-ratio:1;display:grid;place-items:center;background:#862441;color:white;font:700 clamp(9px,.9vw,13px) Arial;border:1px solid white}
+.landing72 .pitch72 .away72{background:#087147}
+.landing72 .pitch72 b{background:white;width:2.6%;box-shadow:0 1px 3px #000}
+.guest72{margin-top:14px;color:#fff;font-size:16px}
+.guest72 a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:900px){
+.pitchSite .landing72{grid-template-columns:100%;padding:44px 5vw 22px;gap:20px}
+.pitchSite .landing72 .pitchReplay{justify-self:center}
+.pitchSite .landing72 .pitchIntro{margin:auto}
+.pitchSite .pitchTop{position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.pitchSite .pitchTop .pitchPlay{display:inline-flex;min-height:44px;font-size:16px;padding:8px 11px;align-items:center}
+.pitchSite .pitchTop .languagePicker{min-width:0;max-width:23vw}
+.pitchSite .pitchTop .homeMark{display:none}
+.pitchSite .landing72 .pitchIntro h2{font-size:clamp(26px,7vw,42px)}
+.pitchSite .landing72 .pitchReplay{padding:12px}
+.pitchSite .landing72 .pitchTicks{gap:4px}
+.pitchSite .landing72 .pitchTicks button{min-width:0;flex:1}
+}

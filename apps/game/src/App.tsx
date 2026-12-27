@@ -1,3 +1,5 @@
+import {ux} from "./ux.ts";
+import {Ground} from "./Ground.tsx";
 import { Europe, CupSummary } from "./Europe.tsx";
 import { euKeys, titles as euroTitles } from "@fpls/simulator";
 import { Install } from "./Install.tsx";
@@ -133,6 +135,7 @@ import "./mobile.css";
 import "./overhaul.css";
 import "./ui34.css";
 import "./ui35.css";
+
 import {
   Broadcast,
   AudioSettings,
@@ -141,6 +144,7 @@ import {
   save31,
   checkpoint,
 } from "./Broadcast.tsx";
+import "./ux72.css";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
 import { storiesAfter, pending31, unread31 } from "@fpls/simulator";
 import { useMobileViewport } from "./mobile.ts";
@@ -381,6 +385,26 @@ export function Game({
   const s = current.slot;
   const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
+  const [importSlot, askImport]=useState<Slot>();
+  const [copyReady, askCopy]=useState(false);
+  useEffect(()=>{askCopy(false);askImport(undefined)},[panel]);
+  const [replacement, confirmReplacement] = useState<Slot>();
+  const [tour, showTour] = useState(false);
+  const resumeKey = "fps72.page."+s.id;
+  const destinations = ["Training","League","Personal life","Inbox","Fixtures","Career stats","Career review","Transfers","International","Player details"];
+  function resumePage(){
+    if(!s.career || s.retired || s.pending || watching(s)) return "";
+    try {
+      const value=sessionStorage.getItem(resumeKey)??"";
+      return destinations.includes(value)?value:"";
+    }catch{return ""}
+  }
+  useEffect(()=>{
+    if(hub && career && (!panel || destinations.includes(panel))){
+      try{sessionStorage.setItem(resumeKey,panel)}catch{}
+    }
+  },[hub,panel,resumeKey]);
+  useEffect(()=>{if(panel!=="New career") confirmReplacement(undefined)},[panel]);
   const clubs = leagueOf(s);
   const career = s.career,
     bio = career?.bio,
@@ -395,6 +419,7 @@ export function Game({
       " " +
       board.tier
     : leagueLabel(career?.active.id);
+  const stadium = tie ? clubFor(tie.home) : undefined;
   const rival =
     tie && board ? clubFor(other(tie, board.club.id))?.name : undefined;
   const ranked = board
@@ -575,6 +600,7 @@ export function Game({
         ? [entry]
         : [entry, ...entries.filter((x) => x.slot.id !== next.id)],
     );
+    if (!hub || next.id!==s.id) showTour(created);
     setHub(true);
     setPanel(
       next.pending
@@ -650,8 +676,7 @@ export function Game({
   }
   function copy(slot: Slot) {
     if (guest && !emptyGuest) {
-      if (window.confirm(tx("Replace your guest progress with this save?")))
-        void enter({ ...slot, id: s.id }, "Save centre");
+      askImport(slot);
       return;
     }
     void enter({ ...slot, id: device.newId() }, "Save centre");
@@ -1032,35 +1057,21 @@ export function Game({
           </div>
         ))}
       </div>
-      {career && <Passport35 s={s} open={openPanel} />}
+      {career && <details className="passport72"><summary>{clubs[0]} · {tx("Nationality")} · {tx("Can play for")}</summary><Passport35 s={s} open={openPanel}/></details>}
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
   if(testBoard&&panel==="Player board") return <Suspense fallback={<p>Loading…</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
-    return (
-      <Creator
-        busy={busy}
-        error={notice}
-        seedText={seedText}
-        cancel={() => {
-          playEvent(guest, "cancel");
-          home();
-        }}
-        start={(slot) => {
-          if (
-            emptyGuest ||
-            !guest ||
-            window.confirm(
-              tx(
-                "Starting this career will replace your only guest save. Continue?",
-              ),
-            )
-          )
-            void enter(upgrade(slot), "", false, false, true);
-        }}
-      />
-    );
+    return (<>
+      {replacement && <main className="replace72"><h2>{tx("Starting this career will replace your only guest save. Continue?")}</h2>
+      <p>{s.playerName} → {replacement.playerName}</p>
+      <button disabled={busy} onClick={()=>confirmReplacement(undefined)}>{tx("Cancel")}</button>
+      <button disabled={busy} className="primary" onClick={()=>{const next=replacement;confirmReplacement(undefined);void enter(upgrade(next),"",false,false,true)}}>{tx("Start new career")}</button></main>}
+      <div hidden={!!replacement}><Creator busy={busy} error={notice} seedText={seedText}
+        cancel={()=>{playEvent(guest,"cancel");home()}}
+        start={slot=>{if(guest&&!emptyGuest){confirmReplacement(slot);window.scrollTo(0,0)}else void enter(upgrade(slot),"",false,false,true)}}/></div>
+    </>)
   const guestOffer = candidate && (
     <div className="guestCard">
       <strong>
@@ -1129,7 +1140,18 @@ export function Game({
             <div className="guestLabel">{tx("GUEST · THIS BROWSER ONLY")}</div>
           )}
           {busy && !hub && <p role="status">{tx("Saving…")}</p>}
-          <div className="menu" inert={busy}>
+          <div className={career?"lobby72":"plain72"} inert={busy}>
+            {career && <div className="save72">
+              <div className="cover72">
+               {s.profile && <Avatar number={number} club={career.active.id} look={s.profile.look}/>}
+               <div><small>{ux("last")} · {displayDay(s.today)}</small><h2>{s.playerName}</h2><b>{position} · {clubs[0]}</b></div>
+              </div>
+              <div className="stats72">{[Math.min(99,Math.round(career.bio.rating*5)+Math.floor(s.skill/3)),Math.round(s.energy)+"%",s.goals,average(s.ratings)].map((x,i)=><div key={i}><b>{x}</b><small>{tx(["Overall","Energy","Goals","Rating"][i]!)}</small></div>)}</div>
+              {!calendarOnly && !ended && <div className="next72"><Crest i={tie&&board?other(tie,board.club.id):0} size={34}/><span>{tx("Next match")} · {displayDay(fixture)}<br/><b>{rival??clubs[opponent]}</b></span></div>}
+              <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
+              <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>
+            </div>}
+            <div className="menu" inert={busy}>
             <button
               onClick={() => {
                 playEvent(guest, "setup");
@@ -1140,16 +1162,7 @@ export function Game({
               <Icon i={9} />
               {tx("Start new career")}
             </button>
-            {!emptyGuest && (
-              <button className="resume" onClick={() => enter(s)}>
-                <Icon i={8} />
-                <div>
-                  {tx("Continue career")}
-                  <small>{label(s)}</small>
-                </div>
-                <Crest i={career?.active.id} size={52} />
-              </button>
-            )}
+            {s.id==="demo" && !emptyGuest && <button onClick={()=>enter(s)}><Icon i={8}/>{ux("demo")}</button>}
             <button onClick={() => setPanel("Load career")}>
               <Icon i={10} />
               {tx("Load career")}
@@ -1162,11 +1175,12 @@ export function Game({
               <Icon i={4} />
               {guest ? tx("Sign in with Google") : tx("Account & cloud saves")}
             </button>
-            {testBoard&&<button onClick={()=>setPanel("Player board")}><Icon i={4}/>Player board</button>}
+            {testBoard&&<button onClick={()=>setPanel("Player board")}><Icon i={4}/>{ux("board")}</button>}
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
               {tx("Settings")}
             </button>
+          </div>
           </div>
           {notice && (
             <div className="saveNotice" role="status">
@@ -1310,9 +1324,13 @@ export function Game({
                     </button>
                   )}
                 {identity}
+                {tour&&career&&<section className="hint72"><b>{ux("guide")}</b>
+                  <button onClick={()=>openPanel("Training")}>{tx("Training")} ›</button><button onClick={()=>openPanel("Inbox")}>{tx("Inbox")} ›</button>
+                  <button onClick={()=>showTour(false)}>{tx("Done")}</button></section>}
+                {!career && <p className="hint72">{ux("demoInfo")}</p>}
                 <CupSummary s={s} />
                 {week && (
-                  <section className="recap31">
+                  <section className="recap31"><b>{ux("week")} · </b>
                     {week.map((line, i) => (
                       <span key={i}>{line}</span>
                     ))}
@@ -1439,6 +1457,9 @@ export function Game({
                         )}
                       />
                     )}
+                    {stadium && stadium.cap>0 && <details className="venue72"><summary>{tx("Stadium")} · {stadium.std} · {stadium.cap.toLocaleString(ui.lang)}</summary>
+                      <Ground id={stadium.id} cap={stadium.cap} name={stadium.std}/></details>}
+                    {matchday && !pendingView && <button className="play72" disabled={busy||jumping} onClick={()=>go()}>{tx("Watch the match")} ›</button>}
                     {matchday && !pendingView && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
@@ -1450,8 +1471,9 @@ export function Game({
                   </section>
                   <section className="vTasks">
                     <h3>
-                      {tx(ended ? "Season complete" : "Before the match")}
+                      {ended ? tx("Season complete") : needs || s.market?.offers.length ? ux("focus") : tx("Before the match")}
                     </h3>
+                    {!!s.market?.offers.length && <button onClick={()=>openPanel("Transfers")}>{tx("Review offers")} · {s.market.offers.length} ›</button>}
                     {needs > 0 && (
                       <button onClick={() => openPanel("Inbox")}>
                         {needs} · {tx("To answer")} ›
@@ -1543,6 +1565,7 @@ export function Game({
                         {tx(recent.length ? "Results" : "Fixtures")} ›
                       </button>
                     </div>
+                    {!!recent.length && <div className="form72"><b>{ux("form")}</b>{s.reports.filter(r=>r.day>=fixtureDay(s.year,0)).slice(0,5).reverse().map(r=><button key={r.day} title={displayDay(r.day)} onClick={()=>review(r)}>{r.rating?r.rating.toFixed(1):"—"}</button>)}</div>}
                     {recent.length > 0 && <h4>{tx("Played")}</h4>}
                     {recent
                       .slice()
@@ -1564,12 +1587,7 @@ export function Game({
                         away={f.home !== board.club.id}
                       />
                     ))}
-                    <button
-                      className="vLink"
-                      onClick={() => openPanel("Fixtures")}
-                    >
-                      {tx("All fixtures ›")}
-                    </button>
+                    {recent.length>0&&<button className="vLink" onClick={()=>openPanel("Fixtures")}>{tx("All fixtures ›")}</button>}
                   </section>
                   <section className="targets34">
                     <h3>{tx("Season targets")}</h3>
@@ -1629,6 +1647,9 @@ export function Game({
                 </button>
                 <button onClick={download}>{tx("Export career ↓")}</button>
                 <ImportCareer busy={busy} restore={restore} />
+                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
+                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
+                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
                 {notice && <p role="status">{tx(notice)}</p>}
               </div>
             )}
@@ -1773,6 +1794,7 @@ export function Game({
                     </button>
                   </>
                 )}
+                {copyReady&&<p role="status">{tx("Copy previous local careers to this account? Only continue on your own device.")} <button onClick={()=>askCopy(false)}>{tx("Cancel")}</button></p>}
                 {panel === "Load career" &&
                   !guest &&
                   entries.every(
@@ -1783,14 +1805,8 @@ export function Game({
                       className="option"
                       disabled={busy}
                       onClick={async () => {
-                        if (
-                          !window.confirm(
-                            tx(
-                              "Copy previous local careers to this account? Only continue on your own device.",
-                            ),
-                          )
-                        )
-                          return;
+                        if(!copyReady){askCopy(true);return}
+                        askCopy(false)
                         setBusy(true);
                         try {
                           if (await importPreviousDevice(owner)) {
@@ -1813,6 +1829,9 @@ export function Game({
                     </button>
                   )}
                 <ImportCareer busy={busy} restore={restore} />
+                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
+                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
+                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
               </>
             )}
             {panel === "Load career" &&
@@ -1889,7 +1908,7 @@ export function Game({
             )}
             {panel === "Settings" && (
               <>
-                {testBoard&&<button onClick={()=>setPanel("Player board")}>Player board · Privacy</button>}
+                {testBoard&&<button onClick={()=>setPanel("Player board")}>{ux("board")} · {tx("Privacy")}</button>}
                 <Settings35
                   reset={() => {
                     ui.high(false);
@@ -2142,6 +2161,7 @@ export function Game({
                 send={(cmd) => dispatch(cmd, "Finances")}
               />
             )}
+            {!career && ["Personal life","Fixtures","Player details","Career review","Results"].includes(panel) && <section className="hint72"><p>{ux("demoInfo")}</p><button className="play72" onClick={()=>{playEvent(guest,"setup");setPanel("New career")}}>{tx("Start new career")} ›</button></section>}
             {panel === "Personal life" && career && (
               <>
                 <Tabs

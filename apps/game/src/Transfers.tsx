@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { Team35 } from "./Shared35.tsx";
 import { Flag } from "./Navigation.tsx";
 import { tx } from "./language.ts";
@@ -39,7 +40,7 @@ export function Transfers({
     c = s.career!,
     owner = employer(s),
     fee = agents[m.agent].fee;
-  const [tab, view] = useState(m.listed ? "Offers" : "Contract"),
+  const [tab, view] = useState(m.listed || m.offers.length ? "Offers" : "Contract"),
     [goal, choose] = useState<Goal>(m.goal),
     [review, select] = useState<number>();
   const name = (id: number) => clubFor(id)!.name;
@@ -223,7 +224,12 @@ export function Transfers({
         })}
       {tab === "Offers" && (
         <>
-          {!m.offers.length && (
+          {review===undefined && m.offers.length>1 && <details className="compare72" open><summary>{ux("compare")}</summary>
+ <div className="table72"><table><thead><tr>{["Club","Per week","Years","Playing chance"].map(k=><th key={k}>{tx(k)}</th>)}</tr></thead>
+ <tbody>{m.offers.map(o=><tr key={o.id}><th scope="row">{clubFor(o.id)?.name}</th>
+ <td className={o.wage===Math.max(...m.offers.map(a=>a.wage))?"leader72":""}>{money(o.wage)}</td><td>{o.years}</td>
+ <td className={o.play===Math.max(...m.offers.map(a=>a.play))?"leader72":""}>{o.play }%</td></tr>)}</tbody></table></div></details>}
+ {!m.offers.length && (
             <button onClick={() => switchTo("Contract")}>
               Back to contract ›
             </button>

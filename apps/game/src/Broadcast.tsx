@@ -306,6 +306,7 @@ export function Broadcast({
     [paused, pause] = useState(false),
     [rate, speed] = useState(1),
     [full, mode] = useState(get("mode") === "full");
+  const [details72, stats72]=useState(false);
   const [replay, watch] = useState<number>();
   const [failed, fail] = useState(false),
     end = useRef(finish);
@@ -725,7 +726,7 @@ export function Broadcast({
                     </button>
                   ))}
                 </div>
-                <p aria-live="polite">
+                <p className="event72" aria-live="polite">
                   {visible.length ? event(visible.at(-1)!) : tx("Kick-off")}
                 </p>
               </>
@@ -776,8 +777,8 @@ export function Broadcast({
                     ([a], [b]) => m.metrics[b]!.rating - m.metrics[a]!.rating,
                   )
                   .slice(0, 3)
-                  .map(([id, p]) => (
-                    <div key={id} className="row31">
+                  .map(([id, p],rank) => (
+                    <div key={id} className={"row31"+(!rank?" leader72":"")}>
                       <span>
                         <Crest i={m[p.team].clubId} /> {link(p)}
                       </span>
@@ -786,9 +787,10 @@ export function Broadcast({
                   ))}
               </section>
             )}
-            {live && stats(m, visible, possession, false)}
+            {live && <><div className="mobile72"><button aria-pressed={!details72} onClick={()=>stats72(false)}>{tx("What happened")}</button><button aria-pressed={details72} onClick={()=>stats72(true)}>{tx("Statistics")}</button></div>
+             <div className={details72?"":"hide72"}>{stats(m,visible,possession,false)}</div></>}
             {live && (
-              <section className="recent34">
+              <section className={"recent34"+(details72?" hide72":"")}>
                 <h3>{tx("What happened")}</h3>
                 {visible
                   .slice()

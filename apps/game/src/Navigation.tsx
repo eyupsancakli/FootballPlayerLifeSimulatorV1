@@ -41,6 +41,7 @@ export function usePage<T>(key: string, initial: T) {
       "cup32",
       "life",
       "training",
+      "life34",
     ].includes(key) ||
       key.startsWith("euTab")) &&
     typeof window !== "undefined" &&
@@ -319,7 +320,7 @@ export function Country({
           !e.nativeEvent.isComposing &&
           e.target instanceof HTMLInputElement
         )
-          b[0]?.click();
+          {e.preventDefault();b[0]?.click();}
       }}
     >
       <button
