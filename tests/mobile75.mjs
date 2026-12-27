@@ -95,6 +95,14 @@ try{
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
   for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
   await size(390)
+  for(let i=1;i<=4;i++){
+   await page.click('.journal75 .jnav button:nth-child('+i+')')
+   await page.waitForSelector('.journal75 .jbody')
+   for(const w of [320,390,430,768,1280]){await size(w);await inspect('journal'+i+'-'+w)}
+   await size(390)
+  }
+  await page.waitForSelector('.earned75')
+  console.log('QA first week badge, four panels')
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
   await page.click('.rec15 summary')
@@ -102,6 +110,19 @@ try{
   await page.click('.cab7310:not(.rec15) summary')
   await page.waitForSelector('.cab7310:not(.rec15)[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
+  await size(390)
+  await page.click('.guide74 .begin74')
+  await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
+  await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
+  await inspect('matchday390')
+  console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
+  await page.reload()
+  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:12000})
+  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('#start .play72',{timeout:12000})
+  await page.click('#start .play72')
+  await page.waitForSelector('.earned75',{timeout:12000})
+  console.log('QA badge after reload')
   await page.click('#hero3 h1 button')
   await page.waitForSelector('.pfTabs')
   const session=await page.createCDPSession()
