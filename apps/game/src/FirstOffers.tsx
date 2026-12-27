@@ -43,7 +43,7 @@ export function FirstOffers({
     [seed, profile.age, profile.nation, origin],
   );
   const world = useMemo(() => createWorld(seed, 2026), [seed]);
-  const [highlight, highlightClub] = useState<number>(()=>fast?[...offers].sort((a,b)=>Number(b.join<=profile.age)-Number(a.join<=profile.age)||b.chance-a.chance)[0]?.id:undefined);
+  const [highlight, highlightClub] = useState<number|undefined>(()=>fast?[...offers].sort((a,b)=>Number(b.join<=profile.age)-Number(a.join<=profile.age)||b.chance-a.chance)[0]?.id:undefined);
   const [chosen, select] = useState<Offer>();
   const [interim, stay] = useState<Offer>();
   const [inspect, view] = useState<number>();
