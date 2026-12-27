@@ -1180,7 +1180,7 @@ export function Game({
               <Icon i={9} />
               {tx("Start new career")}
             </button>
-            {s.id==="demo" && !emptyGuest && <button onClick={()=>enter(s)}><Icon i={8}/>{ux("demo")}</button>}
+            {!career && !emptyGuest && <button onClick={()=>enter(s)}><Icon i={8}/>{s.id==="demo"?ux("demo"):tx("Continue career")+" · "+label(s)}</button>}
             <button onClick={() => setPanel("Load career")}>
               <Icon i={10} />
               {tx("Load career")}

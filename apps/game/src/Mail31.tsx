@@ -512,7 +512,7 @@ export function Mail31({
         </button>
       </div>
       {controls}
-      {!active&&<input className="search72" type="search" aria-label={ux("search")} placeholder={ux("search")} value={query} onChange={e=>{search(e.target.value);page(0);fold(0);pick("");answered("")}}/>}
+      {(wide||!active)&&<input className="search72" type="search" aria-label={ux("search")} placeholder={ux("search")} value={query} onChange={e=>{search(e.target.value);page(0);fold(0);pick("");answered("")}}/>}
       <div className={"inbox31 " + (active ? "reading31" : "")}>
         <section>
           <div className="tabs31">
