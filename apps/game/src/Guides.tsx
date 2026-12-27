@@ -125,7 +125,7 @@ export function Shelf({
         </h2>
       ) : (
         <>
-          <p>{t("guideRelease")}</p>
+          <p>{t("guideIndex")}</p>
           <label>
             {t("findGuide")}
             <input

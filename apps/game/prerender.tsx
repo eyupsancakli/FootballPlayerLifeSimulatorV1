@@ -36,7 +36,7 @@ const escape = (s: string) =>
 const image = origin + "/fps27-share.jpg";
 if (!existsSync(out + "/fps27-share.jpg")) throw Error("Missing social image");
 const descriptions = {
-  guides: "guideRelease",
+  guides: "guideIndex",
   news: "urlRelease",
   policy: "seoPrivacy",
   terms: "termsPlay",
