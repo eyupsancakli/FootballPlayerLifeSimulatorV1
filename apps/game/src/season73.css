@@ -1,0 +1,13 @@
+.season73,.rank73{min-width:0;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin-block:12px;overflow-wrap:anywhere}
+.season73 summary,.rank73 summary{cursor:pointer;font-weight:700;line-height:1.55;padding-block:10px}
+.bar73,.grid73{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:10px}
+.grid73>div{flex:1 1 190px;background:#839bb51a;padding:14px;border-radius:8px}
+.grid73 progress{display:block;width:100%;margin:8px 0;accent-color:var(--lime)}
+.card73{max-width:560px;margin-block:16px}
+.card73 canvas{display:block;width:100%;height:auto;border-radius:10px}
+body :is(.season73,.rank73) button{min-height:44px;padding:8px 13px;border:1px solid var(--line);color:inherit;background:transparent;border-radius:6px;max-width:100%;white-space:normal}
+body :is(.season73,.rank73) button[aria-pressed=true],.badge73[data-earned=true]{color:#102018;background:#c1fa48}
+.badge73{border:1px solid var(--line);border-radius:20px;padding:5px 9px}
+.rank73 li{padding-block:10px;border-bottom:1px solid var(--line)}
+.rank73 ol{list-style:none;padding:0}
+.rank73 small{display:block}
