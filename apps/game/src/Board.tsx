@@ -1,3 +1,5 @@
+import {tx} from "./language.ts";
+import "./season73.css";
 import {ux} from "./ux.ts";
 import { useEffect, useState } from "react";
 import {
@@ -194,8 +196,27 @@ type Snapshot = {
   guests: number;
   days: { day: string; peak: number; starts: number }[];
 };
+type Rank73={nickname:string;place:number;matches:number;seasons:number;goals:number;assists:number;trophies:number}
+function Ladder({revision}:{revision:number}){
+ const [metric,choose]=useState<"goals"|"assists"|"matches"|"trophies">("goals")
+ const [rows,show]=useState<Rank73[]>(),[failed,error]=useState(false),[retry,reload]=useState(0)
+ useEffect(()=>{
+ let live=true
+ show(undefined);error(false)
+ void send("ranks",{metric}).then(v=>{if(live)show(v.rows)},()=>{if(live)error(true)})
+ return ()=>{live=false}
+ },[metric,revision,retry])
+ return <section className="rank73"><h2>{ux('rank')}</h2><p>{ux('best')}</p>
+ <div className="bar73">{(["goals","assists","matches","trophies"] as const).map(k=><button key={k} aria-pressed={metric===k} onClick={()=>choose(k)}>{tx(k[0]!.toUpperCase()+k.slice(1))}</button>)}
+ <button onClick={()=>reload(retry+1)}>{tx('Refresh')}</button></div>
+ {failed?<p role="status">{tx("Try again")}</p>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')}</p>:
+ <ol>{rows.map(r=><li key={r.nickname}><b>#{r.place}　<bdi>{r.nickname}</bdi>　{r[metric]}</b>
+ <small>{r.matches} {tx("Matches")} · {r.seasons} {tx("Seasons")}</small></li>)}</ol>}
+ </section>
+}
 function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
   const guest = owner === "guest";
+  const [ranked,rank]=useState(false),[savedName,saved]=useState("")
   const [name, set] = useState(""),
     [visible, show] = useState(false),
     [status, message] = useState(""),
@@ -206,7 +227,7 @@ function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
         if (guest) show(localStorage.getItem(consent) === "yes");
         else {
           const p = await send("profile", { owner });
-          set(p.nickname || "");
+          set(p.nickname || ""); saved(p.nickname||"");rank(!!p.ranked);
           show(!!p.visible);
         }
         enable(true);
@@ -218,7 +239,10 @@ function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
   async function save() {
     enable(false);
     try {
-      if (!guest) await send("save", { owner, nickname: name, visible });
+      if (!guest) {
+        const profile=await send("save", { owner, nickname: name, visible });
+        saved(profile.nickname||"");rank(!!profile.ranked);set(profile.nickname||"");
+      }
       if (guest) localStorage.setItem(consent, visible ? "yes" : "no");
       else
         try {
@@ -278,6 +302,17 @@ function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
         Save preferences
       </button>{" "}
       <span role="status">{status}</span>
+      {!guest&&<div className="rank73"><b>{ux("rank")}</b>
+      <p>{ux("consentRank")}</p>
+      {!savedName&&<p>{ux("saveNick")}</p>}
+      <button disabled={!ready||(!ranked&&(!savedName||savedName!==name))} onClick={async()=>{
+        enable(false)
+        try{
+          const r=await send("rankConsent",{owner,enabled:!ranked})
+          rank(r.enabled);message(tx("Saved"));refresh()
+        }catch{message(tx("Try again"))}finally{enable(true)}
+      }}>{ranked?ux("leave"):ux("join")} {savedName&&<bdi>· {savedName}</bdi>}</button>
+      </div>}
     </section>
   );
 }
@@ -442,6 +477,7 @@ export default function Board({
           )}
         </>
       )}
+      {owner && <Ladder revision={revision}/>}
       {owner && <Privacy owner={owner} refresh={() => reload((x) => x + 1)} />}
     </main>
   );

@@ -1,3 +1,5 @@
+import {credit} from "./progress73.ts";
+import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
 import {askWorld} from "./worldBridge.ts";
 import {Ground} from "./Ground.tsx";
@@ -574,6 +576,7 @@ export function Game({
     };
     try {
       entry = await device.commit(owner, entry, current.token);
+      if(hub&&!created)credit(owner,s,next);
       if(testBoard && (created || (!guest && next.career && seasonOver(next) && !seasonOver(s))))void loadBoard().then(m=>m.record(owner,s,next,created)).catch(()=>{})
       if (created) playEvent(guest, "create", next);
       setSaved(true);
@@ -1342,6 +1345,7 @@ export function Game({
                     </button>
                   )}
                 {identity}
+                {career&&s.id!=="demo"&&<Season73 key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
                 {tour&&career&&<section className="hint72"><b>{ux("guide")}</b>
                   <button onClick={()=>openPanel("Training")}>{tx("Training")} ›</button><button onClick={()=>openPanel("Inbox")}>{tx("Inbox")} ›</button>
                   <button onClick={()=>showTour(false)}>{tx("Done")}</button></section>}

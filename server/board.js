@@ -1,5 +1,6 @@
 const account = "TEXT REFERENCES players(id) ON DELETE CASCADE";
 export const boardSchema = [
+  "CREATE TABLE IF NOT EXISTS board_rank_opt(owner "+account+" PRIMARY KEY)",
   "CREATE TABLE IF NOT EXISTS board_names(owner " +
     account +
     " PRIMARY KEY, nickname TEXT UNIQUE, folded TEXT UNIQUE, visible INTEGER NOT NULL)",
@@ -127,6 +128,23 @@ export async function board({
       })),
     });
   }
+  if (x.action === "ranks") {
+    const metrics = ["goals","assists","trophies","matches"];
+    if(!metrics.includes(x.metric))return fail(400);
+    // Aggregate per career, then allow one best entry per consenting account.
+    const rows=await sql(`WITH totals AS (
+      SELECT s.owner,s.career,n.nickname,sum(s.goals) goals,sum(s.assists) assists,
+        sum(s.matches) matches,sum(s.trophies) trophies,count(*) seasons
+      FROM board_rank_opt o JOIN board_names n ON o.owner=n.owner
+      JOIN board_seasons s ON s.owner=o.owner
+      WHERE n.nickname IS NOT NULL AND s.matches>0 GROUP BY s.owner,s.career
+    ), best AS (
+      SELECT *,row_number() OVER(PARTITION BY owner ORDER BY ${x.metric} DESC,matches DESC,career) pos FROM totals
+    ) SELECT nickname,goals,assists,matches,trophies,seasons,
+      rank() OVER(ORDER BY ${x.metric} DESC) place
+      FROM best WHERE pos=1 AND ${x.metric}>0 ORDER BY place,nickname LIMIT 50`).all();
+    return reply({rows:rows.results});
+  }
   if (x.action === "list") {
     const monday = date((new Date(today).getUTCDay() + 6) % 7);
     const min = Number(env.FPS_TEST_BOARD_MIN);
@@ -147,6 +165,15 @@ export async function board({
   if (config.mode === "read-only") return fail(503);
   const guest = x.owner === "guest";
   if (!guest && (!owner || x.owner !== owner)) return fail(401);
+  if(x.action==="rankConsent"){
+    if(guest)return fail(401);
+    if(typeof x.enabled!=="boolean")return fail(400);
+    if(x.enabled){
+      const result=await sql("INSERT OR REPLACE INTO board_rank_opt SELECT owner FROM board_names WHERE owner=? AND nickname IS NOT NULL",owner).run();
+      if(!result.meta.changes)return fail(400);
+    }else await sql("DELETE FROM board_rank_opt WHERE owner=?",owner).run();
+    return reply({enabled:x.enabled});
+  }
   if (x.action === "profile" || x.action === "save") {
     if (guest) return fail(401);
     if (x.action === "save") {
@@ -170,10 +197,11 @@ export async function board({
         owner,
       ).run();
       if (!result.meta.changes) return fail(409);
+      if(!name)await sql("DELETE FROM board_rank_opt WHERE owner=?",owner).run();
     }
     return reply(
       (await sql(
-        "SELECT nickname,visible FROM board_names WHERE owner=?",
+        "SELECT nickname,visible,EXISTS(SELECT 1 FROM board_rank_opt WHERE owner=board_names.owner) ranked FROM board_names WHERE owner=?",
         owner,
       ).first()) || { visible: 0 },
     );
