@@ -1,3 +1,4 @@
+import {inbox47} from "./senders47.ts"
 import { useEffect, useState } from "react";
 import { interfaceText } from "./interfaceText.ts";
 import { currentLanguage, tx } from "./language.ts";
@@ -64,7 +65,7 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
         .availability(pair)
         .then((state) => {
           if (!alive) return;
-          if (state === "available") start();
+          if (state === "available" || state==="downloading" || (state==="downloadable"&&navigator.userActivation?.isActive)) start();
           else
             set(
               state === "downloadable" || state === "downloading"
@@ -81,10 +82,22 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
       session?.destroy();
     };
   }, [lang, job, api, request]);
+  // Some browsers require a fresh gesture for a model download.
+  useEffect(()=>{
+    if(status!=="download"||job||original||lang==="en"||!api)return
+    function activate(e:Event){
+      if(!e.isTrusted||!navigator.userActivation?.isActive||(e.target as HTMLElement)?.closest?.(".storyLang"))return
+      start()
+      remove()
+    }
+    function remove(){window.removeEventListener("click",activate,true);window.removeEventListener("keydown",activate,true)}
+    window.addEventListener("click",activate,true);window.addEventListener("keydown",activate,true)
+    return remove
+  },[status,lang,job,original,api])
   const todo = new Set<string>();
   function local(text = "") {
     if (!text || lang === "en" || original) return text;
-    const known = tx(text);
+    const known = inbox47(text,lang)??tx(text);
     if (known !== text) return known;
     // Older saves store one or two consecutive reaction sentences.
     for (let i = text.indexOf(". "); i >= 0; i = text.indexOf(". ", i + 2)) {

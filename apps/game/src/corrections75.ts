@@ -1,4 +1,7 @@
-const rows=`Pre-season starts|Inicio de pretemporada|Reprise|Vorbereitungsbeginn|بداية التحضير|Inizio preparazione|Início da pré-época|Sezon hazırlıkları başlıyor
+const rows=`question will be decided without you.|pregunta se resolverá sin ti.|question sera tranchée sans toi.|Frage wird ohne dich entschieden.|سؤال سيُحسم دونك.|decisione verrà presa senza di te.|questão será decidida sem ti.|soru senin yerine yanıtlanacak.
+Trust|Confianza|Confiance|Vertrauen|الثقة|Fiducia|Confiança|Güven
+left|restantes|restants|übrig|متبقية|rimanenti|restantes|kaldı
+Pre-season starts|Inicio de pretemporada|Reprise|Vorbereitungsbeginn|بداية التحضير|Inizio preparazione|Início da pré-época|Sezon hazırlıkları başlıyor
 See offer|Ver oferta|Voir l’offre|Angebot ansehen|عرض العرض|Vedi offerta|Ver oferta|Teklifi gör
 Change appearance|Cambiar aspecto|Modifier l’apparence|Aussehen ändern|تغيير المظهر|Cambia aspetto|Mudar aparência|Görünümü değiştir
 Letters, spaces, hyphens and apostrophes only.|Solo letras, espacios, guiones y apóstrofos.|Lettres, espaces, traits d’union et apostrophes uniquement.|Nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe.|حروف ومسافات وشرطات وفواصل عليا فقط.|Solo lettere, spazi, trattini e apostrofi.|Apenas letras, espaços, hífens e apóstrofos.|Yalnızca harf, boşluk, kısa çizgi ve kesme işareti kullan.

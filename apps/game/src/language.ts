@@ -59,11 +59,13 @@ export function setLanguage(value: string) {
 }
 export function tx(key: string): string {
   if (locale === "en") return key;
+  const correction=corrections75.get(key)?.[order.indexOf(locale)]
+  if(correction)return correction
   const extra = (globalThis as any).fpsIdentity?.text?.[key]?.[
     order.indexOf(locale)
   ];
   if (typeof extra === "string") return extra;
-  const overlay = (corrections75.get(key)??profileText.get(key)??interfaceText.get(key))?.[order.indexOf(locale)];
+  const overlay = (profileText.get(key)??interfaceText.get(key))?.[order.indexOf(locale)];
   if (overlay) return overlay;
   if (locale === "tr") return Object.hasOwn(turkish, key) ? turkish[key]! : key;
   return Object.hasOwn(messages, key)

@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
  }
  const file=resolve(root,'.'+(path==='/play'?'/play.html':path.endsWith('/')?path+'index.html':path))
  if(!file.startsWith(root+sep)||path.startsWith('/api/'))return res.writeHead(404).end()
- try{const b=await readFile(file);res.setHeader("Content-Type",({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
+ try{const b=await readFile(file);res.setHeader("Content-Type",({'.svg':'image/svg+xml','.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
 })
 await new Promise(r=>server.listen(0,"127.0.0.1",r))
 const host="http://localhost:"+server.address().port
@@ -80,6 +80,14 @@ try{
   await size(390)
   await page.click('.nationality34 button')
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('.nationality34 button')).some(b=>b.innerText.trim()==='Ireland'))
+  const flags=await page.evaluate(async()=>{
+    const img=[...document.querySelectorAll(".nationality34 section button img.vFlag")]
+    const broken=[]
+    await Promise.all(img.map(async el=>{el.loading="eager";try{await el.decode()}catch{broken.push(el.src.split("/").pop())}}))
+    return [img.length,broken]
+  })
+  console.log("QA 47 decoded flags",JSON.stringify(flags))
+  if(flags[0]<246||flags[1].length)throw Error('flag coverage '+JSON.stringify(flags))
   await page.evaluate(()=>Array.from(document.querySelectorAll('.nationality34 button')).find(b=>b.innerText.trim()==='Ireland').click())
   await page.click('.creatorTop button:last-child')
   await page.waitForSelector('.leave47')
@@ -124,7 +132,11 @@ try{
   for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
   await size(390)
   for(let i=1;i<=4;i++){
-   await page.click('.journal75 .jnav button:nth-child('+i+')')
+   const selector='.journal75 .jnav button:nth-child('+i+')'
+   await page.$eval(selector,b=>b.scrollIntoView({block:'center',behavior:'instant'}))
+   await inspect("before journal "+i)
+   if(await page.$eval(selector,b=>b.getAttribute("aria-expanded")!=="true"))await page.click(selector)
+   await page.waitForSelector(selector+'[aria-expanded=true]')
    await page.waitForSelector('.journal75 .jbody')
    for(const w of [320,390,430,768,1280]){await size(w);await inspect('journal'+i+'-'+w)}
    await size(390)
