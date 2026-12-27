@@ -6,7 +6,7 @@ export function period(now:number){
 }
 export type Progress={teal?:boolean;rose?:boolean;bonusDay?:number;bonusWeek?:number;coral?:boolean;day:number;week:number;total:number;streak:number;gold:boolean;blue:boolean;last:number;high:number}
 export function readProgress(key:string):Progress{
- try {const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&Number.isInteger(v.high))return v}catch{}
+ try {const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&Number.isInteger(v.high))return {...v,teal:!!v.teal||v.total>=5,rose:!!v.rose||v.total>=10}}catch{}
  return {day:-1,week:-1,total:0,streak:0,gold:false,blue:false,last:0,high:0}
 }
 export function advance(p:Progress,before:number,after:number,now:number){

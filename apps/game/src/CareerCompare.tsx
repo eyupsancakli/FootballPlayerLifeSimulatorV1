@@ -18,7 +18,7 @@ export function Records7315({s,others}:{s:Slot;others:Slot[]}){
  return <details className="cab7310 rec15"><summary>{ux("records")} · {ux("compare15")}</summary>
  <div className="grid73">{(["goals","assists","rating"] as const).map((k,i)=>{
  const v=home.best[i]
- return <div key={k}><small>{[tx("Goals"),tx("Assists"),tx("Rating")][i]} · {ux("oneGame")}</small><strong>{v?v[k]:"—"}</strong>{v&&<small>{displayDay(v.day,true)}</small>}</div>
+ return <div key={k}><small>{[tx("Goals"),tx("Assists"),tx("Rating")][i]} · {ux("oneGame")}</small><strong>{v?v[k]:home.values[0]&&i<2?0:"—"}</strong>{v&&<small>{displayDay(v.day,true)}</small>}</div>
  })}<div><small>{ux("run15")}</small><strong>{home.longest}</strong></div></div>
  <h3>{ux("compare15")}</h3>
  <div className="pick15">{[left,right].map((v,i)=><label key={i}>{i?"B":"A"} <select value={get(v).id} onChange={e=>(i?b:a)(e.target.value)}>{choices.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>)}</div>

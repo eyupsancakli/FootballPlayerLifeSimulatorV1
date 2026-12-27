@@ -21,7 +21,7 @@ export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:numb
       ["Game sessions",w.sessions],["Active minutes",(w.seconds/60).toFixed(1)],
       ["Career setups opened",w.setups],["Setups cancelled",w.cancelled],
       ["First visit dates",date(w.from-6)+" – "+date(w.end-6)],
-      ["New browsers observed for seven days",w.newcomers],
+      ["New browsers observed for seven days",w.newcomers??"Awaiting data"],
       ["Setup opened without creation",ratio(w.leftSetup,w.began)],
       ["Career created without a match",ratio(w.noMatch,w.starters)],
       ["Only one match",ratio(w.oneOnly,w.participants)],
@@ -43,7 +43,7 @@ export function Weekly({weeks,views}:{weeks:Week[];views:{day:number;mobile:numb
     {weeks[0]!.active<20&&<p role="note">Small sample · {weeks[0]!.active} active browsers. Treat percentage changes with caution.</p>}
     <h4>First week drop-off</h4>
     <p>Each new browser gets seven complete UTC days starting on its first recorded day. Counts cover browsers that opened setup, created a career or played a match, respectively. Activity on the same day counts together. A pause can be temporary.</p>
-    {weeks[0]!.newcomers<20&&<p role="note">Limited first-week data · {weeks[0]!.newcomers} eligible browsers. Wait for more activity before drawing conclusions.</p>}
+    {weeks[0]!.newcomers==null?<p role="status">First-week counts unavailable. Refresh to retry.</p>:weeks[0]!.newcomers<20&&<p role="note">Limited first-week data · {weeks[0]!.newcomers} eligible browsers. Wait for more activity before drawing conclusions.</p>}
     <p>Returning browsers first played before this reporting week. Match participation counts each browser once. A session can start in a different week from its matches.</p>
     <div style={{overflowX:"auto"}} tabIndex={0} role="region" aria-label="Weekly comparison">
       <table style={{width:"100%",textAlign:"start",fontVariantNumeric:"tabular-nums"}}>
