@@ -51,7 +51,7 @@ export function Profile75({s,store,role,number,panel,open,review,health,contract
  useEffect(()=>{
  trace(store,s)
  function align(){const el=strip.current,btn=el?.querySelector<HTMLElement>('[aria-pressed=true]');if(el&&btn)el.scrollLeft+=btn.getBoundingClientRect().left-el.getBoundingClientRect().left+(btn.offsetWidth-el.clientWidth)/2}
- align();window.addEventListener("resize",align);return()=>window.removeEventListener("resize",align)
+ const observer=new ResizeObserver(align);if(strip.current)for(const el of [strip.current,...Array.from(strip.current.children)])observer.observe(el);align();window.addEventListener("resize",align);return()=>{observer.disconnect();window.removeEventListener("resize",align)}
  },[tab,s,store])
  const data=points(store,s),prev=data.filter(p=>month(p.day)<month(s.today)).at(-1)
  const peak=Math.max(overall(s),Math.min(99,Math.round(trainingOf(s).peak*5)),...data.map(p=>p.peak))
