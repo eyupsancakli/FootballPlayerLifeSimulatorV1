@@ -20,6 +20,7 @@ import type { Profile } from "./Creator.tsx";
 import "./offers.css";
 
 export function FirstOffers({
+  fast,
   seed,
   profile,
   origin,
@@ -28,6 +29,7 @@ export function FirstOffers({
   error,
   start,
 }: {
+  fast?:boolean;
   seed: number;
   profile: Profile;
   origin: Origin;
@@ -41,7 +43,7 @@ export function FirstOffers({
     [seed, profile.age, profile.nation, origin],
   );
   const world = useMemo(() => createWorld(seed, 2026), [seed]);
-  const [highlight, highlightClub] = useState<number>();
+  const [highlight, highlightClub] = useState<number>(()=>fast?[...offers].sort((a,b)=>Number(b.join<=profile.age)-Number(a.join<=profile.age)||b.chance-a.chance)[0]?.id:undefined);
   const [chosen, select] = useState<Offer>();
   const [interim, stay] = useState<Offer>();
   const [inspect, view] = useState<number>();
@@ -128,7 +130,7 @@ export function FirstOffers({
           {tx("‹ All offers")}
         </button>
       )}
-      {!chosen && offers.length>1 && <details className="compare72" open><summary>{ux("compare")}</summary>
+      {!chosen && offers.length>1 && <details className="compare72" open={!fast}><summary>{ux("compare")}</summary>
  <div className="table72"><table><thead><tr>{["Club","Per week","Years","Playing chance"].map(k=><th key={k}>{tx(k)}</th>)}</tr></thead>
  <tbody>{offers.map(o=><tr key={o.id}><th scope="row">{clubFor(o.id)?.name}</th>
  <td className={o.wage===Math.max(...offers.map(a=>a.wage))?"leader72":""}>{money(o.wage)}</td><td>{o.years}</td>
@@ -227,7 +229,7 @@ export function FirstOffers({
                   className={highlight === o.id ? "primary" : "option"}
                   aria-pressed={highlight === o.id}
                   onClick={() => {
-                    if (highlight !== o.id) {
+                    if (!fast && highlight !== o.id) {
                       highlightClub(o.id);
                       return;
                     }
@@ -235,7 +237,7 @@ export function FirstOffers({
                     window.scrollTo(0, 0);
                   }}
                 >
-                  {highlight !== o.id
+                  {!fast && highlight !== o.id
                     ? tx("Choose")
                     : o.kind === "One-week trial"
                       ? tx("Review trial")

@@ -1,0 +1,65 @@
+.welcome74{width:min(1080px,94%);margin:0 auto 48px;color:var(--tx)}
+.welcome74 header,.welcome74 footer,.line74,.live74{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.welcome74 header,.welcome74 footer{padding-block:14px}
+.welcome74 button,.guide74 button,.story74 button,.live74 button,body .return74{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.28}
+.welcome74 header button,.welcome74 footer button,.line74>button:not(.begin74),.live74 button,body .return74{background:none;border:none;color:var(--teal);font-weight:700}
+.welcome74 header .logo{color:var(--tx);font-style:italic;font-size:26px}
+.welcome74 header .logo em{color:var(--lime)}
+.hero74{isolation:isolate;position:relative;overflow:hidden;border-radius:12px;min-height:clamp(335px,39vw,460px);display:flex;align-items:center;padding:clamp(20px,4vw,48px);background:#071521;color:white}
+.hero74:before,.hero74:after{content:"";position:absolute;inset:0;z-index:-1;background:url('/debut74.webp') 50% 0/cover no-repeat}
+.hero74:after{background:linear-gradient(90deg,#081521 0%,#081521de 33%,#08152100 70%)}
+.hero74>div{width:53%;overflow-wrap:anywhere}
+.hero74 strong,.live74 strong,.moment74 strong,.story74 strong{letter-spacing:.07em;text-transform:uppercase;font-size:13px;font-weight:800}
+body .hero74 h1{font-size:clamp(44px,6.2vw,78px);color:white;line-height:1;margin:18px 0;text-wrap:balance}
+body .hero74 em,body .hero74 strong{color:#bcfa39;font-style:normal}
+body .hero74 p{color:#e3edf6;max-width:38ch;line-height:1.55;font-size:clamp(15px,1.4vw,18px);margin:0 0 22px}
+body button.begin74{background:#bcfa39;border:1px solid #bcfa39;color:#0b1c21;font-weight:800;padding:13px 20px;border-radius:6px;max-width:100%}
+.path74,.tasks74,.story74{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.path74>div,.tasks74>div{display:flex;gap:12px;align-items:center}
+.path74>div,.guide74,.story74>div,.live74,.moment74{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:18px;color:var(--tx);overflow-wrap:anywhere}
+.path74 h2,.guide74 h3,.story74 h2{margin:0 0 5px}
+.path74 small,.focus74 small,.guide74 small,.story74 small{display:block;color:inherit;opacity:.85;font-size:14px;line-height:1.5}
+.path74 b,.tasks74 b{display:grid;place-items:center;flex:none;width:32px;height:32px;background:#293f27;color:#bcfa39;border-radius:50%}
+.guide74,.live74,.story74{margin-block:14px}
+.guide74 progress{width:100%;height:8px;display:block;accent-color:var(--lime)}
+.tasks74{margin-bottom:16px}
+.focus74{max-width:100%}
+.focus74>div{display:flex;gap:6px;flex-wrap:wrap;margin-block:8px}
+.focus74 button{border:1px solid var(--line);border-radius:6px;padding:8px 12px;color:var(--tx);background:var(--raise);min-width:0}
+.focus74 button[aria-pressed=true]{color:#102018;background:#c1fa48}
+.story74{grid-template-columns:1.2fr 1fr}
+.story74>div:first-child{background:linear-gradient(90deg,#081521 0%,#081521df 46%,#08152150),url('/debut74.webp') 51% top/cover;color:#fff;padding-inline-end:30%}
+.story74>div:first-child :is(h2,p,small,b){color:white}
+.story74 h2{margin-top:12px;font-size:clamp(24px,3vw,34px);line-height:1.12}
+.story74 p{margin-block:10px}
+.live74,.moment74{padding:9px 14px;border-inline-start:4px solid var(--lime)}
+.live74 strong,.moment74 strong,.story74 strong{color:var(--teal)}
+.moment74{margin-top:8px}
+.moment74 .event34{margin-top:6px}
+.quick74 .steps[hidden]{display:none}
+.quick74 .poster74{display:block;width:100%;border-radius:9px 9px 0 0}
+.quick74 .bench aside .portrait{max-height:180px;overflow:hidden}
+body .quick74 .fields input,body .quick74 .fields select{min-height:44px;font-size:16px}
+body .quick74 .actions .primary{min-height:48px}
+:is(.welcome74,.guide74,.story74,.live74) button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+:dir(rtl) .hero74:before,:dir(rtl) .hero74:after{transform:scaleX(-1)}
+@media(max-width:740px){
+ .path74,.tasks74,.story74{grid-template-columns:1fr;gap:8px}
+ .path74>div,.guide74,.story74>div{padding:14px}
+ .path74 h2{font-size:21px}
+ .welcome74 header,.welcome74 footer{padding-block:7px}
+ .hero74{min-height:310px;padding:18px 14px}
+ .hero74:before{background-size:auto 100%;background-position:63% 0}
+ .hero74:after{background:linear-gradient(90deg,#081521 0%,#081521e0 40%,transparent 77%)}
+ .hero74>div{width:59%}
+ body .hero74 h1{font-size:clamp(31px,9vw,44px);margin:13px 0}
+ body .hero74 p{font-size:14px;margin-bottom:16px}
+ .hero74 strong{font-size:11px}
+ body button.begin74{padding:12px}
+ .story74>div:first-child{padding-inline-end:29%}
+ .live74{gap:6px;font-size:13px;padding:6px 9px}
+ .live74 strong{font-size:11px}
+ .focus74 button{flex:1 1 98px;font-size:14px;padding:7px}
+ .quick74 .poster74{display:none}
+ .quick74 .bench aside .portrait{max-height:125px}
+}

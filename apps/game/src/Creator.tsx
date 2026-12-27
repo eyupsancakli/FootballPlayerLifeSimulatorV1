@@ -1,3 +1,5 @@
+import {Welcome74} from "./DebutPanel.tsx"
+import {read74,write74} from "./debut74.ts"
 import {ux} from "./ux.ts";
 import { Character31 } from "./Mail31.tsx";
 import { Flag, Country } from "./Navigation.tsx";
@@ -113,7 +115,9 @@ export function Creator({
   error: string;
   start: (slot: Slot) => void;
 }) {
-  const [quick, shortcut] = useState(false);
+  const [welcome,show]=useState(()=>read74("fps74.skip")!=="yes")
+  const [quick, shortcut] = useState(true);
+  const [edited,edit]=useState(false)
   const [step, go] = useState(0),
     [first, F] = useState(""),
     [last, L] = useState(""),
@@ -181,7 +185,7 @@ export function Creator({
     const result = identityFor(
       options[Math.floor(Math.random() * options.length)]!,
     )!;
-    N(result.nation);
+    edit(false);N(result.nation);
     update({ ...origin, base: "" });
     F(result.first);
     L(result.last);
@@ -228,8 +232,9 @@ export function Creator({
       </fieldset>
     );
   }
+  if(welcome)return <Welcome74 cancel={cancel} next={(q,skip)=>{if(skip)write74("fps74.skip","yes");shortcut(q);show(false);window.scrollTo(0,0)}}/>
   return (
-    <div className="creator" inert={busy}>
+    <div className={"creator"+(quick?" quick74":"")} inert={busy}>
       <div className="spread creatorTop">
         <button
           type="button"
@@ -243,6 +248,7 @@ export function Creator({
           {tx("Exit setup ×")}
         </button>
       </div>
+      {step===0&&<button type="button" className="return74" onClick={()=>{write74("fps74.skip","");show(true)}}>‹ {tx("New career")}</button>}
       {step===0 && <div className="routes72">
   <button type="button" aria-pressed={quick} onClick={()=>{shortcut(true);warn("")}}>{ux("quick")}</button>
   <button type="button" aria-pressed={!quick} onClick={()=>{shortcut(false);warn("")}}>{ux("custom")}</button>
@@ -260,7 +266,7 @@ export function Creator({
       </div>
       {step === 5 ? (
         <FirstOffers
-          busy={busy}
+          fast={quick} busy={busy}
           error={startError}
           seed={seed}
           origin={origin}
@@ -283,6 +289,7 @@ export function Creator({
       ) : (
         <div className="bench">
           <aside>
+            {quick&&<img className="poster74" src="/debut74.webp" alt=""/>}
             <div className="portrait">
               <div className="kitNo">{String(number).padStart(2, "0")}</div>
               <Avatar look={look} number={number} />
@@ -308,7 +315,7 @@ export function Creator({
               if (quick && nation && !first.trim()) {
                 const generated=identityFor(nation) ?? identityFor(randomCountries[0]!);
                 if (!generated) return warn("Enter a first name or use Random name.");
-                F(generated.first); L(generated.last)
+                F(generated.first); if(!last.trim())L(generated.last)
               } else if (!quick && !first.trim()) {
                 warn("Enter a first name or use Random name.");
                 return;
@@ -345,7 +352,7 @@ export function Creator({
                   ][step]!,
                 )}
               </h2>
-              {step === 0 && !quick && (
+              {step === 0 && (
                 <button type="button" className="link" onClick={randomName}>
                   ⚄ &nbsp; {tx("Random name")}
                 </button>
@@ -360,17 +367,17 @@ export function Creator({
                   {quick?ux("quickHint"):tx("Your age and nationality shape your first offers.")}
                 </p>
                 <div className="fields">
-                  {!quick && <><label>
+                  <label>
                     {tx("First name")}
                     <input
                       type="text"
-                      required
+                      required={!quick}
                       autoComplete="off"
                       maxLength={20}
                       value={first}
                       placeholder={tx("First name")}
                       onChange={(e) => {
-                        F(e.target.value);
+                        edit(true);F(e.target.value);
                         warn("");
                       }}
                     />
@@ -383,9 +390,9 @@ export function Creator({
                       autoComplete="off"
                       value={last}
                       placeholder={tx("Surname")}
-                      onChange={(e) => L(e.target.value)}
+                      onChange={(e) => {edit(true);L(e.target.value)}}
                     />
-                  </label></>}
+                  </label>
                   <label>
                     {tx("Starting age")}
                     <input
@@ -410,7 +417,7 @@ export function Creator({
                       )}
                       choose={(c) => {
                         N(c);
-                        if(quick){const g=identityFor(c); F(g?.first??"");L(g?.last??"")}
+                        if(quick&&!edited){const g=identityFor(c); F(g?.first??"");L(g?.last??"")}
                         update({ ...origin, base: "" });
                       }}
                     />

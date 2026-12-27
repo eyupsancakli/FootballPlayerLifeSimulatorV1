@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts"
 import { CupSummary } from "./Europe.tsx";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
@@ -560,6 +561,7 @@ export function Broadcast({
       )}
     </section>
   );
+  const recent74=visible.filter(e=>e.player==="you"||e.assist==="you").at(-1)
   const pitch = (
     <div className="pitch31">
       {failed ? (
@@ -584,6 +586,7 @@ export function Broadcast({
       {!live && r.fixture?.tier === 0 && r.fixture.cup && (
         <CupSummary s={s} report={r} />
       )}
+      {live&&<div className="live74"><strong>● {tx(paused?"Paused":ux("live74"))} · {minute}′</strong><span>{tx("Your match")} · {minute>d.on&&d.off>d.on?Math.max(3,Math.min(10,grade)).toFixed(1):"—"}</span><button onClick={finish}>{tx("To the result")} ›</button></div>}
       <section className="score31">
         <div className="row31">
           {[
@@ -726,6 +729,7 @@ export function Broadcast({
                     </button>
                   ))}
                 </div>
+                {recent74&&<div className="moment74"><strong>{ux("moment74")}</strong> {event(recent74)}</div>}
                 <p className="event72" aria-live="polite">
                   {visible.length ? event(visible.at(-1)!) : tx("Kick-off")}
                 </p>
