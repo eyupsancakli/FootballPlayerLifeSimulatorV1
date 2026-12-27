@@ -1,3 +1,4 @@
+import {corrections75} from "./corrections75.ts"
 import {profileText} from "./profileText.ts"
 import { groundMail, groundWords } from "./ground.ts";
 import { interfaceText } from "./interfaceText.ts";
@@ -62,7 +63,7 @@ export function tx(key: string): string {
     order.indexOf(locale)
   ];
   if (typeof extra === "string") return extra;
-  const overlay = (profileText.get(key)??interfaceText.get(key))?.[order.indexOf(locale)];
+  const overlay = (corrections75.get(key)??profileText.get(key)??interfaceText.get(key))?.[order.indexOf(locale)];
   if (overlay) return overlay;
   if (locale === "tr") return Object.hasOwn(turkish, key) ? turkish[key]! : key;
   return Object.hasOwn(messages, key)

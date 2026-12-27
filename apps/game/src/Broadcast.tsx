@@ -1,3 +1,4 @@
+import {outcome75} from "./outcome75.ts"
 import {ux} from "./ux.ts"
 import { CupSummary } from "./Europe.tsx";
 import { Team35 } from "./Shared35.tsx";
@@ -582,7 +583,7 @@ export function Broadcast({
   }
   for(const e of chances.sort((a,b)=>(b.xg??0)-(a.xg??0)))if(selected.size<8)selected.add(e)
   const pens=r.fixture?.pens
-  const won=pens?pens[0]>pens[1]:r.home>r.away
+  const won=outcome75(r.home,r.away,pens)==="Won"
   const winner=(won?m.own:m.own==="home"?"away":"home")
   const final75=r.fixture?.cup&&r.fixture.round==="Final"
   const cupFinal =

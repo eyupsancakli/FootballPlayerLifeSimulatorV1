@@ -120,7 +120,10 @@ try{
   await page.waitForSelector('.guestChoice button,#start .play72',{timeout:12000})
   if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
   await page.waitForSelector('#start .play72',{timeout:12000})
-  await page.click('#start .play72')
+  await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
+  await inspect('reload')
+  await page.focus('#start .save72 .play72')
+  await page.keyboard.press('Enter')
   await page.waitForSelector('.earned75',{timeout:12000})
   console.log('QA badge after reload')
   for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){

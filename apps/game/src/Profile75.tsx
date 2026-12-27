@@ -1,3 +1,4 @@
+import {outcome75} from "./outcome75.ts"
 import {type ReactNode,useState,useEffect,useRef,useMemo} from "react"
 import {type Slot,type Report,ageOf,awardStandards,capBook,clubFor,condition,countryOf,dates,euroClub,money,roleSkills,seasonOver,trainingOf,marketValue} from "@fpls/simulator"
 import {Team35} from "./Shared35.tsx"
@@ -67,7 +68,7 @@ export function Profile75({s,store,role,number,panel,open,review,health,contract
  const link=(i:number,title:string)=><button className="pfLink" onClick={()=>go(i)}>{tx(title)} ›</button>
  function show(r:Match){if(r.report)review(r.report);else view(detail===r.day?0:r.day)}
  const description=(r:Match)=>[r.start==null?"–":tx(r.start?"Started":"Substitute"),(r.minutes??"–")+" "+tx("Minutes"),r.goals&&r.goals+" "+tx(r.goals===1?"Goal":"Goals"),r.assists&&r.assists+" "+tx(r.assists===1?"Assist":"Assists")].filter(Boolean).join(" · ")
- function fixtures(a:Match[]){return a.length?a.map((r,i)=><div key={i} className="pfGame"><button onClick={()=>show(r)}><Badge id={r.rival}/><div><strong>{nameOf(r.rival)}</strong><small>{gameDay(r.day,true)} · {r.report?.fixture?tx(r.report.fixture.travel?"Away":"Home")+" · ":""}{tx(r.comp)}</small><small>{description(r)}</small></div><div>{tx(r.report?.fixture?.pens?(r.report.fixture.pens[0]>r.report.fixture.pens[1]?"Won":"Lost"):r.gf===r.ga?"Draw":r.gf>r.ga?"Won":"Lost")} {score(r)} {rating(r)}</div></button></div>):empty}
+ function fixtures(a:Match[]){return a.length?a.map((r,i)=><div key={i} className="pfGame"><button onClick={()=>show(r)}><Badge id={r.rival}/><div><strong>{nameOf(r.rival)}</strong><small>{gameDay(r.day,true)} · {r.report?.fixture?tx(r.report.fixture.travel?"Away":"Home")+" · ":""}{tx(r.comp)}</small><small>{description(r)}</small></div><div>{tx(outcome75(r.gf,r.ga,r.report?.fixture?.pens))} {score(r)} {rating(r)}</div></button></div>):empty}
  useEffect(()=>{if(detail)document.querySelector(".pf75 [role=status]")?.scrollIntoView({block:"center"})},[detail])
  const focus=[...club,...national].find(r=>r.day===detail)
  const keys=roleSkills(b.position),skills=Object.entries(b.attributes).filter(([k])=>k!=="goalkeeping"||b.position==="GK").sort((a,b)=>b[1]-a[1])
@@ -79,7 +80,7 @@ export function Profile75({s,store,role,number,panel,open,review,health,contract
  const moves=s.market?.history??[]
  event(july(2026),"Transfers",tx("First contract"),moves.at(-1)?.from??club.at(-1)?.club??(!s.history.length?c.active.id:undefined),true)
  for(const h of moves)event(july(h.year),"Transfers",tx(h.kind)+(h.price?" · "+money(h.price):""),h.to,true)
- for(const a of awards)event(a.day,"Awards",tx(a.title)+" · "+a.detail)
+ for(const a of awards)event(a.day,"Awards",tx(a.title)+" · "+a.detail,undefined,a.approx)
  for(const a of s.medical??[])if(dates(a).back-a.day>28)event(a.day,"Injuries",tx(a.name)+" · "+(dates(a).back-a.day)+" "+tx("Days"))
  for(const n of [1,50,100,250,500]){const r=club.at(-n);if(r)event(r.day,"Matches",n===1?tx("First appearance"):n+" "+tx("Matches"),r.club)}
  const goal=[...club].reverse().find(r=>r.goals>0)
