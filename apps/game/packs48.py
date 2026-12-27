@@ -1,0 +1,34 @@
+"""Generate TEST dictionaries from game content only. No account data or remote translation API."""
+from pathlib import Path
+import tempfile,sys,subprocess,os,json,re,zipfile,urllib.request,shutil,hashlib
+work=tempfile.TemporaryDirectory()
+root=Path(work.name)
+subprocess.run([sys.executable,'-m','pip','install','--only-binary=:all:','--no-deps','--target',str(root),'--disable-pip-version-check','ctranslate2==4.6.0','sentencepiece==0.2.1','numpy==2.2.6','pyyaml==6.0.2','setuptools==79.0.1'],check=True)
+sys.path.insert(0,str(root))
+import ctranslate2 as ct,sentencepiece as sp
+pool=set()
+for q in json.loads(Path('public/stories31.json').read_text())[0]:
+    pool.update([q['text'],*q['variants'],*[a['text'] for a in q['answers']]])
+keys=sorted({s.strip() for key in pool for s in re.split(r'\{\w+\}',key) if re.search('[a-zA-Z]',s)})
+for lang,v in [('tr','1_5'),('de','1_3'),('ar','1_0')]:
+    print('QA pack',lang,len(keys),flush=True)
+    file=root/'model.zip'
+    with urllib.request.urlopen(f'https://argos-net.com/v1/translate-en_{lang}-{v}.argosmodel',timeout=50) as src,file.open('wb') as dst: shutil.copyfileobj(src,dst)
+    print('model digest',lang,hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
+    folder=root/lang
+    with zipfile.ZipFile(file) as z:
+        for name in z.namelist():
+            if name.endswith(('.model','.bin','.json','.txt')):z.extract(name,folder)
+    model=next(folder.rglob('model.bin')).parent
+    tok=sp.SentencePieceProcessor(model_file=str(next(folder.rglob('sentencepiece.model'))))
+    trans=ct.Translator(str(model),device='cpu',compute_type='int8',intra_threads=2)
+    output=trans.translate_batch(tok.encode(keys,out_type=str),beam_size=1,max_batch_size=64,max_decoding_length=64)
+    values=[tok.decode(r.hypotheses[0]).strip() for r in output]
+    data=dict(zip(keys,values))
+    for k in sorted(pool-set(keys)):
+        data[k]=re.sub(r'[^{}]+(?=\{|$)',lambda m:data.get(m[0].strip(),m[0].strip()).join([' ' if m[0].startswith(' ') else '',' ' if m[0].endswith(' ') else '']),k)
+    result={k:data[k] for k in sorted(pool) if data[k] and len(data[k])<max(100,len(k)*4)}
+    print('QA pack results',lang,len(result),sum(k==x for k,x in result.items()),result.get('I will be there'),flush=True)
+    if len(result)<.98*len(pool):raise ValueError('incomplete')
+    Path('dist/inbox48-'+lang+'.json').write_text(json.dumps(result,ensure_ascii=False))
+    del trans
