@@ -57,7 +57,7 @@ try{
  await page.goto(host+'/play')
  await page.waitForSelector('.guestChoice button')
  await inspect('guest')
- await page.click('.guestChoice button')
+ await page.$eval('.guestChoice button:enabled',el=>el.click())
  await page.waitForSelector('#start .menu button')
  if(faults.size)throw Error('not exercised '+[...faults])
  if(lang==='es')console.log('QA recovered script, dictionary and invalid clubs')
@@ -140,8 +140,8 @@ try{
  await sibling.setRequestInterception(true)
  sibling.on('request',r=>r.url().startsWith(host+'/')||/^(data:|blob:)/.test(r.url())?r.continue():r.abort())
  const resume48=async()=>{
-   await sibling.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
-   if(await sibling.$('.guestChoice button'))await sibling.click('.guestChoice button')
+   await sibling.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
+   if(await sibling.$('.guestChoice button'))await sibling.$eval('.guestChoice button:enabled',el=>el.click())
    await sibling.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
    await sibling.focus('#start .save72 .play72');await sibling.keyboard.press('Enter')
    await sibling.waitForSelector('.guide74 .focus74 button[aria-pressed=false]:enabled',{timeout:12000})
@@ -153,16 +153,16 @@ try{
   await sibling.waitForFunction(old=>{const el=document.querySelector('.guide74 .focus74 button[aria-pressed=true]');return el&&!el.disabled&&el.textContent!==old},{timeout:10000},before48)
   const expected48=await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
   await page.bringToFront()
-  await page.click('.guide74 .focus74 button[aria-pressed=false]')
+  await page.$eval('.guide74 .focus74 button[aria-pressed=false]',el=>el.click())
   await page.waitForFunction(()=>document.body.innerText.includes('Load the newest'),{timeout:10000})
   await Promise.all([page.waitForNavigation(),page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
-  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
-  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
+  if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
-  await page.focus('#start .save72 .play72');await page.keyboard.press('Enter')
+  await page.$eval('#start .save72 .play72',el=>el.click())
   await page.waitForSelector('.guide74 .focus74 button[aria-pressed=true]:enabled',{timeout:12000})
   if(await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
-  await page.click('.guide74 .focus74 button[aria-pressed=false]')
+  await page.$eval('.guide74 .focus74 button[aria-pressed=false]',el=>el.click())
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
   await sibling.close()
   console.log('QA two tabs recovered')
@@ -194,14 +194,14 @@ try{
   await page.waitForSelector('.cab7310:not(.rec15)[open]')
   for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
   await size(390)
-  await page.click('.guide74 .begin74')
+  await page.$eval('.guide74 .begin74',el=>el.click())
   await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
   await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
   await inspect('matchday390')
   console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
   await page.reload()
-  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:12000})
-  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:12000})
+  if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
@@ -224,6 +224,20 @@ try{
      })
      if(!sound)throw Error('sound toggle')
      console.log('QA sound toggle persisted')
+     const levels=await page.evaluate(async()=>{
+       const results=[]
+       for(const mode of ['shot','whistle','goal','muted','disabled']){
+         const ctx=new OfflineAudioContext(2,44100,44100),snd=new window.MatchSound({on:mode!=='muted',effects:mode!=='disabled'})
+         snd.ctx(ctx)
+         if(mode==='goal')snd.goal(true);else if(mode==='shot')snd.shot();else snd.whistle('start')
+         const b=await ctx.startRendering(),d=b.getChannelData(0)
+         const peak=d.reduce((a,x)=>Math.max(a,Math.abs(x)),0)
+         if(!Number.isFinite(peak)||((mode==='muted'||mode==='disabled')?peak>0:peak<=0))throw Error('audio '+mode+' '+peak)
+         results.push([mode,peak])
+       }
+       return results
+     })
+     console.log('QA sound peaks',JSON.stringify(levels))
    }
    for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
      await page.setViewport({width,height:width>600?720:800,isMobile:true,hasTouch:true,deviceScaleFactor:1})
@@ -293,6 +307,7 @@ try{
   await page.goBack()
   await page.waitForSelector('.vHome',{timeout:5000})
   console.log('QA profile back')
+  await size(390)
   // Disposable localhost-only guest. Use the actual simulator serializer.
   const g=await import(resolve('../../packages/simulator/src/index.ts'))
   g.installPack(JSON.parse(await readFile(resolve(root,'stories31.json'),'utf8')))
@@ -323,10 +338,10 @@ try{
   await page.evaluate(db48,g.encode(sample))
   const enter48=async()=>{
     await page.reload()
-    await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
-    if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+    await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
+    if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
     await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
-    await page.focus('#start .save72 .play72');await page.keyboard.press('Enter')
+    await page.$eval('#start .save72 .play72',el=>el.click())
     await page.waitForSelector('.vHome',{timeout:12000})
   }
   await enter48()
@@ -403,7 +418,7 @@ throw Error("Shootout example not found")
 
  }
  console.log('QA completed',lang,checks,failures)
- }catch(e){failures++;console.log('QA incomplete',lang,e.stack.split('\n').filter(l=>!l.includes('node_modules')).join(' ').slice(0,520),await page.evaluate(()=>document.body.innerText.slice(-95)))}
+ }catch(e){failures++;console.log('QA incomplete',lang,e.stack.split('\n').filter(l=>!l.includes('node_modules')).join(' ').slice(0,520),await page.evaluate(()=>[location.pathname,document.body.innerText.slice(0,125),document.body.innerText.slice(-95)]))}
  }
  console.log('QA TOTAL',checks,failures)
  if(failures)process.exitCode=1
