@@ -1,4 +1,4 @@
-// Run from apps/game after building. Needs puppeteer-core and @sparticuz/chromium.
+// Run after building from apps/game with node ../../tests/mobile75.mjs dist. Isolated runner uses puppeteer-core@24.12.1 and @sparticuz/chromium@137.0.1.
 import {createServer} from 'node:http'
 import {resolve,sep,extname} from 'node:path'
 import {readFile} from 'node:fs/promises'
