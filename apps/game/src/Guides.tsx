@@ -32,6 +32,7 @@ const labels = [
   "Training",
   "Load career",
 ];
+function guideLabel(i:number) { return articles[i] === "saveGuide" ? t("account") : tx(labels[i]!); }
 const versions = [
   ["2.0", "engineRelease", "skillsGuide"],
   ["0.29", "statsRelease", "policy"],
@@ -113,7 +114,7 @@ export function Shelf({
   const [q, set] = useState("");
   const items = articles.filter((key, i) =>
     clean(
-      [t(key), tx(labels[i]!), ...guides[key].map((k) => t(k))].join(" "),
+      [t(key), guideLabel(i), ...guides[key].map((k) => t(k))].join(" "),
     ).includes(clean(q)),
   );
   return (
@@ -141,7 +142,7 @@ export function Shelf({
           return (
             <Link key={key} to={key} move={move}>
               <small>
-                0{i + 1} · {tx(labels[i]!)}
+                0{i + 1} · {guideLabel(i)}
               </small>
               <strong>
                 {t(key)} <span>↗</span>
@@ -182,7 +183,7 @@ export function Reading({ page, move }: { page: Guide; move?: Move }) {
       <Link to="guides" move={move}>
         ‹ {t("guides")}
       </Link>
-      <h3>{tx(labels[i]!)}</h3>
+      <h3>{guideLabel(i)}</h3>
       {guides[page].map((key, j) => (
         <div className="guideStep" key={key}>
           <b>0{j + 1}</b>
