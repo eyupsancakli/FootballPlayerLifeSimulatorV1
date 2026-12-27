@@ -32,7 +32,10 @@ body main.vPage .pf75 .pfInfo>*{padding:12px 30px 12px 16px;position:relative;te
 .pfInfo strong,.pfInfo .club35{display:flex;align-items:center;gap:7px;min-height:44px}
 .pfRow,.pfGame button{width:100%}
 .pfTabs{position:sticky;top:65px;background:var(--bg);z-index:10;overflow-x:auto;scrollbar-width:none;padding-block:5px}
-.pfTabs button{flex:none}
+body main.vPage .pf75 .pfTabs button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);white-space:nowrap}
+@media(min-width:681px){body main.vPage .pf75 .pfInfo>*{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;gap:0;padding-block:12px;padding-inline:16px 32px;overflow-wrap:normal;word-break:normal}}
+body main.vPage .pf75 .pfInfo strong{flex-wrap:wrap;overflow-wrap:normal;word-break:normal}
+body main.vPage .pf75 .pfInfo>button>small{width:100%;text-align:start}
 .pfTools{flex-wrap:wrap}
 body main.vPage .pf75 :is(.pfTabs,.pfTools) button[aria-pressed=true]{color:var(--acc);border:1px solid var(--acc);background:var(--pick)}
 .pfGame button{display:grid;align-items:center;grid-template-columns:26px 1fr auto;gap:9px}
@@ -44,8 +47,13 @@ body main.vPage .pf75 .pfNews{display:grid;grid-template-columns:auto 1fr auto;t
 .pfSkill small{display:inline;color:var(--acc)}
 .pfSkill>div+div{margin-top:6px;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
 .pfSkill i{display:block;height:100%}
-.pfPitch{position:relative;background:#143f30;padding:6px;border-radius:8px;max-width:370px;margin:auto}
-.pfPitch svg{display:block}
+/* The shared icon rule sizes every SVG at 20px. Give the diagram its own box. */
+.pf75 .pfPitch{position:relative;background:#143f30;border-radius:8px;width:100%;max-width:370px;aspect-ratio:5/4;min-height:260px;margin:6px auto 10px}
+.pf75 .pfPitch>svg{display:block;position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);max-width:none;max-height:none;stroke-width:1.6}
+.pf75 .pfPitch b{display:grid;place-items:center}
+.pf75 .pfLegend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px}
+.pfLegend span{display:inline-flex;align-items:center;gap:5px}
+.pfLegend i{width:11px;height:11px;border:1px solid var(--ctl);border-radius:50%}
 .pfPitch b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff44;width:12px;height:12px}
 .pfPitch b:not(:empty){width:34px;height:34px;text-align:center;line-height:30px;color:#0a121d;border:2px solid #0a121d;font-size:14px}
 .pfEntry{grid-template-columns:115px 1fr 48%;align-items:center;padding:6px}

@@ -140,6 +140,23 @@ try{
     for(const theme of ['dark','light'])for(const large of ['false','true']){
      await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
      await inspect('profile'+i+' '+width+theme+large)
+     if(i<2){
+      const error=await page.evaluate(()=>{
+       const rect=e=>e.getBoundingClientRect(),pitch=document.querySelector('.pfPitch'),field=rect(pitch),svg=rect(pitch.querySelector('svg'))
+       if(svg.height<240||svg.width<field.width-16)return 'collapsed pitch'
+       const dots=[...pitch.querySelectorAll('b')].map(rect)
+       for(const [j,d] of dots.entries()){
+        if(d.top<field.top||d.bottom>field.bottom||d.left<field.left||d.right>field.right)return 'outside'
+        if(dots.slice(j+1).some(q=>Math.hypot(d.x+d.width/2-q.x-q.width/2,d.y+d.height/2-q.y-q.height/2)<(d.width+q.width)/2))return 'collision'
+       }
+       if(innerWidth>920)for(const button of document.querySelectorAll('.pfInfo>button')){
+        const [label,value,description]=Array.from(button.children).map(rect)
+        if(label.bottom>value.top+1||value.bottom>description.top+1)return 'header'
+       }
+       if(parseFloat(getComputedStyle(document.querySelector('.pfTabs button')).paddingLeft)<10)return 'tab padding'
+      })
+      if(error){failures++;console.log('QA profile geometry',error,i,width,theme,large)}
+     }
      const issue=await page.evaluate(()=>{
        const e=document.querySelector('.pfTabs button[aria-pressed=true]'),p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect()
        return r.left<p.left-1||r.right>p.right+1||r.height<44

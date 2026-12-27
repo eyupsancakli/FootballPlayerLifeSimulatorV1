@@ -36,12 +36,13 @@ function Chart({rows,show}:{rows:Match[],show:(r:Match)=>void}){
 }
 function Pitch({s}:{s:Slot}){
  const b=s.career!.bio
- const spots:Record<string,number[]>={GK:[50,91],LB:[12,74],RB:[88,74],CB:[50,75],DM:[50,61],CM:[31,48],AM:[50,34],LW:[13,22],RW:[87,22],ST:[50,10]}
+ const spots:Record<string,number[]>={GK:[50,91],LB:[12,74],RB:[88,74],CB:[50,76],DM:[50,60],CM:[31,48],AM:[50,34],LW:[13,22],RW:[87,22],ST:[50,10]}
  const scores=Object.keys(spots).filter(k=>k===b.position||k!=="GK"&&b.position!=="GK").map(k=>{
  const keys=roleSkills(k as typeof b.position)
  return {k,v:k===b.position?100:keys.reduce((a,x)=>a+(b.attributes[x]??0),0)/keys.length}
  }).sort((a,b)=>b.v-a.v)
- return <Box title="Where you play"><div className="pfPitch"><svg viewBox="0 0 300 240" width="100%" aria-hidden="true"><path d="M1 1H299V239H1Z M1 120H299 M84 1V36H216V1 M84 239V204H216V239" fill="none" stroke="#90b5a4"/><circle cx="150" cy="120" r="31" stroke="#90b5a4" fill="none"/></svg>{Object.entries(spots).map(([k,[x,y]])=>{const i=scores.findIndex(a=>a.k===k);return <b key={k} style={{left:x+"%",top:y+"%",background:["#c0fa39","#74e8d0","#74e8d0","#ffc35a"][i]}}>{i>=0&&i<4?k:""}</b>})}</div><small>● {tx("Best position")} · {scores.slice(1,4).map(x=>x.k).join(", ")} {scores.length>1&&tx("Possible")}</small></Box>
+ const colours=["#c0fa39","#74e8d0","#74e8d0","#ffc35a"]
+ return <Box title="Where you play"><div className="pfPitch"><svg preserveAspectRatio="none" viewBox="0 0 300 240" width="100%" aria-hidden="true"><path d="M1 1H299V239H1Z M1 120H299 M84 1V36H216V1 M84 239V204H216V239" fill="none" stroke="#90b5a4"/><circle cx="150" cy="120" r="31" stroke="#90b5a4" fill="none"/></svg>{Object.entries(spots).map(([k,[x,y]])=>{const i=scores.findIndex(a=>a.k===k);return <b key={k} style={{left:x+"%",top:y+"%",background:colours[i]}}>{i>=0&&i<4?k:""}</b>})}</div><small className="pfLegend">{[0,1,3].filter(i=>scores[i]).map(i=><span key={i}><i style={{background:colours[i]}}/>{tx(i===0?"Best position":i===1?"Good":"Possible")} · {scores.slice(i,i===1?3:i+1).map(x=>x.k).join(", ")}</span>)}</small></Box>
 }
 export function Profile75({s,store,role,number,panel,open,review,health,contract,nation,legacy}:{s:Slot,store:string,role:string,number:number,panel:string,open:(p:string)=>void,review:(r:Report)=>void,health:ReactNode,contract:ReactNode,nation:ReactNode,legacy:ReactNode}){
  const tab=profileIndex(panel),go=(i:number)=>open(routes[i]!),c=s.career!,b=c.bio,team=clubFor(c.active.id),country=countryOf(s)
