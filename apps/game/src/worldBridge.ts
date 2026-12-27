@@ -45,6 +45,7 @@ export function askWorld(
   if (!worker) {
     worker = new Worker("/world32.js");
     worker.onerror = resetWorld;
+    worker.onmessageerror = resetWorld;
     worker.onmessage = ({ data }) => {
       const w = waiting.get(data.request);
       if (!w) return;
@@ -65,8 +66,16 @@ export function askWorld(
   }
   return new Promise((done, fail) => {
     const request = ++serial;
-    waiting.set(request, { done, fail, calendar });
-    worker!.postMessage({ ...payload, request });
+    // A worker can stop replying without an error event. Leave saved data intact
+    // and let the existing retry UI recreate the worker on the next attempt.
+    const timer=setTimeout(()=>{if(waiting.has(request))resetWorld()},45000);
+    waiting.set(request, {
+      done(value){clearTimeout(timer);done(value)},
+      fail(error){clearTimeout(timer);fail(error)},
+      calendar
+    });
+    try {worker!.postMessage({ ...payload, request })}
+    catch(e){clearTimeout(timer);waiting.delete(request);fail(e)}
   });
 }
 function draw(s: Slot, y: Year, reports: Report[]) {

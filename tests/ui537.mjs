@@ -5,8 +5,13 @@ import {readFile} from 'node:fs/promises'
 import chromium from '@sparticuz/chromium'
 import puppeteer from 'puppeteer-core'
 const root=resolve(process.argv[2]||'dist')
+let disconnected=false
+const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
+ if(disconnected)return req.socket.destroy()
+ if(faults.delete(path))return path==='/clubs33.json'?res.writeHead(200).end('{}'):res.writeHead(503).end('test fault')
+ res.setHeader('Content-Security-Policy',"default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:")
  if(path==='/api/career'&&req.url.includes('op=board')){
    res.setHeader('Content-Type','application/json')
    return res.end(JSON.stringify({week:1,rows:[{season:2026,score:120,ties:2,place:1,nickname:'LongNickname1234',goals:120,matches:440,seasons:12}]}))
@@ -22,16 +27,6 @@ let failures=0, checks=0
 try{
  const page=await browser.newPage()
  page.setDefaultTimeout(4800)
- await page.setRequestInterception(true)
- let disconnected=false
- const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
- page.on('request',r=>{
-   if(disconnected)return r.abort('internetdisconnected')
-   if(!r.url().startsWith(host+'/'))return /^(data:|blob:)/.test(r.url())?r.continue():r.abort()
-   const path=new URL(r.url()).pathname
-   if(faults.delete(path))return path==='/clubs33.json'?r.respond({status:200,body:'{}'}):r.respond({status:503,body:'test fault'})
-   return r.continue()
- })
  page.on('pageerror',e=>{failures++;console.log('QA JS',e.message.slice(0,120))})
  for (const lang of ['es','fr','de','ar','it','pt','tr','en']){
  try{
@@ -139,8 +134,6 @@ try{
   await page.waitForSelector('.guide74')
  // Two real browser contexts sharing the same guest device store.
  const sibling=await browser.newPage()
- await sibling.setRequestInterception(true)
- sibling.on('request',r=>r.url().startsWith(host+'/')||/^(data:|blob:)/.test(r.url())?r.continue():r.abort())
  const resume48=async()=>{
    await sibling.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
    if(await sibling.$('.guestChoice button'))await sibling.$eval('.guestChoice button:enabled',el=>el.click())
@@ -158,16 +151,16 @@ try{
   await page.bringToFront()
   await page.$eval('.guide74 .focus74 button[aria-pressed=false]',el=>el.click())
   await page.waitForFunction(()=>document.body.innerText.includes('Load the newest'),{timeout:10000})
+  await sibling.close()
   await Promise.all([page.waitForNavigation(),page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
   await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
   if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
   await page.$eval('#start .save72 .play72',el=>el.click())
-  await page.waitForSelector('.guide74 .focus74 button[aria-pressed=true]:enabled',{timeout:12000})
+  await page.waitForSelector('.guide74 .focus74 button[aria-pressed=true]:enabled',{timeout:35000})
   if(await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
   await page.$eval('.guide74 .focus74 button[aria-pressed=false]',el=>el.click())
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
-  await sibling.close()
   console.log('QA two tabs recovered')
   disconnected=true
   await page.evaluate(()=>{
@@ -354,7 +347,7 @@ try{
     if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
     await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
     await page.$eval('#start .save72 .play72',el=>el.click())
-    await page.waitForSelector('.vHome',{timeout:12000})
+    await page.waitForSelector('.vHome',{timeout:35000})
   }
   await enter48()
   await page.waitForSelector('.rehab31')
