@@ -6,15 +6,16 @@ import {displayDay} from './calendar.ts'
 import {ux} from './ux.ts'
 import './season73.css'
 
-function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;assists:number;unlocks:number}){
+function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;assists:number;unlocks:boolean[]}){
  const ref=useRef<HTMLCanvasElement>(null)
  const [match,pick]=useState(false),[style,paint]=useState(0),[message,say]=useState("")
  const r=match?s.reports[0]:undefined
  const accent=['#bafa3f','#69d9ff','#ffcd59','#e2a1ff'][style]!
  const lines=r?[displayDay(r.day,true),r.home+' – '+r.away,tx('Goals')+'  '+r.goals+'     '+tx('Assists')+'  '+r.assists+'     '+tx('Rating')+'  '+(r.rating?r.rating.toFixed(1):'—')]:
- [tx('Career')+'   /   '+s.year,apps+' '+tx('Matches'),tx('Goals')+'  '+goals+'     '+tx('Assists')+'  '+assists]
+ [tx('Career')+'   /   '+s.year,tx("Matches")+" · "+apps,tx('Goals')+'  '+goals+'     '+tx('Assists')+'  '+assists]
  const opponent=r?.fixture?clubFor(r.fixture.rival)?.name:undefined
- const title=r?(opponent?'vs '+opponent:tx('Match report')):clubFor(s.career!.active.id)?.name||tx('Career')
+ const team=r?.clubId?clubFor(r.clubId)?.name:undefined
+ const title=r?(opponent?(team||tx('Your club'))+' vs '+opponent:tx('Match report')):clubFor(s.career!.active.id)?.name||tx('Career')
  const caption=['FPS 27',title,...lines,'footballplayersimulator.com'].join(' · ')
  useEffect(()=>{
  const ctx=ref.current?.getContext('2d');if(!ctx)return
@@ -40,7 +41,7 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  <div className="bar73"><button aria-pressed={!match} onClick={()=>{pick(false);say("")}}>{tx("Career")}</button>
  <button disabled={!s.reports.length} aria-pressed={match} onClick={()=>{pick(true);say("")}}>{tx("Last match")}</button></div>
  <canvas dir="ltr" width="1080" height="540" ref={ref} role="img" aria-label={caption}/>
- <div className="bar73">{['Lime','Ice','Gold','Violet'].map((x,i)=><button key={x} disabled={i>unlocks} aria-pressed={style===i} onClick={()=>paint(i)}>{i>unlocks?'🔒 ':''}{x}</button>)}</div>
+ <div className="bar73">{['Lime','Ice','Gold','Violet'].map((x,i)=><button key={x} disabled={!unlocks[i]} aria-pressed={style===i} onClick={()=>paint(i)}>{!unlocks[i]?'🔒 ':''}{x}</button>)}</div>
  <p>{ux('safeShare')}</p>
  <div className="bar73"><button onClick={()=>void send(false)}>{ux("png")}</button><button onClick={()=>void send(true)}>{ux("share")}</button><span role="status">{message}</span></div>
  </div>
@@ -53,7 +54,12 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  function visit(){try{localStorage.setItem(key,JSON.stringify({...readProgress(key),last:Date.now()}))}catch{}}
  visit()
  const timer=setInterval(()=>{tick(Date.now());if(!document.hidden)visit()},60000)
- function visible(){if(!document.hidden)tick(Date.now());else visit()}
+ function visible(){
+   if(document.hidden){visit();return}
+   const last=readProgress(key).last
+   if(last&&Date.now()-last>=1800000)dismiss(true)
+   tick(Date.now());visit()
+ }
  document.addEventListener('visibilitychange',visible)
  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visible);visit()}
  },[key])
@@ -61,7 +67,7 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  const apps=s.reports.filter(r=>r.detail?r.detail.off>r.detail.on:r.rating>0).length
  const goals=s.reports.reduce((n,r)=>n+r.goals,0),assists=s.reports.reduce((n,r)=>n+r.assists,0)
  const streak=daily||p.day===periodNow.day-1?p.streak:0
- const unlocks=apps>=25?3:p.gold?2:p.blue?1:0
+ const unlocks=[true,p.blue,p.gold,apps>=25]
  const r=s.reports[0]
  return <section className="season73">
  {welcome&&<div className="bar73"><b>{ux("welcome")}</b>{r&&<span>{tx('Last match')} · {displayDay(r.day)} · {r.home}–{r.away}</span>}
@@ -72,7 +78,7 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} · {color} {n>=max?'✓':''}</div>)}
  </div>
  <p>{ux("reset")} · {ux("streak")} {streak}</p>
- <div className="bar73">{[1,10,25,50,100,250,500].map(n=><span className="badge73" key={n} data-earned={n<=apps}>{n<=apps?'✓ ':''}{n} {tx("Matches")}</span>)}</div>
+ <div className="bar73">{[1,10,25,50,100,250,500].map(n=><span className="badge73" key={n} data-earned={n<=apps}>{n<=apps?'✓ ':''}{tx("Matches")} · {n}</span>)}</div>
  <p>{tx("Goals")} · {goals.toLocaleString(localeTag())}　{tx("Assists")} · {assists}　{tx("Matches")} · {apps}</p>
  <Card s={s} apps={apps} goals={goals} assists={assists} unlocks={unlocks}/>
  <button onClick={()=>open("Player board")}>{ux('rank')} ›</button>
