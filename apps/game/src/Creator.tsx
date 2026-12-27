@@ -115,6 +115,7 @@ export function Creator({
   error: string;
   start: (slot: Slot) => void;
 }) {
+  const [exit75,exit]=useState(false)
   const [welcome,show]=useState(()=>read74("fps74.skip")!=="yes")
   const [quick, shortcut] = useState(true);
   const [edited,edit]=useState(false)
@@ -235,16 +236,17 @@ export function Creator({
   if(welcome)return <Welcome74 cancel={cancel} next={(q,skip)=>{if(skip)write74("fps74.skip","yes");shortcut(q);show(false);window.scrollTo(0,0)}}/>
   return (
     <div className={"creator"+(quick?" quick74":"")} inert={busy}>
+      {exit75&&<section role="alert"><p>{tx("Leave? Your player will be lost.")}</p><button onClick={()=>exit(false)}>{tx("Cancel")}</button><button onClick={cancel}>{tx("Exit setup")}</button></section>}
       <div className="spread creatorTop">
         <button
           type="button"
           className="logo"
-          onClick={cancel}
+          onClick={()=>{exit(true);window.scrollTo(0,0)}}
           aria-label={tx("Main menu")}
         >
           FPS<em>27</em>
         </button>
-        <button type="button" onClick={cancel}>
+        <button type="button" onClick={()=>{exit(true);window.scrollTo(0,0)}}>
           {tx("Exit setup ×")}
         </button>
       </div>
@@ -374,13 +376,13 @@ export function Creator({
                       required={!quick}
                       autoComplete="off"
                       maxLength={20}
-                      value={first}
+                      pattern={"[\\p{L}\\p{M} ’'\\-]*"} value={first}
                       placeholder={tx("First name")}
                       onChange={(e) => {
                         edit(true);F(e.target.value);
                         warn("");
                       }}
-                    />
+                    /><small className="invalid75">{tx("Letters, spaces, hyphens and apostrophes only.")}</small>
                   </label>
                   <label>
                     {tx("Surname")} <small>{tx("(optional)")}</small>
@@ -388,10 +390,10 @@ export function Creator({
                       type="text"
                       maxLength={20}
                       autoComplete="off"
-                      value={last}
+                      pattern={"[\\p{L}\\p{M} ’'\\-]*"} value={last}
                       placeholder={tx("Surname")}
                       onChange={(e) => {edit(true);L(e.target.value)}}
-                    />
+                    /><small className="invalid75">{tx("Letters, spaces, hyphens and apostrophes only.")}</small>
                   </label>
                   <label>
                     {tx("Starting age")}
@@ -424,11 +426,11 @@ export function Creator({
                   </div>
                 </div>
                 {quick && <div className="fields">
-                    <label>{tx("Position ·")}<select value={origin.position} onChange={e=>update({...origin,position:e.target.value as Origin["position"]})}>
+                    <label>{tx("Position")}<select value={origin.position} onChange={e=>update({...origin,position:e.target.value as Origin["position"]})}>
                       {roles.map(pos=><option key={pos} value={pos}>{pos} · {tx(positionNames[pos])}</option>)}
                     </select></label>
                     {nation&&!mapped&&<label>{tx("Football base")}<select required value={origin.base} onChange={e=>update({...origin,base:e.target.value})}><option value="">{tx("Select league country")}</option>{leagues.map(n=><option key={n} value={n}>{countryName(n)}</option>)}</select></label>}
-                    <button className="link" type="button" onClick={()=>shortcut(false)}>{tx("First name")} · {tx("Player appearance")} ›</button>
+                    <button className="link" type="button" onClick={()=>shortcut(false)}>{tx("Change appearance")} ›</button>
                   </div>}
               </>
             )}
@@ -466,7 +468,7 @@ export function Creator({
                 )}
                 <fieldset>
                   <legend>
-                    {tx("Position ·")} {tx(positionNames[origin.position])}
+                    {tx("Position")} {tx(positionNames[origin.position])}
                   </legend>
                   <div className="positionGrid">
                     {roles.map((pos) => (
@@ -481,11 +483,6 @@ export function Creator({
                       </button>
                     ))}
                   </div>
-                  {mapped && (
-                    <small>
-                      {tx("Natural positions in this game ·")} {mapped}
-                    </small>
-                  )}
                 </fieldset>
                 {options("foot", "Preferred foot", feet)}
                 {options("childhood", "Childhood", childhoods)}
@@ -497,13 +494,13 @@ export function Creator({
                       <input
                         required
                         type="number"
-                        min={1}
-                        max={300}
+                        min={k==="height"?140:40}
+                        max={k==="height"?225:150}
                         value={origin[k] || ""}
                         onChange={(e) =>
                           update({ ...origin, [k]: Number(e.target.value) })
                         }
-                      />
+                      /><small>{k==="height"?"140–225 cm":"40–150 kg"}</small>
                     </label>
                   ))}
                 </div>
@@ -573,7 +570,7 @@ export function Creator({
             <div className="actions">
               <button
                 type="button"
-                onClick={() => (step ? change(step - 1) : cancel())}
+                onClick={() => (step ? change(step - 1) : (exit(true),window.scrollTo(0,0)))}
               >
                 {step ? tx("Back") : tx("Cancel")}
               </button>

@@ -89,6 +89,7 @@ export function gameDay(day: number, full = false) {
     : "—";
 }
 const codes: Record<string, string> = {
+  Russia:"RU", "Congo - Kinshasa":"CD","Congo – Kinshasa":"CD","Palestinian Territories":"PS","Ivory Coast":"CI","United States":"US",Japan:"JP",Nigeria:"NG",
   Turkey: "TR",
   Türkiye: "TR",
   "Republic of Ireland": "IE",
@@ -108,7 +109,7 @@ export function countryCode(name: string) {
         for (let b = 65; b <= 90; b++) {
           const code = String.fromCharCode(a, b),
             label = english.of(code);
-          if (label) codes[label] = code;
+          if (label && !Object.hasOwn(codes,label)) codes[label] = code;
         }
     }
     display = new Intl.DisplayNames(localeTag(), { type: "region" });

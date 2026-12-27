@@ -1,0 +1,50 @@
+/* A secondary route renders beside the shell. Only the dashboard fills its viewport. */
+html[data-theme] body .vShell.panel75,html[data-theme] body .vShell.playing34{min-height:0!important;height:auto}
+html[data-theme] body main.vPage .settings35>nav,html[data-theme] body nav.pager35{position:static!important;display:flex!important;flex-flow:row wrap!important;height:auto!important;min-height:0!important;align-self:start;align-items:center;justify-content:space-between;gap:6px;overflow:visible;width:100%;padding:0;background:transparent}
+html[data-theme] body main.vPage .settings35>nav{flex-direction:column!important}
+html[data-theme] body main.vPage :is(.settings35>nav,.pager35) button{flex:none!important;min-width:44px;width:auto;min-height:44px!important;height:44px!important;padding:4px 10px}
+html[data-theme] body main.vPage .settings35>nav button{width:100%;height:auto!important}
+html[data-theme] body main.vPage .settings35 section>div{border:0!important;border-top:1px solid var(--line)!important;background:none!important;padding-inline:0}
+html[data-theme] body main.vPage .settings35 .themes35 button{min-height:44px;height:auto;padding:8px;white-space:normal}
+html[data-theme] body main.vPage :is(.trainingPlans,.cards35,.asks) button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:4px;height:auto;min-height:48px}
+html[data-theme] body main.vPage :is(.trainingPlans,.cards35,.asks) button,html[data-theme] body main.vPage :is(.trainingPlans,.cards35,.asks) button *{overflow-wrap:normal!important;word-break:normal!important;white-space:normal}
+html[data-theme] body main.vPage :is(.pfTabs,.pfPlot~div,.vTabs,.transferDesk nav,.transferDesk .tabs,.controls75,.pfTools,.trainingTabs){flex-wrap:wrap!important;height:auto;max-width:100%;overflow:visible}
+html[data-theme] body main.vPage :is(.pfTabs,.transferDesk nav,.pfBox .bar73,.controls75,.pfBox .vTabs) button,html[data-theme] body .fpsBoard button,html[data-theme] body main.vPage select{font:inherit;min-height:44px;padding:8px 11px;background:var(--raise);color:var(--tx);border:1px solid var(--line);border-radius:6px;max-width:100%}
+html[data-theme] body :is(.fpsBoard,main.vPage .pfTabs,main.vPage .controls75) button[aria-pressed=true]{background:var(--pick)!important;color:var(--acc)!important;border-color:var(--acc)!important}
+html[data-theme] body .fpsBoard button:not([aria-pressed=true]){background:var(--raise)!important;color:var(--tx)!important}
+html[data-theme] body main.vPage .board31 svg[viewBox="0 0 105 68"]{display:block;width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:105/68}
+html[data-theme] body .vHome .vGrid>:is(.goals75,.after75){grid-column:1/-1;min-width:0}
+.after75:empty{display:none}.recap31 span{display:block}
+html[data-theme] body .vHome .goals75>section{margin-block:8px;padding:10px 0;border:0;border-top:1px solid var(--line)}
+html[data-theme] body .vHome .goals75 .begin74{background:var(--raise);color:var(--tx)}
+html[data-theme] body #hero3 .passport72{grid-column:1/-1;width:100%}
+html[data-theme] body :is(#hero3 .passport35,.pfInfo)>:is(button,div){display:flex!important;flex-direction:column;align-items:flex-start;text-align:start;gap:4px;min-width:0;padding:10px!important}
+html[data-theme] body main.vPage .story74>div:first-child{background:var(--raise)!important;padding:14px;color:var(--tx)}
+html[data-theme] body main.vPage .story74>div:first-child :is(h2,p,small,b){color:var(--tx)}
+.face75{float:inline-end;width:76px;height:76px}.face75 :is(canvas,svg,img){width:100%!important;height:100%!important}
+.cup75{text-align:center;color:var(--acc);padding:16px}.fixture75{padding-block:10px}
+html[data-theme] body main.vPage .overview34{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+html[data-theme] body main.vPage .controls75 button:first-child{background:var(--lime);color:var(--on);font-weight:bold}
+html[data-theme] body main.vPage .replay34{width:100%;max-width:none}
+html[data-theme] body :is(.vPage,.vHome) .euLine{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:start}
+html[data-theme] body :is(.vPage,.vHome) .euLine>span{flex:1}
+.history75{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-top:1px solid var(--line);padding-block:12px}.history75>:nth-child(2){grid-column:span 4}.history75 small{display:block}
+html[data-theme=light] body main.vPage :is(.bank,.bank section,.bank article,.mediaDesk,.mediaDesk section,.mediaDesk article,.transferDesk article,.intl section){background:var(--card)!important;color:var(--tx)!important}
+html[data-theme=light] body main.vPage :is(.bank,.mediaDesk,.transferDesk) :is(small,label,p,span,.cashLine){color:var(--tx)!important}
+html[data-theme] body .creator .invalid75{display:none}.creator input:invalid{border-color:#e35d68}
+html[data-theme] body .creator input:invalid+.invalid75{display:block;color:#ff8890}
+html[dir=rtl] :is(.logo,.score31 .row31,.pfNumbers b,.metrics b,.result35,.vTarget b,.timeline31){direction:ltr;unicode-bidi:isolate}
+html[data-theme] body .deadline75{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;position:sticky;top:0;z-index:20;background:var(--card)}
+html[data-theme] body .deadline75 button{padding:10px;min-height:44px;color:var(--acc)}
+@media(max-width:760px){
+html[data-theme] body main.vPage .settings35{grid-template-columns:1fr;display:grid}
+html[data-theme] body main.vPage .settings35>nav{flex-flow:row wrap!important}
+html[data-theme] body main.vPage .settings35>nav button{flex:1 0 28%!important;width:auto}
+html[data-theme] body main.vPage :is(.trainingPlans,.cards35,.asks){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr))}
+html[data-theme] body main.vPage .pfTabs{position:static;display:flex;gap:4px}
+html[data-theme] body main.vPage .pfTabs button{flex:1 0 auto;padding-inline:7px}
+html[data-theme] body #hero3 .passport35{display:grid;grid-template-columns:1fr 1fr}
+html[data-theme] body #hero3 .passport35>button:last-child{grid-column:1/-1}
+html[data-theme] body #hero3 .passport35 small{display:none}
+.history75{grid-template-columns:repeat(3,1fr)}.history75>:nth-child(2){grid-column:span 2}
+}

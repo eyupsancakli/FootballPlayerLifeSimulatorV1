@@ -1,3 +1,4 @@
+import {Avatar} from "./Player.tsx"
 import {useState} from "react"
 import {seasonOver,clubFor,type Slot} from "@fpls/simulator"
 import {tx} from "./language.ts"
@@ -39,12 +40,12 @@ export function Guide74(props:Props&{hide:()=>void;play:()=>void;ready:boolean})
  {!done[2]&&<button className="begin74" disabled={props.busy} onClick={play}>{tx(ready?"Watch the match":"Continue")} ›</button>}</div>
  {!done[2]&&s.reports.length>0&&<small>{ux("waiting74")}</small>}</section>
 }
-export function Story74(props:Props&{r:Slot["reports"][number]}){
+export function Story74(props:Props&{number:number;r:Slot["reports"][number]}){
  const {s,r}=props,angle=angle74(r,s.reports)
  const headline=angle==="report"?tx("Match report"):ux(angle).replace("{n}",String(r.goals||minutes74(r))).replace("{p}",()=>s.playerName)
  const club=r.clubId?clubFor(r.clubId)?.name:"",rival=r.fixture?clubFor(r.fixture.rival)?.name:""
- return <section className="story74"><div><small>{ux("press74")} · {displayDay(r.day,true)}</small>
- <h2>{headline}</h2><p>{club} <b>{r.home} – {r.away}</b> {rival}</p>
+ return <section className="story74"><div>{s.profile&&<div className="face75"><Avatar look={s.profile.look} club={r.clubId} number={props.number}/></div><small>{ux("press74")} · {displayDay(r.day,true)}</small>
+ <h2>{headline}</h2><p>{r.fixture?.travel?rival:club} <bdi>{r.fixture?.travel?r.away:r.home} – {r.fixture?.travel?r.home:r.away}</bdi> {r.fixture?.travel?club:rival}</p>
  {!!minutes74(r)&&<small>{tx("Goals")} {r.goals}　{tx("Assists")} {r.assists}　{tx("Rating")} {r.rating?r.rating.toFixed(1):"—"}</small>}</div>
  {!s.retired&&s.academy&&!seasonOver(s)&&<div><strong>{tx("Coach")}</strong><p>{ux("coach74")}</p><Focus74 {...props}/></div>}</section>
 }

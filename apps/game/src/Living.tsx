@@ -1,3 +1,4 @@
+import {overall} from "./playerLog.ts"
 import "./Ground.css";
 import { Ground } from "./Ground.tsx";
 import { currentLanguage } from "./language.ts";
@@ -141,6 +142,7 @@ export function Living({
     [season, setSeason] = usePage("prize32", 0);
   const [sort, order] = usePage("sort32", "Position"),
     [desc, flip] = usePage("desc32", false);
+  const [allRetired,showRetired]=useState(false)
   const [tick, retry] = useState(0),
     [res, set] = useState<any>();
   const [global35, globalSet] = usePage("global35", false),
@@ -325,20 +327,10 @@ export function Living({
           <div className="grid32">
             <section>
               <h3>{tx("All seasons")}</h3>
-              <small>
-                {tx("Season")} · {tx("Club")} / {tx("Matches")} · {tx("Goals")}{" "}
-                · {tx("Assists")} · {tx("Rating")}
-              </small>
-              {p.history.map(([y, i, m, g, a, r]: number[], j: number) => (
-                <div className="row32" key={j}>
-                  <span>
-                    {year(y!)}　{team(i!)}
-                  </span>
-                  <b>
-                    {m} · {g} · {a} · {r || "–"}
-                  </b>
-                </div>
-              ))}
+              {p.history.map(([y,i,m,g,a,r]:number[],j:number)=><div className="history75" key={j}>
+                <strong>{year(y!)}</strong>{team(i!)}
+                {["Matches","Minutes","Goals","Assists","Rating"].map((k,n)=><span key={k}><small>{tx(k)}</small>{[m,"–",g,a,r||"–"][n]}</span>)}
+              </div>)}
               {line(
                 "Total",
                 p.history
@@ -355,7 +347,7 @@ export function Living({
               {line("League", [p.st[0], p.st[2], p.st[3]].join(" · "))}
               {line("Continental", [p.ct[0], p.ct[2], p.ct[3]].join(" · "))}
               {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
-              <h3>{tx("Prizes")}</h3>
+              {p.aw.length>0&&<h3>{tx("Prizes")}</h3>}
               {p.aw.map((x: any[], i: number) => (
                 <p key={i}>
                   {x
@@ -364,7 +356,10 @@ export function Living({
                 </p>
               ))}
               <h3>{tx("Transfers")}</h3>
-              {moves(
+              {!p.mv.length?p.history.map(([y,i]:number[],j:number)=>{
+                const previous=p.history[j+1]?.[1]
+                return previous&&i&&previous!==i?<div className="row32" key={j}>{year(y!)} {team(previous)} → {team(i)}</div>:null
+              }):moves(
                 p.mv.map(([t, f, to, fee]: number[]) => ({
                   p: p.id,
                   n: p.n,
@@ -552,7 +547,7 @@ export function Living({
                       <td>{p.pos}</td>
                       <td>{who(p.id, p.n, p.nat)}</td>
                       <td>{p.a}</td>
-                      <td>{p.level}</td>
+                      <td>{p.me&&s.career?overall(s):p.level}</td>
                       <td>{p.st[0]}</td>
                       <td>{p.st[2]}</td>
                       <td>{avg(p.st)}</td>
@@ -657,7 +652,7 @@ export function Living({
           <div className="grid32 stadiumCard">
             <section>
               <h3>
-                {c.std} · {c.built}
+                {c.std} · {tx("Opened")} {Math.max(Number(c.founded)||0,c.built)}
               </h3>
               <Ground id={c.id} cap={c.cap} name={c.std} />
             </section>
@@ -826,6 +821,8 @@ export function Living({
       const r = d.report;
       return (
         <>
+          {(board.rank===1||board.cupWinner===board.club.id||r.up.includes(board.club.id))&&<section className="cup75"><h2>🏆 <Team35 id={board.club.id}/></h2>
+          {board.rank===1&&<h3>{tx("League champions")}</h3>}{board.cupWinner===board.club.id&&<h3>{tx("Cup winners")}</h3>}{r.up.includes(board.club.id)&&<h3>{tx("Promoted")}</h3>}</section>}
           <section className="hero32">
             <div>
               <h2>
@@ -838,7 +835,7 @@ export function Living({
               Goals: s.goals,
               Assists: s.assists,
             })}
-            <button onClick={go}>{tx("Summer")} ›</button>
+            <div>{tx("Rating")} · {s.ratings.length?(s.ratings.reduce((n,x)=>n+x,0)/s.ratings.length).toFixed(1):"–"}<br/>{tx("Cup")} · {board.cupWinner===board.club.id?tx("Cup winners"):board.cupWinner?team(board.cupWinner):"–"}</div><button onClick={go}>{tx("Go to summer")} ›</button>
           </section>
           {awards()}
           <section>
@@ -851,24 +848,25 @@ export function Living({
                   Number(b.cid === own) - Number(a.cid === own) ||
                   b.best - a.best,
               )
-              .slice(0, 8)
+              .slice(0, allRetired?r.retired.length:8)
               .map((x) => (
                 <div className="row32" key={x.id}>
                   {who(x.id, x.n, x.nat)}
                   {team(x.cid)}
                 </div>
               ))}
+          {r.retired.length>8&&<button onClick={()=>showRetired(!allRetired)}>{tx(allRetired?"Show less":"Show all")}</button>}
           </section>
           <section>
             <h3>{tx("Champions")}</h3>
             {r.champions
               .filter((a: any[]) => a[0] === country || a[1] === 1)
               .map(([k, t, i]: any[]) =>
-                line(countryName(k) + " · " + t, team(i)),
+                line(countryName(k) + " · " + (t?tx("Division")+" "+t:tx("Cup")), team(i)),
               )}
             {["up", "down"].map((k) => (
               <p key={k}>
-                {k === "up" ? "↑" : "↓"}{" "}
+                {k === "up" ? tx("Promoted") : tx("Relegated")}{" "}
                 {r[k]
                   .filter((i: number) => clubFor(i)?.country === country)
                   .map((i: number) => (
@@ -891,10 +889,11 @@ export function Living({
             <Team35 id={board.club.id} />
           </p>
           <p>
-            {tx("Season")} {year(s.year + 2)} · {tx(board.status)}
+            {tx("Season")} {year(s.year + 1)} · {tx("Finished")}
           </p>
-          <button onClick={() => open("Transfers")}>{tx("Transfers")} ›</button>{" "}
-          <button onClick={go}>{tx("Continue")} ›</button>
+          <p>{s.market?.offers.length?tx("Offers")+" · "+s.market.offers.length:tx("No offers yet")}</p>
+          <div className="bar73"><button onClick={() => open("Transfers")}>{tx("Transfers")} ›</button>
+          <button onClick={go}>{tx("Start")} {year(s.year+2)} ›</button></div>
         </section>
       );
     if (continental)
@@ -1017,7 +1016,7 @@ export function Living({
               <span>{tx(x.pos)}</span>
               <span>{x.a}</span>
               <span>{team(x.c)}</span>
-              <b>{x.level}</b>
+              <b>{x.me&&s.career?overall(s):x.level}</b>
               <b>
                 {ranked && !text
                   ? score

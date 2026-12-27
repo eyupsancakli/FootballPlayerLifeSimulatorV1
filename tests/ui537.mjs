@@ -1,0 +1,203 @@
+// Run after building from apps/game with node ../../tests/mobile75.mjs dist. Isolated runner uses puppeteer-core@24.12.1 and @sparticuz/chromium@137.0.1.
+import {createServer} from 'node:http'
+import {resolve,sep,extname} from 'node:path'
+import {readFile} from 'node:fs/promises'
+import chromium from '@sparticuz/chromium'
+import puppeteer from 'puppeteer-core'
+const root=resolve(process.argv[2]||'dist')
+const server=createServer(async(req,res)=>{
+ const path=new URL(req.url,'http://localhost').pathname
+ if(path==='/api/career'&&req.url.includes('op=board')){
+   res.setHeader('Content-Type','application/json')
+   return res.end(JSON.stringify({week:1,rows:[{season:2026,score:120,ties:2,place:1,nickname:'LongNickname1234',goals:120,matches:440,seasons:12}]}))
+ }
+ const file=resolve(root,'.'+(path==='/play'?'/play.html':path.endsWith('/')?path+'index.html':path))
+ if(!file.startsWith(root+sep)||path.startsWith('/api/'))return res.writeHead(404).end()
+ try{const b=await readFile(file);res.setHeader("Content-Type",({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
+})
+await new Promise(r=>server.listen(0,"127.0.0.1",r))
+const host="http://localhost:"+server.address().port
+const browser=await puppeteer.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:true})
+let failures=0, checks=0
+try{
+ const page=await browser.newPage()
+ page.setDefaultTimeout(4800)
+ await page.setRequestInterception(true)
+ page.on('request',r=>r.url().startsWith(host+'/')||r.url().startsWith('data:')||r.url().startsWith('blob:')?r.continue():r.abort())
+ page.on('pageerror',e=>console.log("QA JS",e.message.slice(0,100)))
+ for (const lang of ['es','fr','de','ar','it','pt','tr','en']){
+ try{
+ const inspect=async name=>{
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+ const data=await page.evaluate(([lang,name])=>{
+ const d=document.documentElement
+ const issues=[]
+ if(d.scrollWidth>innerWidth+1)issues.push("overflow "+d.scrollWidth)
+ if(d.lang!==lang||d.dir!==(lang==='ar'?'rtl':'ltr'))issues.push('locale '+d.lang+d.dir)
+ for(const el of document.querySelectorAll('.routes72 button,.menu button,.pitchTop .pitchPlay,.guestChoice button,.creatorTop button')){
+ if(!el.offsetWidth)continue
+ if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2||el.offsetHeight<44)issues.push(el.innerText.slice(0,20)+' '+el.offsetWidth+'x'+el.offsetHeight)
+ }
+ return issues},[lang,name])
+ checks++
+ if(data.length){console.log('QA layout',lang,name,data.join(';'));failures++}
+ }
+ const size=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1})
+ await size(390)
+ await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
+ await page.waitForSelector('.pitchReplay');await page.waitForFunction(l=>localStorage.getItem('xi.language')===l,{},lang)
+ await inspect('home')
+ await size(320);await inspect('smallHome');await size(390)
+ await page.goto(host+'/play')
+ await page.waitForSelector('.guestChoice button')
+ await inspect('guest')
+ await page.click('.guestChoice button')
+ await page.waitForSelector('#start .menu button')
+ await inspect('menu')
+ await page.click('#start .menu button:nth-last-child(2)')
+ await page.waitForSelector('.rank73 li')
+ await inspect('ranks')
+ await page.select('.rank73 select','2026')
+ await page.waitForSelector('.rank73 li')
+ await inspect('seasonRanks')
+ await page.click('.archive15')
+ await page.waitForSelector('.rank73 li button')
+ await inspect('leaders')
+ await page.click('.rank73 li button')
+ await page.waitForSelector('.rank73 select')
+ if(await page.$eval('.rank73 select',s=>s.value)!=='2026')throw Error('wrong season')
+ await page.click('.fpsBoard header button')
+ await page.waitForSelector('#start .menu button')
+ await page.click('#start .menu button')
+ await page.waitForSelector('.welcome74 .begin74')
+ for(const w of [390,320,430,768,1280]){await size(w);await inspect('welcome'+w)}
+ await size(390);await page.click('.welcome74 footer button:last-child')
+ await page.waitForSelector('.routes72 button')
+ await inspect('custom');await page.waitForFunction(()=>!document.querySelector('.creator').inert)
+ await page.click('.routes72 button');await page.waitForSelector('.routes72 button[aria-pressed=true]:first-child')
+ for(const w of [390,320,430,768]){await size(w);await inspect('quick'+w)}
+ if(lang==='en'){
+  await size(390)
+  await page.click('.nationality34 button')
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.nationality34 button')).some(b=>b.innerText.trim()==='Ireland'))
+  await page.evaluate(()=>Array.from(document.querySelectorAll('.nationality34 button')).find(b=>b.innerText.trim()==='Ireland').click())
+  await page.click('.creator button[type=submit]')
+  await page.waitForSelector('.offerGrid button[aria-pressed]')
+  if(!await page.$('.offerGrid button[aria-pressed=true]'))await page.click('.offerGrid button[aria-pressed]')
+  await page.click('.offerGrid button[aria-pressed=true]')
+  await page.waitForSelector('.signature .primary')
+  const started=Date.now()
+  await page.click('.signature .primary')
+  await page.waitForSelector('.season73 summary',{timeout:45000})
+  console.log('QA career ready ms',Date.now()-started)
+  await page.waitForSelector('.guide74')
+  await page.click('.guide74 .focus74 button[aria-pressed=false]')
+  await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
+  for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
+  await size(390)
+  for(let i=1;i<=4;i++){
+   await page.click('.journal75 .jnav button:nth-child('+i+')')
+   await page.waitForSelector('.journal75 .jbody')
+   for(const w of [320,390,430,768,1280]){await size(w);await inspect('journal'+i+'-'+w)}
+   await size(390)
+  }
+  await page.waitForSelector('.earned75')
+  console.log('QA first week badge, four panels')
+  await page.click('.season73 summary')
+  await page.waitForSelector('.card73 canvas')
+  await page.click('.rec15 summary')
+  await page.waitForSelector('.rec15[open] select')
+  await page.click('.cab7310:not(.rec15) summary')
+  await page.waitForSelector('.cab7310:not(.rec15)[open]')
+  for(const w of [390,320,430,768]){await size(w);await inspect('rewards'+w)}
+  await size(390)
+  await page.click('.guide74 .begin74')
+  await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
+  await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
+  await inspect('matchday390')
+  console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
+  await page.reload()
+  await page.waitForSelector('.guestChoice button,#start .play72',{timeout:12000})
+  if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
+  await page.waitForSelector('#start .play72',{timeout:12000})
+  await page.click('#start .play72')
+  await page.waitForSelector('.earned75',{timeout:12000})
+  console.log('QA badge after reload')
+  for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
+   await page.evaluate(sel=>document.querySelector(sel).click(),selector)
+   await page.waitForSelector('main.vPage')
+   for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+     await page.setViewport({width,height:width>600?720:800})
+     await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.scrollTo(0,0)},theme)
+     await inspect(selector+width+theme)
+     const issue=await page.evaluate(()=>{
+       const rect=e=>e.getBoundingClientRect()
+       const top=rect(document.querySelector('main.vPage')).top
+       const btns=[...document.querySelectorAll('.settings35>nav button')]
+       if(top>innerHeight/2)return 'blank '+top
+       if(btns.length&&(btns.length!==5||btns.some(b=>rect(b).height<44||rect(b).height>110)))return 'settings '+btns.map(b=>rect(b).height)
+     })
+     if(issue){failures++;console.log('QA layout',selector,width,theme,issue)}
+     if(selector==='.vSettings'&&width===390){
+       const snap=()=>page.screenshot({clip:{x:0,y:0,width:390,height:560}})
+       const first=await snap(),second=await snap()
+       if(!first.equals(second)){failures++;console.log('QA unstable settings screenshot',theme)}
+     }
+   }
+   await page.evaluate(()=>document.querySelector('.vBar nav button').click())
+   await page.waitForSelector('.vHome')
+  }
+  await size(390)
+  await page.click('#hero3 h1 button')
+  await page.waitForSelector('.pfTabs')
+  const session=await page.createCDPSession()
+  await session.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:process.env.TMPDIR})
+  await page.click('.pfDownload')
+  await page.waitForFunction(()=>document.querySelector('.pf75 a[download] img')?.naturalWidth===1080)
+  let png;for(let i=0;i<40&&!png;i++){try{png=await readFile(resolve(process.env.TMPDIR,"FPS27.png"))}catch{await new Promise(r=>setTimeout(r,100))}}
+  if(png.toString('ascii',1,4)!=='PNG'||png.readUInt32BE(16)!==1080||png.readUInt32BE(20)!==550)throw Error('PNG export')
+  console.log('QA profile PNG',png.length)
+  for(let i=0;i<8;i++){
+   await page.evaluate(j=>document.querySelectorAll('.pfTabs button')[j].click(),i)
+   await page.waitForSelector('.pfTab'+i,{timeout:5000})
+   for(const [width,height] of [[360,600],[390,664],[568,320],[667,331],[844,340],[1280,860]]){
+    await page.setViewport({width,height,isMobile:true,hasTouch:true,deviceScaleFactor:1})
+    for(const theme of ['dark','light'])for(const large of ['false','true']){
+     await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
+     await inspect('profile'+i+' '+width+theme+large)
+     if(i<2){
+      const error=await page.evaluate(()=>{
+       const rect=e=>e.getBoundingClientRect(),pitch=document.querySelector('.pfPitch'),field=rect(pitch),svg=rect(pitch.querySelector('svg'))
+       if(svg.height<240||svg.width<field.width-16)return 'collapsed pitch'
+       const dots=[...pitch.querySelectorAll('b')].map(rect)
+       for(const [j,d] of dots.entries()){
+        if(d.top<field.top||d.bottom>field.bottom||d.left<field.left||d.right>field.right)return 'outside'
+        if(dots.slice(j+1).some(q=>Math.hypot(d.x+d.width/2-q.x-q.width/2,d.y+d.height/2-q.y-q.height/2)<(d.width+q.width)/2))return 'collision'
+       }
+       if(innerWidth>920)for(const button of document.querySelectorAll('.pfInfo>button')){
+        const [label,value,description]=Array.from(button.children).map(rect)
+        if(label.bottom>value.top+1||value.bottom>description.top+1)return 'header'
+       }
+       if(parseFloat(getComputedStyle(document.querySelector('.pfTabs button')).paddingLeft)<10)return 'tab padding'
+      })
+      if(error){failures++;console.log('QA profile geometry',error,i,width,theme,large)}
+     }
+     const issue=await page.evaluate(()=>{
+       const e=document.querySelector('.pfTabs button[aria-pressed=true]'),p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect()
+       return r.left<p.left-1||r.right>p.right+1||r.height<44
+     })
+     if(issue){failures++;console.log('QA tab clipping',i,width,theme,large)}
+    }
+   }
+   console.log('QA profile',i,checks,failures)
+  }
+  await page.goBack()
+  await page.waitForSelector('.vHome',{timeout:5000})
+  console.log('QA profile back')
+ }
+ console.log('QA completed',lang,checks,failures)
+ }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}
+ }
+ console.log('QA TOTAL',checks,failures)
+ if(failures)process.exitCode=1
+}finally{await browser.close();server.close()}

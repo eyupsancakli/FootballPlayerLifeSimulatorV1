@@ -220,7 +220,7 @@ function Ladder({revision}:{revision:number}){
  {!history&&year>0&&<p>{ux("seasonCup")} · {year}/{String(year+1).slice(-2)}</p>}
  <div className="bar73">{(["goals","assists","matches","trophies"] as const).map(k=><button key={k} aria-pressed={metric===k} onClick={()=>choose(k)}>{tx(k[0]!.toUpperCase()+k.slice(1))}</button>)}
  <button onClick={()=>reload(retry+1)}>{tx('Refresh')}</button></div>
- {failed?<p role="status">{tx("Try again")}</p>:history?<><small>{ux("live15")}</small>{!leaders?<p role="status">{tx("Loading…")}</p>:!leaders.length?<p>{ux("emptyRanks")}</p>:<ol>{leaders.map(h=><li key={h.season}><button onClick={()=>{setYear(h.season);archive(false)}}>{h.season}/{String(h.season+1).slice(-2)}　🥇 <bdi>{h.nickname}</bdi>{h.ties>1?" +"+(h.ties-1):""} · {h.score} ›</button></li>)}</ol>}</>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')}</p>:
+ {failed?<p role="status">{tx("Try again")}</p>:history?<><small>{ux("live15")}</small>{!leaders?<p role="status">{tx("Loading…")}</p>:!leaders.length?<p>{ux("emptyRanks")}</p>:<ol>{leaders.map(h=><li key={h.season}><button onClick={()=>{setYear(h.season);archive(false)}}>{h.season}/{String(h.season+1).slice(-2)}　🥇 <bdi>{h.nickname}</bdi>{h.ties>1?" +"+(h.ties-1):""} · {h.score} ›</button></li>)}</ol>}</>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')} {tx('Complete a season with appearances to qualify.')}</p>:
  <ol>{rows.map(r=><li key={r.nickname}><b>{year>0&&r.place<=3?["🥇","🥈","🥉"][r.place-1]+" ":""}#{r.place}　<bdi>{r.nickname}</bdi>　{r[metric]}</b>
  <small>{tx("Matches")} · {r.matches}　{year?year+"/"+String(year+1).slice(-2):tx("Seasons")+" · "+r.seasons}</small></li>)}</ol>}
  </section>

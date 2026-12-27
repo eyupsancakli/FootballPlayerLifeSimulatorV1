@@ -155,6 +155,7 @@ import {
   checkpoint,
 } from "./Broadcast.tsx";
 import "./ux72.css";
+import "./repair75.css";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
 import { storiesAfter, pending31, unread31 } from "@fpls/simulator";
 import { useMobileViewport } from "./mobile.ts";
@@ -351,6 +352,10 @@ export function Game({
     }
   }
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [stale,conflict75]=useState(false)
+  const [leaving75,warn75]=useState(false)
+  const [skip75,confirm75]=useState<boolean|null>(null)
+  useEffect(()=>{confirm75(null)},[panel,s.revision])
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -599,6 +604,7 @@ export function Game({
       );
     } catch (e) {
       if (e instanceof Conflict) {
+        conflict75(true);
         notify(
           "Another tab updated this career. Reload before continuing or export this copy.",
         );
@@ -873,7 +879,8 @@ export function Game({
     setResult(currentReport);
     setPanel("Match report");
   };
-  const go = (instant = false) => {
+  const go = (instant = false,confirmed=false) => {
+    if(!live&&!pendingView&&!ended&&expiring&&!confirmed){confirm75(instant);return}
     if (lock.current || performance.now() - lastClick.current < 500) return;
     lastClick.current = performance.now();
     if (live) return finish();
@@ -900,6 +907,7 @@ export function Game({
       );
     }
     if (!matchday) return advance();
+    if(health==="Injured") instant=true;
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
     dispatch(
@@ -1016,8 +1024,9 @@ export function Game({
   const news = unread(s) + unread31(s);
   const count = needs;
   const expiring = letters.filter(
-    (x) => x.due < (matchday ? (board?.upcoming[1]?.day ?? until) : until),
+    (x) => matchday ? x.due<=s.today : x.due < until,
   ).length;
+  const todayDue=letters.filter(x=>x.due<=s.today).length;
   const section =
     window.history.state?.area ??
     (["Training", "Manager"].includes(panel)
@@ -1088,7 +1097,7 @@ export function Game({
           </div>
         ))}
       </div>
-      {career && <details className="passport72"><summary>{clubs[0]} · {tx("Nationality")} · {tx("Can play for")}</summary><Passport35 s={s} open={openPanel}/></details>}
+      {career && <div className="passport72"><Passport35 s={s} open={openPanel}/></div>}
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
@@ -1182,9 +1191,11 @@ export function Game({
               <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
               <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>
             </div>}
-            <div className="menu" inert={busy}>
+            {leaving75&&<div className="replace72"><p>{tx("Starting this career will replace your only guest save. Continue?")}</p><button onClick={()=>warn75(false)}>{tx("Cancel")}</button><button onClick={()=>{warn75(false);setPanel("New career")}}>{tx("Start new career")}</button></div>}
+            <div className="menu" inert={busy||leaving75}>
             <button
               onClick={() => {
+                if(guest && career && !emptyGuest){warn75(true);return}
                 playEvent(guest, "setup");
                 notify("");
                 setPanel("New career");
@@ -1227,7 +1238,7 @@ export function Game({
         </div>
       ) : (
         <>
-          <div className={live ? "vShell playing34" : "vShell"}>
+          <div className={live ? "vShell playing34" : panel?"vShell panel75":"vShell"}>
             <a
               className="skip45"
               href="#content45"
@@ -1284,7 +1295,7 @@ export function Game({
                 <button
                   className="go31"
                   disabled={busy && !jumping}
-                  onClick={(e) => {
+                  style={live?{display:"none"}:undefined} onClick={(e) => {
                     e.currentTarget.blur();
                     if (jumping) {
                       stopJump.current = true;
@@ -1300,7 +1311,7 @@ export function Game({
                         : live
                           ? "Skip"
                           : ended && !talkDue && !s.retired && !mustSign(s)
-                            ? "New season"
+                            ? panel==="End of the season"?"Go to summer":panel==="Summer"?tx("Start")+" "+(s.year+1)+"/"+String(s.year+2).slice(-2):s.living&&s.living.reviewed!==s.year?"See season results":"New season"
                             : "Continue",
                     )}
                   </b>
@@ -1308,6 +1319,7 @@ export function Game({
                 </button>
               </div>
             </div>
+            {skip75!==null&&<section role="alert" className="deadline75"><b>{expiring} {tx("questions will be decided without you.")}</b> <button onClick={()=>{confirm75(null);openPanel("Inbox")}}>{tx("Answer now")}</button> <button onClick={()=>{confirm75(null);go(skip75,true)}}>{tx("Continue")}</button></section>}
             {worldError && (
               <button onClick={() => void enter(s, panel)}>
                 Football world offline · Retry
@@ -1355,18 +1367,6 @@ export function Game({
                     </button>
                   )}
                 {identity}
-                {career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
-                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
-                {!career && <p className="hint72">{ux("demoInfo")}</p>}
-                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
-                <CupSummary s={s} />
-                {week && (
-                  <section className="recap31"><b>{ux("week")} · </b>
-                    {week.map((line, i) => (
-                      <span key={i}>{line}</span>
-                    ))}
-                  </section>
-                )}
                 <div className="vGrid">
                   <section className="vFixture">
                     <div className="vSplit">
@@ -1489,7 +1489,7 @@ export function Game({
                       />
                     )}
                     {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
-                    {matchday && !pendingView && <button className="play72" disabled={busy||jumping} onClick={()=>go()}>{tx("Watch the match")} ›</button>}
+                    {matchday && !pendingView && <button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>}
                     {matchday && !pendingView && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
@@ -1508,8 +1508,8 @@ export function Game({
                       <button onClick={() => openPanel("Inbox")}>
                         {needs} · {tx("To answer")} ›
                         <small>
-                          {expiring > 0
-                            ? expiring +
+                          {todayDue > 0
+                            ? todayDue +
                               " · " +
                               tx("Answer by") +
                               " " +
@@ -1534,13 +1534,49 @@ export function Game({
                         </small>
                       </button>
                     )}
-                    {news > 0 && (
+                    {news > 0 && !needs && (
                       <button onClick={() => showMail(null)}>
                         {tx("Inbox")} · {news} {tx("Unread")} ›
                         <small>{message}</small>
                       </button>
                     )}
                   </section>
+                  <div className="after75"><CupSummary s={s} />
+                {week && (
+                  <section className="recap31"><b>{tx("Since your last match")} · </b>
+                    {week.map((line, i) => (
+                      <span key={i}>{line}</span>
+                    ))}
+                  </section>
+                )}
+                </div><section className="goals75"><h3>{tx("Goals")}</h3>{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
+                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
+                {!career && <p className="hint72">{ux("demoInfo")}</p>}
+                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
+                <section className="targets34">
+                    <h3>{tx("Season targets")}</h3>
+                    {targets.map(([title, n, t]) => (
+                      <div key={title} className="vTarget">
+                        <div className="vSplit">
+                          {title}
+                          <b>{n >= t ? tx("Done") : n + " / " + t}</b>
+                        </div>
+                        <progress
+                          aria-label={title}
+                          value={Math.min(n, t)}
+                          max={t}
+                        />
+                      </div>
+                    ))}
+                    {career && (
+                      <button
+                        className="vLink"
+                        onClick={() => openPanel("Career review")}
+                      >
+                        {tx("Career review")} ›
+                      </button>
+                    )}
+                  </section></section>
                   <section>
                     <div className="vSplit">
                       <h3>
@@ -1619,30 +1655,7 @@ export function Game({
                     ))}
                     {recent.length>0&&<button className="vLink" onClick={()=>openPanel("Fixtures")}>{tx("All fixtures ›")}</button>}
                   </section>
-                  <section className="targets34">
-                    <h3>{tx("Season targets")}</h3>
-                    {targets.map(([title, n, t]) => (
-                      <div key={title} className="vTarget">
-                        <div className="vSplit">
-                          {title}
-                          <b>{n >= t ? tx("Done") : n + " / " + t}</b>
-                        </div>
-                        <progress
-                          aria-label={title}
-                          value={Math.min(n, t)}
-                          max={t}
-                        />
-                      </div>
-                    ))}
-                    {career && (
-                      <button
-                        className="vLink"
-                        onClick={() => openPanel("Career review")}
-                      >
-                        {tx("Career review")} ›
-                      </button>
-                    )}
-                  </section>
+                  
                 </div>
               </main>
             )}
@@ -1738,7 +1751,9 @@ export function Game({
               )}
             {(panel === "Load career" || panel === "Save centre") && (
               <>
-                {notice && <p role="status">{tx(notice)}</p>}
+                {stale?<section role="alert"><p>{tx("This career is open in another tab.")}</p>
+                <button className="option" onClick={()=>window.location.reload()}>{tx("Load the newest")}</button>
+                <button className="option" onClick={close}>{tx("Close")}</button></section>:notice && <p role="status">{tx(notice)}</p>}
                 <button
                   className="option"
                   disabled={busy || emptyGuest}
@@ -1755,11 +1770,11 @@ export function Game({
                         (s.apps ?? s.games) === 1 ? "Match" : "Matches",
                       ).toLowerCase()}
                       <br />
-                      {tx("Seed")} {s.seed} · {tx("Engine")} {s.engineVersion} ·
+                      <details><summary>{tx("Details")}</summary>{tx("Seed")} {s.seed} · {tx("Engine")} {s.engineVersion} ·
                       v2
                       <br />
                       {tx("Slot")} {s.id.slice(0, 6)} · {tx("Week")}{" "}
-                      {s.weeks + 1}
+                      {s.weeks + 1}</details>
                       <small>
                         {busy
                           ? tx("Saving…")
@@ -1938,7 +1953,6 @@ export function Game({
             )}
             {panel === "Settings" && (
               <>
-                {testBoard&&<button onClick={()=>setPanel("Player board")}>{ux("board")} · {tx("Privacy")}</button>}
                 <Settings35
                   reset={() => {
                     ui.high(false);
@@ -2068,7 +2082,7 @@ export function Game({
                       </label>
                     )}
                   </Group35>
-                  <Group35 title="Account and privacy">
+                  <Group35 title="Account and privacy">{testBoard&&<button onClick={()=>setPanel("Player board")}>{ux("board")} · {tx("Privacy")}</button>}
                     {hub && (
                       <>
                         <button
@@ -2229,11 +2243,11 @@ export function Game({
                     send={(cmd) => dispatch(cmd, "Personal life")}
                   />
                 ) : lifeTab === 2 ? (
-                  <><Budget s={s} open={openPanel}/><Finance
+                  <><Finance
                     s={s}
                     busy={busy}
                     send={(cmd) => dispatch(cmd, "Personal life")}
-                  /></>
+                  />{ageOf(s)>=30&&<Budget s={s} open={openPanel}/>}</>
                 ) : lifeTab === 3 ? (
                   <MediaPanel
                     s={s}
@@ -2365,7 +2379,10 @@ export function Game({
                 />
               </>
             )}
-            {panel==="Match report"&&!live&&career&&result&&s.id!=="demo"&&<Story74 key={s.id+"."+result.day} s={s} r={result} owner={owner} busy={busy} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]},"Match report")}}/>}
+            {panel==="Match report"&&result&&<div className="fixture75">
+              {result.fixture&&<strong>{tx(result.fixture.tier===0&&result.fixture.cup?"Continental":result.fixture.cup?"National cup":"League")} · {tx(result.fixture.round)}</strong>}
+              {issue&&issue.day===result.day&&<section role="status">⚕ {tx(issue.name)} · {displayDay(dates(issue).back)} <button className="option" onClick={()=>openPanel("Medical")}>{tx("Open Medical")} ›</button></section>}
+              </div>}
             {(panel === "Match centre" || panel === "Match report") &&
               (live && currentReport ? (
                 <Broadcast
@@ -2401,7 +2418,8 @@ export function Game({
                 />
               ) : (
                 <button onClick={close}>{tx("Career")}</button>
-              ))}
+              ))}{panel==="Match report"&&!live&&career&&result&&s.id!=="demo"&&<Story74 number={number} key={s.id+"."+result.day} s={s} r={result} owner={owner} busy={busy} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]},"Match report")}}/>}
+            
           </Modal>
         </ScreenBoundary>
       )}
@@ -2453,7 +2471,7 @@ function LeaguePage({
       "",
     );
   }
-  const area = leagueArea
+  const area = tab===10||leagueArea
     ? 0
     : tab === 5
       ? 2
@@ -2470,7 +2488,7 @@ function LeaguePage({
     "National teams",
     ...sections32,
     "Search",
-    "Continental · World",
+    "Other continents",
     ...euroTitles.slice(0, 3),
     "Domestic cup",
   ];

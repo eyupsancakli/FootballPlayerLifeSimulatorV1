@@ -15,7 +15,7 @@ class MatchViewer{
   this.cv=cv;this.g=cv.getContext("2d");this.m=match;this.o=o;this.own=o.own||"home";this.r=rnd(match.seed||7);
   this.ev=match.events.map((e,i)=>({...e,i})).sort((a,b)=>a.half-b.half||a.min-b.min||a.i-b.i);
   this.clock=0;this.half=1;this.k=0;this.score={home:0,away:0};this.sp=1;this.md=o.mode||"highlights";this.running=false;this.over=false;this.time=0;this.flash=null;this.trail=[];
-  this.T={};for(const s of["home","away"])this.T[s]={s,dir:s===this.own?1:-1,ps:match[s].lineup.map((id,i)=>this.mk(s,id,i))};
+  this.T={};for(const s of["home","away"])this.T[s]={s,dir:s==="home"?1:-1,ps:match[s].lineup.map((id,i)=>this.mk(s,id,i))};
   this.ball={x:52.5,y:34,z:0};this.owner=null;this.cond=null;this.kick(match.kickoff||"home",true);
   this.gen=this.main();this.last=0;this.loop=this.loop.bind(this);
   this.ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>{this.size();this.draw()}):null;this.size();if(this.ro)this.ro.observe(cv.parentNode);this.draw();
@@ -132,7 +132,7 @@ class MatchViewer{
   const me=all.find(p=>p.id===this.o.you),w=this.owner||this.recv;if(w&&w!==me)lab(w);if(me)lab(me,1);
   const n=this.trail.length;for(let i=1;i<n;i++){const a=this.at(...this.trail[i-1]),b=this.at(...this.trail[i]);if(Math.hypot(a[0]-b[0],a[1]-b[1])>60)continue;g.strokeStyle=`rgba(255,255,255,${i/n*.35})`;g.lineWidth=3*i/n;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
   const B=this.at(this.ball.x,this.ball.y),z=this.ball.z*9;g.fillStyle="#0007";g.beginPath();g.arc(B[0]+1+z*.5,B[1]+2+z*.5,R*.4,0,7);g.fill();g.fillStyle="#fff";g.strokeStyle="#07111b";g.lineWidth=1.3;g.beginPath();g.arc(B[0],B[1]-z,R*.43+z*.12,0,7);g.fill();g.stroke();
-  if(this.flash){const f=this.flash,G=f.text==="GOAL",c=f.team?this.m[f.team].color:"#f1f6fa",a=clamp((f.t-(G?.45:0))*6,0,1);if(a>0){
+  if(this.flash&&!this.rep){const f=this.flash,G=f.text==="GOAL",c=f.team?this.m[f.team].color:"#f1f6fa",a=clamp((f.t-(G?.45:0))*6,0,1);if(a>0){
    // the goal card stands in the other half, so the ball in the net and the celebration stay visible
    const q=G?this.at(this.T[f.team].dir>0?25:80,34):[this.w/2,this.h*.13],w=Math.min(this.w-16,G?250:210),h=(G?104:42)*a;g.fillStyle=G?c:"#07111be6";g.beginPath();g.roundRect(clamp(q[0]-w/2,8,this.w-w-8),q[1]-h/2,w,h,8);g.fill();
    const x=clamp(q[0],w/2+8,this.w-w/2-8);g.fillStyle=G?(f.team&&this.m[f.team].text)||"#07111b":c;g.globalAlpha=a;g.font=`700 ${G?50:25}px "Barlow Condensed",Arial,sans-serif`;g.fillText(f.text,x,q[1]-(G?15:-1));if(f.sub){g.font='600 20px Barlow,Arial,sans-serif';g.fillText(f.sub,x,q[1]+27)}g.globalAlpha=1}}

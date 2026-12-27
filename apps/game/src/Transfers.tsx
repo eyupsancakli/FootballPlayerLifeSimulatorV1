@@ -230,9 +230,7 @@ export function Transfers({
  <td className={o.wage===Math.max(...m.offers.map(a=>a.wage))?"leader72":""}>{money(o.wage)}</td><td>{o.years}</td>
  <td className={o.play===Math.max(...m.offers.map(a=>a.play))?"leader72":""}>{o.play }%</td></tr>)}</tbody></table></div></details>}
  {!m.offers.length && (
-            <button onClick={() => switchTo("Contract")}>
-              Back to contract ›
-            </button>
+            <section><p>{tx("No offers yet")}</p><button onClick={() => switchTo("Contract")}>{tx("Search for clubs")} ›</button></section>
           )}
           {m.offers
             .filter((d) => review === undefined || review === d.id)

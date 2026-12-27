@@ -573,6 +573,18 @@ export function Broadcast({
       )}
     </div>
   );
+  const major=(e:Play)=>["goal","yellow","red","sub"].includes(e.type)
+  const chances=m.events.filter(e=>!major(e)&&e.xg!=null)
+  const selected=new Set(m.events.filter(major))
+  for(const side of ["home","away"]){
+    const best=chances.filter(e=>e.team===side).sort((a,b)=>(b.xg??0)-(a.xg??0))[0]
+    if(best)selected.add(best)
+  }
+  for(const e of chances.sort((a,b)=>(b.xg??0)-(a.xg??0)))if(selected.size<8)selected.add(e)
+  const pens=r.fixture?.pens
+  const won=pens?pens[0]>pens[1]:r.home>r.away
+  const winner=(won?m.own:m.own==="home"?"away":"home")
+  const final75=r.fixture?.cup&&r.fixture.round==="Final"
   const cupFinal =
     !live && r.fixture?.tier === 0 && r.fixture.cup
       ? s.circuit?.europe?.data.m.find(
@@ -586,7 +598,8 @@ export function Broadcast({
       {!live && r.fixture?.tier === 0 && r.fixture.cup && (
         <CupSummary s={s} report={r} />
       )}
-      {live&&<div className="live74"><strong>● {tx(paused?"Paused":ux("live74"))} · {minute}′</strong><span>{tx("Your match")} · {minute>d.on&&d.off>d.on?Math.max(3,Math.min(10,grade)).toFixed(1):"—"}</span><button onClick={finish}>{tx("To the result")} ›</button></div>}
+      {live&&<div className="live74"><strong>● {tx(paused?"Paused":ux("live74"))} · {minute}′</strong><span>{tx("Your match")} · {minute>d.on&&d.off>d.on?Math.max(3,Math.min(10,grade)).toFixed(1):"—"}</span><button onClick={finish}>{tx("Skip to the result")} ›</button></div>}
+      {!live&&final75&&<h2 className="cup75">🏆 {tx("Cup winners")} · {m[winner].name}</h2>}
       <section className="score31">
         <div className="row31">
           {[
@@ -605,14 +618,6 @@ export function Broadcast({
                   : cupFinal?.et
                     ? "After extra time"
                     : tx("Full time")}{" "}
-                {!live && r.fixture?.pens
-                  ? " · " +
-                    (r.fixture.travel
-                      ? [...r.fixture.pens].reverse()
-                      : r.fixture.pens
-                    ).join("–") +
-                    " pens"
-                  : ""}
               </small>
             </strong>,
             <b key="a">
@@ -620,6 +625,7 @@ export function Broadcast({
             </b>,
           ]}
         </div>
+        {!live&&pens&&<p className="cup75">{m[winner].name} {tx("won")} <bdi>{Math.max(...pens)}–{Math.min(...pens)}</bdi> {tx("on penalties")}</p>}
         {live ? (
           <div className="timeline31">
             <div style={{ width: (minute / 90) * 100 + "%" }} />
@@ -672,21 +678,10 @@ export function Broadcast({
         </div>
       )}
       {(live || tab === 0) && (
-        <div className={live ? "pair31 watch31" : "overview34"}>
+        <div className={live ? "pair31 watch31" : "overview34"}>{!live&&card}
           <section>
             {live
-              ? pitch
-              : replay !== undefined && (
-                  <div className="replay34">
-                    {pitch}
-                    <button onClick={() => watch(undefined)}>
-                      {tx("Close")}
-                    </button>
-                  </div>
-                )}
-            {live ? (
-              <>
-                <div className="tabs31">
+              ? <>{null}                <div className="tabs31 controls75">
                   <button
                     onClick={(e) => {
                       e.currentTarget.blur();
@@ -729,7 +724,18 @@ export function Broadcast({
                     </button>
                   ))}
                 </div>
-                {recent74&&<div className="moment74"><strong>{ux("moment74")}</strong> {event(recent74)}</div>}
+{pitch}</>
+              : replay !== undefined && (
+                  <div className="replay34"><h3>{tx("Watch again")}</h3>
+                    {pitch}<p>{m.events[replay]&&event(m.events[replay]!)}</p>
+                    <button onClick={() => watch(undefined)}>
+                      {tx("Close")}
+                    </button>
+                  </div>
+                )}
+            {live ? (
+              <>
+                {recent74&&<div className="moment74"><strong>{recent74.player==="you"?ux("moment74"):tx("Your pass")}</strong> {event(recent74)}</div>}
                 <p className="event72" aria-live="polite">
                   {visible.length ? event(visible.at(-1)!) : tx("Kick-off")}
                 </p>
@@ -737,20 +743,11 @@ export function Broadcast({
             ) : (
               <>
                 <h3>{tx("Big moments")}</h3>
-                {!m.events.some(
-                  (e) =>
-                    e.xg != null &&
-                    (e.type === "goal" || e.xg >= 0.12 || e.player === "you"),
-                ) && <p>{tx("No big moments")}</p>}
-                {m.events.map(
-                  (e, i) =>
-                    e.xg != null &&
-                    (e.type === "goal" ||
-                      e.xg >= 0.12 ||
-                      e.player === "you") && (
+                {!selected.size&&<p>{tx("No big moments")}</p>}
+                {m.events.map((e,i)=>selected.has(e)&&(
                       <div className="row31" key={i}>
                         <span>{event(e)}</span>
-                        <button
+                        {e.xg!=null&&<button
                           onClick={() => {
                             audio31("start", m.own === "home");
                             if (replay === i) v.current?.replay(i);
@@ -763,7 +760,7 @@ export function Broadcast({
                           }}
                         >
                           {tx("Watch again")}
-                        </button>
+                        </button>}
                       </div>
                     ),
                 )}
@@ -771,7 +768,7 @@ export function Broadcast({
             )}
           </section>
           <aside>
-            {card}
+            {live&&card}
             {!live && (
               <section>
                 <h3>{tx("Best players")}</h3>
