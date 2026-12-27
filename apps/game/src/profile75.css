@@ -1,0 +1,84 @@
+.pf75{color:var(--tx);display:grid;grid-template-columns:minmax(0,1fr);gap:14px;line-height:1.45;overflow-wrap:anywhere;padding-bottom:72px;font-variant-numeric:tabular-nums}
+.pf75 *{min-width:0;box-sizing:border-box}
+.pf75 :is(h1,h3){margin:0;color:var(--tx)}
+.pf75 h1{font-size:clamp(23px,3vw,34px)}
+.pf75 h3{font-size:21px}
+.pf75 small{display:block;color:var(--mut);font-size:14px}
+body main.vPage .pf75 :is(button,select,summary){min-height:44px;max-width:100%;font-size:max(14px,1rem);white-space:normal;line-height:1.3;cursor:pointer}
+body .pf75 :is(.pfBox,.pfNews,.pfHero){border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card);color:var(--tx)}
+.pfTop,.pfHead,.pfLine,.pfTools,.pfNews,.pfTabs,.pfRow,.pfSkill>div:first-child{display:flex;align-items:center;gap:8px}
+.pfLine,.pfHead,.pfRow,.pfSkill>div:first-child{justify-content:space-between}
+.pfHead{margin-bottom:10px;flex-wrap:wrap}
+.pfLine,.pfRow,.pfGame,.pfSeason{padding-block:10px;border-bottom:1px solid var(--soft)}
+.pfLine span{color:var(--mut)}
+.pfLine strong,.pfRow strong{text-align:end}
+body .pf75 .pfHero{padding:0}
+.pfTop{padding:14px 18px;gap:16px}
+.pfFace{width:110px;aspect-ratio:1;overflow:hidden;border-radius:8px;flex:none;background:linear-gradient(120deg,#1d5152,#10283a)}
+.pfFace svg{display:block;width:100%;height:auto}
+.pfNums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:4px;padding-block:6px}
+.pfTop .pfNums{margin-inline-start:auto;width:44%}
+.pfNums b{font-size:20px;line-height:1.3}
+.pfTop b{font-size:25px}
+.pfInfo,.pfThree,.pfTwo,.pfStack,.pfEntry{display:grid;gap:14px}
+.pfInfo,.pfThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pfInfo{gap:0;border-top:1px solid var(--line)}
+.pfTwo{grid-template-columns:1.55fr 1fr}
+.pfStack{align-content:start}
+body main.vPage .pf75 :is(.pfInfo>button,.pfRow,.pfLink,.pfGame button,.pfPlot button,.club35){background:none;border:none;color:var(--tx);text-align:start;padding:0}
+body main.vPage .pf75 :is(.pfLink,.club35){color:var(--teal)}
+body main.vPage .pf75 .pfInfo>*{padding:12px 30px 12px 16px;position:relative;text-align:start;border-inline-end:1px solid var(--line);border-radius:0}
+.pfInfo>*:after{content:"›";position:absolute;inset-inline-end:12px;top:40%;color:var(--acc)}
+.pfInfo strong,.pfInfo .club35{display:flex;align-items:center;gap:7px;min-height:44px}
+.pfRow,.pfGame button{width:100%}
+.pfTabs{position:sticky;top:65px;background:var(--bg);z-index:10;overflow-x:auto;scrollbar-width:none;padding-block:5px}
+.pfTabs button{flex:none}
+.pfTools{flex-wrap:wrap}
+body main.vPage .pf75 :is(.pfTabs,.pfTools) button[aria-pressed=true]{color:var(--acc);border:1px solid var(--acc);background:var(--pick)}
+.pfGame button{display:grid;align-items:center;grid-template-columns:26px 1fr auto;gap:9px}
+.pfGame small{margin-top:4px}
+.pfRate{display:inline-block;padding:4px 8px;border:1px solid currentColor;border-radius:5px;margin-inline-start:5px}
+body main.vPage .pf75 .pfNews{display:grid;grid-template-columns:auto 1fr auto;text-align:start;padding:14px}
+.pfNews>b{font-size:28px;color:var(--teal)}
+.pfSkill{padding-block:8px}
+.pfSkill small{display:inline;color:var(--acc)}
+.pfSkill>div+div{margin-top:6px;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.pfSkill i{display:block;height:100%}
+.pfPitch{position:relative;background:#143f30;padding:6px;border-radius:8px;max-width:370px;margin:auto}
+.pfPitch svg{display:block}
+.pfPitch b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff44;width:12px;height:12px}
+.pfPitch b:not(:empty){width:34px;height:34px;text-align:center;line-height:30px;color:#0a121d;border:2px solid #0a121d;font-size:14px}
+.pfEntry{grid-template-columns:115px 1fr 48%;align-items:center;padding:6px}
+.pfSelected{background:linear-gradient(90deg,var(--pick),transparent)}
+.pfPlot{position:relative;display:flex;height:150px;margin:48px 0 84px;background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 25%)}
+.pfPlot>i{position:absolute;width:100%;border-top:1px dashed var(--mut);pointer-events:none}
+body main.vPage .pf75 .pfPlot button{position:relative;flex:1;height:100%;text-align:center;overflow:visible}
+.pfPlot button:before{content:"";position:absolute;height:100%;width:1px;background:var(--soft);left:50%;top:0}
+.pfPlot button>*{position:absolute;left:50%;transform:translateX(-50%);font-size:14px;font-weight:bold}
+.pfPlot span:after{content:"";display:block;width:12px;height:12px;background:currentColor;border-radius:50%;margin:2px auto -6px}
+.pfPlot button div{top:calc(100% + 10px);white-space:nowrap}
+.pfPlot em{display:block;font-style:normal}
+.pfMoment{border-inline-start:2px solid var(--line);padding:0 15px 20px;position:relative;margin:10px}
+.pfMoment:before{content:"";position:absolute;inset-inline-start:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.pf75 button:hover{outline:1px solid var(--teal);outline-offset:-2px}
+@media(max-width:920px){
+.pfTop{flex-wrap:wrap}.pfTop .pfNums{width:100%}.pfFace{width:74px}
+.pfTwo,.pfThree{grid-template-columns:minmax(0,1fr)}.pfEntry .pfNums{grid-column:1/-1}.pfEntry{grid-template-columns:auto 1fr}
+.pf75:not(.pfTab0) :is(.pfTop .pfNums,.pfInfo){display:none}
+.pf75:not(.pfTab0) .pfFace{width:48px}
+}
+@media(max-width:680px){
+.pf75,.pfTwo,.pfThree,.pfStack{gap:10px}
+body .pf75 .pfBox:not(.pfHero){padding:11px}
+.pfTop{padding:10px;gap:10px}.pfTop>div:nth-child(2){flex:1}.pfTop .pfNums{flex:0 0 100%}
+.pfInfo{grid-template-columns:1fr}
+body main.vPage .pf75 .pfInfo>*{display:grid;align-items:center;grid-template-columns:29% 1fr;border-top:1px solid var(--line);padding-block:4px}
+.pfInfo small:last-child{display:none}
+.pfNums b{font-size:17px}.pfNums{gap:2px}.pfNums small{font-size:14px}
+.pfGame button{grid-template-columns:24px 1fr}.pfGame button>div:last-child{grid-column:2}
+.pfPlot em{font-size:0}.pfPlot em:after{content:"*";font-size:14px}
+.pfPlot button div small{letter-spacing:-.7px}
+.pfTools>*{flex:1;padding-inline:4px}
+}
+@media(max-width:420px){.pfTop .pfNums{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.pfPlot:has(button:nth-child(10)){height:118px;margin-bottom:124px}.pfPlot button:nth-child(odd) div{top:calc(100% + 64px)}}
+@media(orientation:landscape) and (max-height:490px){.pfTop{flex-wrap:nowrap}.pfTop .pfNums{flex:1;margin:0}.pfFace{width:50px}.pfInfo{grid-template-columns:repeat(3,1fr)}.pf75:not(.pfTab0) .pfHero{display:none}.pfTabs{top:0}}

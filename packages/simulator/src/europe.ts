@@ -295,6 +295,7 @@ export function advanceEurope(s: Slot, day: number, background = false) {
     c.games = [
       {
         day,
+        clubId: s.career?.active.id, start: r.detail ? r.detail.on === 0 : undefined, saves: r.detail?.saves, tackles: r.detail?.tackles,
         cup: euKeys.indexOf(stop.cup),
         opponent,
         stage,

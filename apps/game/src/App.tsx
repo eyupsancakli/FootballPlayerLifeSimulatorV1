@@ -1,3 +1,7 @@
+import {Profile75,profileIndex} from "./Profile75.tsx"
+import {trace} from "./playerLog.ts"
+import {Budget} from "./Legacy.tsx"
+import {Physical} from "./Advanced.tsx"
 import {Journal} from "./Journal.tsx"
 import {Guide74,Story74} from "./DebutPanel.tsx"
 import {read74,write74,key74} from "./debut74.ts"
@@ -206,7 +210,7 @@ function Modal({
               ‹ {labelOf(from)}
             </button>
           )}
-        {title !== "Match centre" && (
+        {title !== "Match centre" && profileIndex(title)<0 && (
           <div className="vSplit">
             <h2 tabIndex={-1}>{labelOf(title)}</h2>
           </div>
@@ -626,6 +630,7 @@ export function Game({
         : [entry, ...entries.filter((x) => x.slot.id !== next.id)],
     );
     const key=key74(owner,next)
+    trace(key,next)
     if(created)write74(key,"open")
     if (!hub || next.id!==s.id) showTour(created||read74(key)==="open");
     if(hub&&s.id===next.id&&s.academy?.sessions[0]!==next.academy?.sessions[0]&&next.academy)write74(key+".focus","yes")
@@ -1020,8 +1025,6 @@ export function Game({
       : [
             "League",
             "Football world",
-            "International",
-            "Awards",
             "Fixtures",
             "Results",
           ].includes(panel)
@@ -2158,15 +2161,30 @@ export function Game({
                     <b>{p} pts</b>
                   </div>
                 ))}
-            {career && (panel === "International" || panel === "Awards") && (
-              <International
+            {career&&profileIndex(panel)>=0&&<Profile75 s={s} store={key74(owner,s)} role={role} number={number} panel={panel} open={openPanel} review={review}
+              nation={<International s={s} busy={busy} send={cmd=>dispatch(cmd,"International")} profile/>}
+              legacy={              <Legacy
+                key={s.id + String(s.retired)}
                 s={s}
                 busy={busy}
-                send={(cmd) => dispatch(cmd, "International")}
-                awards={panel === "Awards"}
+                review={review}
+                number={number}
+                open={openPanel}
+                send={(cmd) =>
+                  dispatch(
+                    cmd,
+                    cmd.kind === "retire" ||
+                      (cmd.kind === "legacy" && cmd.action === "close")
+                      ? "Career review"
+                      : "",
+                  )
+                }
               />
-            )}
-            {career && ["Career stats", "Fixtures"].includes(panel) && (
+}
+              health={<><h3>{tx(condition(s))}</h3><Medical s={s} busy={busy||s.retired} choose={plan=>dispatch({kind:"rehab",plan},"Medical")}/>{s.academy&&<Physical s={s}/>}</>}
+              contract={<><h3>{career.signed} – {career.signed+career.active.years} · {money(career.active.wage)}{tx("/week")}</h3><Transfers open={openPanel} s={s} busy={busy||s.retired||farewell(s)} send={cmd=>dispatch(cmd,"Profile contract")}/></>}/>}
+            {career && panel === "Fixtures" && (
+
               <button
                 className="option"
                 onClick={() => openPanel("International")}
@@ -2211,11 +2229,11 @@ export function Game({
                     send={(cmd) => dispatch(cmd, "Personal life")}
                   />
                 ) : lifeTab === 2 ? (
-                  <Finance
+                  <><Budget s={s} open={openPanel}/><Finance
                     s={s}
                     busy={busy}
                     send={(cmd) => dispatch(cmd, "Personal life")}
-                  />
+                  /></>
                 ) : lifeTab === 3 ? (
                   <MediaPanel
                     s={s}
@@ -2231,33 +2249,6 @@ export function Game({
                   />
                 )}
               </>
-            )}
-            {panel === "Career review" && career && (
-              <Legacy
-                key={s.id + String(s.retired)}
-                s={s}
-                busy={busy}
-                review={review}
-                number={number}
-                open={openPanel}
-                send={(cmd) =>
-                  dispatch(
-                    cmd,
-                    cmd.kind === "retire" ||
-                      (cmd.kind === "legacy" && cmd.action === "close")
-                      ? "Career review"
-                      : "",
-                  )
-                }
-              />
-            )}
-            {panel === "Career stats" && career && (
-              <button
-                className="option"
-                onClick={() => openPanel("Career review")}
-              >
-                {tx("Career review")} ›
-              </button>
             )}
             {panel === "Transfers" && career && (
               <Transfers
@@ -2279,7 +2270,7 @@ export function Game({
                 train={() => openPanel("Training")}
               />
             )}
-            {(panel === "Player details" || panel === "Medical") && (
+            {!Boolean(career) && (panel === "Player details" || panel === "Medical") && (
               <>
                 {identity}
                 <Profile
@@ -2345,7 +2336,7 @@ export function Game({
                 </details>
               </>
             )}
-            {panel === "Career stats" && (
+            {!career && panel === "Career stats" && (
               <>
                 <Analytics s={s} review={review} />
                 <Stats

@@ -123,6 +123,28 @@ try{
   await page.click('#start .play72')
   await page.waitForSelector('.earned75',{timeout:12000})
   console.log('QA badge after reload')
+  await page.click('#hero3 h1 button')
+  await page.waitForSelector('.pfTabs')
+  for(let i=0;i<8;i++){
+   await page.evaluate(j=>document.querySelectorAll('.pfTabs button')[j].click(),i)
+   await page.waitForSelector('.pfTab'+i,{timeout:5000})
+   for(const [width,height] of [[360,600],[390,664],[568,320],[667,331],[844,340],[1280,860]]){
+    await page.setViewport({width,height,isMobile:true,hasTouch:true,deviceScaleFactor:1})
+    for(const theme of ['dark','light'])for(const large of ['false','true']){
+     await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
+     await inspect('profile'+i+' '+width+theme+large)
+     const issue=await page.evaluate(()=>{
+       const e=document.querySelector('.pfTabs button[aria-pressed=true]'),p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect()
+       return r.left<p.left-1||r.right>p.right+1||r.height<44
+     })
+     if(issue){failures++;console.log('QA tab clipping',i,width,theme,large)}
+    }
+   }
+   console.log('QA profile',i,checks,failures)
+  }
+  await page.goBack()
+  await page.waitForSelector('.pfTab6',{timeout:5000})
+  console.log('QA profile back')
  }
  console.log('QA completed',lang,checks,failures)
  }catch(e){failures++;console.log('QA incomplete',lang,e.message.slice(0,150),await page.evaluate(()=>document.body.innerText.slice(-95)))}
