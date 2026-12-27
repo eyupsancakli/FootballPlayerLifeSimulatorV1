@@ -4,14 +4,20 @@ export const getClub = (id: number) => identities()?.index[id];
 export const crests = () => (globalThis as any).ClubCrests;
 let ready: Promise<void> | undefined;
 export function loadIdentity(): Promise<void> {
-  return (ready ??= new Promise((resolve, reject) => {
+  return (ready ??= new Promise<void>((resolve, reject) => {
+    function inject(attempt:number) {
     const el = document.createElement("script");
     el.src = "/identity33.js";
-    el.onerror = reject;
+    el.onerror = () => {
+      el.remove();
+      if(attempt<2)setTimeout(()=>inject(attempt+1),350*(attempt+1));
+      else reject(Error("Club script unavailable"));
+    };
     el.onload = () =>
       Promise.resolve((window as any).identityReady)
         .then(async () => {
           const { catalogue, cupGuests } = await import("@fpls/simulator");
+          if(!catalogue.every(c=>getClub(c.id)))throw Error("Missing club");
           for (const c of catalogue) {
             const v = getClub(c.id);
             if (!v) throw Error("Missing club");
@@ -37,7 +43,9 @@ export function loadIdentity(): Promise<void> {
         })
         .catch(reject);
     document.head.append(el);
-  }));
+    }
+    inject(0);
+  }).catch((error)=>{ ready=undefined;throw error; }));
 }
 export function renameHistory(s: Slot) {
   const reg = identities();

@@ -24,3 +24,34 @@ No offers yet|Aún sin ofertas|Aucune offre|Noch keine Angebote|لا عروض ب
 Search for clubs|Buscar clubes|Chercher des clubs|Vereine suchen|البحث عن أندية|Cerca club|Procurar clubes|Kulüp ara
 Opened|Inaugurado|Ouverture|Eröffnet|الافتتاح|Inaugurato|Inaugurado|Açılış`.split("\n").map(row=>row.split("|"))
 export const corrections75=new Map(rows.map(row=>[row[0]!,row]))
+
+const revision48=`Loading…|Yükleniyor…|Wird geladen…|جارٍ التحميل…
+Start|Başla|Start|ابدأ
+Cup winners|Kupa şampiyonu|Pokalsieger|أبطال الكأس
+Privacy|Gizlilik|Datenschutz|الخصوصية
+National cup|Ulusal kupa|Landespokal|الكأس المحلية
+Seasons|Sezonlar|Spielzeiten|المواسم
+Exit setup|Kurulumdan çık|Einrichtung verlassen|مغادرة الإعداد
+New career|Yeni kariyer|Neue Karriere|مسيرة جديدة
+Play-off|Play-off|Play-off|الملحق
+Final|Final|Finale|النهائي
+League champions|Lig şampiyonu|Ligameister|أبطال الدوري
+Promoted|Üst lige çıktı|Aufgestiegen|صعد إلى الدرجة الأعلى
+Relegated|Küme düştü|Abgestiegen|هبط إلى الدرجة الأدنى
+Average|Ortalama|Durchschnitt|المتوسط
+Days|Gün|Tage|أيام
+Form|Form|Form|المستوى
+Market value|Piyasa değeri|Marktwert|القيمة السوقية
+Trophies|Kupalar|Titel|البطولات
+Last match|Son maç|Letztes Spiel|المباراة الأخيرة
+Training|Antrenman|Training|التدريب
+Details|Ayrıntılar|Details|التفاصيل
+(optional)|(isteğe bağlı)|(optional)|(اختياري)
+Position|Mevki|Position|المركز
+Comeback|Geri dönüş|Comeback|العودة
+Transfers|Transferler|Transfers|الانتقالات
+Fans|Taraftarlar|Fans|الجماهير
+Pause|Duraklat|Pause|إيقاف مؤقت
+Offline|Çevrimdışı|Offline|غير متصل`
+const local48=new Map(revision48.split("\n").map(line=>{const parts=line.split("|");return [parts[0]!,parts] as const}))
+export const reviewed48=(key:string,lang:string)=>local48.get(key)?.[["","tr","de","ar"].indexOf(lang)]

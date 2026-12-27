@@ -1,4 +1,4 @@
-import {corrections75} from "./corrections75.ts"
+import {corrections75,reviewed48} from "./corrections75.ts"
 import {profileText} from "./profileText.ts"
 import { groundMail, groundWords } from "./ground.ts";
 import { interfaceText } from "./interfaceText.ts";
@@ -59,7 +59,7 @@ export function setLanguage(value: string) {
 }
 export function tx(key: string): string {
   if (locale === "en") return key;
-  const correction=corrections75.get(key)?.[order.indexOf(locale)]
+  const correction=reviewed48(key,locale)??corrections75.get(key)?.[order.indexOf(locale)]
   if(correction)return correction
   const extra = (globalThis as any).fpsIdentity?.text?.[key]?.[
     order.indexOf(locale)

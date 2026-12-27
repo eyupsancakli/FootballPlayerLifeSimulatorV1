@@ -23,7 +23,13 @@ try{
  const page=await browser.newPage()
  page.setDefaultTimeout(4800)
  await page.setRequestInterception(true)
- page.on('request',r=>r.url().startsWith(host+'/')||r.url().startsWith('data:')||r.url().startsWith('blob:')?r.continue():r.abort())
+ const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
+ page.on('request',r=>{
+   if(!r.url().startsWith(host+'/'))return /^(data:|blob:)/.test(r.url())?r.continue():r.abort()
+   const path=new URL(r.url()).pathname
+   if(faults.delete(path))return path==='/clubs33.json'?r.respond({status:200,body:'{}'}):r.respond({status:503,body:'test fault'})
+   return r.continue()
+ })
  page.on('pageerror',e=>{failures++;console.log('QA JS',e.message.slice(0,120))})
  for (const lang of ['es','fr','de','ar','it','pt','tr','en']){
  try{
@@ -53,6 +59,8 @@ try{
  await inspect('guest')
  await page.click('.guestChoice button')
  await page.waitForSelector('#start .menu button')
+ if(faults.size)throw Error('not exercised '+[...faults])
+ if(lang==='es')console.log('QA recovered script, dictionary and invalid clubs')
  await inspect('menu')
  await page.click('#start .menu button:nth-last-child(2)')
  await page.waitForSelector('.rank73 li')
@@ -127,8 +135,37 @@ try{
   await page.evaluate(()=>{document.documentElement.dataset.theme='dark'})
   await size(390)
   await page.waitForSelector('.guide74')
+ // Two real browser contexts sharing the same guest device store.
+ const sibling=await browser.newPage()
+ await sibling.setRequestInterception(true)
+ sibling.on('request',r=>r.url().startsWith(host+'/')||/^(data:|blob:)/.test(r.url())?r.continue():r.abort())
+ const resume48=async()=>{
+   await sibling.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
+   if(await sibling.$('.guestChoice button'))await sibling.click('.guestChoice button')
+   await sibling.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
+   await sibling.click('#start .save72 .play72')
+   await sibling.waitForSelector('.guide74 .focus74 button[aria-pressed=false]:enabled',{timeout:12000})
+ }
+ await sibling.goto(host+'/play')
+ await resume48()
+ const before48=await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
   await page.click('.guide74 .focus74 button[aria-pressed=false]')
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
+  await page.waitForFunction(old=>{const el=document.querySelector('.guide74 .focus74 button[aria-pressed=true]');return el&&!el.disabled&&el.textContent!==old},{timeout:10000},before48)
+  const expected48=await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)
+  await sibling.click('.guide74 .focus74 button[aria-pressed=false]')
+  await sibling.waitForFunction(()=>document.body.innerText.includes('Load the newest'),{timeout:10000})
+  await Promise.all([sibling.waitForNavigation(),sibling.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
+  await resume48()
+  if(await sibling.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
+  await sibling.close()
+  console.log('QA two tabs recovered')
+  await page.setOfflineMode(true)
+  await page.waitForSelector('.saveNotice',{timeout:4000})
+  await page.waitForFunction(()=>document.body.innerText.includes('Offline'),{timeout:4000})
+  await page.setOfflineMode(false)
+  await page.waitForFunction(()=>!document.body.innerText.includes('Offline · Cloud backup unavailable'),{timeout:4000})
+  console.log('QA offline online recovered')
   for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
   await size(390)
   for(let i=1;i<=4;i++){
@@ -169,6 +206,19 @@ try{
   for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
+   if(selector==='.vSettings'){
+     const sound=await page.evaluate(()=>{
+       const controls=document.querySelectorAll('.audio31 input')
+       if(controls.length!==4)return false
+       const first=controls[0].checked
+       controls[0].click()
+       const toggled=controls[0].checked!==first&&controls[1].disabled===first
+       controls[0].click()
+       return toggled&&controls[0].checked===first&&localStorage.getItem('fps31.sound')===String(+first)
+     })
+     if(!sound)throw Error('sound toggle')
+     console.log('QA sound toggle persisted')
+   }
    for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
      await page.setViewport({width,height:width>600?720:800,isMobile:true,hasTouch:true,deviceScaleFactor:1})
      await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.scrollTo(0,0)},theme)

@@ -305,8 +305,8 @@ export function Review({
       {done && r.fixture?.pens && (
         <div className="competition">
           <b>
-            {r.fixture.pens[0] > r.fixture.pens[1] ? "Won" : "Lost"}{" "}
-            {r.fixture.pens.join(" – ")} on penalties
+            {tx(r.fixture.pens[0] > r.fixture.pens[1] ? "Won" : "Lost")}{" "}
+            {r.fixture.pens.join(" – ")} {tx("on penalties")}
           </b>
         </div>
       )}
@@ -337,21 +337,21 @@ export function Review({
           (d.sheet.status === "Not selected" ||
             d.sheet.status === "Suspended" ||
             d.sheet.status === "Injured")
-            ? d.sheet.status
+            ? tx(d.sheet.status)
             : d.on === 0
               ? tx("Starting XI")
               : minute <= d.on
                 ? done
                   ? tx("Unused substitute")
                   : tx("On the bench")
-                : "Came on · " + d.on + "′"}{" "}
+                : tx("Came on") + " · " + d.on + "′"}{" "}
           {minute >= d.off &&
             d.off < 90 &&
             (d.red
-              ? " · Sent off "
+              ? " · " + tx("Sent off") + " "
               : d.injury
-                ? " · Injured "
-                : " · Subbed off ") +
+                ? " · " + tx("Injured") + " "
+                : " · " + tx("Subbed off") + " ") +
               d.off +
               "′"}
         </div>

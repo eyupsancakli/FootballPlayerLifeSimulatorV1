@@ -54,10 +54,28 @@ const Review = lazy(async () => {
       ),
   };
 });
+// Only before mount. A failed module URL can remain rejected for this document.
+async function gameModule(){
+  const guard = "fps.startup.refresh";
+  try {
+    const module = await import("./App.tsx");
+    try {sessionStorage.removeItem(guard)} catch {}
+    return module;
+  } catch (error) {
+    try {
+      const now=Date.now();
+      if(navigator.onLine && now-Number(sessionStorage.getItem(guard)||0)>60000){
+        sessionStorage.setItem(guard,String(now));
+        location.reload();
+      }
+    } catch {}
+    throw error;
+  }
+}
 const Game = lazy(async () => {
   try {
     // Fetch both only after the session gate opens. Never mount before club names resolve.
-    const [, module] = await Promise.all([loadIdentity(), import("./App.tsx")]);
+    const [, module] = await Promise.all([loadIdentity(), gameModule()]);
     return { default: module.Game };
   } catch {
     return {
