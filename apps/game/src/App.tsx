@@ -1,4 +1,5 @@
 import {ux} from "./ux.ts";
+import {askWorld} from "./worldBridge.ts";
 import {Ground} from "./Ground.tsx";
 import { Europe, CupSummary } from "./Europe.tsx";
 import { euKeys, titles as euroTitles } from "@fpls/simulator";
@@ -237,6 +238,23 @@ function label(s: Slot) {
     (s.id === "demo" ? "Demo · " : "") +
     displayDay(s.today)
   );
+}
+function Venue72({slot,id}:{slot:Slot;id:number}){
+  const [expanded,toggle]=useState(false);
+  const [venue,setVenue]=useState<{cap:number;std:string}|null>();
+  useEffect(()=>{
+    if(!expanded||venue)return;
+    let active=true;
+    askWorld({mode:"Club/"+id,club:id,player:0,own:slot.career?.active.id,
+      day:slot.today,games:slot.games,year:slot.year,clubs:slot.living?.clubs??[],follows:slot.living?.follows??[]})
+      .then(({club})=>{if(active)setVenue(club?.id===id && club.cap>0 && club.std?club:null)})
+      .catch(()=>{if(active)setVenue(null)});
+    return ()=>{active=false}
+  },[expanded,id,slot]);
+  return <details className="venue72" onToggle={e=>toggle(e.currentTarget.open)}>
+    <summary>{tx("Stadium")} · {venue?venue.std+" · "+venue.cap.toLocaleString():clubFor(id)?.name}</summary>
+    {expanded&&(venue?<Ground id={id} cap={venue.cap} name={venue.std}/>:<p role="status">{tx(venue===null?"No results":"Loading…")}</p>)}
+  </details>
 }
 export function App() {
   return (
@@ -1061,7 +1079,7 @@ export function Game({
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
-  if(testBoard&&panel==="Player board") return <Suspense fallback={<p>Loading…</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
+  if(testBoard&&panel==="Player board") return <Suspense fallback={<p className="hint72" role="status">{tx("Loading…")}</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
     return (<>
       {replacement && <main className="replace72"><h2>{tx("Starting this career will replace your only guest save. Continue?")}</h2>
@@ -1457,8 +1475,7 @@ export function Game({
                         )}
                       />
                     )}
-                    {stadium && stadium.cap>0 && <details className="venue72"><summary>{tx("Stadium")} · {stadium.std} · {stadium.cap.toLocaleString(ui.lang)}</summary>
-                      <Ground id={stadium.id} cap={stadium.cap} name={stadium.std}/></details>}
+                    {stadium&&s.living&&!worldError&&<Venue72 key={stadium.id} slot={s} id={stadium.id}/>}
                     {matchday && !pendingView && <button className="play72" disabled={busy||jumping} onClick={()=>go()}>{tx("Watch the match")} ›</button>}
                     {matchday && !pendingView && (
                       <button disabled={busy} onClick={() => go(true)}>
