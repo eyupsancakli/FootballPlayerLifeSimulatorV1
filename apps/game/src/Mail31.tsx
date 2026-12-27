@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { Ground } from "./Ground.tsx";
 import { groundMail } from "./ground.ts";
 import { Team35 } from "./Shared35.tsx";
@@ -112,6 +113,7 @@ export function Mail31({
   open,
   mark,
 }: Props) {
+  const [query, search] = useState("");
   const [folder, fold] = usePage("bucket35", 0),
     [index, page] = usePage("mailPage35", 0);
   const t = s.stories;
@@ -480,9 +482,11 @@ export function Mail31({
       Number(!!b.need) - Number(!!a.need) ||
       (a.need ? (a.due ?? Infinity) - (b.due ?? Infinity) : b.day - a.day),
   );
+  const q72=query.trim().toLocaleLowerCase();
+  const matches=rows.filter(x=>!q72||[x.from,x.text,tx(x.group)].some(v=>v.toLocaleLowerCase().includes(q72)))
   const pending = rows.filter((x) => x.need);
-  const groups = buckets35(rows, s.today);
-  const list = filter === "To answer" ? pending : (groups[folder] ?? []);
+  const groups = buckets35(matches, s.today);
+  const list = filter === "To answer" ? matches.filter(x=>x.need) : q72 ? matches : (groups[folder] ?? []);
   const p35 = Math.max(0, Math.min(index, Math.ceil(list.length / 6) - 1));
   const current =
       rows.find((x) => x.id === active) ??
@@ -508,6 +512,7 @@ export function Mail31({
         </button>
       </div>
       {controls}
+      {(wide||!active)&&<input className="search72" type="search" aria-label={ux("search")} placeholder={ux("search")} value={query} onChange={e=>{search(e.target.value);page(0);fold(0);pick("");answered("")}}/>}
       <div className={"inbox31 " + (active ? "reading31" : "")}>
         <section>
           <div className="tabs31">
@@ -528,7 +533,7 @@ export function Mail31({
               </button>
             ))}
           </div>
-          {(filter === "To answer"
+          {(filter === "To answer" || q72
             ? [""]
             : ["This week", "A week ago", "A month ago"]
           ).map((label, i) => (
@@ -574,7 +579,7 @@ export function Mail31({
                       )}
                     </button>
                   ))}
-                  {!visible.length && tx("All caught up")}
+                  {!visible.length && (q72?tx("No results"):filter==="To answer" && rows.some(x=>x.unread)?<button className="option" onClick={()=>{change("All");fold(Math.max(0,groups.findIndex(g=>g.some(x=>x.unread))));page(0);pick("")}}>{tx("Unread")} · {rows.filter(x=>x.unread).length} ›</button>:tx("All caught up"))}
                   <Pager35
                     page={p35}
                     total={Math.ceil(list.length / 6)}
@@ -612,9 +617,9 @@ export function Mail31({
                   .map((c) => <Team35 key={c.id} id={c.id} />)}
             </>
           ) : (
-            <p>{response || tx(wide ? "All caught up" : "Select a message")}</p>
+            response || (visible.length ? <p>{tx("Select a message")}</p> : null)
           )}
-          {next && (
+          {next && !q72 && (
             <button
               className="vLink"
               disabled={busy}

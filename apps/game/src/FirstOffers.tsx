@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { Crest } from "./Crest.tsx";
 import { Flag } from "./Navigation.tsx";
 import { tx, countryName } from "./language.ts";
@@ -127,7 +128,12 @@ export function FirstOffers({
           {tx("‹ All offers")}
         </button>
       )}
-      <div className={"offerGrid " + (chosen ? "picked" : "")}>
+      {!chosen && offers.length>1 && <details className="compare72" open><summary>{ux("compare")}</summary>
+ <div className="table72"><table><thead><tr>{["Club","Per week","Years","Playing chance"].map(k=><th key={k}>{tx(k)}</th>)}</tr></thead>
+ <tbody>{offers.map(o=><tr key={o.id}><th scope="row">{clubFor(o.id)?.name}</th>
+ <td className={o.wage===Math.max(...offers.map(a=>a.wage))?"leader72":""}>{money(o.wage)}</td><td>{o.years}</td>
+ <td className={o.chance===Math.max(...offers.map(a=>a.chance))?"leader72":""}>{o.chance }%</td></tr>)}</tbody></table></div></details>}
+ <div className={"offerGrid " + (chosen ? "picked" : "")}>
         {(chosen ? [chosen] : offers).map((o) => {
           const c = clubFor(o.id)!;
           const peers = c.division

@@ -239,6 +239,7 @@ export function Competitions({
                   {tx("Season starts")} · {displayDay(league.games[0]!.day)}
                 </p>
               )}{" "}
+              {league.rows.some(r=>r.id===id)&&<div className="hint72"><b>{tx("Your club")} · #{league.rows.findIndex(r=>r.id===id)+1}</b><span>{league.rows.find(r=>r.id===id)?.pts} {tx("Pts")}</span></div>}
               <div className="standings">
                 <div className="standing">
                   {[

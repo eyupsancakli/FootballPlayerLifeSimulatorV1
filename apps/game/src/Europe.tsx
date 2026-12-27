@@ -148,7 +148,7 @@ export function EuroCards({
             "Full fixtures begin next season. Existing results are preserved.",
           )}
         </p>
-        <div className="euGrid">
+        <div className="euGrid" role="group" aria-label={tx("European cups")}>
           {euKeys.map((k, i) => (
             <button key={k} className="euCard" onClick={() => choose(i)}>
               <Sign k={k} />
@@ -171,7 +171,7 @@ export function EuroCards({
           )}
         </p>
       )}
-      <div className="euGrid">
+      <div className="euGrid" role="group" aria-label={tx("European cups")}>
         {euKeys.map((k, i) => (
           <button className="euCard" key={k} onClick={() => choose(i)}>
             <Sign k={k} />
@@ -568,7 +568,7 @@ export function Europe({
                 }
               >
                 <h4>{date(d)}</h4>
-                <div className="euGrid">
+                <div className="euGrid" role="group" aria-label={tx("European cups")}>
                   {list
                     .filter((x: any) => x.date === d)
                     .map((x: any) => (

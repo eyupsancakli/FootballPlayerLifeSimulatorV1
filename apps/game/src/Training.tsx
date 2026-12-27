@@ -104,6 +104,10 @@ export function TrainingPanel({
   const last = t.log[0];
   return (
     <div className="trainingPanel">
+      {(tab!==0||!s.academy)&&<div className="hint72"><b>{tx("Energy")} · {Math.round(s.energy)}%</b>
+        <progress aria-label={tx("Energy")} value={s.energy} max={100}/>
+        <span>{tx("Training focus")} · {title(focus)}</span>
+        {condition(s)==="Fit"&&s.energy<50&&<strong>{tx("Recovery")}</strong>}</div>}
       {condition(s) !== "Fit" && (
         <p className="worked">
           Recovery only · Your weekly plan will resume automatically after full

@@ -98,7 +98,7 @@ export function Life({
         <small>
           {tx("Week")} {l.week} {tx("· Age")} {age} · {displayDay(s.today)}
         </small>
-        <h3>{s.playerName}</h3>
+        <h3>{s.playerName}</h3><div className="hint72">{tx("Balance")} · {money(s.balance/100)}</div>
         <div className="lifeMeters">
           {[
             ["Family", l.family],
@@ -354,7 +354,7 @@ export function Life({
       </fieldset>
       {!people && (
         <section className="journal35">
-          <h3>{tx("Life journal")}</h3>
+          <h3>{tx("Life journal")} · {current.length}</h3>
           <nav className="pager35">
             <button
               disabled={pos + 1 >= months.length}

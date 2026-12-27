@@ -1,3 +1,4 @@
+import {ux} from "./ux.ts";
 import { useEffect, useState } from "react";
 import {
   ageOf,
@@ -272,6 +273,7 @@ function Privacy({ owner, refresh }: { owner: string; refresh: () => void }) {
         />{" "}
         Show me on the player board
       </label>
+      {visible&&<p className="boardPreview72"><b>{ux("preview")}</b> · {guest?"Guest ####":name.trim()||"—"}</p>}
       <button disabled={!ready} onClick={save}>
         Save preferences
       </button>{" "}
@@ -349,7 +351,7 @@ export default function Board({
         ) : (
           <a href="/admin/">‹ Dashboard</a>
         )}
-        <h1>{admin ? "Player statistics" : "Player board"}</h1>
+        <h1>{admin ? "Player statistics" : ux("board")}</h1>
       </header>
       {!data ? (
         <section>

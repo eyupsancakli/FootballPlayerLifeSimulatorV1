@@ -244,9 +244,6 @@ export function SessionGate({
         <a href="/play">‹ Back to game</a>
       ) : (
         <>
-          <button type="button" className="appleSoon" disabled>
-            Apple · {tx("Coming soon")}
-          </button>
           <div className="guestChoice">
             <button
               type="button"
