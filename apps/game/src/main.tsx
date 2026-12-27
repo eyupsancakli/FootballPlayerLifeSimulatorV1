@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import { SessionGate } from "./SignIn.tsx";
 import { tx } from "./language.ts";
+import { ux } from "./ux.ts";
 import { loadIdentity } from "./identity33.ts";
 const root35 = document.documentElement.dataset,
   mq35 = window.matchMedia?.("(prefers-color-scheme: light)");
@@ -55,13 +56,14 @@ const Review = lazy(async () => {
 });
 const Game = lazy(async () => {
   try {
-    await loadIdentity();
-    return { default: (await import("./App.tsx")).Game };
+    // Fetch both only after the session gate opens. Never mount before club names resolve.
+    const [, module] = await Promise.all([loadIdentity(), import("./App.tsx")]);
+    return { default: module.Game };
   } catch {
     return {
       default: () => (
         <button onClick={() => location.reload()}>
-          Game unavailable · Retry
+          {ux("retryGame")}
         </button>
       ),
     };

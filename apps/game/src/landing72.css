@@ -29,3 +29,11 @@
 .pitchSite .landing72 .pitchTicks{gap:4px}
 .pitchSite .landing72 .pitchTicks button{min-width:0;flex:1}
 }
+.pitchSite .guestChoice button,.pitchSite .pitchTop .pitchPlay{min-height:44px;overflow-wrap:anywhere;white-space:normal}
+.pitchSite .landing72>*{min-width:0;overflow-wrap:anywhere}
+.pitchSite .landing72 .pitchTicks button{min-height:44px}
+@media(max-width:480px){
+.pitchSite .pitchTop .pitchPlay{font-size:14px;padding-inline:7px;line-height:1.2}
+.pitchSite .landing72 .pitchScore{min-width:0;overflow-wrap:anywhere}
+.pitchSite .guestChoice button{width:100%}
+}
