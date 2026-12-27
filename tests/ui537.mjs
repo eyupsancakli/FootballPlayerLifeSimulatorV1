@@ -142,8 +142,8 @@ try{
  const resume48=async()=>{
    await sibling.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
    if(await sibling.$('.guestChoice button'))await sibling.click('.guestChoice button')
-   await sibling.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
-   await sibling.click('#start .save72 .play72')
+   await sibling.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
+   await sibling.focus('#start .save72 .play72');await sibling.keyboard.press('Enter')
    await sibling.waitForSelector('.guide74 .focus74 button[aria-pressed=false]:enabled',{timeout:12000})
  }
  await sibling.goto(host+'/play')
@@ -158,8 +158,8 @@ try{
   await Promise.all([page.waitForNavigation(),page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Load the newest')).click())])
   await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
   if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
-  await page.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
-  await page.click('#start .save72 .play72')
+  await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
+  await page.focus('#start .save72 .play72');await page.keyboard.press('Enter')
   await page.waitForSelector('.guide74 .focus74 button[aria-pressed=true]:enabled',{timeout:12000})
   if(await page.$eval('.guide74 .focus74 button[aria-pressed=true]',e=>e.textContent)!==expected48)throw Error('wrong guest version')
   await page.click('.guide74 .focus74 button[aria-pressed=false]')
@@ -325,8 +325,8 @@ try{
     await page.reload()
     await page.waitForSelector('.guestChoice button,#start .play72',{timeout:14000})
     if(await page.$('.guestChoice button'))await page.click('.guestChoice button')
-    await page.waitForSelector('#start .save72 .play72',{visible:true,timeout:14000})
-    await page.click('#start .save72 .play72')
+    await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
+    await page.focus('#start .save72 .play72');await page.keyboard.press('Enter')
     await page.waitForSelector('.vHome',{timeout:12000})
   }
   await enter48()
@@ -342,11 +342,68 @@ try{
     await page.waitForFunction(w=>document.body.innerText.includes(w),{timeout:8000},word)
     console.log('QA inbox visible',language)
   }
+const origin = {
+  position: "ST",
+  foot: "Right",
+  base: "",
+  childhood: "Street football",
+  character: "Professional",
+  height: 178,
+  weight: 72,
+  build: "Explosive",
+};
+const profile = (age, nation) => ({
+  first: "Ada",
+  last: "",
+  nation,
+  age,
+  traits: ["Driven"],
+  look: {
+    skin: 1,
+    hair: 1,
+    body: 1,
+    hairColor: 1,
+    shirt: 0,
+    shorts: 1,
+    boot: 1,
+    color: 2,
+    accessory: 2,
+  },
+});
+
+function pen48(g,slotId){
+for(let seed=13;seed<=13;seed++){
+ const o={...origin,base:"Ireland"}
+ const offer=g.prepare(seed,19,"Ireland",o).offers.find(x=>x.kind!=="One-week trial"&&x.join<=19)
+ if(!offer)continue
+ let s=g.upgrade(g.signCareer("Ada",slotId,seed,profile(19,"Ireland"),o,offer.id))
+ s.stories=g.identity31(s,["Professional"],"None",false)
+ for(let i=0;i<130&&!g.seasonOver(s);i++){
+   const play=g.matchDate(s)===s.today
+   s=g.step(s,play?{kind:"simulate"}:{kind:"advance",speed:"Weekly"},s.revision)
+   const r=s.reports[0]
+   if(play&&r?.fixture?.pens&&r.fixture.pens[0]>r.fixture.pens[1]&&r.broadcast)return s
+ }
+}
+throw Error("Shootout example not found")
+}
+  await page.evaluate(()=>{sessionStorage.clear();localStorage.setItem('xi.language','en')})
+  const shoot48=pen48(g,sample.id)
+  await page.evaluate(db48,g.encode(shoot48))
+  await enter48()
+  await page.waitForSelector('.matches47 .result35 .win35')
+  await page.evaluate(()=>{
+    const win=Array.from(document.querySelectorAll('.matches47 .result35 .win35')).find(e=>e.textContent.includes('6–5'))
+    if(!win)throw Error('Missing shootout win')
+    win.closest('button').click()
+  })
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('p.cup75')).some(p=>p.textContent.includes('6–5')&&p.textContent.includes('on penalties')))
+  console.log('QA shootout win and report 6-5')
   await page.evaluate(db48,guest48)
 
  }
  console.log('QA completed',lang,checks,failures)
- }catch(e){failures++;console.log('QA incomplete',lang,e.stack.slice(0,550),await page.evaluate(()=>document.body.innerText.slice(-95)))}
+ }catch(e){failures++;console.log('QA incomplete',lang,e.stack.split('\n').filter(l=>!l.includes('node_modules')).join(' ').slice(0,520),await page.evaluate(()=>document.body.innerText.slice(-95)))}
  }
  console.log('QA TOTAL',checks,failures)
  if(failures)process.exitCode=1
