@@ -1,3 +1,5 @@
+import {Guide74,Story74} from "./DebutPanel.tsx"
+import {read74,write74,key74} from "./debut74.ts"
 import {credit} from "./progress73.ts";
 import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
@@ -621,7 +623,10 @@ export function Game({
         ? [entry]
         : [entry, ...entries.filter((x) => x.slot.id !== next.id)],
     );
-    if (!hub || next.id!==s.id) showTour(created);
+    const key=key74(owner,next)
+    if(created)write74(key,"open")
+    if (!hub || next.id!==s.id) showTour(created||read74(key)==="open");
+    if(hub&&s.id===next.id&&s.academy?.sessions[0]!==next.academy?.sessions[0]&&next.academy)write74(key+".focus","yes")
     setHub(true);
     setPanel(
       next.pending
@@ -1346,9 +1351,7 @@ export function Game({
                   )}
                 {identity}
                 {career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
-                {tour&&career&&<section className="hint72"><b>{ux("guide")}</b>
-                  <button onClick={()=>openPanel("Training")}>{tx("Training")} ›</button><button onClick={()=>openPanel("Inbox")}>{tx("Inbox")} ›</button>
-                  <button onClick={()=>showTour(false)}>{tx("Done")}</button></section>}
+                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
                 {!career && <p className="hint72">{ux("demoInfo")}</p>}
                 <CupSummary s={s} />
                 {week && (
@@ -2368,6 +2371,7 @@ export function Game({
                 />
               </>
             )}
+            {panel==="Match report"&&!live&&career&&result&&s.id!=="demo"&&<Story74 key={s.id+"."+result.day} s={s} r={result} owner={owner} busy={busy} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]},"Match report")}}/>}
             {(panel === "Match centre" || panel === "Match report") &&
               (live && currentReport ? (
                 <Broadcast

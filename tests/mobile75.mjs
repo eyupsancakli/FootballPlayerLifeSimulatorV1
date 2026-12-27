@@ -69,6 +69,9 @@ try{
  await page.click('.fpsBoard header button')
  await page.waitForSelector('#start .menu button')
  await page.click('#start .menu button')
+ await page.waitForSelector('.welcome74 .begin74')
+ for(const w of [390,320,430,768,1280]){await size(w);await inspect('welcome'+w)}
+ await size(390);await page.click('.welcome74 footer button:last-child')
  await page.waitForSelector('.routes72 button')
  await inspect('custom');await page.waitForFunction(()=>!document.querySelector('.creator').inert)
  await page.click('.routes72 button');await page.waitForSelector('.routes72 button[aria-pressed=true]:first-child')
@@ -87,6 +90,11 @@ try{
   await page.click('.signature .primary')
   await page.waitForSelector('.season73 summary',{timeout:45000})
   console.log('QA career ready ms',Date.now()-started)
+  await page.waitForSelector('.guide74')
+  await page.click('.guide74 .focus74 button[aria-pressed=false]')
+  await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
+  for(const w of [390,320,430,768,1280]){await size(w);await inspect('guide'+w)}
+  await size(390)
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
   await page.click('.rec15 summary')
