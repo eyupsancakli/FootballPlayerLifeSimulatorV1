@@ -16,7 +16,7 @@ const server=createServer(async(req,res)=>{
  try{const b=await readFile(file);res.setHeader("Content-Type",({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm'})[extname(file)]||'application/octet-stream');res.end(b)}catch{res.writeHead(404).end()}
 })
 await new Promise(r=>server.listen(0,"127.0.0.1",r))
-const host="http://127.0.0.1:"+server.address().port
+const host="http://localhost:"+server.address().port
 const browser=await puppeteer.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:true})
 let failures=0, checks=0
 try{
