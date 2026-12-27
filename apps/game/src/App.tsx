@@ -1345,7 +1345,7 @@ export function Game({
                     </button>
                   )}
                 {identity}
-                {career&&s.id!=="demo"&&<Season73 key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
+                {career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
                 {tour&&career&&<section className="hint72"><b>{ux("guide")}</b>
                   <button onClick={()=>openPanel("Training")}>{tx("Training")} ›</button><button onClick={()=>openPanel("Inbox")}>{tx("Inbox")} ›</button>
                   <button onClick={()=>showTour(false)}>{tx("Done")}</button></section>}

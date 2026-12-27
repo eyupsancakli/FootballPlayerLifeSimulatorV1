@@ -39,7 +39,25 @@ export async function weekly(sql,today) {
       SELECT n,count(a.visitor) eligible,count(b.visitor) returned FROM intervals
       LEFT JOIN play_days a ON a.day=a.first_day AND a.day BETWEEN ?-n AND ?-n
       LEFT JOIN play_days b ON b.visitor=a.visitor AND b.day=a.day+n GROUP BY n ORDER BY n`,from,end).all()).results;
-    periods.push({from,end,...search,...game,retention});
+    // Give each new browser seven complete UTC days, including its first.
+    const funnel=await sql(`WITH cohort AS (
+      SELECT visitor,day d FROM play_days WHERE first_day=day AND day BETWEEN ? AND ?
+    ), activity AS (
+      SELECT c.visitor, min(CASE WHEN p.setups>0 THEN p.day END) opened,
+        max(CASE WHEN p.created>0 THEN p.day END) createdDay,
+        max(CASE WHEN p.matches>0 THEN p.day END) matchDay,
+        min(CASE WHEN p.created>0 THEN p.day END) firstCreate,
+        sum(p.matches) games, count(*) days
+      FROM cohort c JOIN play_days p ON p.visitor=c.visitor AND p.day BETWEEN c.d AND c.d+6
+      GROUP BY c.visitor
+    ) SELECT count(*) newcomers,count(opened) began,
+      count(*) FILTER(WHERE opened IS NOT NULL AND (createdDay IS NULL OR createdDay<opened)) leftSetup,
+      count(firstCreate) starters,
+      count(*) FILTER(WHERE firstCreate IS NOT NULL AND (matchDay IS NULL OR matchDay<firstCreate)) noMatch,
+      count(*) FILTER(WHERE games>0) participants,
+      count(*) FILTER(WHERE games=1) oneOnly,
+      count(*) FILTER(WHERE days=1) noReturn FROM activity`,from-6,end-6).first();
+    periods.push({from,end,...search,...game,retention,...funnel});
   }
   return periods;
 }

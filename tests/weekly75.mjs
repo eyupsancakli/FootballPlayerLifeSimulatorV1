@@ -40,7 +40,7 @@ vm.runInContext(stripTypeScriptTypes(code),ctx);
 ctx.Weekly({weeks:[w,prev],views:rows});
 const csv=await blob.text();
 console.log(filename,csv);
-assert.equal(csv.split("\r\n").length,20);
+assert.equal(csv.split("\r\n").length,26);
 assert(csv.split("\r\n").every(x=>x.split(",").length===3));
 assert.match(csv,/2 \/ 3 \(66.7%\)/);
 assert.match(csv,/350 ms/);
@@ -69,3 +69,20 @@ ctx.Weekly({weeks:updated.weeks,views:rows})
 const actual=await blob.text()
 for(const x of ['Game sessions,2,','Active minutes,2.0,','Career setups opened,3,','Setups cancelled,1,'])assert(actual.includes(x))
 console.log("PASS seven new weekly measures, previous comparison and CSV export")
+const add=(id,d,first,setup,create,matches)=>conn.prepare('INSERT INTO play_days(visitor,day,first_day,setups,created,matches) VALUES(?,?,?,?,?,?)').run(id,d,first,setup,create,matches)
+add('abandoned',20994,20994,1,0,0)
+add('paused',20994,20994,1,1,0)
+add('player',20994,20994,1,0,0)
+add('player',21000,20994,0,1,1)
+add('late',20995,20995,1,0,0)
+add('abandoned',21001,20994,0,1,2)
+const cohort=(await statistics(sql,x=>x,t+day)).weeks[0]
+assert.deepEqual([cohort.newcomers,cohort.began,cohort.leftSetup,cohort.starters,cohort.noMatch,cohort.participants,cohort.oneOnly,cohort.noReturn],[4,3,1,3,1,2,1,2])
+ctx.Weekly({weeks:[cohort,prev],views:[]})
+const export15=await blob.text()
+assert(export15.includes('Setup opened without creation,1 / 3 (33.3%)'))
+assert(!export15.includes('abandoned'))
+console.log('PASS seven-day cutoffs, delayed conversion, setup drop-off, one-match and no-return groups, aggregate export')
+ctx.Weekly({weeks:[{...cohort,newcomers:undefined},prev],views:[]})
+assert((await blob.text()).includes("New browsers observed for seven days,Awaiting data,"))
+console.log("PASS missing cohort distinguished from zero")

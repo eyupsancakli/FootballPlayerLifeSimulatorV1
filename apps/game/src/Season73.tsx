@@ -1,3 +1,4 @@
+import {Records7315} from "./CareerCompare.tsx"
 import {artwork} from "./artwork7310.ts";
 import {useEffect,useState,useRef} from 'react'
 import {type Slot,clubFor} from '@fpls/simulator'
@@ -24,7 +25,7 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  const [match,pick]=useState(false),[style,paint]=useState(0),[message,say]=useState("")
  const [index,select]=useState(0)
  const r=match?s.reports[index]:undefined
- const accent=['#bafa3f','#69d9ff','#ffcd59','#e2a1ff','#ff927d'][style]!
+ const accent=['#bafa3f','#69d9ff','#ffcd59','#e2a1ff','#ff927d','#65f5da','#ff9bd1'][style]!
  const lines=r?[displayDay(r.day,true),r.home+' – '+r.away,tx('Goals')+'  '+r.goals+'     '+tx('Assists')+'  '+r.assists+'     '+tx('Rating')+'  '+(r.rating?r.rating.toFixed(1):'—')]:
  [tx('Career')+'   /   '+s.year,tx("Matches")+" · "+apps,tx('Goals')+'  '+goals+'     '+tx('Assists')+'  '+assists]
  const opponent=r?.fixture?clubFor(r.fixture.rival)?.name:undefined
@@ -56,12 +57,12 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  <button disabled={!s.reports.length} aria-pressed={match} onClick={()=>{select(0);pick(true);say("")}}>{tx("Last match")}</button></div>
  {match&&<label>{tx("Match report")} <select value={index} onChange={e=>{select(Number(e.target.value));say("")}}>{s.reports.slice(0,10).map((a,i)=><option value={i} key={i}>{displayDay(a.day,true)} · {a.home}–{a.away}</option>)}</select></label>}
  <canvas dir="ltr" width="1080" height="540" ref={ref} role="img" aria-label={caption}/>
- <div className="bar73">{['Lime','Ice','Gold','Violet','Coral'].map((x,i)=><button key={x} disabled={!unlocks[i]} aria-pressed={style===i} onClick={()=>paint(i)}>{!unlocks[i]?'🔒 ':''}{x}</button>)}</div>
+ <div className="bar73">{['Lime','Ice','Gold','Violet','Coral','Teal','Rose'].map((x,i)=><button key={x} disabled={!unlocks[i]} aria-pressed={style===i} onClick={()=>paint(i)}>{!unlocks[i]?'🔒 ':''}{x}</button>)}</div>
  <p>{ux('safeShare')}</p>
  <div className="bar73"><button onClick={()=>void send(false)}>{ux("png")}</button><button onClick={()=>void send(true)}>{ux("share")}</button><span role="status">{message}</span></div>
  </div>
 }
-export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;open:(x:string)=>void}){
+export function Season73({s,owner,needs,open,others}:{others:Slot[];s:Slot;owner:string;needs:number;open:(x:string)=>void}){
  const key=progressKey(owner,s)
  const [now,tick]=useState(Date.now),[welcome,dismiss]=useState(()=>{const last=readProgress(key).last;return !!last&&Date.now()-last>=1800000})
  const [expanded,expand]=useState(false)
@@ -82,7 +83,7 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  const apps=s.reports.filter(r=>r.detail?r.detail.off>r.detail.on:r.rating>0).length
  const goals=s.reports.reduce((n,r)=>n+r.goals,0),assists=s.reports.reduce((n,r)=>n+r.assists,0)
  const streak=daily||p.day===periodNow.day-1?p.streak:0
- const unlocks=[true,p.blue,p.gold,apps>=25,!!p.coral]
+ const unlocks=[true,p.blue,p.gold,apps>=25,!!p.coral,!!p.teal,!!p.rose]
  const [todayTask,weekTask]=targets(now)
  const dailyBonus=!!(daily&&p.bonusDay),weeklyBonus=!!(weekly&&p.bonusWeek)
  const r=s.reports[0]
@@ -92,7 +93,7 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  <details onToggle={e=>expand(e.currentTarget.open)}><summary>{ux("quests")} · {Number(daily)+Number(weekly>=3)+Number(dailyBonus)+Number(weeklyBonus)}/4　 {ux("cards")} ›</summary>
  {expanded&&<>
  <div className="grid73">
- {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} · {color} {n>=max?'✓':''}</div>)}
+ {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('This week'),weekly,5,'Teal'],[tx('This week'),weekly,10,'Rose'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} · {color} {unlocks[['Lime','Ice','Gold','Violet','Coral','Teal','Rose'].indexOf(color)]?'✓':''}</div>)}
  </div>
  <div className="grid73">
  <div><b>{tx("Today")} · {dailyBonus?"✓":"0 / 1"}</b><p>{ux(todayTask)}</p></div>
@@ -102,6 +103,7 @@ export function Season73({s,owner,needs,open}:{s:Slot;owner:string;needs:number;
  <p>{ux("reset")} · {ux("streak")} {streak}</p>
  <div className="bar73">{[1,10,25,50,100,250,500].map(n=><span className="badge73" key={n} data-earned={n<=apps}>{n<=apps?'✓ ':''}{tx("Matches")} · {n}</span>)}</div>
  <p>{tx("Goals")} · {goals.toLocaleString(localeTag())}　{tx("Assists")} · {assists}　{tx("Matches")} · {apps}</p>
+ <Records7315 s={s} others={others}/>
  <Cabinet s={s} apps={apps}/>
  <Card s={s} apps={apps} goals={goals} assists={assists} unlocks={unlocks}/>
  <button onClick={()=>open("Player board")}>{ux('rank')} ›</button>

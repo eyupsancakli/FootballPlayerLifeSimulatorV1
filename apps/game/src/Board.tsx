@@ -199,23 +199,28 @@ type Snapshot = {
 type Rank73={nickname:string;place:number;matches:number;seasons:number;goals:number;assists:number;trophies:number}
 function Ladder({revision}:{revision:number}){
  const [year,setYear]=useState(0)
+ const [history,archive]=useState(false)
+ const [leaders,put]=useState<{season:number;nickname:string;score:number;ties:number}[]>()
  const [metric,choose]=useState<"goals"|"assists"|"matches"|"trophies">("goals")
  const [rows,show]=useState<Rank73[]>(),[failed,error]=useState(false),[retry,reload]=useState(0)
  useEffect(()=>{
  let live=true
- show(undefined);error(false)
+ show(undefined);error(false);put(undefined)
+ if(history)void send("leaders",{metric}).then(v=>{if(live)put(v.rows)},()=>{if(live)error(true)})
+ else
  void send("ranks",{metric,season:year||undefined}).then(v=>{if(live)show(v.rows)},()=>{if(live)error(true)})
  return ()=>{live=false}
- },[metric,year,revision,retry])
+ },[metric,year,revision,retry,history])
  return <section className="rank73"><h2>{ux('rank')}</h2><p>{ux('best')}</p>
- <label>{tx("Season")} <select value={year} onChange={e=>setYear(Number(e.target.value))}>
+ <div className="bar73"><button aria-pressed={!history} onClick={()=>archive(false)}>{ux("seasonCup")}</button><button className="archive15" aria-pressed={history} onClick={()=>archive(true)}>{ux("history15")}</button></div>
+ {!history&&<label>{tx("Season")} <select value={year} onChange={e=>setYear(Number(e.target.value))}>
  <option value={0}>{ux("allYears")}</option>
  {Array.from({length:35},(_,i)=>2026+i).map(y=><option key={y} value={y}>{y}/{String(y+1).slice(-2)}</option>)}
- </select></label>
- {year>0&&<p>{ux("seasonCup")} · {year}/{String(year+1).slice(-2)}</p>}
+ </select></label>}
+ {!history&&year>0&&<p>{ux("seasonCup")} · {year}/{String(year+1).slice(-2)}</p>}
  <div className="bar73">{(["goals","assists","matches","trophies"] as const).map(k=><button key={k} aria-pressed={metric===k} onClick={()=>choose(k)}>{tx(k[0]!.toUpperCase()+k.slice(1))}</button>)}
  <button onClick={()=>reload(retry+1)}>{tx('Refresh')}</button></div>
- {failed?<p role="status">{tx("Try again")}</p>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')}</p>:
+ {failed?<p role="status">{tx("Try again")}</p>:history?<><small>{ux("live15")}</small>{!leaders?<p role="status">{tx("Loading…")}</p>:!leaders.length?<p>{ux("emptyRanks")}</p>:<ol>{leaders.map(h=><li key={h.season}><button onClick={()=>{setYear(h.season);archive(false)}}>{h.season}/{String(h.season+1).slice(-2)}　🥇 <bdi>{h.nickname}</bdi>{h.ties>1?" +"+(h.ties-1):""} · {h.score} ›</button></li>)}</ol>}</>:!rows?<p role="status">{tx("Loading…")}</p>:!rows.length?<p>{ux('emptyRanks')}</p>:
  <ol>{rows.map(r=><li key={r.nickname}><b>{year>0&&r.place<=3?["🥇","🥈","🥉"][r.place-1]+" ":""}#{r.place}　<bdi>{r.nickname}</bdi>　{r[metric]}</b>
  <small>{tx("Matches")} · {r.matches}　{year?year+"/"+String(year+1).slice(-2):tx("Seasons")+" · "+r.seasons}</small></li>)}</ol>}
  </section>

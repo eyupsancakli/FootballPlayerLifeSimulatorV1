@@ -128,6 +128,20 @@ export async function board({
       })),
     });
   }
+  if (x.action === "leaders") {
+    const k=x.metric;
+    if(!["goals","matches","assists","trophies"].includes(k))return fail(400);
+    const data=await sql(`WITH scores AS (
+      SELECT s.season,n.nickname,max(s.${k}) score
+      FROM board_rank_opt o JOIN board_names n ON n.owner=o.owner JOIN board_seasons s ON s.owner=o.owner
+      WHERE n.nickname IS NOT NULL AND s.matches>0 AND s.season BETWEEN 2026 AND 2060
+      GROUP BY s.season,s.owner,n.nickname
+    ), ranked AS (
+      SELECT *,max(score) OVER(PARTITION BY season) AS best FROM scores WHERE score>0
+    ) SELECT season,min(nickname) nickname,score,count(*) ties FROM ranked WHERE score=best
+      GROUP BY season,score ORDER BY season DESC LIMIT 35`).all();
+    return reply({rows:data.results});
+  }
   if (x.action === "ranks") {
     const metrics = ["goals","assists","trophies","matches"];
     if(!metrics.includes(x.metric)|| (x.season!==undefined&&!int(x.season,2026,2060)))return fail(400);
