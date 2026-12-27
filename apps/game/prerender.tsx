@@ -36,7 +36,7 @@ const escape = (s: string) =>
 const image = origin + "/fps27-share.jpg";
 if (!existsSync(out + "/fps27-share.jpg")) throw Error("Missing social image");
 const descriptions = {
-  guides: "guideRelease",
+  guides: "guideIndex",
   news: "urlRelease",
   policy: "seoPrivacy",
   terms: "termsPlay",
@@ -141,7 +141,13 @@ for (const lang of locales) {
             },
           }),
     };
+    const crumbs = page && isArticle(page) ? {
+      "@context":"https://schema.org", "@type":"BreadcrumbList",
+      itemListElement:[["FPS27",localized("/",lang)],[t("guides"),localized(routes.guides,lang)],[t(page),local]]
+        .map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:origin+path}))
+    } : null;
     const tags = [
+      ...(crumbs ? ['<script type="application/ld+json">'+JSON.stringify(crumbs).replaceAll("<","\\u003c")+"</script>"] : []),
       ...(verification && local === "/"
         ? [
             '<meta name="google-site-verification" content="' +

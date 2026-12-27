@@ -1,3 +1,6 @@
+import { lazy, Suspense } from "react";
+import type {Week} from "./Weekly.tsx";
+const Weekly=lazy(()=>import("./Weekly.tsx").then(m=>({default:m.Weekly})));
 import { useState, useEffect } from "react";
 import { siteText as t } from "./siteCopy.ts";
 import { languages } from "./language.ts";
@@ -13,7 +16,7 @@ type Row = {
   samples: number;
   load_ms: number;
 };
-type Data = { today: number; rows: Row[] };
+type Data = { today: number; rows: Row[]; weeks?:Week[] };
 function total(rows: Row[], key: "views" | "firsts" | "samples" | "load_ms") {
   return rows.reduce((a, r) => a + r[key], 0);
 }
@@ -84,6 +87,7 @@ export function Traffic({expanded=false}={}) {
       </button>
       {active && (
         <section className="traffic">
+          {data?.weeks?.length===2 && <Suspense fallback={<p>Loading weekly report…</p>}><Weekly weeks={data.weeks} views={data.rows}/></Suspense>}
           <div className="ticketFilters">
             <select
               aria-label="Period"

@@ -1,9 +1,11 @@
+import {audit} from "./seo-check.mjs";
 // Validate the packaged game without contacting a live host or accessing saves.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 export function preflight(output, test) {
   const read = (name) => readFileSync(join(output, name), "utf8");
+  audit(read,process.env.FPS_SITE_RELEASE==="public" || (!process.env.CF_PAGES && process.env.CF_PAGES_BRANCH==="local-rehearsal" && process.env.FPS_PUBLIC_INDEXING==="enabled"));
   const { clubs } = JSON.parse(read("clubs33.json"));
   const world = JSON.parse(read("world_start.json"));
   const identities = new Map(clubs.map((c) => [c.id, c]));

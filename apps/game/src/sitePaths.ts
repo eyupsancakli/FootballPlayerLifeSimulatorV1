@@ -8,6 +8,8 @@ export const articlePaths = {
   movesGuide: "/guides/transfers-and-loans",
   awardsGuide: "/guides/individual-awards",
   capsGuide: "/guides/international-call-up",
+  energyGuide: "/guides/fitness-and-recovery",
+  saveGuide: "/guides/move-a-guest-career",
 } as const;
 export type Article = keyof typeof articlePaths;
 export const articles = Object.keys(articlePaths) as Article[];
@@ -46,5 +48,5 @@ export function publicPage(path: string) {
   return parsePublic(path)?.page;
 }
 export function pageTitle(page?: Guide) {
-  return page ? t(page) + " | FPS27" : "FPS27 – " + t("seoTitle");
+  return page ? t(page) + " | FPS27" : t("seoTitle") + " | FPS27";
 }

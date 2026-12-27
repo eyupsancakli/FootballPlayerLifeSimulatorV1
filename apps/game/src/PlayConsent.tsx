@@ -12,7 +12,7 @@ export function playId() {
 }
 export function permitPlay(on: boolean) {
   try {
-    if (!on) localStorage.removeItem(key);
+    if (!on) {localStorage.removeItem(key);sessionStorage.removeItem("fps.search.1")}
     else
       localStorage.setItem(
         key,
@@ -56,7 +56,7 @@ export function PlayConsent() {
         {t("playStats")}
       </label>
       <p style={{ fontSize: 14, lineHeight: 1.55, whiteSpace: "normal" }}>
-        {t("playInfo")}
+        {t("playInfo")} {" "} {t("searchInfo")}
       </p>
     </section>
   );

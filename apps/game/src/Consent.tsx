@@ -1,4 +1,4 @@
-import { permitPlay, PlayConsent } from "./PlayConsent.tsx";
+import { permitPlay, PlayConsent, playId } from "./PlayConsent.tsx";
 import { useEffect, useState } from "react";
 import { parsePublic, localized } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
@@ -15,7 +15,7 @@ export function choice(): Choice {
 }
 export function saveChoice(value: Choice) {
   try {
-    if (value !== "yes") localStorage.removeItem(visit);
+    if (value !== "yes") {localStorage.removeItem(visit);clearSearch()}
     localStorage.setItem(
       preference,
       JSON.stringify({ value, until: Date.now() + 180 * 86400000 }),
@@ -32,6 +32,7 @@ export async function countPage() {
     document.visibilityState === "hidden"
   )
     return;
+  searchStep("arrival");
   const day = new Date().toISOString().slice(0, 10);
   try {
     const timing = performance.getEntriesByType?.("navigation")[0] as
@@ -135,4 +136,29 @@ export function Consent({ embedded = false }: { embedded?: boolean }) {
       )}
     </>
   );
+}
+
+const searchKey="fps.search.1";
+function clearSearch(){try{sessionStorage.removeItem(searchKey)}catch{}}
+let pending:Promise<Response>|undefined;
+export function searchStep(action:"arrival"|"start"){
+  try {
+    if(choice()!=="yes"||!playId()){clearSearch();return}
+    const now=Date.now();
+    const prior=JSON.parse(sessionStorage.getItem(searchKey)||"null");
+    let token=prior?.until>now && prior.owner===playId().slice(-8) ? prior.token : "";
+    if(action==="arrival"){
+      if(token || !document.referrer)return;
+      const host=new URL(document.referrer).hostname;
+      if(!/^(?:www\.)?(?:google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})|bing\.com|duckduckgo\.com|search\.yahoo\.com|ecosia\.org)$/.test(host))return;
+      if(/[?&](?:gclid|msclkid|utm_medium=(?:paid|cpc|ppc))/i.test(location.search))return;
+      token=crypto.randomUUID();
+      sessionStorage.setItem(searchKey,JSON.stringify({token,until:now+1800000,owner:playId().slice(-8)}));
+    }else if(!token || prior.done)return;
+    else sessionStorage.setItem(searchKey,JSON.stringify({...prior,done:true}));
+    const send=()=>fetch("/api/career?op=view",{method:"POST",headers:{"X-First-XI":"1","Content-Type":"application/json"},
+      body:JSON.stringify({token,action,consent:true,gameStats:true}),redirect:"error",referrerPolicy:"origin",keepalive:true});
+    if(action==="arrival"){pending=send();void pending.catch(()=>{})}
+    else void Promise.resolve(pending).then(()=>{if(choice()==="yes" && playId() && sessionStorage.getItem(searchKey))return send()}).catch(()=>{});
+  }catch{}
 }

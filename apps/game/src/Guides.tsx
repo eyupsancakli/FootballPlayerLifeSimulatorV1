@@ -17,6 +17,8 @@ export const guides = {
   minutesGuide: ["a4", "formTip", "rotationTip", "market"],
   movesGuide: ["market", "dealTip", "askTip", "signTip"],
   awardsGuide: ["awardTip", "barTip", "seasonTip"],
+  energyGuide: ["rotationTip", "loadTip", "restTip", "train"],
+  saveGuide: ["saveTip", "a2", "a3", "verifyTip"],
   capsGuide: ["callTip", "capTip", "world"],
 } as const;
 const labels = [
@@ -27,7 +29,10 @@ const labels = [
   "Transfers",
   "Awards",
   "International",
+  "Training",
+  "Load career",
 ];
+function guideLabel(i:number) { return articles[i] === "saveGuide" ? t("account") : tx(labels[i]!); }
 const versions = [
   ["2.0", "engineRelease", "skillsGuide"],
   ["0.29", "statsRelease", "policy"],
@@ -109,7 +114,7 @@ export function Shelf({
   const [q, set] = useState("");
   const items = articles.filter((key, i) =>
     clean(
-      [t(key), tx(labels[i]!), ...guides[key].map((k) => t(k))].join(" "),
+      [t(key), guideLabel(i), ...guides[key].map((k) => t(k))].join(" "),
     ).includes(clean(q)),
   );
   return (
@@ -120,7 +125,7 @@ export function Shelf({
         </h2>
       ) : (
         <>
-          <p>{t("guideRelease")}</p>
+          <p>{t("guideIndex")}</p>
           <label>
             {t("findGuide")}
             <input
@@ -137,7 +142,7 @@ export function Shelf({
           return (
             <Link key={key} to={key} move={move}>
               <small>
-                0{i + 1} · {tx(labels[i]!)}
+                0{i + 1} · {guideLabel(i)}
               </small>
               <strong>
                 {t(key)} <span>↗</span>
@@ -171,22 +176,24 @@ export function Reading({ page, move }: { page: Guide; move?: Move }) {
     );
   if (!isArticle(page)) return null;
   const i = articles.indexOf(page),
-    next: Article = articles[(i + 1) % articles.length]!;
+    next: Article = articles[(i + 1) % articles.length]!,
+    related: Article = (["saveGuide","minutesGuide","energyGuide","skillsGuide","goPro","minutesGuide","awardsGuide","skillsGuide","firstSeason"] as const)[i]!;
   return (
     <article className="guideBook">
       <Link to="guides" move={move}>
         ‹ {t("guides")}
       </Link>
-      <h3>{tx(labels[i]!)}</h3>
+      <h3>{guideLabel(i)}</h3>
       {guides[page].map((key, j) => (
         <div className="guideStep" key={key}>
           <b>0{j + 1}</b>
           <p>{t(key)}</p>
         </div>
       ))}
-      {(page === "skillsGuide" || page === "awardsGuide") && (
+      {(page === "skillsGuide" || page === "energyGuide" || page === "awardsGuide") && (
         <Example key={page} award={page === "awardsGuide"} />
       )}
+      <p><Link to={related} move={move}>{t(related)} ↗</Link></p>
       <Link to={next} move={move}>
         {t("nextGuide")} · {t(next)} →
       </Link>

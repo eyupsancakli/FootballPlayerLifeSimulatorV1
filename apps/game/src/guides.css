@@ -108,3 +108,14 @@ article.guideBook,
 .pitchSite .pitchHeading h1 {
   overflow-wrap: anywhere;
 }
+.pitchSite .pitchInner {grid-template-columns:minmax(0,1fr)}
+.pitchSite .guideGrid > a {min-width:0;overflow-wrap:anywhere}
+.pitchSite .guideStep {grid-template-columns:38px minmax(0,1fr)}
+@media(max-width:740px) {
+  .pitchSite .pitchHeading h1 {font-size:clamp(32px,9vw,52px);line-height:1.12}
+  .pitchSite .guideBook > a,.pitchSite .guideBook p > a {display:inline-flex;align-items:center;min-height:44px}
+  .pitchSite .guideExample input[type=range] {min-height:44px}
+  @supports (content-visibility:auto) {
+    .pitchSite .pitchInner > .pitchBlock,.pitchSite .pitchInner > .pitchShow {content-visibility:auto;contain-intrinsic-size:auto 440px}
+  }
+}
