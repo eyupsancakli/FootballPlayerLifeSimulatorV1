@@ -1,4 +1,10 @@
-const words=`My story|Mi historia|Mon parcours|Meine Geschichte|قصتي|La mia storia|A minha história|Hikâyem
+const words=`First and best matches|Debut y mejor partido|Début et meilleur match|Debüt und bestes Spiel|أول وأفضل مباراة|Esordio e miglior partita|Estreia e melhor jogo|İlk ve en iyi maç
+Goals in a season|Goles por temporada|Buts en une saison|Tore pro Saison|أهداف في موسم|Gol in una stagione|Golos numa época|Bir sezonda gol
+Goals in a match|Goles en un partido|Buts en un match|Tore pro Spiel|أهداف في مباراة|Gol in una partita|Golos num jogo|Bir maçta gol
+Assists in a season|Asistencias por temporada|Passes en une saison|Vorlagen pro Saison|تمريرات حاسمة في موسم|Assist in una stagione|Assistências numa época|Bir sezonda asist
+Profile skills|Habilidades|Qualités|Fähigkeiten|المهارات|Abilità|Competências|Beceriler
+Profile contract|Contrato|Contrat|Vertrag|العقد|Contratto|Contrato|Sözleşme
+My story|Mi historia|Mon parcours|Meine Geschichte|قصتي|La mia storia|A minha história|Hikâyem
 Stats|Estadísticas|Statistiques|Statistik|الإحصائيات|Statistiche|Estatísticas|İstatistikler
 Overview|Resumen|Aperçu|Übersicht|نظرة عامة|Riepilogo|Resumo|Genel bakış
 Last 10 matches|Últimos 10 partidos|10 derniers matchs|Letzte 10 Spiele|آخر 10 مباريات|Ultime 10 partite|Últimos 10 jogos|Son 10 maç

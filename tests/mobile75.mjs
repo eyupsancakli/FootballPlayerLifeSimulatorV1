@@ -125,6 +125,13 @@ try{
   console.log('QA badge after reload')
   await page.click('#hero3 h1 button')
   await page.waitForSelector('.pfTabs')
+  const session=await page.createCDPSession()
+  await session.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:process.env.TMPDIR})
+  await page.click('.pfDownload')
+  await page.waitForFunction(()=>document.querySelector('.pf75 a[download] img')?.naturalWidth===1080)
+  let png;for(let i=0;i<40&&!png;i++){try{png=await readFile(resolve(process.env.TMPDIR,"FPS27.png"))}catch{await new Promise(r=>setTimeout(r,100))}}
+  if(png.toString('ascii',1,4)!=='PNG'||png.readUInt32BE(16)!==1080||png.readUInt32BE(20)!==550)throw Error('PNG export')
+  console.log('QA profile PNG',png.length)
   for(let i=0;i<8;i++){
    await page.evaluate(j=>document.querySelectorAll('.pfTabs button')[j].click(),i)
    await page.waitForSelector('.pfTab'+i,{timeout:5000})
