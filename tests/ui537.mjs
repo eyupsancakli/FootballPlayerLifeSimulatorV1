@@ -24,7 +24,7 @@ try{
  page.setDefaultTimeout(4800)
  await page.setRequestInterception(true)
  page.on('request',r=>r.url().startsWith(host+'/')||r.url().startsWith('data:')||r.url().startsWith('blob:')?r.continue():r.abort())
- page.on('pageerror',e=>console.log("QA JS",e.message.slice(0,100)))
+ page.on('pageerror',e=>{failures++;console.log('QA JS',e.message.slice(0,120))})
  for (const lang of ['es','fr','de','ar','it','pt','tr','en']){
  try{
  const inspect=async name=>{
@@ -81,6 +81,19 @@ try{
   await page.click('.nationality34 button')
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('.nationality34 button')).some(b=>b.innerText.trim()==='Ireland'))
   await page.evaluate(()=>Array.from(document.querySelectorAll('.nationality34 button')).find(b=>b.innerText.trim()==='Ireland').click())
+  await page.click('.creatorTop button:last-child')
+  await page.waitForSelector('.leave47')
+  for(const w of [360,500,1280,1920]){
+   await size(w);await inspect('exit'+w)
+   const ok=await page.$eval('.leave47',el=>{
+     const r=el.getBoundingClientRect()
+     return Math.abs(r.y+r.height/2-innerHeight/2)<4&&Math.abs(r.x+r.width/2-innerWidth/2)<4&&[...el.querySelectorAll('button')].every(b=>b.offsetHeight>=44)
+   })
+   if(!ok)throw Error('exit warning geometry '+w)
+  }
+  await page.click('.leave47 button')
+  await size(390)
+  console.log("QA 47 exit centered and cancel passed")
   await page.click('.creator button[type=submit]')
   await page.waitForSelector('.offerGrid button[aria-pressed]')
   if(!await page.$('.offerGrid button[aria-pressed=true]'))await page.click('.offerGrid button[aria-pressed]')
@@ -90,6 +103,21 @@ try{
   await page.click('.signature .primary')
   await page.waitForSelector('.season73 summary',{timeout:45000})
   console.log('QA career ready ms',Date.now()-started)
+  await page.waitForSelector('.matches47 .fixture35 .club35')
+  for(const w of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+   await size(w)
+   await page.evaluate(t=>{document.documentElement.dataset.theme=t},theme)
+   await inspect('match rows '+w+theme)
+   const result=await page.evaluate(()=>{
+    const box=document.querySelector('.matches47'),grid=box.parentElement
+    const names=[...box.querySelectorAll('.fixture35 .club35')]
+    return [box.clientWidth,grid.clientWidth,Math.min(...names.map(n=>n.parentElement.clientWidth)),names.some(n=>n.offsetHeight>110||n.scrollWidth>n.clientWidth+3)]
+   })
+   console.log("QA 47 matches",w,theme,...result)
+   if(result[2]<100||result[3]||(w>=1280&&result[0]<result[1]*.55))throw Error('club wrapping '+w+' '+result)
+  }
+  await page.evaluate(()=>{document.documentElement.dataset.theme='dark'})
+  await size(390)
   await page.waitForSelector('.guide74')
   await page.click('.guide74 .focus74 button[aria-pressed=false]')
   await page.waitForFunction(()=>document.querySelector('.guide74 h3')?.textContent.includes('2/3'),{timeout:15000})
