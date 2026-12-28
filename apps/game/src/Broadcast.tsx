@@ -597,8 +597,8 @@ export function Broadcast({
       : undefined;
   const extra=!!cupFinal?.et
   const moments=m.events.map((e,i)=>({e,i})).filter(({e})=>selected.has(e))
-  const end=matchScale(m.events.map(e=>e.min),extra)
-  const positions=lanes(moments.map(({e})=>e.min),end)
+  const timelineEnd=matchScale(m.events.map(e=>e.min),extra)
+  const positions=lanes(moments.map(({e})=>e.min),timelineEnd)
   const height=64*(1+Math.max(0,...positions.map(p=>p.lane)))
   function playRecorded(i:number) {
     audio31("start", m.own === "home")
@@ -755,7 +755,7 @@ export function Broadcast({
                 <h3>{tx("Big moments")}</h3>
                 {!moments.some(({e})=>e.xg!=null) && <p>{tx("No replay was recorded.")}</p>}
                 <div className="track763" style={{minHeight:height+44}} aria-label={tx("Match timeline")}>
-                  <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(end,extra)}</span></div>
+                  <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(timelineEnd,extra)}</span></div>
                   {moments.map(({e,i},index)=>{
                     const {point,left,lane}=positions[index]!
                     const label=m.players[e.player]?.short||m[e.team].name
