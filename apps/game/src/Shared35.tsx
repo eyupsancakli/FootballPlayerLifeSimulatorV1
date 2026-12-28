@@ -149,7 +149,7 @@ export function Passport35({
           <Flag name={home} />
           <span>{countryName(home)}</span>
         </b>
-        <small>
+        <small className={youth && !c?.retired ? "youth76" : undefined}>
           {c?.retired
             ? tx("Retired")
             : youth ? countryName(youth)+" U21"

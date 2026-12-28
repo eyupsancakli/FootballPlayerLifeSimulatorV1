@@ -48,3 +48,14 @@ html[data-theme=light] body .rail:not(.split),
 html[data-theme=light] body .compareRow>div {background:#d5dce3!important}
 html[data-theme=light] body .rail:not(.split)>i,
 html[data-theme=light] body .compareRow>div>span {background:#2e7d32!important}
+/* Settings also opens as a menu dialog, outside the career shell. */
+html[data-theme=light] body .settings35 + button.primary {
+  background:#b4ee2e!important;color:#0b1420!important;
+}
+html[data-theme=light] body #start .save72 .cover72 {
+  background:#fff;color:#0b1420;border-bottom:1px solid var(--line)
+}
+html[data-theme=light] body #start .save72 .cover72 :is(h2,b,small,div) {
+  color:#0b1420;text-shadow:none
+}
+html[data-theme] body #hero3 .passport35 small.youth76 {display:block;overflow-wrap:anywhere}

@@ -45,6 +45,47 @@ try{
  checks++
  if(data.length){console.log('QA layout',lang,name,data.join(';'));failures++}
  }
+ // Check the actual rendered label and its nearest opaque surface.
+ const contrast76=async (name,selector)=>{
+  const result=await page.evaluate(selector=>{
+    const d=document.documentElement
+    const saved=[d.dataset.theme,d.dataset.contrast,d.classList.contains('highContrast'),d.dataset.large]
+    const rows=[]
+    const lum=c=>c.match(/[\d.]+/g).slice(0,3).reduce((a,v,i)=>{
+      const x=Number(v)/255
+      return a+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+    },0)
+    const elements=[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth && el.innerText.trim())
+    for(const theme of ['dark','light'])for(const contrast of ['normal','high']){
+      Object.assign(d.dataset,{theme,contrast})
+      d.classList.toggle('highContrast',contrast==='high')
+      const scores=[]
+      for(const el of elements){
+        let bg
+        for(let n=el;n;n=n.parentElement){
+          const style=getComputedStyle(n)
+          if(style.backgroundColor.startsWith('rgb(')){bg=style.backgroundColor;break}
+        }
+        if(!bg)continue
+        const color=getComputedStyle(el).color
+        const r=(lum(color)+.05)/(lum(bg)+.05)
+        scores.push([Math.max(r,1/r),el.innerText.trim().slice(0,22),color,bg])
+      }
+      scores.sort((a,b)=>a[0]-b[0])
+      rows.push([theme,contrast,scores.length,scores[0],scores.filter(x=>x[0]<4.5).slice(0,6)])
+    }
+    const nodes=[...document.querySelectorAll('button,h1,h2,h3,b,span,p,small,label,summary,strong,li')].filter(el=>el.offsetWidth && el.innerText.trim())
+    const sizes=()=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize))
+    d.dataset.large='false'
+    const normal=sizes()
+    d.dataset.large='true'
+    const reduced=sizes().flatMap((v,i)=>v<normal[i]?[nodes[i].innerText.slice(0,20)]:[])
+    d.dataset.theme=saved[0];d.dataset.contrast=saved[1];d.classList.toggle('highContrast',saved[2]);d.dataset.large=saved[3]
+    return {rows,reduced,count:nodes.length}
+  },selector)
+  console.log('QA76 contrast',name,JSON.stringify(result))
+  if(result.rows.some(r=>!r[2]||r[4].length)||result.reduced.length)throw Error('Readability '+name)
+ }
  const size=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1})
  await size(390)
  await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
@@ -146,6 +187,7 @@ try{
   await page.evaluate(()=>{document.documentElement.dataset.theme='dark'})
   await size(390)
   await page.waitForSelector('.guide74')
+  await contrast76('Career','#hero3 h1 button,#hero3 .metrics small,#hero3 .passport35 small')
  // Two real browser contexts sharing the same guest device store.
  const sibling=await browser.newPage()
  const resume48=async()=>{
@@ -227,6 +269,12 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
+  await contrast76('Menu','.save72 .stats72 small,.save72 .stats72 b,.save72>small,.next72 b')
+  await page.$eval('#start .menu button:last-child',b=>b.click())
+  await page.waitForSelector('dialog .settings35')
+  await contrast76('Settings dialog','.settings35 + button.primary,.settings35 h3,.settings35 nav button')
+  await page.click('#close')
+  await page.waitForSelector('dialog .settings35',{hidden:true})
   // Only the disposable localhost guest is used here.
   const checkDialog76=async()=>{
     await page.waitForSelector('dialog.confirm76[open]')
@@ -254,7 +302,9 @@ try{
   for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
+   if(selector.includes('nth-child(4)'))await contrast76('Life','main.vPage h2,main.vPage h3,main.vPage .life label,main.vPage .life small')
    if(selector==='.vSettings'){
+     await contrast76('Settings','.settings35 h3,.settings35 nav button,.settings35 + button.primary')
      const sound=await page.evaluate(()=>{
        const controls=document.querySelectorAll('.audio31 input')
        if(controls.length!==4)return false
