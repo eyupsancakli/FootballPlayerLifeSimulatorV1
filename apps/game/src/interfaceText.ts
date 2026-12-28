@@ -3,6 +3,15 @@ const rows =
   `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
 Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
 Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
+Needs you|Requiere tu atención|À traiter|Deine Aufgaben|يحتاج إلى اهتمامك|Richiede attenzione|Precisa de ti|Seni bekleyenler
+Your season|Tu temporada|Ta saison|Deine Saison|موسمك|La tua stagione|A tua época|Sezonun
+Your next matches|Tus próximos partidos|Tes prochains matchs|Deine nächsten Spiele|مبارياتك القادمة|Le tue prossime partite|Os teus próximos jogos|Sıradaki maçların
+The table will appear after the first league match.|La tabla aparecerá tras el primer partido de liga.|Le classement apparaîtra après le premier match de championnat.|Die Tabelle erscheint nach dem ersten Ligaspiel.|سيظهر الترتيب بعد أول مباراة في الدوري.|La classifica apparirà dopo la prima partita di campionato.|A classificação aparece após o primeiro jogo da liga.|İlk lig maçından sonra puan durumu burada görünecek.
+You start today.|Hoy eres titular.|Tu es titulaire aujourd’hui.|Du startest heute.|ستبدأ اليوم أساسيًا.|Oggi sei titolare.|Hoje és titular.|Bugün ilk 11’desin.
+You are on the bench.|Estás en el banquillo.|Tu es sur le banc.|Du sitzt auf der Bank.|أنت على مقاعد البدلاء.|Sei in panchina.|Estás no banco.|Yedeklerdesin.
+No replay was recorded.|No se grabó la repetición.|Aucun ralenti enregistré.|Keine Wiederholung aufgezeichnet.|لم يُسجَّل أي مقطع للإعادة.|Nessun replay registrato.|Não foi gravada nenhuma repetição.|Tekrar kaydı yok.
+What do you want to work on next?|¿Qué quieres entrenar ahora?|Que veux-tu travailler ensuite ?|Was möchtest du als Nächstes trainieren?|ما الذي تريد التدرب عليه الآن؟|Su cosa vuoi lavorare ora?|O que queres treinar a seguir?|Sırada neye çalışmak istersin?
+After extra time|Tras la prórroga|Après prolongation|Nach Verlängerung|بعد الوقت الإضافي|Dopo i supplementari|Após prolongamento|Uzatmalar sonunda
 Last 7 days|Últimos 7 días|7 derniers jours|Letzte 7 Tage|آخر 7 أيام|Ultimi 7 giorni|Últimos 7 dias|Son 7 gün
 Recovery plan|Plan de recuperación|Programme de récupération|Reha-Plan|خطة التعافي|Piano di recupero|Plano de recuperação|İyileşme planı
 Match reports|Informes de partidos|Rapports de match|Spielberichte|تقارير المباريات|Resoconti delle partite|Relatórios de jogos|Maç raporları

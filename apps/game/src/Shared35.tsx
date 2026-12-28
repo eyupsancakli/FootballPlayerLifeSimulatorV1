@@ -84,7 +84,7 @@ export function Fixture35({
           <span>{r.rating ? r.rating.toFixed(1) : tx("Did not play")}</span> ›
         </button>
       ) : (
-        <strong>15:00</strong>
+        open ? <button className="vLink" onClick={open}>{tx("Fixtures")} ›</button> : <strong>15:00</strong>
       )}
     </div>
   );

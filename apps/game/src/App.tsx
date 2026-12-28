@@ -160,6 +160,8 @@ import {
 import "./ux72.css";
 import "./repair75.css";
 import "./priority76.css";
+import "./match763.css";
+import {Final763} from "./Final763.tsx";
 import {Confirm76} from "./Confirm76.tsx";
 import {siteText} from "./siteCopy.ts";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
@@ -259,7 +261,7 @@ function Venue72({slot,id,ready}:{slot:Slot;id:number;ready:boolean}){
   const [expanded,toggle]=useState(ready);
   const [venue,setVenue]=useState<{cap:number;std:string}|null>();
   useEffect(()=>{
-    if(!expanded||venue)return;
+    if(venue!==undefined)return;
     let active=true;
     askWorld({mode:"Club/"+id,club:id,player:0,own:slot.career?.active.id,
       day:slot.today,games:slot.games,year:slot.year,clubs:slot.living?.clubs??[],follows:slot.living?.follows??[]})
@@ -507,11 +509,13 @@ export function Game({
     selection?.sheet?.status ?? (selection?.starting ? "Starting XI" : "Bench");
   const health = condition(s),
     issue = s.medical?.[0];
+  const lineup763 = status === "Starting XI" ? "You start today." :
+    status === "Bench" ? "You are on the bench." : status;
   const message =
-    health !== "Fit" && issue
+    health === "Injured" && issue
       ? tx(issue.name) + " · " + tx(health)
       : selection
-        ? tx(status) + ". " + tx(positionNames[assigned] ?? assigned) + "."
+        ? tx(lineup763) + (status==="Bench" || status==="Starting XI" ? " "+tx(positionNames[assigned] ?? assigned) : "") + (health==="Limited" ? " · "+tx(health) : "")
         : conversation(s)
           ? tx("The manager wants a word")
           : tx("Team news on matchday") + " · " + role;
@@ -1124,7 +1128,7 @@ export function Game({
           </div>
         ))}
       </div>
-      {career && <div className="passport72"><Passport35 s={s} open={openPanel}/></div>}
+
     </section>
   );
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
@@ -1268,7 +1272,7 @@ export function Game({
         </div>
       ) : (
         <>
-          <div className={live ? "vShell playing34" : panel?"vShell panel75":"vShell"}>
+          <div data-motion={prefs.motion} className={live ? "vShell playing34" : panel?"vShell panel75":"vShell"}>
             <a
               className="skip45"
               href="#content45"
@@ -1382,7 +1386,7 @@ export function Game({
             )}
 
             {!panel && (
-              <main id="content45" tabIndex={-1} className="vHome">
+              <main id="content45" tabIndex={-1} className="vHome home763" data-match={matchday&&!pendingView}>
                 {!matchday &&
                   decision41 &&
                   decision41 <= (smart ? s.today + 1 : until) && (
@@ -1398,7 +1402,7 @@ export function Game({
                   )}
                 {identity}
                 <div className="vGrid">
-                  <section className="vFixture">
+                  <section className="vFixture" aria-label={tx(matchday?"Match day":"Next match")}>
                     <div className="vSplit">
                       <h3>
                         {ended
@@ -1516,19 +1520,19 @@ export function Game({
                       />
                     )}
                     {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
-                    {matchday && !pendingView && <button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>}
-                    {matchday && !pendingView && health!=="Injured" && (
+                    {matchday && !pendingView && <div className="actions763"><button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>
+                    {health!=="Injured" && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
                       </button>
-                    )}
+                    )}</div>}
                     {pendingView && (
                       <button onClick={finish}>{tx("To the result")}</button>
                     )}
                   </section>
                   <section className="vTasks">
                     <h3>
-                      {ended ? tx("Next season") : needs || s.market?.offers.length ? ux("focus") : tx("Before the match")}
+                      {ended ? tx("Next season") : tx("Needs you")}
                     </h3>
                     {!!s.market?.offers.length && <button onClick={()=>openPanel("Transfers")}>{tx("Review offers")} · {s.market.offers.length} ›</button>}
                     {needs > 0 && (
@@ -1568,20 +1572,8 @@ export function Game({
                       </button>
                     )}
                   </section>
-                  <div className="after75"><CupSummary s={s} />
-                {week && (
-                  <section className="recap31"><b>{tx("Since your last match")}</b>
-                    {week.map((line, i) => (
-                      <span key={i}>{line}</span>
-                    ))}
-                  </section>
-                )}
-                </div><section className="goals75"><h3>{tx("Goals")}</h3>{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
-                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
-                {!career && <p className="hint72">{ux("demoInfo")}</p>}
-                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
                 <section className="targets34">
-                    <h3>{tx("Season targets")}</h3>
+                    <h3>{tx("Your season")}</h3>
                     {targets.map(([title, n, t]) => (
                       <div key={title} className="vTarget">
                         <div className="vSplit">
@@ -1603,7 +1595,7 @@ export function Game({
                         {tx("Career review")} ›
                       </button>
                     )}
-                  </section></section>
+                  </section>
                   <section className="table47">
                     <div className="vSplit">
                       <h3>
@@ -1617,6 +1609,7 @@ export function Game({
                         {tx("Full table")} ›
                       </button>
                     </div>
+                    {!ranked.some(r=>r.played>0) ? <p className="debut763">{tx("The table will appear after the first league match.")}</p> : <>
                     <div className="vTable homeTable34">
                       <span>#</span>
                       <span>{tx("Club")}</span>
@@ -1645,10 +1638,11 @@ export function Game({
                         <b>{r.p}</b>
                       </button>
                     ))}
+                  </>}
                   </section>
                   <section className="matches47">
                     <div className="vSplit">
-                      <h3>{tx("Your matches")}</h3>
+                      <h3>{tx(board?.upcoming.length?"Your next matches":"Your matches")}</h3>
                       <button
                         className="vLink"
                         onClick={() =>
@@ -1658,6 +1652,9 @@ export function Game({
                         {tx(recent.length ? "Results" : "Fixtures")} ›
                       </button>
                     </div>
+                    {board?.upcoming.slice(0, 3).map(f => (
+                      <Fixture35 key={f.day} day={f.day} open={()=>openPanel("Fixtures")} id={other(f,board.club.id)} away={f.home!==board.club.id}/>
+                    ))}
                     {!!recent.length && <div className="form72"><b>{ux("form")}</b>{s.reports.filter(r=>r.day>=fixtureDay(s.year,0)).slice(0,5).reverse().map(r=><button key={r.day} title={displayDay(r.day)} onClick={()=>review(r)}>{r.rating?r.rating.toFixed(1):"—"}</button>)}</div>}
                     {recent.length > 0 && <h4>{tx("Played")}</h4>}
                     {recent
@@ -1671,18 +1668,23 @@ export function Game({
                           open={() => review(r)}
                         />
                       ))}
-                    {!!board?.upcoming.length && <h4>{tx("Next")}</h4>}
-                    {board?.upcoming.slice(0, 5 - recent.length).map((f) => (
-                      <Fixture35
-                        key={f.day}
-                        day={f.day}
-                        id={other(f, board.club.id)}
-                        away={f.home !== board.club.id}
-                      />
-                    ))}
                     {recent.length>0&&<button className="vLink" onClick={()=>openPanel("Fixtures")}>{tx("All fixtures ›")}</button>}
                   </section>
                   
+                  <div className="after75"><CupSummary s={s} />
+                {week && (
+                  <section className="recap31"><b>{tx("Since your last match")}</b>
+                    {week.map((line, i) => (
+                      <span key={i}>{line}</span>
+                    ))}
+                  </section>
+                )}
+                </div><section className="goals75">{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
+                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
+                {!career && <p className="hint72">{ux("demoInfo")}</p>}
+                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
+                {career && <details className="passport72"><summary>{tx("Club")} · {tx("Nationality")}</summary><Passport35 s={s} open={openPanel}/></details>}
+                </section>
                 </div>
               </main>
             )}
@@ -2407,6 +2409,7 @@ export function Game({
                 />
               </>
             )}
+            {(panel==="Match centre" || panel==="Match report") && <Final763 key={String(result?.day)+panel} motion={!live&&prefs.motion}>
             {panel==="Match report"&&result&&<div className="fixture75">
               {result.fixture&&<strong>{result.fixture.cup&&result.fixture.tier!==0?tx("National cup")+" · ":""}{result.fixture.round.split(" · ").map(x=>tx(x)).join(" · ")}</strong>}
               {issue&&issue.day===result.day&&<section role="status">⚕ {tx(issue.name)} · {displayDay(dates(issue).back)} <button className="option" onClick={()=>openPanel("Medical")}>{tx("Open Medical")} ›</button></section>}
@@ -2447,7 +2450,7 @@ export function Game({
               ) : (
                 <button onClick={close}>{tx("Career")}</button>
               ))}{panel==="Match report"&&!live&&career&&result&&s.id!=="demo"&&<Story74 number={number} key={s.id+"."+result.day} s={s} r={result} owner={owner} busy={busy} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]},"Match report")}}/>}
-            
+            </Final763>}
           </Modal>
         </ScreenBoundary>
       )}

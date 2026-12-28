@@ -1,0 +1,120 @@
+/* Dashboard follows document order, including for keyboard navigation. */
+html[data-theme] body .home763 #hero3.vIdentity {
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(310px,42%);
+  gap:12px;align-items:center;padding:10px 16px;margin:0 0 14px;min-height:0;
+}
+.home763 #hero3 .vFace {width:58px;height:60px;grid-area:1/1;overflow:hidden}
+.home763 #hero3 .identity41 {grid-area:1/2;min-width:0}
+.home763 #hero3 h1 {margin:0;line-height:1.05}
+.home763 #hero3 .identity41 h1 button {font-size:clamp(22px,3vw,32px);overflow-wrap:anywhere;white-space:normal;text-align:start}
+html[data-theme] body .home763 #hero3 .metrics {display:grid;grid-area:1/3;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0;padding:0}
+.home763 #hero3 .metrics>div {padding:2px;min-width:0;overflow-wrap:anywhere}
+.home763 #hero3 .metrics b{font-size:1.25rem}
+html[data-theme] body .vShell .home763 .vGrid {
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:stretch
+}
+html[data-theme] body .vShell .home763 .vGrid>* {order:initial;grid-column:auto;min-width:0;margin:0;text-align:start}
+html[data-theme] body .vShell .home763 .vGrid>:is(.vFixture,.after75,.goals75){grid-column:1/-1}
+html[data-theme] body .vShell .home763 .vGrid>section {
+  background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:18px;font-size:1rem;line-height:1.45
+}
+html[data-theme] body .home763 .vGrid :is(button,summary),html[data-theme] body .final763 :is(button,summary) {
+  min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25
+}
+.home763 .vGrid h3,.final763 h3{margin:0 0 8px;text-align:start}
+.home763 .vFixture .vSplit h3{margin:0}
+html[data-theme] body .home763 .vFixture .vTeams {
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin:0;
+  gap:12px;align-items:center;background:transparent;padding:16px 0;border-block:1px solid var(--line)
+}
+html[data-theme] body .home763 .vFixture .vTeams>* {grid-area:auto;min-width:0}
+html[data-theme] body .home763 .vFixture .vTeams .club35 {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;gap:8px;width:100%;font-size:clamp(1rem,2vw,1.55rem);color:var(--tx);background:transparent
+}
+.home763 .vTeams>span {font-size:1rem;color:var(--mut)}
+html[data-theme] body .home763 .vFixture .vReason {margin:0;padding:10px 0 0;background:transparent;color:var(--tx);border:0;font-size:1rem;text-align:start}
+.home763 .vReason>div{margin-top:5px}
+.home763[data-match=true] .vReason>div {font-weight:700;font-size:1.12rem}
+.home763 .vFixture details.venue72{margin:0;position:static}
+.home763 .vFixture .venue72 summary{color:var(--teal)!important;padding:10px 0}
+.home763 .vFixture .stadium75 {display:none}
+.home763 .actions763{display:flex;flex-wrap:wrap;gap:8px;border-block-start:1px solid var(--line);padding-top:10px}
+html[data-theme] body .vShell .home763 .actions763 button {
+  flex:1 1 124px;padding:8px;background:var(--raise)!important;color:var(--tx)!important;
+  border:1px solid var(--line);border-radius:8px;font-size:1rem
+}
+html[data-theme] body .vShell .home763 .actions763 button:first-child {border-color:var(--teal);color:var(--teal)!important}
+.home763 .vTasks>button{width:100%;text-align:start;font-size:1rem}
+.home763 .vTarget {margin:10px 0}
+.home763 .vTarget progress{width:100%;height:8px}
+.home763 .goals75 details summary {cursor:pointer}
+.home763 .passport72 .passport35 {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.home763 .passport35 button {display:grid;text-align:start;width:100%;padding:10px}
+.home763 .passport35 b {display:flex;align-items:center;gap:6px}
+.home763 .debut763{color:var(--mut);margin-block:12px}
+@media(max-width:980px){
+  html[data-theme] body .vShell .home763 .vGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  html[data-theme] body .vShell .home763 .vGrid>section {padding:12px}
+}
+@media(max-width:700px){
+  html[data-theme] body .home763 #hero3.vIdentity {grid-template-columns:auto minmax(0,1fr);gap:5px 10px;padding:8px 10px;margin-bottom:10px}
+  html[data-theme] body .home763 #hero3 .metrics {grid-area:2/1/3/-1}
+  .home763 #hero3 .vFace {width:46px;height:52px}
+  .home763 #hero3 .metrics small{font-size:.875rem}
+  html[data-theme] body .home763 .vFixture .vTeams {padding:10px 0;gap:6px}
+  .home763 .vFixture .vTeams .crest {width:38px;height:44px}
+}
+/* Full time */
+.final763 {min-width:0;position:relative}
+.final763 .skip763 {position:absolute;inset-inline-end:0;top:0;z-index:2;background:var(--card);color:var(--teal);padding-inline:12px}
+.final763:has(.skip763) .fixture75 {padding-inline:5em}
+html[data-theme] body main.vPage .results763 .overview34 {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px
+}
+html[data-theme] body main.vPage .results763 .overview34>section.personal31 {order:0}
+html[data-theme] body main.vPage .results763 .overview34 aside {display:contents}
+html[data-theme] body main.vPage .results763 .overview34 aside>section {order:1}
+html[data-theme] body main.vPage .results763 .overview34 .highlights763 {order:2;grid-column:1/-1}
+.final763 .results763 .overview34 section {padding:16px;font-size:1rem;text-align:start;min-width:0}
+.final763 .results763 .personal31 h3 strong {font-size:2rem;color:var(--teal)}
+.final763 .results763 .score31>.row31:first-child {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;text-align:center;align-items:center}
+.final763 .score31>.row31:first-child strong {font-size:clamp(24px,4vw,48px);white-space:nowrap;direction:ltr}
+.final763 .score31>.row31:first-child strong small{display:block;font-size:.875rem;white-space:normal}
+.final763 .score31 .club35{display:flex;align-items:center;flex-direction:column;max-width:100%;gap:6px;font-size:1rem}
+.final763 .track763 {position:relative;isolation:isolate;margin:12px 0}
+.final763 .scale763 {display:flex;align-items:center;gap:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.scale763:after {content:"";flex:1;background:var(--line);height:2px;order:1}
+.scale763>span:last-child{order:2}
+.point763 {position:absolute;width:18%;font-size:1rem}
+.point763>i {position:absolute;bottom:100%;z-index:-1;width:2px;outline:1px solid var(--line)}
+html[data-theme] body .final763 .point763>:is(button,div) {
+  display:block;width:100%;padding:4px 6px;border-radius:7px;background:var(--raise);color:var(--tx);
+  font-size:1rem;line-height:1.35;border:1px solid var(--line);text-align:start;min-height:52px
+}
+html[data-theme] body .final763 .point763>button:is(:hover,[aria-pressed=true]) {border-color:var(--teal);color:var(--teal)}
+.point763 .compact763>span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.point763 .list763 {display:none}
+.point763[data-own=true] bdi {font-weight:800;color:var(--teal)}
+.scorers763 {display:flex;justify-content:space-between}
+.scorers763 small{display:block}
+.final763 .reviewGrid[data-view] {grid-template-columns:minmax(0,1fr)}
+.final763 .reviewGrid[data-view="0"],.final763 .reviewGrid[data-view="1"]>div:last-child,.final763 .reviewGrid[data-view="2"]>div:first-child{display:none}
+@media(max-width:800px){
+  html[data-theme] body main.vPage .results763 .overview34 {grid-template-columns:minmax(0,1fr)}
+  .final763 .track763{min-height:0!important}
+  .final763 .point763{position:static;width:100%;margin-bottom:5px}
+  .point763>i,.final763 .scale763,.point763 .compact763 {display:none}
+  .point763 .list763 {display:grid;gap:5px}
+  .point763 .list763 b{color:var(--teal)}
+  .final763 .results763 .overview34 section {padding:12px}
+  .final763 .score31>.row31:first-child strong small {max-width:6em}
+}
+@keyframes enter763 {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .vShell[data-motion=true] .home763,.final763[data-intro=true] :is(.score31,.duel){animation:enter763 180ms ease-out both}
+  .vShell[data-motion=true] .home763 .vFixture,.final763[data-motion=true] .replay34 {animation:enter763 250ms ease-out both}
+  .final763[data-intro=true] :is(.personal31,.vRating){animation:enter763 250ms 180ms ease-out both}
+  .final763[data-intro=true] :is(.highlights763,.overview34 aside>section,.story74,.myNumbers){animation:enter763 250ms 430ms ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.final763 .skip763{display:none}}

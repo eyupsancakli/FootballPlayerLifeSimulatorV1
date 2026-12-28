@@ -158,6 +158,24 @@ try{
   await page.waitForSelector('.season73 summary',{timeout:45000})
   console.log('QA career ready ms',Date.now()-started)
   await page.waitForSelector('.matches47 .fixture35 .club35')
+  const visible763=async match=>{
+    await size(390)
+    const snapshot=await page.evaluate(async match=>{
+      window.scrollTo({top:0,behavior:"instant"})
+      await document.fonts.ready
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const selectors=['.vTeams strong:last-child','.go31',...(match?['.actions763 button:first-child','.actions763 button:last-child']:['.debut763'])]
+      return selectors.map(sel=>{
+        const el=document.querySelector(sel)
+        if(!el)return [sel,-1,-1]
+        const rect=el.getBoundingClientRect()
+        return [sel,Math.round(rect.top),Math.round(rect.bottom)]
+      })
+    },match)
+    console.log("QA763 fold",JSON.stringify(snapshot))
+    if(snapshot.some(([sel,top,bottom])=>top<0||bottom<=top||(sel!=='.debut763'&&bottom>844)))throw Error('390 fold '+JSON.stringify(snapshot))
+  }
+  await visible763(false)
   for(const w of [390,1280,1920]){
     await size(w)
     await page.evaluate(async()=>{
@@ -261,6 +279,7 @@ try{
   await page.$eval('.guide74 .begin74',el=>el.click())
   await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
   await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
+  await visible763(true)
   await inspect('matchday390')
   if(!await page.$eval('.venue72 figure',e=>getComputedStyle(e).position==='absolute' && getComputedStyle(e).pointerEvents==='none'))throw Error('stadium in flow')
 
@@ -533,6 +552,25 @@ throw Error("Shootout example not found")
   })
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('p.cup75')).some(p=>p.textContent.includes('6–5')&&p.textContent.includes('on penalties')))
   console.log('QA shootout win and report 6-5')
+  await page.waitForSelector('.point763 button',{timeout:5000})
+  const saved763=await page.evaluate(db48)
+  for(const w of [320,390,768,1280,1920]){
+    await size(w)
+    await inspect('report763-'+w)
+    const display=await page.$eval('.point763 .list763',e=>getComputedStyle(e).display)
+    if((w<=800)!==(display!=='none'))throw Error('timeline view '+w)
+  }
+  await size(390)
+  await page.$eval('.point763 button',b=>b.click())
+  await page.waitForSelector('.replay34 canvas',{visible:true,timeout:5000})
+  await page.$eval('.replay34 button',b=>b.click())
+  for(const index of [1,2,3,0]){
+    await page.$$eval('.results763 > .tabs31 button',(buttons,index)=>buttons[index].click(),index)
+    await page.waitForSelector('.results763 > .tabs31 button:nth-child('+(index+1)+')[aria-pressed=true]')
+    await inspect('report763-tab'+index)
+  }
+  if(saved763!==await page.evaluate(db48))throw Error('replay changed guest save')
+  console.log('QA763 replay and tabs preserved save')
   await page.evaluate(db48,guest48)
   await enter48()
   await page.$eval('.vSettings',b=>b.click())

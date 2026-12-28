@@ -1,6 +1,7 @@
 import {outcome75} from "./outcome75.ts"
 import {ux} from "./ux.ts"
 import { CupSummary } from "./Europe.tsx";
+import { matchScale,eventTime,lanes } from "./match763.ts";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
@@ -446,7 +447,7 @@ export function Broadcast({
   const goals = visible.filter((e) => e.type === "goal"),
     minute = live ? Math.floor(v.current?.clock ?? 0) : 90,
     d = r.detail!;
-  const event = (e: Play) => {
+  const event = (e: Play, extra = false) => {
     const actor = m.players[e.player]?.short || m[e.team].name;
     const text = (
       {
@@ -460,7 +461,7 @@ export function Broadcast({
     )[e.type];
     return (
       <span className="event34">
-        <b>{Math.floor(e.min)}′</b> <Crest i={m[e.team].clubId} />{" "}
+        <b>{eventTime(e.min, extra)}</b> <Crest i={m[e.team].clubId} />{" "}
         <span>
           {text ? tx(text).replace("{p}", actor) : actor + " · " + tx(e.type)}
           {e.assist && e.type === "goal"
@@ -518,7 +519,7 @@ export function Broadcast({
               : ""
             : r.rating
               ? r.rating.toFixed(1)
-              : ""}
+              : "—"}
         </strong>
       </h3>
       {live ? (
@@ -594,11 +595,19 @@ export function Broadcast({
             [x.h, x.a].includes(r.clubId),
         )
       : undefined;
+  const extra=!!cupFinal?.et
+  const moments=m.events.map((e,i)=>({e,i})).filter(({e})=>selected.has(e))
+  const end=matchScale(m.events.map(e=>e.min),extra)
+  const positions=lanes(moments.map(({e})=>e.min),end)
+  const height=64*(1+Math.max(0,...positions.map(p=>p.lane)))
+  function playRecorded(i:number) {
+    audio31("start", m.own === "home")
+    if(replay===i)v.current?.replay(i)
+    else watch(i)
+    requestAnimationFrame(()=>canvas.current?.scrollIntoView({block:"center"}))
+  }
   return (
-    <div className="board31">
-      {!live && r.fixture?.tier === 0 && r.fixture.cup && (
-        <CupSummary s={s} report={r} />
-      )}
+    <div className={live?"board31":"board31 results763"}>
       {live&&<div className="live74"><strong>● {tx(paused?"Paused":ux("live74"))} · {minute}′</strong><span>{tx("Your match")} · {minute>d.on&&d.off>d.on?Math.max(3,Math.min(10,grade)).toFixed(1):"—"}</span><button onClick={finish}>{tx("Skip to the result")} ›</button></div>}
       {!live&&final75&&<h2 className="cup75">🏆 {tx("Cup winners")} · {m[winner].name}</h2>}
       <section className="score31">
@@ -617,7 +626,7 @@ export function Broadcast({
                 {live
                   ? minute + "′"
                   : cupFinal?.et
-                    ? "After extra time"
+                    ? tx("After extra time")
                     : tx("Full time")}{" "}
               </small>
             </strong>,
@@ -629,12 +638,12 @@ export function Broadcast({
         {!live&&pens&&<p className="cup75">{m[winner].name} {tx("won")} <bdi>{Math.max(...pens)}–{Math.min(...pens)}</bdi> {tx("on penalties")}</p>}
         {live ? (
           <div className="timeline31">
-            <div style={{ width: (minute / 90) * 100 + "%" }} />
+            <div style={{ width: Math.min(100,minute / 90 * 100) + "%" }} />
             {goals.map((e, i) => (
               <i
                 key={i}
                 style={{
-                  left: (e.min / 90) * 100 + "%",
+                  left: Math.min(100,e.min / 90 * 100) + "%",
                   background: m[e.team].color,
                   top: e.team === "home" ? -6 : 4,
                 }}
@@ -652,7 +661,7 @@ export function Broadcast({
                       {live
                         ? m.players[e.player]?.short
                         : link(m.players[e.player])}{" "}
-                      {e.min}′
+                      {eventTime(e.min,extra)}
                     </small>
                   ))}
               </span>
@@ -680,7 +689,7 @@ export function Broadcast({
       )}
       {(live || tab === 0) && (
         <div className={live ? "pair31 watch31" : "overview34"}>{!live&&card}
-          <section>
+          <section className={live?undefined:"highlights763"}>
             {live
               ? <>{null}                <div className="tabs31 controls75">
                   <button
@@ -728,7 +737,7 @@ export function Broadcast({
 {pitch}</>
               : replay !== undefined && (
                   <div className="replay34"><h3>{tx("Watch again")}</h3>
-                    {pitch}<p>{m.events[replay]&&event(m.events[replay]!)}</p>
+                    {pitch}<p>{m.events[replay]&&event(m.events[replay]!,extra)}</p>
                     <button onClick={() => watch(undefined)}>
                       {tx("Close")}
                     </button>
@@ -744,27 +753,29 @@ export function Broadcast({
             ) : (
               <>
                 <h3>{tx("Big moments")}</h3>
-                {!selected.size&&<p>{tx("No big moments")}</p>}
-                {m.events.map((e,i)=>selected.has(e)&&(
-                      <div className="row31" key={i}>
-                        <span>{event(e)}</span>
-                        {e.xg!=null&&<button
-                          onClick={() => {
-                            audio31("start", m.own === "home");
-                            if (replay === i) v.current?.replay(i);
-                            else watch(i);
-                            requestAnimationFrame(() =>
-                              canvas.current?.scrollIntoView({
-                                block: "center",
-                              }),
-                            );
-                          }}
-                        >
-                          {tx("Watch again")}
-                        </button>}
-                      </div>
-                    ),
-                )}
+                {!moments.some(({e})=>e.xg!=null) && <p>{tx("No replay was recorded.")}</p>}
+                <div className="track763" style={{minHeight:height+44}} aria-label={tx("Match timeline")}>
+                  <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(end,extra)}</span></div>
+                  {moments.map(({e,i},index)=>{
+                    const {point,left,lane}=positions[index]!
+                    const label=m.players[e.player]?.short||m[e.team].name
+                    const title=eventTime(e.min,extra)+" "+label+" · "+tx(e.type==="goal"?"Goal":e.type==="sub"?"Substitution":e.type==="yellow"?"Yellow card":e.type==="red"?"Red card":"Shot")
+                    const content=<>
+                      <span className="compact763" aria-hidden="true">
+                        <bdi>{eventTime(e.min,extra)} {e.type==="goal"?"⚽":e.type==="red"?"🟥":e.type==="yellow"?"🟨":e.type==="sub"?"⇄":"◉"} {e.xg!=null?"▶":""}</bdi>
+                        <span>{label}</span>
+                      </span>
+                      <span className="list763">{event(e,extra)}{e.xg!=null&&<b>{tx("Watch again")} ›</b>}</span>
+                    </>
+                    return <div key={i} className="point763" data-own={e.player==="you"} style={{left:left+"%",top:40+lane*64}}>
+                      <i aria-hidden="true" style={{left:((point-left)/18*100)+"%",height:lane*64+22,background:m[e.team].color}}/>
+                      {e.xg!=null
+                        ? <button title={title} aria-label={tx("Watch again")+" · "+title} aria-pressed={replay===i} onClick={()=>playRecorded(i)}>{content}</button>
+                        : <div title={title} aria-label={title} role="group">{content}</div>}
+                    </div>
+                  })}
+                </div>
+                {pens&&<p className="pens763">{tx("Full time")} · {tx("on penalties")} <bdi>{(m.own==="home"?pens:[pens[1],pens[0]]).join(" – ")}</bdi></p>}
               </>
             )}
           </section>
@@ -960,6 +971,9 @@ export function Broadcast({
             </small>
           </section>
         </div>
+      )}
+      {!live && r.fixture?.tier === 0 && r.fixture.cup && (
+        <CupSummary s={s} report={r} />
       )}
       {!live && tab === 3 && <Round s={s} r={r} />}
       <small>

@@ -68,3 +68,24 @@ assert.doesNotMatch(read("International.tsx"),/selection\(s\).chance/)
 assert.doesNotMatch(read("Advanced.tsx"),/presets\[k\]\[1\] === a.intensity/)
 assert.doesNotMatch(read("Living.tsx"),/<td>\{p.caps/)
 console.log("PASS 17.6.2 minutes, whole euros, locales, release notes, selection and season scope")
+
+import {eventTime,matchScale,lanes} from "../apps/game/src/match763.ts"
+assert.equal(eventTime(90.01),"90′")
+assert.equal(eventTime(94),"90+4′")
+assert.equal(eventTime(117,true),"117′")
+assert.equal(eventTime(123,true),"120+3′")
+assert.equal(matchScale([]),90)
+assert.equal(matchScale([22,94]),94)
+assert.equal(matchScale([105],true),120)
+assert.equal(matchScale([122],true),122)
+const markers=lanes([0,1,44,44,90,90,94],94)
+for(const [i,m] of markers.entries()){
+ assert.ok(m.left>=0 && m.left<=82)
+ for(const other of markers.slice(i+1))if(m.lane===other.lane)assert.ok(other.left-m.left>=18)
+}
+for(const lang of Object.keys(languages)){
+ setLanguage(lang)
+ assert.ok(siteText("dashboardRelease"))
+ if(lang!=="en")for(const key of ["Needs you","Your season","You start today.","You are on the bench.","No replay was recorded.","What do you want to work on next?"])assert.notEqual(tx(key),key)
+}
+console.log("PASS 17.6.3 timeline bounds, overlapping minutes, stoppage and extra time, eight locales")
