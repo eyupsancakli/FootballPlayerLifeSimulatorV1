@@ -159,6 +159,9 @@ import {
 } from "./Broadcast.tsx";
 import "./ux72.css";
 import "./repair75.css";
+import "./priority76.css";
+import {Confirm76} from "./Confirm76.tsx";
+import {siteText} from "./siteCopy.ts";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
 import { storiesAfter, pending31, unread31 } from "@fpls/simulator";
 import { useMobileViewport } from "./mobile.ts";
@@ -1118,13 +1121,14 @@ export function Game({
   if(testBoard&&panel==="Player board") return <Suspense fallback={<p className="hint72" role="status">{tx("Loading…")}</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
     return (<>
-      {replacement && <main className="replace72"><h2>{tx("Starting this career will replace your only guest save. Continue?")}</h2>
-      <p>{s.playerName} → {replacement.playerName}</p>
-      <button disabled={busy} onClick={()=>confirmReplacement(undefined)}>{tx("Cancel")}</button>
-      <button disabled={busy} className="primary" onClick={()=>{const next=replacement;confirmReplacement(undefined);void enter(upgrade(next),"",false,false,true)}}>{tx("Start new career")}</button></main>}
-      <div hidden={!!replacement}><Creator busy={busy} error={notice} seedText={seedText}
+      {replacement && <Confirm76 busy={busy} message="Starting this career will replace your only guest save. Continue?"
+        action="Start new career" cancel={()=>confirmReplacement(undefined)}
+        accept={()=>{confirmReplacement(undefined);void enter(upgrade(replacement),"",false,false,true)}}>
+        <p>{s.playerName} → {replacement.playerName}</p>
+      </Confirm76>}
+      <div><Creator busy={busy} error={notice} seedText={seedText}
         cancel={()=>{playEvent(guest,"cancel");home()}}
-        start={slot=>{if(guest&&!emptyGuest){confirmReplacement(slot);window.scrollTo(0,0)}else void enter(upgrade(slot),"",false,false,true)}}/></div>
+        start={slot=>{if(guest&&!emptyGuest){confirmReplacement(slot)}else void enter(upgrade(slot),"",false,false,true)}}/></div>
     </>)
   const guestOffer = candidate && (
     <div className="guestCard">
@@ -1205,8 +1209,10 @@ export function Game({
               <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
               <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>
             </div>}
-            {leaving75&&<div className="replace72"><p>{tx("Starting this career will replace your only guest save. Continue?")}</p><button onClick={()=>warn75(false)}>{tx("Cancel")}</button><button onClick={()=>{warn75(false);setPanel("New career")}}>{tx("Start new career")}</button></div>}
-            <div className="menu" inert={busy||leaving75}>
+            {leaving75&&<Confirm76 busy={busy} message="Starting this career will replace your only guest save. Continue?"
+              action="Start new career" cancel={()=>warn75(false)}
+              accept={()=>{warn75(false);setPanel("New career")}}/>}
+            <div className="menu" inert={busy}>
             <button
               onClick={() => {
                 if(guest && career && !emptyGuest){warn75(true);return}
@@ -1701,9 +1707,9 @@ export function Game({
                 </button>
                 <button onClick={download}>{tx("Export career ↓")}</button>
                 <ImportCareer busy={busy} restore={restore} />
-                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
-                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
-                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
+                {importSlot&&<Confirm76 busy={busy} message="Replace your guest progress with this save?"
+                  action="Continue" cancel={()=>askImport(undefined)}
+                  accept={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}/>}
                 {notice && <p role="status">{tx(notice)}</p>}
               </div>
             )}
@@ -1885,9 +1891,9 @@ export function Game({
                     </button>
                   )}
                 <ImportCareer busy={busy} restore={restore} />
-                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
-                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
-                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
+                {importSlot&&<Confirm76 busy={busy} message="Replace your guest progress with this save?"
+                  action="Continue" cancel={()=>askImport(undefined)}
+                  accept={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}/>}
               </>
             )}
             {panel === "Load career" &&
@@ -2039,6 +2045,7 @@ export function Game({
                     <p>
                       {tx("Keyboard shortcut")} · Space → {tx("Continue")}
                     </p>
+                    <details className="help76"><summary>{siteText("how")}</summary><p>{siteText("match")}</p></details>
                     {hub && s.career && s.profile && <QuestionPreview s={s} />}
                   </Group35>
                   <Group35 title="Career">

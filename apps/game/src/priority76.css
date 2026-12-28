@@ -1,0 +1,50 @@
+/* The menu is rendered outside .vShell. Keep its illustrated cover dark
+   except in bright high contrast, where the entire card is paper white. */
+html[data-theme] body #start .save72 {
+  background:var(--card);color:var(--tx);border-color:var(--line)
+}
+html[data-theme] body #start .save72 :is(.stats72 small,.stats72 b,.next72,.next72 span,.next72 b),
+html[data-theme] body #start .save72>small {color:var(--tx);opacity:1}
+html[data-theme=light][data-contrast=high] body,
+html[data-theme=light][data-contrast=high] body :is(.vShell,.vPage,.settings35,.creator,#start .save72) {
+  --bg:#fff;--top:#fff;--card:#fff;--raise:#fff;--tx:#0b1420;--mut:#0b1420;
+  --line:#46586a;--soft:#46586a;--muted:var(--mut);--ice:var(--tx);--aqua:var(--teal)
+}
+html[data-theme=light][data-contrast=high] body :is(.vShell,.vPage,.settings35,.creator)
+  :is(section,article,fieldset,.line,.life,details,.metrics>div,.timebar),
+html[data-theme=light][data-contrast=high] body :is(dialog,#start .save72,#start .cover72) {
+  background:#fff!important;color:#0b1420!important;border-color:#46586a!important
+}
+html[data-theme=light][data-contrast=high] body #start .save72 .cover72 :is(h2,b,small,div) {
+  color:#0b1420!important;text-shadow:none
+}
+html[data-theme=light] body :is(.vPage,.vShell,.settings35) :disabled {opacity:1;color:#46586a}
+html[data-theme=light] body .pfSkill>div+div,
+html[data-theme=light] body :is(progress,meter) {background:#d5dce3!important;accent-color:#2e7d32;appearance:none;border:0}
+html[data-theme=light] body progress::-webkit-progress-bar {background:#d5dce3!important}
+html[data-theme=light] body progress::-webkit-progress-value {background:#2e7d32!important}
+html[data-theme=light] body progress::-moz-progress-bar {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-bar {background:#d5dce3!important;border:none}
+html[data-theme=light] body meter::-webkit-meter-optimum-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-suboptimum-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-even-less-good-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-moz-meter-bar {background:#2e7d32!important}
+html[data-theme=light] body .pfSkill>div+div i {background:#2e7d32!important}
+html[data-theme] body dialog.confirm76[open] {
+  position:fixed;inset:0;transform:none;margin:auto;box-sizing:border-box;
+  width:min(92vw,420px);height:fit-content;max-height:85dvh;overflow:auto;
+  padding:22px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--tx);text-align:center;overflow-wrap:anywhere
+}
+dialog.confirm76::backdrop {background:#030b16b8}
+html[data-theme] body dialog.confirm76[open] button {
+  min-height:44px;margin:4px;padding:10px 16px;border:1px solid var(--line);
+  background:var(--raise);color:var(--tx);border-radius:7px;white-space:normal
+}
+html[data-theme] body dialog.confirm76[open] button:first-of-type {background:#bcfb32;color:#0a1420}
+html[data-theme] body dialog.confirm76[open] button:focus-visible {outline:3px solid var(--teal);outline-offset:2px}
+.help76 summary {cursor:pointer;padding-block:12px}
+html[data-theme=light] body .rail:not(.split),
+html[data-theme=light] body .compareRow>div {background:#d5dce3!important}
+html[data-theme=light] body .rail:not(.split)>i,
+html[data-theme=light] body .compareRow>div>span {background:#2e7d32!important}

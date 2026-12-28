@@ -1,3 +1,4 @@
+import {secondCountry} from "./status76.ts"
 import { Team35 } from "./Shared35.tsx";
 import { Flag, usePage } from "./Navigation.tsx";
 import { useState } from "react";
@@ -5,6 +6,7 @@ import {
   matchDate,
   clubFor,
   condition,
+  recoveryForArea,
   lifeOf,
   type Slot,
   type Command,
@@ -28,7 +30,7 @@ import {
   fixtureDay,
   ageOf,
 } from "@fpls/simulator";
-import { countryName } from "./language.ts";
+import { countryName, tx } from "./language.ts";
 import { displayDay } from "./calendar.ts";
 import { tr } from "./engineText.ts";
 import "./advanced.css";
@@ -55,11 +57,14 @@ export function Physical({ s }: { s: Slot }) {
         </p>
       )}
       <div className="aceGrid">
-        {areas.map(([k, v]) => (
-          <div key={k}>
-            {tr(k)} <b data-risk={light(v)}>{tr(light(v))}</b>
+        {areas.map(([k,v])=>{
+          const active=recoveryForArea(s,k)
+          return <div key={k}>
+            {tr(k)} <b data-risk={active?"High concern":light(v)}>{active
+              ? tx(active.state==="Injured"?"Injured, back on {date}":"Limited, fully fit on {date}").replace("{date}",displayDay(active.until))
+              : tr(light(v))}</b>
           </div>
-        ))}
+        })}
       </div>
     </section>
   );
@@ -554,6 +559,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
 }
 export function Passport({ s, send, busy }: Props) {
   const c = s.circuit!,
+    second = secondCountry(c),
     book = capBook(s),
     [choice, pick] = useState("");
   const open =
@@ -563,8 +569,8 @@ export function Passport({ s, send, busy }: Props) {
   return (
     <details className="ace">
       <summary>
-        {tr("Second nationality")} · <Flag name={c.country} />
-        {countryName(c.country)} {c.captain ? "★" : ""}
+        {tr("Second nationality")} · {second ? <><Flag name={second} />{countryName(second)}</> : "—"}
+        {c.captain && <span> · {tx("National team")} {countryName(c.country)} ★</span>}
       </summary>
       <div className="aceBar">
         <span>

@@ -382,22 +382,22 @@ body :is(button, input, select, summary, [tabindex]):focus-visible {
   outline: 3px solid #ffdc72 !important;
   outline-offset: 2px;
 }
-.highContrast body {
+.highContrast:not([data-theme="light"]) body {
   --line: #839bad;
   --muted: #e5f4ff;
   --aqua: #94fff3;
   --ice: white;
 }
-.highContrast
+.highContrast:not([data-theme="light"])
   body
   :is(section, dialog, .timebar, .directory button, .newsDesk button) {
   background: #060c14 !important;
   border-color: #82a2c2 !important;
 }
-.highContrast body :is(small, p, label, .venue, .calendarStatus) {
+.highContrast:not([data-theme="light"]) body :is(small, p, label, .venue, .calendarStatus) {
   color: #edf6ff;
 }
-.highContrast body button:disabled {
+.highContrast:not([data-theme="light"]) body button:disabled {
   opacity: 0.7;
 }
 @media (min-width: 821px) {

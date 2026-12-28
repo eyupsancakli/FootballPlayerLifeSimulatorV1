@@ -1,0 +1,46 @@
+import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
+import {recoveryForArea,dates} from "../packages/simulator/src/index.ts"
+import {secondCountry,youthTeam,challengeComplete} from "../apps/game/src/status76.ts"
+import {siteText} from "../apps/game/src/siteCopy.ts"
+import {languages,setLanguage,tx} from "../apps/game/src/language.ts"
+
+for(const plan of ["Standard","Cautious","Accelerated"]){
+ const injury={day:100,name:"Hamstring strain",weeks:5,source:"Training",plan}
+ const {back,full}=dates(injury)
+ const on=(today,area="Hamstring")=>recoveryForArea({today,medical:[injury]},area)
+ assert.deepEqual(on(100),{state:"Injured",until:back})
+ assert.equal(on(100,"Knee"),undefined)
+ assert.deepEqual(on(back),{state:"Limited",until:full})
+ assert.equal(on(full),undefined)
+}
+assert.equal(recoveryForArea({today:1},"Hamstring"),undefined)
+for(const n of [1,3,5,10,25]){
+ for(const i of [0,n-1,n,n+1])assert.equal(challengeComplete(i,n),i>=n)
+}
+for(const [country,second] of [["Ireland","France"],["France","Ireland"],["Ireland",undefined],["Ireland","Ireland"]]){
+ assert.equal(secondCountry({country,second}),country===second?undefined:second)
+}
+const youth={country:"Ireland",level:"U21",games:[{minutes:32}]}
+const bench={country:"Ireland",level:"Senior",games:[{minutes:0}]}
+assert.equal(youthTeam([bench,youth],"Ireland"),"Ireland")
+assert.equal(youthTeam([bench],"Ireland"),undefined)
+assert.equal(youthTeam([{...bench,games:[{minutes:10}]},youth],"Ireland"),undefined)
+assert.equal(youthTeam([],"France"),undefined)
+for(const lang of Object.keys(languages)){
+ setLanguage(lang)
+ const help=siteText("match")
+ for(const key of ["Continue","Watch the match","Only show the result"])assert.ok(help.includes(tx(key)),lang+" "+key)
+ assert.doesNotMatch(help,/Press Next|Simulate match|key moment|\{\w+\}/i)
+ assert.ok(tx("Injured, back on {date}").includes("{date}"))
+}
+const read=file=>readFileSync(new URL("../apps/game/src/"+file,import.meta.url),"utf8")
+const app=read("App.tsx")
+assert.equal((app.match(/<Confirm76 /g)||[]).length,4)
+assert.match(app,/onClick=\{\(\) => copy\(slot\)\}/)
+assert.match(app,/if \(guest && !emptyGuest\) \{\s+askImport\(slot\)/)
+assert.match(read("Confirm76.tsx"),/showModal\(\)/)
+assert.match(read("Season73.tsx"),/challengeComplete\(n,max\)/)
+assert.match(read("Advanced.tsx"),/recoveryForArea\(s,k\)/)
+assert.match(read("Shared35.tsx"),/youthTeam\(s.international/)
+console.log("PASS 17.6.1 injury phases, challenge thresholds, countries, youth promotion, 8 help locales, confirmation wiring")

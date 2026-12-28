@@ -1,3 +1,4 @@
+import {youthTeam} from "./status76.ts"
 import {outcome75} from "./outcome75.ts"
 import {
   createContext,
@@ -103,6 +104,7 @@ export function Passport35({
   const visit = useContext(Clubs35);
   if (!home) return null;
   const appearances = caps(s, "Senior").apps;
+  const youth = youthTeam(s.international?.campaigns??[],home);
   const alternate =
     c?.second && c.second!==home && !c.switched && !c.retired && capBook(s).allowed
       ? c.second
@@ -150,6 +152,7 @@ export function Passport35({
         <small>
           {c?.retired
             ? tx("Retired")
+            : youth ? countryName(youth)+" U21"
             : !appearances
               ? tx("Not in the national team yet")
               : tx("National team") + " · " + appearances + " " + tx("Matches")}

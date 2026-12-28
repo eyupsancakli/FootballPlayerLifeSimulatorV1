@@ -117,6 +117,20 @@ try{
   await page.waitForSelector('.season73 summary',{timeout:45000})
   console.log('QA career ready ms',Date.now()-started)
   await page.waitForSelector('.matches47 .fixture35 .club35')
+  for(const w of [390,1280,1920]){
+    await size(w)
+    await page.evaluate(async()=>{
+      await document.fonts.ready
+      const root=document.documentElement
+      const els=[...document.querySelectorAll('#hero3 h1 button,.club35,.passport35 small')]
+      const sizes=()=>els.map(e=>parseFloat(getComputedStyle(e).fontSize))
+      root.dataset.large='false'
+      const normal=sizes()
+      root.dataset.large='true'
+      if(sizes().some((v,i)=>v<normal[i]))throw Error("Large reduced a name")
+      root.dataset.large='false'
+    })
+  }
   for(const w of [360,390,500,1280,1920])for(const theme of ['dark','light']){
    await size(w)
    await page.evaluate(t=>{document.documentElement.dataset.theme=t},theme)
@@ -191,6 +205,11 @@ try{
   console.log('QA first week badge, four panels')
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
+  await page.evaluate(()=>{
+    const bars=[...document.querySelectorAll('.season73 .grid73 progress')]
+    if(bars.length!==5||new Set(bars.map(b=>b.getAttribute("aria-label"))).size!==5||
+      bars.some(b=>b.parentElement.textContent.includes("✓")!==(b.value>=b.max)))throw Error("challenge state")
+  })
   await page.click('.rec15 summary')
   await page.waitForSelector('.rec15[open] select')
   await page.click('.cab7310:not(.rec15) summary')
@@ -208,6 +227,26 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
+  // Only the disposable localhost guest is used here.
+  const checkDialog76=async()=>{
+    await page.waitForSelector('dialog.confirm76[open]')
+    for(const w of [390,1280,1920]){
+      await size(w)
+      await page.waitForFunction(()=>{
+        const e=document.querySelector('dialog.confirm76'), r=e.getBoundingClientRect()
+        return document.activeElement===e.querySelector('button') &&
+          Math.abs(r.x+r.width/2-innerWidth/2)<4 && Math.abs(r.y+r.height/2-innerHeight/2)<4
+      })
+    }
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('dialog.confirm76',{hidden:true})
+    await size(390)
+  }
+  await page.$eval('#start .menu button',b=>{b.focus();b.click()})
+  await checkDialog76()
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('#start .menu button'))
+  console.log('QA76 guest replacement centred, Cancel and Escape')
+
   await page.focus('#start .save72 .play72')
   await page.keyboard.press('Enter')
   await page.waitForSelector('.earned75',{timeout:12000})
@@ -424,6 +463,18 @@ throw Error("Shootout example not found")
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('p.cup75')).some(p=>p.textContent.includes('6–5')&&p.textContent.includes('on penalties')))
   console.log('QA shootout win and report 6-5')
   await page.evaluate(db48,guest48)
+  await enter48()
+  await page.$eval('.vSettings',b=>b.click())
+  await page.waitForSelector('#set35Career')
+  await page.evaluate(()=>[...document.querySelectorAll('#set35Career button')].find(b=>b.textContent.includes('Save centre')).click())
+  await page.waitForSelector('.saveInfo')
+  await page.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save checkpoint').click())
+  await page.waitForFunction(()=>[...document.querySelectorAll('button.option:enabled')].some(b=>b.textContent.trim().startsWith('Checkpoint')))
+  const before76=await page.evaluate(db48)
+  await page.evaluate(()=>[...document.querySelectorAll('button.option')].find(b=>b.textContent.trim().startsWith('Checkpoint')).click())
+  await checkDialog76()
+  if(before76!==await page.evaluate(db48))throw Error('Checkpoint cancel changed the save')
+  console.log('QA76 checkpoint restore centred, cancelled, unchanged')
 
  }
  console.log('QA completed',lang,checks,failures)

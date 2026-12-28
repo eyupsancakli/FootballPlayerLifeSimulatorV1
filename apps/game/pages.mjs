@@ -61,6 +61,7 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
 }
 if (CF_PAGES_BRANCH==="test") {
  const {execFileSync:generate48}=await import("node:child_process");
+ generate48(process.execPath,["../../tests/priority76.mjs"],{stdio:"inherit",timeout:30000});
  generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
  const {execFileSync}=await import("node:child_process");
  const {mkdtemp,copyFile}=await import("node:fs/promises");

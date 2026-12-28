@@ -219,16 +219,20 @@ html[data-theme="light"]
   background: var(--pick);
   color: var(--acc);
 }
-html[data-large="true"]
-  :is(.vShell, .vPage, .settings35)
-  :is(div, p, button, small, label, td, th, input, select, li, summary, span) {
-  font-size: max(18px, 1.15rem) !important;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+/* Scale the base and preserve larger display type and inherited club names. */
+html[data-large="true"]:has(:is(.vShell,.vPage,.settings35,#start,.creator)) {font-size:118.75%}
+html[data-large="true"] :is(.vShell,.vPage,.settings35) :is(p,label,li,td,th,summary,small,input,select) {
+  overflow-wrap:anywhere;
+  line-height:1.35;
 }
-html[data-large="true"] .vBar nav button {
-  font-size: clamp(12px, 3.55vw, 18px) !important;
+html[data-large="true"] body #hero3 .identity41 h1 button,
+html[data-large="true"] body #hero3 .identity41 h1 {
+  font-size:max(34px,1.9rem);overflow-wrap:anywhere;
 }
+html[data-large="true"] body #hero3 .passport35 button>:is(b,small),
+html[data-large="true"] body .settings35 .line label,
+html[data-large="true"] body #start .stats72 small {font-size:18px}
+
 body .vShell .vTeams {
   grid-template-columns: 1fr auto 1fr;
 }
@@ -1228,14 +1232,6 @@ html[dir="rtl"] .settings35 input[type="checkbox"] {
   html[data-theme="light"] body main.vPage .hero32 h2,
   html[data-theme="light"] body .settings35 section h3 {
     color: var(--tx);
-  }
-  html[data-large="true"] body .vPage button,
-  html[data-large="true"] body .vPage small,
-  html[data-large="true"] body .vPage p,
-  html[data-large="true"] body .vPage select,
-  html[data-large="true"] body .vPage label {
-    font-size: 18px;
-    overflow-wrap: anywhere;
   }
   body .vPage :focus,
   body .settings35 :focus {
