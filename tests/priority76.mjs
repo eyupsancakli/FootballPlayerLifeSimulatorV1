@@ -27,8 +27,10 @@ assert.equal(youthTeam([bench,youth],"Ireland"),"Ireland")
 assert.equal(youthTeam([bench],"Ireland"),undefined)
 assert.equal(youthTeam([{...bench,games:[{minutes:10}]},youth],"Ireland"),undefined)
 assert.equal(youthTeam([],"France"),undefined)
-for(const lang of Object.keys(languages)){
+const labels=JSON.parse(readFileSync(new URL("../apps/game/public/engineText33.json",import.meta.url),"utf8")).Continue
+for(const [i,lang] of Object.keys(languages).entries()){
  setLanguage(lang)
+ assert.equal(tx("Continue"),labels[i],lang+" static versus in-game Continue")
  const help=siteText("match")
  for(const key of ["Continue","Watch the match","Only show the result"])assert.ok(help.includes(tx(key)),lang+" "+key)
  assert.doesNotMatch(help,/Press Next|Simulate match|key moment|\{\w+\}/i)

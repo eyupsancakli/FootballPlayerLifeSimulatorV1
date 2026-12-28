@@ -1,6 +1,7 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
-  `Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
+  `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
+Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
 Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
 Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
 Young Player of the Season|Jugador joven de la temporada|Jeune joueur de la saison|Nachwuchsspieler der Saison|أفضل لاعب شاب في الموسم|Giovane della stagione|Jovem da época|Sezonun genç oyuncusu

@@ -370,6 +370,11 @@ try{
     for(const theme of ['dark','light'])for(const large of ['false','true']){
      await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
      await inspect('profile'+i+' '+width+theme+large)
+     if(i===1 && theme==="light" && width===390){
+       const bar=await page.$eval('.pfSkill i',el=>[getComputedStyle(el.parentElement).backgroundColor,getComputedStyle(el).backgroundColor])
+       if(bar.join('/')!=='rgb(213, 220, 227)/rgb(46, 125, 50)')throw Error('Light skill bar '+bar)
+       console.log('QA76 bright bars',large,bar.join('/'))
+     }
      if(i<2){
       const error=await page.evaluate(()=>{
        const rect=e=>e.getBoundingClientRect(),pitch=document.querySelector('.pfPitch'),field=rect(pitch),svg=rect(pitch.querySelector('svg'))
