@@ -780,9 +780,9 @@ export function Broadcast({
                   )
                   .slice(0, 3)
                   .map(([id, p],rank) => (
-                    <div key={id} className={"row31"+(!rank?" leader72":"")}>
+                    <div key={id} className={"row31"+(id==="you"?" mine31":"")}>
                       <span>
-                        <Crest i={m[p.team].clubId} /> {link(p)}
+                        {rank===0 && <span aria-label={tx("Best players")}>★ </span>}<Crest i={m[p.team].clubId} /> {link(p)}
                       </span>
                       <b>{m.metrics[id]!.rating.toFixed(1)}</b>
                     </div>

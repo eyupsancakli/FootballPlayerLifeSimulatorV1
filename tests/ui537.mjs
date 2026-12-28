@@ -262,6 +262,8 @@ try{
   await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
   await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
   await inspect('matchday390')
+  if(!await page.$eval('.venue72 figure',e=>getComputedStyle(e).position==='absolute' && getComputedStyle(e).pointerEvents==='none'))throw Error('stadium in flow')
+
   console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
   await page.reload()
   await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:12000})
@@ -269,6 +271,10 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
+  await size(1920)
+  const offset76=await page.evaluate(()=>Math.abs(document.querySelector('#start .brand').getBoundingClientRect().left-document.querySelector('#start .menu').getBoundingClientRect().left))
+  if(offset76>2)throw Error('menu alignment '+offset76)
+  await size(390)
   await contrast76('Menu','.save72 .stats72 small,.save72 .stats72 b,.save72>small,.next72 b')
   await page.$eval('#start .menu button:last-child',b=>b.click())
   await page.waitForSelector('dialog .settings35')
@@ -302,6 +308,10 @@ try{
   for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
+   if(selector.includes('nth-child(2)')){
+     await page.waitForSelector('.trainingPanel')
+     if(!await page.$('.trainingPanel > .trainingTabs:first-child'))throw Error('training tabs')
+   }
    if(selector.includes('nth-child(4)'))await contrast76('Life','main.vPage h2,main.vPage h3,main.vPage .life label,main.vPage .life small')
    if(selector==='.vSettings'){
      await contrast76('Settings','.settings35 h3,.settings35 nav button,.settings35 + button.primary')

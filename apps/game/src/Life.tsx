@@ -126,8 +126,8 @@ export function Life({
                 aria-label={tx(String(label))}
                 value={Number(n)}
                 max={100}
-                low={48}
-                high={70}
+                low={41}
+                high={61}
                 optimum={90}
               />
             </div>
@@ -301,7 +301,7 @@ export function Life({
                 </option>
               ))}
             </select>
-            {Object.entries(experts).map(([name, e]) => {
+            <div className="experts76">{Object.entries(experts).map(([name, e]) => {
               const h = l.team[name],
                 block = hireBlock(s, name, level);
               return (
@@ -339,7 +339,7 @@ export function Life({
                   )}
                 </article>
               );
-            })}
+            })}</div>
           </>
         )}
       </fieldset>

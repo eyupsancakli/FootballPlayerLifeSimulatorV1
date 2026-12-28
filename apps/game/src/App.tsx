@@ -267,7 +267,7 @@ function Venue72({slot,id,ready}:{slot:Slot;id:number;ready:boolean}){
       .catch(()=>{if(active)setVenue(null)});
     return ()=>{active=false}
   },[expanded,id,slot]);
-  return <details open={expanded} className="venue72" onToggle={e=>toggle(e.currentTarget.open)}>
+  return <details open={expanded} className="venue72" data-backdrop={ready} onToggle={e=>toggle(e.currentTarget.open)}>
     <summary>{tx("Stadium")} · {venue?venue.std+" · "+venue.cap.toLocaleString():clubFor(id)?.name}</summary>
     <div className="stadium75">{expanded&&ready&&venue&&<b>{tx("Match day")} · {tx("Seats")} {venue.cap.toLocaleString()}</b>}</div>
     {expanded&&(venue?<Ground id={id} cap={venue.cap} name={venue.std}/>:<p role="status">{tx(venue===null?"No results":"Loading…")}</p>)}
@@ -421,6 +421,15 @@ export function Game({
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const [checkpointTick, setCheckpoint] = useState(0);
+  useEffect(() => {
+    if (notice !== "Checkpoint saved.") return;
+    const timer = window.setTimeout(() => notify(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice, checkpointTick]);
+  useEffect(() => {
+    notify(value => value === "Checkpoint saved." ? "" : value);
+  }, [panel, hub]);
   useEffect(()=>{confirm75(null)},[panel,s.revision,s.id])
   const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
@@ -599,6 +608,7 @@ export function Game({
       if(testBoard && (created || (!guest && next.career && seasonOver(next) && !seasonOver(s))))void loadBoard().then(m=>m.record(owner,s,next,created)).catch(()=>{})
       if (created) playEvent(guest, "create", next);
       setSaved(true);
+      if (manual) setCheckpoint(n => n + 1);
       notify(
         manual
           ? "Checkpoint saved."
@@ -971,7 +981,7 @@ export function Game({
                   : "Next season",
             )
           : matchday
-            ? tx("Watch the match")
+            ? tx(health==="Injured"?"See the result":"Watch the match")
             : smart && career
               ? fixture === s.today + 1 && !calendarOnly
                 ? displayDay(fixture) + " · " + tx("Match day")
@@ -1234,17 +1244,17 @@ export function Game({
                 guest && emptyGuest ? exit() : setPanel("Account & cloud saves")
               }
             >
-              <Icon i={4} />
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 7 0 0 1 16 0v2"/></svg>
               {guest ? tx("Sign in with Google") : tx("Account & cloud saves")}
             </button>
-            {testBoard&&<button onClick={()=>setPanel("Player board")}><Icon i={4}/>{ux("board")}</button>}
+            {testBoard&&<button onClick={()=>setPanel("Player board")}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>{ux("board")}</button>}
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
               {tx("Settings")}
             </button>
           </div>
           </div>
-          {notice && (
+          {notice && notice !== "Checkpoint saved." && (
             <div className="saveNotice" role="status">
               {tx(notice)}
             </div>
@@ -1350,7 +1360,7 @@ export function Game({
                 Inbox offline · Retry
               </button>
             )}
-            {notice && (
+            {notice && panel !== "Save centre" && panel !== "Load career" && !(panel === "Account & cloud saves" && guest) && (
               <div className="saveNotice" role="status">
                 {tx(notice)}
               </div>
@@ -1507,7 +1517,7 @@ export function Game({
                     )}
                     {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
                     {matchday && !pendingView && <button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>}
-                    {matchday && !pendingView && (
+                    {matchday && !pendingView && health!=="Injured" && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
                       </button>

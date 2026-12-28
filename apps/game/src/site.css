@@ -736,3 +736,15 @@ html[dir="rtl"] .pitchSite .pitchHero .brand em {
     padding-inline: 8px;
   }
 }
+
+/* Keep the portrait in frame on the shorter editorial headers. */
+.pitchSite .pitchHeading {
+  background-color:#071014;
+  background-size:100% 100%,auto 100%;
+  background-position:center,85% top;
+  background-repeat:no-repeat;
+}
+@media(max-width:700px){
+  .pitchSite .pitchHeading {background-position:center,72% top}
+  .pitchSite .pitchHeading h1 {font-size:clamp(36px,9vw,54px);overflow-wrap:anywhere}
+}

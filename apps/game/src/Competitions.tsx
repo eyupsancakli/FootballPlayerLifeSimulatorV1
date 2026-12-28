@@ -304,6 +304,11 @@ export function Competitions({
                       }
                     >
                       {i + 1}
+                      {started && !academy && tier === 1 && i >= league.rows.length - count
+                        ? <small className="place76" aria-label={tx("Relegation")}>↓</small>
+                        : (started || slot.circuit?.europe) && slot.circuit && tier === 1 &&
+                          line(slot.circuit, country, i + 1) !== undefined
+                          ? <small className="place76" aria-label={tx("Continental")}>E</small> : null}
                     </span>
                     <span>
                       <Crest i={r.id} /> {name(r.id)}
@@ -319,6 +324,7 @@ export function Competitions({
               </div>
               {started && !academy && (
                 <div className="vLegend">
+                  {tier === 1 && slot.circuit && <span>E · {tx("Continental")}</span>}
                   {!!count && (
                     <span>
                       {tier === 1

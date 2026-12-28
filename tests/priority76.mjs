@@ -46,3 +46,24 @@ assert.match(read("Season73.tsx"),/challengeComplete\(n,max\)/)
 assert.match(read("Advanced.tsx"),/recoveryForArea\(s,k\)/)
 assert.match(read("Shared35.tsx"),/youthTeam\(s.international/)
 console.log("PASS 17.6.1 injury phases, challenge thresholds, countries, youth promotion, 8 help locales, confirmation wiring")
+
+import { recentMinutes } from "../apps/game/src/minutes76.ts"
+import { money } from "../packages/simulator/src/index.ts"
+const minutesSlot={today:20,reports:[{day:14,detail:{on:58,off:90}},{day:18},{day:13,detail:{on:0,off:90}}],
+ international:{campaigns:[{games:[{day:19,minutes:3},{day:21,minutes:40}]}]},circuit:{games:[{day:20,minutes:2}]}}
+assert.equal(recentMinutes(minutesSlot),37)
+assert.equal(recentMinutes({...minutesSlot,today:19}),125)
+assert.equal(recentMinutes({today:19,reports:[]}),0)
+assert.equal(money(38255.31),"€38,255")
+assert.equal(money(44382.2),"€44,382")
+assert.equal(money(66332.20),"€66,332")
+for(const [i,lang] of Object.keys(languages).entries()){
+ setLanguage(lang)
+ assert.equal(tx("Account"),["Account","Cuenta","Compte","Konto","الحساب","Account","Conta","Hesap"][i])
+ for(const key of ["release71","release72","release73","release74","release75","release76"])assert.ok(siteText(key))
+ assert.ok(tx("You chose {plan}.").includes("{plan}"))
+}
+assert.doesNotMatch(read("International.tsx"),/selection\(s\).chance/)
+assert.doesNotMatch(read("Advanced.tsx"),/presets\[k\]\[1\] === a.intensity/)
+assert.doesNotMatch(read("Living.tsx"),/<td>\{p.caps/)
+console.log("PASS 17.6.2 minutes, whole euros, locales, release notes, selection and season scope")

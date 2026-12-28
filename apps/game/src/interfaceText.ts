@@ -3,6 +3,13 @@ const rows =
   `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
 Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
 Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
+See the result|Ver el resultado|Voir le résultat|Ergebnis ansehen|عرض النتيجة|Vedi il risultato|Ver resultado|Sonucu gör
+Account and privacy|Cuenta y privacidad|Compte et confidentialité|Konto und Datenschutz|الحساب والخصوصية|Account e privacy|Conta e privacidade|Hesap ve gizlilik
+Account|Cuenta|Compte|Konto|الحساب|Account|Conta|Hesap
+Last training week|Última semana de entrenamiento|Dernière semaine d’entraînement|Letzte Trainingswoche|آخر أسبوع تدريب مكتمل|Ultima settimana di allenamento|Última semana de treino|Son antrenman haftası
+The coach is watching you.|El entrenador te sigue.|Le sélectionneur te suit.|Der Trainer beobachtet dich.|المدرب يتابعك.|Il tecnico ti segue.|O treinador acompanha-te.|Teknik direktör seni takip ediyor.
+You chose {plan}.|Elegiste {plan}.|Tu as choisi {plan}.|Du hast {plan} gewählt.|اخترت {plan}.|Hai scelto {plan}.|Escolheste {plan}.|Seçtiğin plan · {plan}.
+No season data|Sin datos de temporada|Aucune donnée pour cette saison|Keine Saisondaten|لا توجد بيانات للموسم|Dati stagionali non disponibili|Sem dados da época|Sezon verisi yok
 Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
 Young Player of the Season|Jugador joven de la temporada|Jeune joueur de la saison|Nachwuchsspieler der Saison|أفضل لاعب شاب في الموسم|Giovane della stagione|Jovem da época|Sezonun genç oyuncusu
 Club appearances|Partidos con clubes|Matchs en club|Vereinsspiele|مباريات النادي|Presenze nei club|Jogos por clubes|Kulüp maçları

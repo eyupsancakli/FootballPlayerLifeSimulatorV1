@@ -1,3 +1,4 @@
+import { buildNumber } from "./release.ts";
 import { useState, type ReactNode } from "react";
 import {
   articles,
@@ -34,6 +35,12 @@ const labels = [
 ];
 function guideLabel(i:number) { return articles[i] === "saveGuide" ? t("account") : tx(labels[i]!); }
 const versions = [
+  [buildNumber, "release76", "energyGuide"],
+  ["17.5", "release75", "saveGuide"],
+  ["17.4", "release74", "firstSeason"],
+  ["17.3", "release73", "awardsGuide"],
+  ["17.2", "release72", "features"],
+  ["17.1", "release71", "guides"],
   ["2.0", "engineRelease", "skillsGuide"],
   ["0.29", "statsRelease", "policy"],
   ["0.28", "guideRelease", "guides"],

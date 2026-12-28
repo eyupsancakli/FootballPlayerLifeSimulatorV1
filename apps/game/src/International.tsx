@@ -15,7 +15,6 @@ import {
   honours,
   stageLabel,
   records,
-  selection,
   tournament,
   campaignDay,
   awardStandards,
@@ -141,7 +140,7 @@ export function International({
         <>
           {s.circuit && send && <Passport s={s} send={send} busy={!!busy} />}
           <select
-            aria-label="International season"
+            aria-label={tx("Season")}
             value={year}
             onChange={(e) => change(Number(e.target.value))}
           >
@@ -169,9 +168,7 @@ export function International({
                 <p>
                   {condition(s) !== "Fit"
                     ? "Return to full fitness to be eligible."
-                    : "Estimated call-up chance today · " +
-                      Math.round(selection(s).chance * 100) +
-                      "%"}
+                    : tx("The coach is watching you.")}
                 </p>
                 <small>
                   {c.title ? (
@@ -228,18 +225,18 @@ export function International({
               </>
             )}
           </article>
-          <h4>Match reports</h4>
+          <h4>{tx("Match reports")}</h4>
           {!last && <p>No results recorded for this campaign.</p>}
           {c.games
             .map((g, i) => (
-              <article key={g.day}>
+              <article className="result76" key={g.day}>
                 <small>
                   {displayDay(g.day, true)} · {stageLabel(c, i)}
                 </small>
                 <h4>
                   <Flag name={country} />
-                  {country} {g.for}–{g.against} <Flag name={g.opponent} />
-                  {g.opponent}
+                  {countryName(country)} {g.for}–{g.against} <Flag name={g.opponent} />
+                  {countryName(g.opponent)}
                   {g.pens ? " (" + g.pens.join("–") + " pens)" : ""}
                 </h4>
                 <b>{g.role}</b>

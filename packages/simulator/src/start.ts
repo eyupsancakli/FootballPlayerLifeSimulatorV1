@@ -137,7 +137,7 @@ export type Offer = {
   morale: number;
   fame: number;
 };
-export const money = (x: number) => "€" + x.toLocaleString("en-IE");
+export const money = (x: number) => "€" + x.toLocaleString("en-IE", { maximumFractionDigits: 0 });
 const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
 const sigmoid = (x: number) => Math.round(100 / (1 + Math.exp(-x)));
 export function prepare(

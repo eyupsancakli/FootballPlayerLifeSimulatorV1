@@ -1,6 +1,6 @@
 import {Avatar} from "./Player.tsx"
 import {useState} from "react"
-import {seasonOver,clubFor,type Slot} from "@fpls/simulator"
+import {condition,seasonOver,clubFor,type Slot} from "@fpls/simulator"
 import {tx} from "./language.ts"
 import {ux} from "./ux.ts"
 import {displayDay} from "./calendar.ts"
@@ -37,7 +37,7 @@ export function Guide74(props:Props&{hide:()=>void;play:()=>void;ready:boolean})
  <progress aria-label={ux("objectives74")} value={count} max={3}/>
  <div className="tasks74">{[ux("contract74"),ux("focus74"),ux("debut74")].map((x,i)=><div key={i}><b>{done[i]?"✓":i+1}</b> {x}</div>)}</div>
  <div className="line74"><Focus74 {...props} focus={k=>{if(k===s.academy!.sessions[0])pick(true);props.focus(k)}}/>
- {!done[2]&&<button className="begin74" disabled={props.busy} onClick={play}>{tx(ready?"Watch the match":"Continue")} ›</button>}</div>
+ {!done[2]&&<button className="begin74" disabled={props.busy} onClick={play}>{tx(ready?condition(s)==="Injured"?"See the result":"Watch the match":"Continue")} ›</button>}</div>
  {!done[2]&&s.reports.length>0&&<small>{ux("waiting74")}</small>}</section>
 }
 export function Story74(props:Props&{number:number;r:Slot["reports"][number]}){

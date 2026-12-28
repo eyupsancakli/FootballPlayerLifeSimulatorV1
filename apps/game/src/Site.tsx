@@ -1,3 +1,4 @@
+import { buildNumber } from "./release.ts";
 import {ux} from "./ux.ts";
 import { Consent } from "./Consent.tsx";
 import "./traffic.css";
@@ -452,7 +453,7 @@ export function Site({
       </main>
       <div id="updates">
         <div>
-          <small>FPS27 / 17.2</small>
+          <small>FPS27 / {buildNumber}</small>
           <h2>
             <a href={localized(routes.news)}>{t("updates")} ↗</a>
           </h2>

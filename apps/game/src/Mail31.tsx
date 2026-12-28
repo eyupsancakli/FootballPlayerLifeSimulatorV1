@@ -292,7 +292,7 @@ export function Mail31({
                     {local(l.answers[i])}
                   </button>
                 ))}
-                <p>
+                <p className="deadline76">
                   {x.due === s.today
                     ? tx("Answer today")
                     : tx("Answer by") + " " + gameDay(x.due)}{" "}
@@ -575,7 +575,7 @@ export function Mail31({
                       </b>
                       <span>{x.text}</span>
                       {x.need && x.due && (
-                        <em>
+                        <em className="deadline76">
                           {x.due === s.today
                             ? tx("Answer today")
                             : tx("Answer by") + " " + gameDay(x.due)}

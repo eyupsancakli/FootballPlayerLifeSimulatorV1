@@ -37,15 +37,15 @@ import "./advanced.css";
 type Props = { s: Slot; send: (c: Command) => void; busy: boolean };
 const light = (v: number) =>
   v >= 60 ? "High concern" : v >= 35 ? "Monitor" : "Healthy";
-export function Physical({ s }: { s: Slot }) {
+export function Physical({ s, heading = true }: { s: Slot; heading?: boolean }) {
   const a = s.academy!;
   const areas = Object.entries(a.wear).sort((a, b) => b[1] - a[1]);
   const average = areas.reduce((n, x) => n + x[1], 0) / areas.length;
   return (
     <section className="ace">
-      <h4>
+      {heading && <h4>
         {tr("Medical outlook")} {s.retired ? "· 45" : ""}
-      </h4>
+      </h4>}
       {s.retired && (
         <p>
           {average < 25
@@ -87,8 +87,7 @@ export function School({
   const preset =
     Object.keys(presets).find(
       (k) =>
-        presets[k][0].join() === a.sessions.join() &&
-        presets[k][1] === a.intensity,
+        presets[k][0].join() === a.sessions.join(),
     ) ?? "Custom";
   const available = projectsFor(s),
     project = available.includes(choice) ? choice : available[0];
@@ -110,7 +109,7 @@ export function School({
           {[
             ["Energy", Math.round(s.energy) + "%"],
             ["Health", tr(condition(s))],
-            ["Played this week", a.minutes ? a.minutes + "′" : tr("Not yet")],
+            ["Last training week", a.minutes + "′"],
             ["Next match", seasonOver(s) ? "—" : displayDay(matchDate(s))],
           ].map(([k, v], i) => (
             <div key={k}>
