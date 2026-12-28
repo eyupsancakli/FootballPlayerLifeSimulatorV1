@@ -34,12 +34,12 @@ export function Journal({s,owner,review,send,busy,open}:Props){
  }
  return <section className="journal75">
  <div className="jline"><h3>{ux("desk75")}</h3>
- {total===3?<strong className="earned75">★ {ux("badge75")}</strong>:active?<b>{ux("week75")} · {total}/3</b>:<small>{tx("Trust")} · {Math.round(b.trust)}/100</small>}</div>
+ {total===3?<strong className="earned75">★ {ux("badge75")}</strong>:active?<b>{ux("week75")} · {total}/3</b>:<small>{tx("Trust")} · {tx(trustLabel(b.trust))}</small>}</div>
  {active&&total<3&&<small>{ux("check75").replace("{date}",displayDay(start+7))}</small>}
  <div className="jnav">{labels.map((l,i)=><button key={i} aria-expanded={tab===i} onClick={()=>choose(i)}>{active&&checks[i]?"✓ ":""}{l}{i===0&&talk?" •":""}</button>)}</div>
  {tab===0&&<div className="jbody">
- <div className="jline"><b>{tx("Trust")} · {tx(trustLabel(b.trust))}</b><b>{Math.round(b.trust)}/100</b></div>
- <progress value={b.trust} max={100} aria-label={tx("Trust")}/>
+ <div className="jline"><b>{tx("Trust")} · {tx(trustLabel(b.trust))}</b></div>
+ 
  <p>{tx("Manager")} · {tx(teamPlan(s))}　 {ux("form75")} · {mean(recent)}</p>
  {s.staff?.note&&<p>{tx(s.staff.note)}</p>}
  {!ended&&<>{condition(s)!=="Fit"||s.energy<65?<p>{ux("rest75")}</p>:<p>{ux("work75")} <b>{skills.join(" · ")}</b></p>}

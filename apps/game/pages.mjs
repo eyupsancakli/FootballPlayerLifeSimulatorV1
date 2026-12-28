@@ -14,6 +14,20 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
 } else {
   // Check the bytes that will actually ship, including the last player.
   const output = process.env.SITE_OUTPUT || "dist";
+  // Ship real flags even on platforms without regional emoji support.
+  const {execFileSync:installFlags}=await import("node:child_process")
+  const {mkdtemp:tempFlags,mkdir:mkdirFlags,copyFile:copyFlag}=await import("node:fs/promises")
+  const flagDir=await tempFlags("/tmp/fps-flags-")
+  try {
+    installFlags(process.execPath,[process.env.npm_execpath,"install","--ignore-scripts","--no-audit","--no-fund","flag-icons@7.2.3"],{cwd:flagDir,env:{PATH:process.env.PATH,HOME:flagDir},timeout:90000})
+    const dest=output+"/flags/extra"
+    await mkdirFlags(dest,{recursive:true})
+    const src=flagDir+"/node_modules/flag-icons"
+    const list=JSON.parse((await readFile("src/flags47.ts","utf8")).split("=")[1])
+    for(const code of new Set(Object.values(list)))await copyFlag(src+"/flags/4x3/"+code+".svg",dest+"/"+code+".svg")
+    await copyFlag(src+"/LICENSE",dest+"/LICENSE.txt")
+    console.log("QA extra flag files",Object.keys(list).length)
+  }finally{await rm(flagDir,{recursive:true,force:true})}
   const world = JSON.parse(await readFile(output + "/world_start.json", "utf8"));
   const players = world.players.split("\n");
   const clubs = new Set(world.clubs.map(([id]) => id));
@@ -44,4 +58,24 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
+}
+if (publish || CF_PAGES_BRANCH==="test") {
+ const {execFileSync:generate48}=await import("node:child_process");
+ generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
+ for (const lang of ["tr","de","ar"]) {
+   const dict = JSON.parse(await readFile("dist/inbox48-"+lang+".json","utf8"));
+   if (Object.keys(dict).length !== 5614 || Object.values(dict).some(v=>typeof v!=="string" || !v.trim()))
+     throw Error("Incomplete inbox dictionary: "+lang);
+ }
+}
+if (CF_PAGES_BRANCH==="test") {
+ const {execFileSync}=await import("node:child_process");
+ const {mkdtemp,copyFile}=await import("node:fs/promises");
+ const dir=await mkdtemp("/tmp/fps-check-");
+ try{
+ const env={PATH:process.env.PATH,HOME:dir,TMPDIR:dir};
+ execFileSync(process.execPath,[process.env.npm_execpath,"install","--ignore-scripts","--no-audit","--no-fund","--fetch-retries=1","puppeteer-core@24.12.1","@sparticuz/chromium@137.0.1"],{cwd:dir,env,stdio:"inherit",timeout:90000});
+ await copyFile("../../tests/ui537.mjs",dir+"/check.mjs");
+ execFileSync(process.execPath,[dir+"/check.mjs","dist"],{env,stdio:"inherit",timeout:150000});
+ }finally{await rm(dir,{recursive:true,force:true})}
 }

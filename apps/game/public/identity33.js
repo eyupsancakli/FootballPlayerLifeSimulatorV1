@@ -200,9 +200,23 @@ function visible(c){const f=c.colors[0];if(ok(f))return f;if(sat(f)>60)for(const
           .replace(/[^a-zA-Z]/g, "")
           .slice(0, 3)
           .toUpperCase();
+  async function asset(url, valid) {
+    for(let i=0;;i++){
+      try {
+        const response=await fetch(url,{cache:i?"reload":"default",signal:AbortSignal.timeout?.(8000)});
+        if(!response.ok) throw Error("Status "+response.status);
+        const value=await response.json();
+        if(!valid(value))throw Error("Invalid game file");
+        return value;
+      } catch(error) {
+        if(i>=2)throw error;
+        await new Promise(resolve=>setTimeout(resolve,300*(i+1)));
+      }
+    }
+  }
   window.identityReady = Promise.all([
-    fetch("/engineText33.json").then((r) => r.json()),
-    fetch("/clubs33.json").then((r) => r.json()),
+    asset("/engineText33.json", x=>!!x && Array.isArray(x["Weekly plan"])),
+    asset("/clubs33.json",x=>x?.clubs?.length===736 && x?.guests?.length===51),
     api("identities").catch(() => ({})),
   ]).then(([text, source, changes]) => {
     const index = {},
@@ -234,6 +248,7 @@ function visible(c){const f=c.colors[0];if(ok(f))return f;if(sat(f)>60)for(const
       api,
     };
   });
+  window.identityReady.catch(()=>{});
 })();
 window.editClubs = (box) => {
   const { index, api } = window.fpsIdentity;
@@ -302,3 +317,4 @@ window.editClubs = (box) => {
   };
   list.onchange();
 };
+

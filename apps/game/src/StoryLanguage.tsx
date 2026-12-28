@@ -1,3 +1,5 @@
+import {load48,lookup48,bundled48} from "./packs48.ts"
+import {inbox47} from "./senders47.ts"
 import { useEffect, useState } from "react";
 import { interfaceText } from "./interfaceText.ts";
 import { currentLanguage, tx } from "./language.ts";
@@ -15,7 +17,16 @@ const cache = new Map<string, string>();
 // Keep translations outside save files. A translated label must never become an answer ID.
 export function useStoryLanguage(strings: (string | undefined)[]) {
   const lang = currentLanguage();
-  const api = (globalThis as { Translator?: Service }).Translator;
+  const [failed,fail]=useState("")
+  const [loaded,done]=useState("")
+  const builtIn=bundled48(lang)&&failed!==lang
+  useEffect(()=>{
+    if(!bundled48(lang))return
+    let current=true
+    load48(lang).then(()=>{if(current){done(lang);fail("")}},()=>{if(current)fail(lang)})
+    return ()=>{current=false}
+  },[lang])
+  const api = builtIn?undefined:(globalThis as { Translator?: Service }).Translator;
   const [status, set] = useState("checking"),
     [engine, attach] = useState<{ lang: string; session: Engine }>(),
     [original, show] = useState(false),
@@ -64,7 +75,7 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
         .availability(pair)
         .then((state) => {
           if (!alive) return;
-          if (state === "available") start();
+          if (state === "available" || state==="downloading" || (state==="downloadable"&&navigator.userActivation?.isActive)) start();
           else
             set(
               state === "downloadable" || state === "downloading"
@@ -81,11 +92,25 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
       session?.destroy();
     };
   }, [lang, job, api, request]);
+  // Some browsers require a fresh gesture for a model download.
+  useEffect(()=>{
+    if(status!=="download"||job||original||lang==="en"||!api)return
+    function activate(e:Event){
+      if(!e.isTrusted||!navigator.userActivation?.isActive||(e.target as HTMLElement)?.closest?.(".storyLang"))return
+      start()
+      remove()
+    }
+    function remove(){window.removeEventListener("click",activate,true);window.removeEventListener("keydown",activate,true)}
+    window.addEventListener("click",activate,true);window.addEventListener("keydown",activate,true)
+    return remove
+  },[status,lang,job,original,api])
   const todo = new Set<string>();
   function local(text = "") {
     if (!text || lang === "en" || original) return text;
-    const known = tx(text);
+    const known = inbox47(text,lang)??tx(text);
     if (known !== text) return known;
+    const packed=lookup48(lang,text)
+    if(packed)return packed
     // Older saves store one or two consecutive reaction sentences.
     for (let i = text.indexOf(". "); i >= 0; i = text.indexOf(". ", i + 2)) {
       const a = text.slice(0, i + 1),
@@ -102,7 +127,7 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
     for (const value of strings)
       if (
         value &&
-        !interfaceText.has(value) &&
+        !interfaceText.has(value) && !lookup48(lang,value) &&
         local(value) === value &&
         !cache.has(lang + "|" + value)
       )
@@ -140,11 +165,11 @@ export function useStoryLanguage(strings: (string | undefined)[]) {
   const controls =
     lang === "en" ? null : (
       <div className="storyLang">
-        {status === "download" && !original ? (
+        {builtIn&&loaded!==lang&&!original?tx("Loading…"):status === "download" && !original ? (
           <button onClick={start}>{tx("Download language pack")}</button>
         ) : status === "loading" ? (
           tx("Translating…")
-        ) : status === "unavailable" && !original ? (
+        ) : status === "unavailable" && !original && todo.size>0 && (!builtIn||loaded===lang) ? (
           <small>{tx("Some questions are in English.")}</small>
         ) : null}
         <button className="vLink" onClick={() => show(!original)}>

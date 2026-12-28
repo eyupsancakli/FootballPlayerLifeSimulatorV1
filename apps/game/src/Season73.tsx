@@ -93,7 +93,7 @@ export function Season73({s,owner,needs,open,others}:{others:Slot[];s:Slot;owner
  <details onToggle={e=>expand(e.currentTarget.open)}><summary>{ux("quests")} · {Number(daily)+Number(weekly>=3)+Number(dailyBonus)+Number(weeklyBonus)}/4　 {ux("cards")} ›</summary>
  {expanded&&<>
  <div className="grid73">
- {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('This week'),weekly,5,'Teal'],[tx('This week'),weekly,10,'Rose'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} · {color} {unlocks[['Lime','Ice','Gold','Violet','Coral','Teal','Rose'].indexOf(color)]?'✓':''}</div>)}
+ {([[ux('day'),Number(daily),1,'Ice'],[ux('weekly'),weekly,3,'Gold'],[tx('Matches')+' · '+tx('This week'),weekly,5,'Teal'],[tx('Matches')+' · '+tx('This week'),weekly,10,'Rose'],[tx('Matches'),apps,25,'Violet']] as const).map(([label,n,max,color])=><div key={color}><b>{label}</b><progress aria-label={label} value={Math.min(n,max)} max={max}/>{Math.min(n,max)} / {max} {unlocks[['Lime','Ice','Gold','Violet','Coral','Teal','Rose'].indexOf(color)]?'✓':''}</div>)}
  </div>
  <div className="grid73">
  <div><b>{tx("Today")} · {dailyBonus?"✓":"0 / 1"}</b><p>{ux(todayTask)}</p></div>

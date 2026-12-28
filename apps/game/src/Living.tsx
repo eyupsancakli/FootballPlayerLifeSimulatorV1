@@ -1,4 +1,12 @@
-import { StadiumPanel } from "./Ground.tsx";
+import {finish47,playerValue47,clubStanding47} from "./review47.ts"
+import {money as exactMoney47} from "@fpls/simulator"
+import {fixtureDay as firstFixture75} from "@fpls/simulator"
+import {gameDay as date75} from "./language.ts"
+import {overall} from "./playerLog.ts"
+import "./Ground.css";
+import { Ground } from "./Ground.tsx";
+import { currentLanguage } from "./language.ts";
+import { groundWords } from "./ground.ts";
 import { CupSummary } from "./Europe.tsx";
 import { Pager35, Team35 } from "./Shared35.tsx";
 import { Crest } from "./Crest.tsx";
@@ -138,6 +146,7 @@ export function Living({
     [season, setSeason] = usePage("prize32", 0);
   const [sort, order] = usePage("sort32", "Position"),
     [desc, flip] = usePage("desc32", false);
+  const [allRetired,showRetired]=useState(false)
   const [tick, retry] = useState(0),
     [res, set] = useState<any>();
   const [global35, globalSet] = usePage("global35", false),
@@ -308,8 +317,8 @@ export function Living({
             {p.injured ? " · " + tx("Injured") : ""}
           </div>
           {metrics({
-            Overall: p.level,
-            Value: money(p.value),
+            Overall: p.me&&s.career?overall(s):p.level,
+            Value: (p.me?exactMoney47(playerValue47(s,p)):money(p.value)),
             "Wage a week": p.c ? "≈" + money(p.w) : "–",
             Contract: p.c ? p.y : "–",
           })}
@@ -322,20 +331,10 @@ export function Living({
           <div className="grid32">
             <section>
               <h3>{tx("All seasons")}</h3>
-              <small>
-                {tx("Season")} · {tx("Club")} / {tx("Matches")} · {tx("Goals")}{" "}
-                · {tx("Assists")} · {tx("Rating")}
-              </small>
-              {p.history.map(([y, i, m, g, a, r]: number[], j: number) => (
-                <div className="row32" key={j}>
-                  <span>
-                    {year(y!)}　{team(i!)}
-                  </span>
-                  <b>
-                    {m} · {g} · {a} · {r || "–"}
-                  </b>
-                </div>
-              ))}
+              {p.history.map(([y,i,m,g,a,r]:number[],j:number)=><div className="history75" key={j}>
+                <strong>{year(y!)}</strong>{team(i!)}
+                {["Matches","Minutes","Goals","Assists","Rating"].map((k,n)=><span key={k}><small>{tx(k)}</small>{[m,"–",g,a,r||"–"][n]}</span>)}
+              </div>)}
               {line(
                 "Total",
                 p.history
@@ -349,10 +348,11 @@ export function Living({
             </section>
             <section>
               <h3>{tx("This season")}</h3>
-              {line("League", [p.st[0], p.st[2], p.st[3]].join(" · "))}
-              {line("Continental", [p.ct[0], p.ct[2], p.ct[3]].join(" · "))}
-              {line("National team", (p.caps || 0) + " / " + (p.cg || 0))}
-              <h3>{tx("Prizes")}</h3>
+              <div className="scroll32"><table className="stats47"><thead><tr>{["Competition","Matches","Goals","Assists","Rating"].map(t=><th key={t}>{tx(t)}</th>)}</tr></thead>
+              <tbody>{[p.st,p.ct].map((row,i)=><tr key={i}><th>{tx(i?"Continental":"League")}</th><td>{row[0]}</td><td>{row[2]}</td><td>{row[3]}</td><td>{avg(row)}</td></tr>)}
+              <tr><th>{tx("National team")}</th><td>{p.caps||0}</td><td>{p.cg||0}</td><td>–</td><td>–</td></tr></tbody></table></div>
+              {p.pos==="GK"&&line("Clean sheets",String(p.st[5]??"—"))}
+              {p.aw.length>0&&<h3>{tx("Prizes")}</h3>}
               {p.aw.map((x: any[], i: number) => (
                 <p key={i}>
                   {x
@@ -360,8 +360,11 @@ export function Living({
                     .join(" · ")}
                 </p>
               ))}
-              <h3>{tx("Transfers")}</h3>
-              {moves(
+              {(p.mv.length>0||p.history.some((row:number[],i:number)=>row[1]&&p.history[i+1]?.[1]&&row[1]!==p.history[i+1][1]))&&<h3>{tx("Transfers")}</h3>}
+              {!p.mv.length?p.history.map(([y,i]:number[],j:number)=>{
+                const previous=p.history[j+1]?.[1]
+                return previous&&i&&previous!==i?<div className="row32" key={j}>{year(y!)} {team(previous)} → {team(i)}</div>:null
+              }):moves(
                 p.mv.map(([t, f, to, fee]: number[]) => ({
                   p: p.id,
                   n: p.n,
@@ -465,6 +468,7 @@ export function Living({
   }
   function clubPage() {
     if (!c) return <p>–</p>;
+    const standing=clubStanding47(s,c.id)
     const b = c.estimate,
       info = c.books ?? b;
     const keys: Record<string, (x: any) => any> = {
@@ -478,7 +482,7 @@ export function Living({
       Matches: (x) => x.st[0],
       Goals: (x) => x.st[2],
       Rating: (x) => +avg(x.st) || 0,
-      Value: (x) => x.value,
+      Value: (x) => playerValue47(s,x),
       Contract: (x) => x.y,
     };
     const sorted = [...c.squad].sort((a, b) => {
@@ -495,8 +499,8 @@ export function Living({
           <Crest i={c.id} size={88} />
           <div>
             <h2>{c.n}</h2>
-            <Flag name={c.c} /> {countryName(c.c)} · {tx("Division")} {c.d} · #
-            {c.rank} · {c.points} {tx("Points")}
+            <Flag name={c.c} /> {countryName(c.c)} · {tx("Division")} {standing?.tier??c.d} · #
+            {standing?.rank??c.rank} · {standing?.points??c.points} {tx("Points")}
             <p>
               {tx("Founded")} {c.year}
             </p>
@@ -521,7 +525,7 @@ export function Living({
           <section>
             <h3>
               {sorted.length} {tx("Players")} ·{" "}
-              {money(sorted.reduce((v, p) => v + p.value, 0))} · Ø{" "}
+              {money(sorted.reduce((v, p) => v + playerValue47(s,p), 0))} · Ø{" "}
               {(sorted.reduce((v, p) => v + p.a, 0) / sorted.length).toFixed(1)}
             </h3>
             <div className="scroll32">
@@ -549,11 +553,11 @@ export function Living({
                       <td>{p.pos}</td>
                       <td>{who(p.id, p.n, p.nat)}</td>
                       <td>{p.a}</td>
-                      <td>{p.level}</td>
+                      <td>{p.me&&s.career?overall(s):p.level}</td>
                       <td>{p.st[0]}</td>
                       <td>{p.st[2]}</td>
                       <td>{avg(p.st)}</td>
-                      <td>{money(p.value)}</td>
+                      <td>{(p.me?exactMoney47(playerValue47(s,p)):money(p.value))}</td>
                       <td>{p.y}</td>
                     </tr>
                   ))}
@@ -651,7 +655,34 @@ export function Living({
             )}
           </>
         ) : tab === "Stadium" ? (
-          <StadiumPanel c={c} year={s.year} line={line} income={money(b.price)} />
+          <div className="grid32 stadiumCard">
+            <section>
+              <h3>
+                {c.std} · {tx("Opened")} {Math.max(Number(c.founded)||0,c.built)}
+              </h3>
+              <Ground id={c.id} cap={c.cap} name={c.std} />
+            </section>
+            <section>
+              {line("Seats", c.cap.toLocaleString(localeTag()))}
+              {line(
+                "Average crowd",
+                Math.round(b.crowd).toLocaleString(localeTag()) +
+                  " · " +
+                  Math.round((b.crowd / c.cap) * 100) +
+                  "%",
+              )}
+              {line("Income per visitor", money(b.price))}
+              {line("Training ground", "★".repeat(c.train))}
+              {line("Academy", Math.round(c.ac) + "/100")}
+              {c.work &&
+                line(
+                  "Construction",
+                  groundWords(currentLanguage())[8]!
+                    .replace("{n}", c.work.seats.toLocaleString(localeTag()))
+                    .replace("{y}", String(s.year + c.work.left + Number(c.afterBooks))),
+                )}
+            </section>
+          </div>
         ) : tab === "History" ? (
           <div className="grid32">
             <section>
@@ -794,8 +825,11 @@ export function Living({
   function listing() {
     if (end && d.report) {
       const r = d.report;
+      const final=finish47(s);
       return (
         <>
+          {(board.rank===1||board.cupWinner===board.club.id||r.up.includes(board.club.id))&&<section className="cup75"><h2>🏆 <Team35 id={board.club.id}/></h2>
+          {board.rank===1&&<h3>{tx("League champions")}</h3>}{board.cupWinner===board.club.id&&<h3>{tx("Cup winners")}</h3>}{r.up.includes(board.club.id)&&<h3>{tx("Promoted")}</h3>}</section>}
           <section className="hero32">
             <div>
               <h2>
@@ -804,11 +838,11 @@ export function Living({
               {s.playerName} · <Team35 id={board.club.id} /> · #{board.rank}
             </div>
             {metrics({
-              Matches: s.apps ?? s.games,
-              Goals: s.goals,
-              Assists: s.assists,
+              Matches: final.apps,
+              Goals: final.goals??0,
+              Assists: final.assists??0,
             })}
-            <button onClick={go}>{tx("Summer")} ›</button>
+            <div>{tx("Rating")} · {final.rating?.toFixed(1)??"–"}<br/>{tx("Cup")} · {board.cupWinner===board.club.id?tx("Cup winners"):board.cupWinner?team(board.cupWinner):"–"}</div><button onClick={go}>{tx("Go to summer")} ›</button>
           </section>
           {awards()}
           <section>
@@ -821,24 +855,25 @@ export function Living({
                   Number(b.cid === own) - Number(a.cid === own) ||
                   b.best - a.best,
               )
-              .slice(0, 8)
+              .slice(0, allRetired?r.retired.length:8)
               .map((x) => (
                 <div className="row32" key={x.id}>
                   {who(x.id, x.n, x.nat)}
                   {team(x.cid)}
                 </div>
               ))}
+          {r.retired.length>8&&<button onClick={()=>showRetired(!allRetired)}>{tx(allRetired?"Show less":"Show all")}</button>}
           </section>
           <section>
             <h3>{tx("Champions")}</h3>
             {r.champions
               .filter((a: any[]) => a[0] === country || a[1] === 1)
               .map(([k, t, i]: any[]) =>
-                line(countryName(k) + " · " + t, team(i)),
+                line(countryName(k) + " · " + (t?tx("Division")+" "+t:tx("Cup")), team(i)),
               )}
             {["up", "down"].map((k) => (
               <p key={k}>
-                {k === "up" ? "↑" : "↓"}{" "}
+                {k === "up" ? tx("Promoted") : tx("Relegated")}{" "}
                 {r[k]
                   .filter((i: number) => clubFor(i)?.country === country)
                   .map((i: number) => (
@@ -861,10 +896,12 @@ export function Living({
             <Team35 id={board.club.id} />
           </p>
           <p>
-            {tx("Season")} {year(s.year + 2)} · {tx(board.status)}
+            {tx("Season")} {year(s.year + 1)} · {tx("Finished")}
           </p>
-          <button onClick={() => open("Transfers")}>{tx("Transfers")} ›</button>{" "}
-          <button onClick={go}>{tx("Continue")} ›</button>
+          <p>{s.market?.offers.length?tx("Offers")+" · "+s.market.offers.length:tx("No offers yet")}</p>
+          <p>{tx("Pre-season starts")} · {date75(firstFixture75(s.year+1,0)-3,true)}</p>
+          <div className="bar73"><button onClick={() => open("Transfers")}>{tx("Transfers")} ›</button>
+          <button onClick={go}>{tx("Start")} {year(s.year+2)} ›</button></div>
         </section>
       );
     if (continental)
@@ -975,7 +1012,7 @@ export function Living({
               assists: a[3],
               rating: avg(a),
               clean: a[5],
-              value: money(x.value),
+              value: (x.me?exactMoney47(playerValue47(s,x)):money(x.value)),
             } as any
           )[kind];
           return (
@@ -987,13 +1024,13 @@ export function Living({
               <span>{tx(x.pos)}</span>
               <span>{x.a}</span>
               <span>{team(x.c)}</span>
-              <b>{x.level}</b>
+              <b>{x.me&&s.career?overall(s):x.level}</b>
               <b>
                 {ranked && !text
                   ? score
                   : mode === "Team of the season"
                     ? avg(x.st)
-                    : money(x.value)}
+                    : (x.me?exactMoney47(playerValue47(s,x)):money(x.value))}
               </b>
             </div>
           );

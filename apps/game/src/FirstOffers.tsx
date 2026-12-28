@@ -229,19 +229,10 @@ export function FirstOffers({
                   className={highlight === o.id ? "primary" : "option"}
                   aria-pressed={highlight === o.id}
                   onClick={() => {
-                    if (!fast && highlight !== o.id) {
-                      highlightClub(o.id);
-                      return;
-                    }
-                    select(o);
+                    highlightClub(o.id);select(o);
                     window.scrollTo(0, 0);
                   }}
-                >
-                  {!fast && highlight !== o.id
-                    ? tx("Choose")
-                    : o.kind === "One-week trial"
-                      ? tx("Review trial")
-                      : tx("Review offer")}
+                >{tx("See offer")}
                 </button>
               )}
             </section>

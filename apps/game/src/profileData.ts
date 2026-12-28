@@ -53,3 +53,17 @@ export function book(s:Slot){
  for(const a of [club,national])a.sort((x,y)=>y.day-x.day)
  return {club,national,records:groups([...club,...national],x=>[x.year,x.club,x.comp].join("/")).map(rows=>{const {year,club,comp,loan}=rows[0]!;return {year,club,comp,loan,...totals(rows)}})}
 }
+
+// World awards use the closing year. Match by season without changing a saved career.
+export function profileHonours(s:Slot){
+ const items=(s.international?.awards??[]).map(({title,day,detail})=>({title,day,detail,approx:false}))
+ const seen=new Set<string>()
+ for(const [year,title,area] of s.living?.honours??[]){
+   const key=JSON.stringify([year,title,area])
+   if(!Number.isInteger(year)||seen.has(key))continue
+   seen.add(key)
+   if(s.international?.awards.some(a=>a.title===title&&yearOf(a.day)===year-1))continue
+   items.push({title,day:Date.UTC(year,5,30)/86400000,detail:area,approx:true})
+ }
+ return items.sort((a,b)=>b.day-a.day)
+}

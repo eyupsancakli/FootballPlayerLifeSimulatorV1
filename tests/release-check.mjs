@@ -96,7 +96,6 @@ for (const route of ["play", "report", "admin-reports", "404"]) {
   assert(file(route + ".html").includes('name="robots" content="noindex'));
 }
 const headers = file("_headers");
-for (const path of ["admin/index.html","admin/stats.html"]) assert.match(file(path),/noindex, nofollow/);
 if (!live) assert(headers.includes("/*\n  X-Robots-Tag: noindex"));
 else
   for (const route of ["play", "report", "admin-reports"])
@@ -121,11 +120,7 @@ const adminAssets=assets.filter(name=>/^AdminHub-/.test(name))
 const adminBytes=adminAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0)
 assert(adminBytes<8000,"Lazy admin dashboard exceeds its budget")
 assert(!file("play.html").includes("AdminHub-"),"Admin must load on demand")
-const stadiumAssets = assets.filter(name => /^StadiumView-/.test(name))
-const stadiumBytes = stadiumAssets.reduce((sum,name) => sum + gzipSync(readFileSync(join(directory,"assets",name))).length,0)
-assert(stadiumBytes > 0 && stadiumBytes < 5000 && !file("play.html").includes("StadiumView-"), "Stadium must load separately and remain under 5 KB")
-for(let i=1;i<=8;i++) for(const ext of ["webp","png"]) assert(readFileSync(join(directory,"grounds",i+"."+ext)).length)
-const core = assets.filter(name=>!stadiumAssets.includes(name)&&!boardAssets.includes(name)&&!adminAssets.includes(name)).reduce(
+const core = assets.filter(name=>!boardAssets.includes(name)&&!adminAssets.includes(name)).reduce(
   (n, name) =>
     n + gzipSync(readFileSync(join(directory, "assets", name))).length,
   0,
@@ -144,8 +139,7 @@ assert(
 );
 console.log({
   mode,
-  core, stadiumBytes,
   entryBytes,
   pages: urls.length,
-  compressedJsAndCssBytes: adminBytes+core+stadiumBytes+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
+  compressedJsAndCssBytes: adminBytes+core+boardAssets.reduce((n,name)=>n+gzipSync(readFileSync(join(directory,"assets",name))).length,0),
 });

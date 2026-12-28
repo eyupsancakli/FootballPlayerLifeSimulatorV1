@@ -1,3 +1,4 @@
+import {flags47} from "./flags47.ts"
 import { countryCode } from "./language.ts";
 import {
   Component,
@@ -115,6 +116,12 @@ export function useNavigation(
       return;
     }
     if (h().p === p) return;
+    const profile75=["Player details","Profile skills","Career stats","International","Awards","Career review","Medical","Profile contract"]
+    if(profile75.includes(panel)&&profile75.includes(p)){
+      history.replaceState({...h(),p,y:0},"","#"+encodeURIComponent(p))
+      show(p)
+      return
+    }
     history.replaceState(
       { ...h(), career: id, y: window.scrollY, p: panel },
       "",
@@ -180,21 +187,8 @@ export function Flag({
   alone?: boolean;
 }) {
   if (!name) return null;
-  const file = (flags as Record<string, string>)[
-    name === "United States" ? "USA" : name === "Türkiye" ? "Turkey" : name
-  ];
-  if (!file) {
-    const code = countryCode(name);
-    return code ? (
-      <span className="vFlag" title={countryName(name)}>
-        {Array.from(code, (c) =>
-          String.fromCodePoint(c.charCodeAt(0) + 127397),
-        ).join("")}
-      </span>
-    ) : alone ? (
-      <>{countryName(name)}</>
-    ) : null;
-  }
+  const file = (flags as Record<string,string>)[name==="United States"?"USA":name==="Türkiye"?"Turkey":name]??(flags47[name]?"extra/"+flags47[name]+".svg":"")
+  if(!file)return alone?<>{countryName(name)}</>:null
   return (
     <img
       className="vFlag"
@@ -282,8 +276,10 @@ export function Country({
   const [open, set] = useState(false),
     [query, type] = useState("");
   const root = useRef<HTMLDivElement>(null);
+  const aliases:Record<string,string>={TR:"turkey turkiye",US:"usa united states america",CI:"ivory coast cote d'ivoire",NL:"holland netherlands"}
+  const norm=(x:string)=>x.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/ı/g,"i").trim()
   const options = items.filter((c) =>
-    countryName(c).toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+    norm([countryName(c),c,aliases[countryCode(c)??""]].join(" ")).includes(norm(query)),
   );
   useEffect(() => {
     function outside(e: PointerEvent) {

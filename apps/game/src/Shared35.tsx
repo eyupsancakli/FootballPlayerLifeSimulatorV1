@@ -1,3 +1,4 @@
+import {outcome75} from "./outcome75.ts"
 import {
   createContext,
   useContext,
@@ -64,7 +65,7 @@ export function Fixture35({
   next?: boolean;
 }) {
   const score = r?.fixture?.pens ?? [r?.home ?? 0, r?.away ?? 0],
-    diff = score[0]! - score[1]!;
+    result = outcome75(r?.home??0,r?.away??0,r?.fixture?.pens);
   return (
     <div className={"fixture35" + (next ? " next35" : "")}>
       <time>{displayDay(day)}</time>
@@ -75,8 +76,8 @@ export function Fixture35({
       <span>{away == null ? "" : tx(away ? "Away" : "Home")}</span>
       {r ? (
         <button className="result35" onClick={open}>
-          <b className={diff > 0 ? "win35" : diff < 0 ? "loss35" : "draw35"}>
-            {diff > 0 ? "W" : diff < 0 ? "L" : "D"} {r.home} – {r.away}{" "}
+          <b className={result==="Won" ? "win35" : result==="Lost" ? "loss35" : "draw35"}>
+            {tx(result)} {r.home} – {r.away}{" "}
             {r.fixture?.pens && "(" + score.join("–") + ")"}
           </b>
           <span>{r.rating ? r.rating.toFixed(1) : tx("Did not play")}</span> ›
@@ -103,7 +104,7 @@ export function Passport35({
   if (!home) return null;
   const appearances = caps(s, "Senior").apps;
   const alternate =
-    c?.second && !c.switched && !c.retired && capBook(s).allowed
+    c?.second && c.second!==home && !c.switched && !c.retired && capBook(s).allowed
       ? c.second
       : null;
   return (
@@ -282,7 +283,7 @@ export function Settings35({
                 ?.scrollIntoView?.({ block: "start" });
             }}
           >
-            {tx(k)}
+            {tx(k==="Account and privacy"?"Account":k)}
           </button>
         ))}
       </nav>
@@ -296,7 +297,7 @@ export function Settings35({
                 aria-pressed={theme === k}
                 onClick={() => change(k)}
               >
-                <i className={k} />
+                
                 {tx(["Dark", "Bright", "Like my device"][i]!)}{" "}
                 {theme === k && "✓"}
               </button>
@@ -311,7 +312,7 @@ export function Settings35({
                   aria-pressed={large === !!i}
                   onClick={() => size(!!i)}
                 >
-                  {tx(k)}
+                  {tx(k==="Account and privacy"?"Account":k)}
                 </button>
               ))}
             </span>

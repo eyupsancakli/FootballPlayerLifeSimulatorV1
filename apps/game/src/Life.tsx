@@ -1,3 +1,4 @@
+import {peopleText} from "./people75.ts"
 import { Pager35 } from "./Shared35.tsx";
 import { useStoryLanguage } from "./StoryLanguage.tsx";
 import { usePage } from "./Navigation.tsx";
@@ -245,25 +246,22 @@ export function Life({
         )}
         {people && (
           <>
-            <h4>{tx("People & education")}</h4>
-            <p>
-              Family and friends drift away below two points each. Low closeness
-              reduces life balance and can lead to burnout.
-            </p>
+            <h4>{peopleText("People & education")}</h4>
+            <p>{peopleText("Family and friends drift away below two points each. Low closeness reduces life balance and can lead to burnout.")}</p>
             {age >= 18 &&
               (p ? (
                 <article>
                   <h3>
-                    {stages[p.stage]} · {p.weeks} weeks
+                    {peopleText(stages[p.stage]??"")} · {p.weeks} {peopleText("weeks")}
                   </h3>
-                  {p.kind} · {wants[p.kind]}
+                  {peopleText(p.kind??"")} · {peopleText(wants[p.kind]??"")}
                   <p>
-                    {tx("Children")} · {l.children}
+                    {peopleText("Children")} · {l.children}
                   </p>
                 </article>
               ) : (
                 <>
-                  <h4>{tx("Relationships")}</h4>
+                  <h4>{peopleText("Relationships")}</h4>
                   {preferences.map((name, i) => (
                     <button
                       className="prefer"
@@ -273,39 +271,32 @@ export function Life({
                         send({ kind: "life", action: "preference", value: i })
                       }
                     >
-                      {tx(name)}
+                      {peopleText(name)}
                     </button>
                   ))}
                 </>
               ))}
             <article>
-              {tx("Coaching badge")} · {l.coaching.toFixed(1)} / 100
-              <small>
-                Each education point earns 0.25 per active week. Reach 60 for a
-                coaching career.
-              </small>
+              {peopleText("Coaching badge")} · {l.coaching.toFixed(1)} / 100
+              <small>{peopleText("Each education point earns 0.25 per active week. Reach 60 for a coaching career.")}</small>
             </article>
           </>
         )}
         {people && (
           <>
             <h4>
-              {money(s.balance / 100)} available · {money(cost)}
-              {tx("/week")}
+              {money(s.balance / 100)} {peopleText("available")} · {money(cost)}
+              {peopleText("/week")}
             </h4>
-            <p>
-              Prepay three active weeks. Weekly charges follow until you release
-              the expert or run out of funds. Unused prepayments are lost on
-              release. Your football coach uses your Training focus.
-            </p>
+            <p>{peopleText("Prepay three active weeks. Weekly charges follow until you release the expert or run out of funds. Unused prepayments are lost on release. Your football coach uses your Training focus.")}</p>
             <select
-              aria-label={tx("Expert level")}
+              aria-label={peopleText("Expert level")}
               value={level}
               onChange={(e) => setLevel(+e.target.value)}
             >
               {["Local", "Professional", "Elite"].map((x, i) => (
                 <option key={x} value={i}>
-                  {tx(x)}
+                  {peopleText(x)}
                   {q && i === 3 ? " •" : ""}
                 </option>
               ))}
@@ -316,13 +307,13 @@ export function Life({
               return (
                 <article key={name}>
                   <b>
-                    {name} · {money(e.cost[h?.level ?? level]!)}
-                    {tx("/week")}
+                    {peopleText(name??"")} · {money(e.cost[h?.level ?? level]!)}
+                    {peopleText("/week")}
                   </b>
-                  <p>{e.text}</p>
+                  <p>{peopleText(e.text??"")}</p>
                   <small>
-                    {e.time < 0 ? "Saves 1 point" : e.time + " time points"}
-                    {h ? " · " + h.credit + " prepaid weeks left" : ""}
+                    {e.time < 0 ? peopleText("Saves 1 point") : e.time + " "+peopleText("time points")}
+                    {h ? " · " + h.credit + " "+peopleText("prepaid weeks left") : ""}
                   </small>
                   {h ? (
                     <button
@@ -330,7 +321,7 @@ export function Life({
                         send({ kind: "life", action: "dismiss", name })
                       }
                     >
-                      Release {tx(name)}
+                      {peopleText("Release")} {peopleText(name)}
                     </button>
                   ) : (
                     <button
@@ -340,10 +331,10 @@ export function Life({
                       }
                     >
                       {block === "Insufficient funds"
-                        ? tx("Shortfall") +
+                        ? peopleText("Shortfall") +
                           " · " +
                           money(Math.ceil(e.cost[level]! * 3 - s.balance / 100))
-                        : block || "Hire · " + money(e.cost[level]! * 3)}
+                        : block ? peopleText(block) : peopleText("Hire")+" · " + money(e.cost[level]! * 3)}
                     </button>
                   )}
                 </article>

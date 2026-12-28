@@ -1,5 +1,6 @@
-import { groundMail } from "./ground.ts";
+import {corrections75,reviewed48} from "./corrections75.ts"
 import {profileText} from "./profileText.ts"
+import { groundMail, groundWords } from "./ground.ts";
 import { interfaceText } from "./interfaceText.ts";
 import { turkish } from "./turkish.ts";
 import { columns, messages } from "./messages.ts";
@@ -58,6 +59,8 @@ export function setLanguage(value: string) {
 }
 export function tx(key: string): string {
   if (locale === "en") return key;
+  const correction=reviewed48(key,locale)??corrections75.get(key)?.[order.indexOf(locale)]
+  if(correction)return correction
   const extra = (globalThis as any).fpsIdentity?.text?.[key]?.[
     order.indexOf(locale)
   ];
@@ -89,6 +92,7 @@ export function gameDay(day: number, full = false) {
     : "—";
 }
 const codes: Record<string, string> = {
+  Russia:"RU", "Congo - Kinshasa":"CD","Congo – Kinshasa":"CD","Palestinian Territories":"PS","Ivory Coast":"CI","United States":"US",Japan:"JP",Nigeria:"NG",
   Turkey: "TR",
   Türkiye: "TR",
   "Republic of Ireland": "IE",
@@ -108,7 +112,7 @@ export function countryCode(name: string) {
         for (let b = 65; b <= 90; b++) {
           const code = String.fromCharCode(a, b),
             label = english.of(code);
-          if (label) codes[label] = code;
+          if (label && !Object.hasOwn(codes,label)) codes[label] = code;
         }
     }
     display = new Intl.DisplayNames(localeTag(), { type: "region" });
@@ -123,7 +127,7 @@ export function countryName(name: string) {
 export function storyText(text: string, channel: string) {
   const stadium = groundMail(channel, text);
   if (stadium)
-    return [stadium.name, tx("Seats") + " " + stadium.cap.toLocaleString(localeTag())].join(" · ");
+    return [groundWords(locale)[9], stadium.name, tx("Seats") + " " + stadium.cap.toLocaleString(localeTag())].join(" · ");
   if (locale === "en") return text;
   if (channel === "Match report")
     return text.replace(
@@ -154,4 +158,8 @@ export function storyText(text: string, channel: string) {
     }
   }
   return tx(text);
+}
+export function tableHeading75(key:string){
+ const tr:Record<string,string>={P:"O",W:"G",D:"B",L:"M",GF:"AG",GA:"YG",GD:"AV",Pts:"P"}
+ return locale==="tr"&&Object.hasOwn(tr,key)?tr[key]!:tx(key)
 }

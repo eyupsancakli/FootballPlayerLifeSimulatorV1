@@ -170,6 +170,10 @@ export function Mail31({
     m?.b.label,
   ]);
   const rows: Row[] = [];
+  for(const injury of s.medical??[]){
+    const id="medical75."+injury.day
+    if(!rows.some(row=>row.id===id))rows.push({id,from:tx("Medical"),day:injury.day,group:tx("Health"),text:tx(injury.name),need:false,body:<p>{tx(injury.name)} · {gameDay(injury.day,true)}</p>})
+  }
   const update = (updates: Partial<NonNullable<Slot["stories"]>>) => {
     if (t)
       save({ ...s, revision: s.revision + 1, stories: { ...t, ...updates } });
@@ -632,7 +636,7 @@ export function Mail31({
               }}
             >
               {tx(next.need ? "Next question" : "Next new message")}{" "}
-              {next.need ? pending.length : ""} ›
+              {next.need ? "("+pending.filter(x=>x!==current).length+" "+tx("left")+")" : ""} ›
             </button>
           )}
         </article>

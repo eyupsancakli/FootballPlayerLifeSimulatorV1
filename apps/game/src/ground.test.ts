@@ -1,6 +1,11 @@
-import { groundWords, validColour } from "./groundLabels.ts";
 import { expect, it, vi } from "vitest";
-import { level, expansion, groundMail } from "./ground.ts";
+import {
+  level,
+  expansion,
+  validColour,
+  groundMail,
+  groundWords,
+} from "./ground.ts";
 it("assigns both sides of each seating threshold", () => {
   expect(
     [
