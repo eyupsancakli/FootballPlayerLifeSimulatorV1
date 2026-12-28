@@ -501,6 +501,33 @@ try{
   if(playing763!==await page.evaluate(db48)||playing763===injured763)throw Error('watch and skip save mismatch')
   await page.evaluate(db48,injured763)
   console.log('QA763 injured watch, skip, two warnings and single commit')
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await page.$eval('.vBar nav button:nth-child(5)',b=>b.click())
+  await page.waitForSelector('.folders764')
+  await page.$eval('.folders764 button:last-child',b=>b.click())
+  await page.waitForSelector('.folders764 input[type=search]',{visible:true})
+  await page.$eval('.folders764 button:first-child',b=>b.click())
+  await page.waitForSelector('.answers764 button:enabled',{visible:true,timeout:10000})
+  await page.evaluate(()=>{
+    const answers=[...document.querySelectorAll('.answers764 button')]
+    if(document.querySelector('.folders764 input')||answers.length!==2)throw Error('Question layout')
+    const [a,b]=answers.map(el=>el.getBoundingClientRect())
+    if(a.height<44||Math.abs(a.height-b.height)>1||Math.abs(a.width-b.width)>1)throw Error('Unequal answer sizes')
+    answers[0].click()
+  })
+  await page.waitForSelector('.mail764 .reaction31',{visible:true,timeout:10000})
+  const expected764=(sample.today+1+sample.seed)%2?1:0
+  const verify764=async()=>{
+    const slot=g.decode(await page.evaluate(db48))
+    if(slot.stories.box.find(x=>x.id===1)?.choice!==expected764)throw Error('Wrong saved answer')
+  }
+  await verify764()
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await verify764()
+  await page.evaluate(db48,injured763)
+  console.log('QA764 search isolation, equal answers, choice ID and reload passed')
   for(const [language,word] of [['tr','çoraplarını'],['de','Glückssocken'],['ar','جوارب']]){
     await page.evaluate(l=>{sessionStorage.clear();localStorage.setItem('xi.language',l)},language)
     await enter48()

@@ -35,7 +35,8 @@ const labels = [
 ];
 function guideLabel(i:number) { return articles[i] === "saveGuide" ? t("account") : tx(labels[i]!); }
 const versions = [
-  [buildNumber, "dashboardRelease", "firstSeason"],
+  [buildNumber, "phase764Release", "firstSeason"],
+  ["17.6.3", "dashboardRelease", "firstSeason"],
   ["17.6.2", "release76", "energyGuide"],
   ["17.5", "release75", "saveGuide"],
   ["17.4", "release74", "firstSeason"],

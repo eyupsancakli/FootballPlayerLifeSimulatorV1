@@ -1,6 +1,7 @@
 import {outcome75} from "./outcome75.ts"
 import {ux} from "./ux.ts"
 import { CupSummary } from "./Europe.tsx";
+import { celebration } from "./phase764.ts";
 import { matchScale,eventTime,lanes } from "./match763.ts";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
@@ -309,6 +310,7 @@ export function Broadcast({
     [paused, pause] = useState(false),
     [rate, speed] = useState(1),
     [full, mode] = useState(get("mode") === "full");
+  const [goal, showGoal] = useState<{title:string;minute:string;name:string;score:string;color:string}>();
   const [details72, stats72]=useState(false);
   const [replay, watch] = useState<number>();
   const [failed, fail] = useState(false),
@@ -336,6 +338,7 @@ export function Broadcast({
   useEffect(() => {
     if (!canvas.current || (!live && (tab !== 0 || replay === undefined)))
       return;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
     const key = checkpoint(s);
     let done = false,
       last = -1,
@@ -392,9 +395,24 @@ export function Broadcast({
               persist();
             }
           },
-          onEvent: refresh,
-          onSound: (k: string, x: any) =>
-            audio31(k, k === "goal" ? x === "home" : x),
+          goalBand: true,
+          onEvent: (e: Play, viewer: {score:{home:number;away:number}}) => {
+            refresh();
+            const band = celebration(e, m.own, live);
+            if (!active || !band) return;
+            clearTimeout(expiry);
+            showGoal({
+              title:band.title, minute:eventTime(e.min),
+              name:m.players[e.player]?.short || m[e.team].name,
+              score:viewer.score.home+" – "+viewer.score.away,
+              color:band.quiet ? "#69717c" : m[m.own].color,
+            });
+            expiry=setTimeout(()=>showGoal(undefined),band.ms);
+          },
+          onSound: (k: string, x: any) => {
+            if (k==="goal" && (!live || x!==m.own)) return;
+            audio31(k, k === "goal" ? x === "home" : x);
+          },
           onReplayEnd: () => audio31("stop"),
           onEnd: () => {
             if (active && live) {
@@ -430,6 +448,7 @@ export function Broadcast({
     window.addEventListener("pagehide", persist);
     return () => {
       active = false;
+      clearTimeout(expiry);
       persist();
       v.current?.destroy();
       v.current = null;
@@ -566,6 +585,11 @@ export function Broadcast({
   const recent74=visible.filter(e=>e.player==="you"||e.assist==="you").at(-1)
   const pitch = (
     <div className="pitch31">
+      {live && goal && <div role="status" className="goal764" key={goal.score} style={{backgroundColor:goal.color}}>
+        <div><span><strong>{tx(goal.title)}</strong><br/>{goal.name} · <bdi>{goal.minute}</bdi></span>
+          <bdi dir="ltr">{goal.score}</bdi>
+        </div>
+      </div>}
       {failed ? (
         <p>
           {tx("Pitch unavailable")} · {tx("Skip")}

@@ -1,3 +1,4 @@
+import {timePoints} from "./phase764.ts"
 import {peopleText} from "./people75.ts"
 import { Pager35 } from "./Shared35.tsx";
 import { useStoryLanguage } from "./StoryLanguage.tsx";
@@ -248,6 +249,7 @@ export function Life({
           <>
             <h4>{peopleText("People & education")}</h4>
             <p>{peopleText("Family and friends drift away below two points each. Low closeness reduces life balance and can lead to burnout.")}</p>
+            <div className="people764">
             {age >= 18 &&
               (p ? (
                 <article>
@@ -261,7 +263,7 @@ export function Life({
                 </article>
               ) : (
                 <>
-                  <h4>{peopleText("Relationships")}</h4>
+                  <article><h4>{peopleText("Relationships")}</h4>
                   {preferences.map((name, i) => (
                     <button
                       className="prefer"
@@ -273,13 +275,14 @@ export function Life({
                     >
                       {peopleText(name)}
                     </button>
-                  ))}
+                  ))}</article>
                 </>
               ))}
             <article>
               {peopleText("Coaching badge")} · {l.coaching.toFixed(1)} / 100
               <small>{peopleText("Each education point earns 0.25 per active week. Reach 60 for a coaching career.")}</small>
             </article>
+            </div>
           </>
         )}
         {people && (
@@ -312,7 +315,7 @@ export function Life({
                   </b>
                   <p>{peopleText(e.text??"")}</p>
                   <small>
-                    {e.time < 0 ? peopleText("Saves 1 point") : e.time + " "+peopleText("time points")}
+                    {e.time < 0 ? peopleText("Saves 1 point") : timePoints(e.time)}
                     {h ? " · " + h.credit + " "+peopleText("prepaid weeks left") : ""}
                   </small>
                   {h ? (

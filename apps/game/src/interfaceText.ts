@@ -3,6 +3,13 @@ const rows =
   `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
 Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
 Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
+{n} time point|{n} punto de tiempo|{n} point de temps|{n} Zeitpunkt|{n} نقطة وقت|{n} punto tempo|{n} ponto de tempo|{n} zaman puanı
+{n} time points|{n} puntos de tiempo|{n} points de temps|{n} Zeitpunkte|{n} نقاط وقت|{n} punti tempo|{n} pontos de tempo|{n} zaman puanı
+Your goal|Tu gol|Ton but|Dein Tor|هدفك|Il tuo gol|O teu golo|Senin golün
+Team goal|Gol de tu equipo|But de ton équipe|Tor für dein Team|هدف فريقك|Gol della tua squadra|Golo da tua equipa|Takımının golü
+Opponent goal|Gol rival|But adverse|Gegentor|هدف الخصم|Gol avversario|Golo adversário|Rakibin golü
+Question {n} of {total}|Pregunta {n} de {total}|Question {n} sur {total}|Frage {n} von {total}|السؤال {n} من {total}|Domanda {n} di {total}|Pergunta {n} de {total}|Soru {n} / {total}
+Return to full fitness to be eligible.|Recupérate del todo para poder jugar.|Retrouve ta forme pour être sélectionné.|Du musst wieder ganz fit sein.|استعد لياقتك لتكون مؤهلاً.|Recupera la forma per la convocazione.|Recupera a forma para seres convocado.|Seçilmek için tamamen iyileşmelisin.
 Needs you|Requiere tu atención|À traiter|Deine Aufgaben|يحتاج إلى اهتمامك|Richiede attenzione|Precisa de ti|Seni bekleyenler
 Your season|Tu temporada|Ta saison|Deine Saison|موسمك|La tua stagione|A tua época|Sezonun
 Your next matches|Tus próximos partidos|Tes prochains matchs|Deine nächsten Spiele|مبارياتك القادمة|Le tue prossime partite|Os teus próximos jogos|Sıradaki maçların

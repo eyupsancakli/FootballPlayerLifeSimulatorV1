@@ -89,3 +89,25 @@ for(const lang of Object.keys(languages)){
  if(lang!=="en")for(const key of ["Needs you","Your season","You start today.","You are on the bench.","No replay was recorded.","What do you want to work on next?"])assert.notEqual(tx(key),key)
 }
 console.log("PASS 17.6.3 timeline bounds, overlapping minutes, stoppage and extra time, eight locales")
+
+import {celebration,timePoints} from "../apps/game/src/phase764.ts"
+for (const own of ["home","away"]){
+ const goal={type:"goal",team:own,player:"you"}
+ assert.deepEqual(celebration(goal,own,true),{title:"Your goal",ms:2600,quiet:false})
+ assert.deepEqual(celebration({...goal,player:"wing"},own,true),{title:"Team goal",ms:1800,quiet:false})
+ assert.deepEqual(celebration({...goal,team:own==="home"?"away":"home"},own,true),{title:"Opponent goal",ms:1800,quiet:true})
+ assert.equal(celebration(goal,own,false),undefined)
+ assert.equal(celebration({...goal,type:"save"},own,true),undefined)
+}
+for(const lang of Object.keys(languages)){
+ setLanguage(lang)
+ assert.ok(siteText("phase764Release"))
+ for(const n of [0,1,2]){
+   assert.ok(timePoints(n).includes(String(n)))
+   if(lang!=="en")assert.doesNotMatch(timePoints(n),/time point/)
+ }
+}
+setLanguage("en")
+assert.equal(timePoints(1),"1 time point")
+assert.equal(timePoints(2),"2 time points")
+console.log("PASS 17.6.4 home and away celebrations, replay filtering, time points in eight languages")
