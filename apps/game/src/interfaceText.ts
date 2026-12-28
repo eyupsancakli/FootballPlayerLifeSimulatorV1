@@ -3,6 +3,9 @@ const rows =
   `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
 Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
 Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
+Last 7 days|Últimos 7 días|7 derniers jours|Letzte 7 Tage|آخر 7 أيام|Ultimi 7 giorni|Últimos 7 dias|Son 7 gün
+Recovery plan|Plan de recuperación|Programme de récupération|Reha-Plan|خطة التعافي|Piano di recupero|Plano de recuperação|İyileşme planı
+Match reports|Informes de partidos|Rapports de match|Spielberichte|تقارير المباريات|Resoconti delle partite|Relatórios de jogos|Maç raporları
 See the result|Ver el resultado|Voir le résultat|Ergebnis ansehen|عرض النتيجة|Vedi il risultato|Ver resultado|Sonucu gör
 Account and privacy|Cuenta y privacidad|Compte et confidentialité|Konto und Datenschutz|الحساب والخصوصية|Account e privacy|Conta e privacidade|Hesap ve gizlilik
 Account|Cuenta|Compte|Konto|الحساب|Account|Conta|Hesap

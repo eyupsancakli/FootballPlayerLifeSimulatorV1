@@ -62,6 +62,7 @@ for(const [i,lang] of Object.keys(languages).entries()){
  assert.equal(tx("Account"),["Account","Cuenta","Compte","Konto","الحساب","Account","Conta","Hesap"][i])
  for(const key of ["release71","release72","release73","release74","release75","release76"])assert.ok(siteText(key))
  assert.ok(tx("You chose {plan}.").includes("{plan}"))
+ if(lang!=="en")for(const key of ["Last training week","Last 7 days","Match reports","Recovery plan","No season data","The coach is watching you."])assert.notEqual(tx(key),key)
 }
 assert.doesNotMatch(read("International.tsx"),/selection\(s\).chance/)
 assert.doesNotMatch(read("Advanced.tsx"),/presets\[k\]\[1\] === a.intensity/)

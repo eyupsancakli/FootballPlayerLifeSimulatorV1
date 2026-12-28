@@ -153,7 +153,7 @@ export function Medical({
                 : tr(rehabNames[r.plan ?? "Standard"])
             ) : (
               <>
-                {r.plan ?? "Standard"} plan · ×
+                {r.plan ? tx("You chose {plan}.").replace("{plan}", r.plan) : "Standard"} · ×
                 {protocols[r.plan ?? "Standard"].risk} injury risk during
                 limited clearance.
               </>
