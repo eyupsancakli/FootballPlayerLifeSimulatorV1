@@ -938,7 +938,6 @@ export function Game({
       );
     }
     if (!matchday) return advance();
-    if(health==="Injured") instant=true;
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
     dispatch(
@@ -985,7 +984,7 @@ export function Game({
                   : "Next season",
             )
           : matchday
-            ? tx(health==="Injured"?"See the result":"Watch the match")
+            ? tx(s.top?"Watch the match":"See the result")
             : smart && career
               ? fixture === s.today + 1 && !calendarOnly
                 ? displayDay(fixture) + " · " + tx("Match day")
@@ -1520,8 +1519,8 @@ export function Game({
                       />
                     )}
                     {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
-                    {matchday && !pendingView && <div className="actions763"><button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>
-                    {health!=="Injured" && (
+                    {matchday && !pendingView && <div className="actions763"><button className="vLink" disabled={busy||jumping} onClick={()=>go()}>{tx(s.top?"Watch the match":"See the result")} ›</button>
+                    {s.top && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
                       </button>

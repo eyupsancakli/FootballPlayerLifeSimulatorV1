@@ -584,7 +584,7 @@ export function Broadcast({
   }
   for(const e of chances.sort((a,b)=>(b.xg??0)-(a.xg??0)))if(selected.size<8)selected.add(e)
   const pens=r.fixture?.pens
-  const won=outcome75(r.home,r.away,pens)==="Won"
+  const won=pens ? pens[0]>pens[1] : outcome75(r.home,r.away,pens)==="Won"
   const winner=(won?m.own:m.own==="home"?"away":"home")
   const final75=r.fixture?.cup&&r.fixture.round==="Final"
   const cupFinal =
@@ -596,8 +596,16 @@ export function Broadcast({
         )
       : undefined;
   const extra=!!cupFinal?.et
-  const moments=m.events.map((e,i)=>({e,i})).filter(({e})=>selected.has(e))
-  const timelineEnd=matchScale(m.events.map(e=>e.min),extra)
+  // Cup extra-time goals are recorded separately and have no viewer clips.
+  const lateGoals: {min:number;side:number;name?:string}[] = extra ?
+    (cupFinal?.goals??[]).filter((g:{min:number})=>g.min>90) : []
+  const moments:{e:Play;i:number;scorer?:string}[]=m.events.map((e,i)=>({e,i})).filter(({e})=>selected.has(e))
+  lateGoals.forEach((g,index)=>moments.push({
+    e:{min:g.min,half:3,team:g.side?"away":"home",type:"goal",player:""},
+    i:-index-1,scorer:g.name
+  }))
+  moments.sort((a,b)=>a.e.min-b.e.min)
+  const timelineEnd=matchScale([...m.events,...lateGoals].map(e=>e.min),extra)
   const positions=lanes(moments.map(({e})=>e.min),timelineEnd)
   const height=64*(1+Math.max(0,...positions.map(p=>p.lane)))
   function playRecorded(i:number) {
@@ -664,6 +672,8 @@ export function Broadcast({
                       {eventTime(e.min,extra)}
                     </small>
                   ))}
+                {lateGoals.filter(g=>g.side===Number(side==="away")).map((g,i)=>
+                  <small key={"et"+i}>{g.name||m[side].name} {eventTime(g.min,true)}</small>)}
               </span>
             ))}
           </div>
@@ -756,16 +766,16 @@ export function Broadcast({
                 {!moments.some(({e})=>e.xg!=null) && <p>{tx("No replay was recorded.")}</p>}
                 <div className="track763" style={{minHeight:height+44}} aria-label={tx("Match timeline")}>
                   <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(timelineEnd,extra)}</span></div>
-                  {moments.map(({e,i},index)=>{
+                  {moments.map(({e,i,scorer},index)=>{
                     const {point,left,lane}=positions[index]!
-                    const label=m.players[e.player]?.short||m[e.team].name
+                    const label=scorer||m.players[e.player]?.short||m[e.team].name
                     const title=eventTime(e.min,extra)+" "+label+" · "+tx(e.type==="goal"?"Goal":e.type==="sub"?"Substitution":e.type==="yellow"?"Yellow card":e.type==="red"?"Red card":"Shot")
                     const content=<>
                       <span className="compact763" aria-hidden="true">
                         <bdi>{eventTime(e.min,extra)} {e.type==="goal"?"⚽":e.type==="red"?"🟥":e.type==="yellow"?"🟨":e.type==="sub"?"⇄":"◉"} {e.xg!=null?"▶":""}</bdi>
                         <span>{label}</span>
                       </span>
-                      <span className="list763">{event(e,extra)}{e.xg!=null&&<b>{tx("Watch again")} ›</b>}</span>
+                      <span className="list763">{i<0?title:event(e,extra)}{e.xg!=null&&<b>{tx("Watch again")} ›</b>}</span>
                     </>
                     return <div key={i} className="point763" data-own={e.player==="you"} style={{left:left+"%",top:40+lane*64}}>
                       <i aria-hidden="true" style={{left:((point-left)/18*100)+"%",height:lane*64+22,background:m[e.team].color}}/>
