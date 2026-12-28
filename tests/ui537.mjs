@@ -457,7 +457,13 @@ try{
   await enter48()
   await page.waitForSelector('.rehab31')
   console.log('QA recovery bar')
-  await page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Only show the result')).click())
+  await page.evaluate(()=>{
+    const next=document.querySelector('button.go31')
+    const result=[...document.querySelectorAll('.vFixture button')].filter(b=>b.textContent.includes('See the result'))
+    if(!next?.textContent.includes('See the result') || result.length!==1 ||
+       document.querySelector('.vFixture').textContent.includes('Watch the match'))throw Error('injured match actions disagree')
+    result[0].click()
+  })
   await page.waitForSelector('.deadline75')
   console.log('QA warning',await page.$eval('.deadline75',e=>[e.textContent,e.getBoundingClientRect().top,document.activeElement===e]))
   await page.waitForFunction(()=>{const e=document.querySelector('.deadline75'),r=e.getBoundingClientRect();return e.textContent.includes('1 question will')&&r.top>0&&r.bottom<innerHeight&&document.activeElement===e})
