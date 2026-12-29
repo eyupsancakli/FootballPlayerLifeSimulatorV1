@@ -1341,9 +1341,9 @@ export function Game({
                   ⚙
                 </button>
                 <button
-                  className="go31"
+                  className={"go31" + (live ? " live771" : "")}
                   disabled={busy && !jumping}
-                  style={live?{display:"none"}:undefined} onClick={(e) => {
+                  onClick={(e) => {
                     e.currentTarget.blur();
                     if (jumping) {
                       stopJump.current = true;

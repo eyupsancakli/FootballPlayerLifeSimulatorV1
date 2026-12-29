@@ -140,14 +140,12 @@ main.live34 .stat31 {
 }
 @media (min-width: 761px) {
   main.live34 .pitch31 {
-    width: min(100%, max(400px, calc((100vh - 295px) * 1.52)));
+    width: min(100%, max(min(680px, calc((100vh - 66px) * 1.52)), calc((100vh - 262px) * 1.52)));
     margin: auto;
   }
   main.live34 .pitch31 canvas {
     width: 100% !important;
     height: auto !important;
-    max-height: calc(100vh - 295px);
-    object-fit: contain;
   }
   main.live34 .watch31 > section > p {
     margin: 6px 12px;
@@ -495,4 +493,28 @@ main.live34 .stat31 {
   .vPage .board31 .score31 .row31:first-child > b:last-child {
     flex-direction: column-reverse;
   }
+}
+
+/* Live match on a computer: a wide page and a low score row leave the space to the pitch. */
+@media (min-width: 980px) {
+  html[data-theme] body main.vPage.live34 { width: min(1560px, calc(100vw - 64px)) !important; max-width: none !important; padding-top: 12px; }
+  body main.live34 .board31 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
+  body main.live34 .board31 > * { grid-column: 1 / -1; margin-block: 0 !important; }
+  body main.live34 .board31 > .score31 { grid-area: 1 / 1; }
+  body main.live34 .board31 > .live74 { grid-area: 1 / 2; display: grid; grid-template-columns: auto auto; align-content: center; gap: 2px 22px; padding: 8px 16px; }
+  body main.live34 .live74 > span { grid-area: 2 / 1; font-size: 15px; }
+  body main.live34 .live74 > button { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  html[data-theme] body main.vPage.live34 .board31 > .score31 { padding: 8px 16px 10px; }
+  body main.vPage.live34 .score31 .row31:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
+  body main.vPage.live34 .score31 .row31:first-child .club35 { display: inline-flex; flex-direction: row; align-items: center; gap: 12px; }
+  body main.vPage.live34 .score31 .row31:first-child > b:last-child { text-align: end; justify-self: end; }
+  body main.vPage.live34 .score31 .row31:first-child > strong { font-size: 40px; line-height: 1; }
+  body main.live34 .pair31.watch31 { grid-template-columns: minmax(0, 1fr) minmax(250px, 290px); }
+}
+@media (min-width: 761px) and (max-width: 979px) {
+  body main.live34 .pair31.watch31 { grid-template-columns: minmax(0, 1fr); }
+}
+/* The top bar's own Skip helps only where the page has to scroll to the pitch. */
+@media (max-width: 760px), (min-height: 641px) {
+  body .vShell .go31.live771 { display: none !important; }
 }
