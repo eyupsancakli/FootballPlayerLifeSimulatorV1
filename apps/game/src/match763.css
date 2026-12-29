@@ -84,31 +84,28 @@ html[data-theme] body main.vPage .results763 .overview34 .highlights763 {order:2
 .final763 .score31>.row31:first-child strong {font-size:clamp(24px,4vw,48px);white-space:nowrap;direction:ltr}
 .final763 .score31>.row31:first-child strong small{display:block;font-size:.875rem;white-space:normal}
 .final763 .score31 .club35{display:flex;align-items:center;flex-direction:column;max-width:100%;gap:6px;font-size:1rem}
-.final763 .track763 {position:relative;isolation:isolate;margin:12px 0}
-.final763 .scale763 {display:flex;align-items:center;gap:10px;color:var(--mut);font-variant-numeric:tabular-nums}
-.scale763:after {content:"";flex:1;background:var(--line);height:2px;order:1}
-.scale763>span:last-child{order:2}
-.point763 {position:absolute;width:18%;font-size:1rem}
-.point763>i {position:absolute;bottom:100%;z-index:-1;width:2px;outline:1px solid var(--line)}
+.line77 {display:flex;align-items:center;gap:12px;margin:14px 0 18px;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.line77>div {position:relative;flex:1;height:4px;border-radius:2px;background:var(--line)}
+.line77 i {position:absolute;top:50%;width:12px;height:12px;border-radius:50%;translate:-50% -50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--mut)}
+.line77 i[data-goal=true] {width:20px;height:20px}
+.line77 i[data-own=true] {box-shadow:0 0 0 3px var(--teal)}
+.point763 {border-inline-start:4px solid var(--line);border-block-end:1px solid var(--line);font-size:1rem}
 html[data-theme] body .final763 .point763>:is(button,div) {
-  display:block;width:100%;padding:4px 6px;border-radius:7px;background:var(--raise);color:var(--tx);
-  font-size:1rem;line-height:1.35;border:1px solid var(--line);text-align:start;min-height:52px
+  display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;justify-content:stretch;width:100%;min-height:48px;
+  padding:8px 12px;background:transparent;color:var(--tx);border:0;border-radius:0;font-size:1rem;line-height:1.4;text-align:start
 }
-html[data-theme] body .final763 .point763>button:is(:hover,[aria-pressed=true]) {border-color:var(--teal);color:var(--teal)}
-.point763 .compact763>span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.point763 .list763 {display:none}
-.point763[data-own=true] bdi {font-weight:800;color:var(--teal)}
+.point763 i {font-style:normal;text-align:center}
+.point763 b {color:var(--teal);font-weight:600}
+.point763[data-own=true] .list763 {font-weight:700}
+html[data-theme] body .final763 .point763>button:is(:hover,[aria-pressed=true]) {background:var(--raise)}
+.final763 .cards77 {margin-top:8px}
+.final763 .cards77 summary {cursor:pointer;color:var(--teal);padding:12px 0}
 .scorers763 {display:flex;justify-content:space-between}
 .scorers763 small{display:block}
 .final763 .reviewGrid[data-view] {grid-template-columns:minmax(0,1fr)}
 .final763 .reviewGrid[data-view="0"],.final763 .reviewGrid[data-view="1"]>div:last-child,.final763 .reviewGrid[data-view="2"]>div:first-child{display:none}
 @media(max-width:800px){
   html[data-theme] body main.vPage .results763 .overview34 {grid-template-columns:minmax(0,1fr)}
-  .final763 .track763{min-height:0!important}
-  .final763 .point763{position:static;width:100%;margin-bottom:5px}
-  .point763>i,.final763 .scale763,.point763 .compact763 {display:none}
-  .point763 .list763 {display:grid;gap:5px}
-  .point763 .list763 b{color:var(--teal)}
   .final763 .results763 .overview34 section {padding:12px}
   .final763 .score31>.row31:first-child strong small {max-width:6em}
 }
@@ -120,3 +117,10 @@ html[data-theme] body .final763 .point763>button:is(:hover,[aria-pressed=true]) 
   .final763[data-intro=true] :is(.highlights763,.overview34 aside>section,.story74,.myNumbers){animation:enter763 250ms 430ms ease-out both}
 }
 @media(prefers-reduced-motion:reduce){.final763 .skip763{display:none}}
+.home763 .why77 {margin:8px 0 0;font-size:1rem;color:var(--tx)}
+.home763 .vReason>div:has(+.why77) {font-weight:700}
+html[data-theme] body .home763 .vFixture .venue72[data-backdrop=true][open] {background:none;box-shadow:none;padding:0;border-radius:0}
+@media(max-width:600px){
+  html[data-theme] body .final763 .point763>:is(button,div) {grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding-inline:10px 4px}
+  .point763 b {grid-column:2}
+}

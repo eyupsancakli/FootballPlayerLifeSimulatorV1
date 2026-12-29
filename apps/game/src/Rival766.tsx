@@ -44,7 +44,7 @@ export function Rival766({s,open,review}:{s:Slot;open:(key:string)=>void;review:
       <strong>{gameDay(day,true)}</strong>
       {rows.filter(x=>x.day===day).map((x,i)=><div key={i}>
         <bdi>{x.name}</bdi> · {clubFor(x.club)?.name} – {clubFor(x.against)?.name}
-        <div>{tx("Goals")} {x.goals} · {tx("Assists")} {x.assists}
+        <div className="line766"><span>{tx("Goals")} {x.goals} · {tx("Assists")} {x.assists}</span>
         {x.r&&<button className="vLink" onClick={()=>review(x.r!)}>{tx("Match report")} ›</button>}</div>
       </div>)}
     </div>)}

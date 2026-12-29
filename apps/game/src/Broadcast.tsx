@@ -1,8 +1,9 @@
 import {outcome75} from "./outcome75.ts"
 import {ux} from "./ux.ts"
+import {why77} from "./why77.ts"
 import { CupSummary } from "./Europe.tsx";
 import { celebration } from "./phase764.ts";
-import { matchScale,eventTime,lanes } from "./match763.ts";
+import { matchScale,eventTime } from "./match763.ts";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
@@ -554,7 +555,7 @@ export function Broadcast({
           )}
         </p>
       ) : (
-        <p>{tr(d.reason)}</p>
+        <p>{why77(d,r.goals,r.assists)??tr(d.reason)}</p>
       )}
       {!!(live ? minute > d.on : r.rating) && (
         <>
@@ -602,11 +603,11 @@ export function Broadcast({
   const major=(e:Play)=>["goal","yellow","red","sub"].includes(e.type)
   const chances=m.events.filter(e=>!major(e)&&e.xg!=null)
   const selected=new Set(m.events.filter(major))
+  for(const e of chances)if((e.player==="you"||e.assist==="you")&&selected.size<24)selected.add(e)
   for(const side of ["home","away"]){
     const best=chances.filter(e=>e.team===side).sort((a,b)=>(b.xg??0)-(a.xg??0))[0]
     if(best)selected.add(best)
   }
-  for(const e of chances.sort((a,b)=>(b.xg??0)-(a.xg??0)))if(selected.size<8)selected.add(e)
   const pens=r.fixture?.pens
   const won=pens ? pens[0]>pens[1] : outcome75(r.home,r.away,pens)==="Won"
   const winner=(won?m.own:m.own==="home"?"away":"home")
@@ -630,13 +631,29 @@ export function Broadcast({
   }))
   moments.sort((a,b)=>a.e.min-b.e.min)
   const timelineEnd=matchScale([...m.events,...lateGoals].map(e=>e.min),extra)
-  const positions=lanes(moments.map(({e})=>e.min),timelineEnd)
-  const height=64*(1+Math.max(0,...positions.map(p=>p.lane)))
+  // Goals and the player's own moments first. Cards and changes wait behind a link.
+  const quiet=(e:Play)=>["yellow","red","sub"].includes(e.type)&&e.player!=="you"
+  const main77=moments.filter(({e})=>!quiet(e)),cards77=moments.filter(({e})=>quiet(e))
   function playRecorded(i:number) {
     audio31("start", m.own === "home")
     if(replay===i)v.current?.replay(i)
     else watch(i)
     requestAnimationFrame(()=>canvas.current?.scrollIntoView({block:"center"}))
+  }
+  function moment({e,i,scorer}:{e:Play;i:number;scorer?:string}){
+    const label=scorer||m.players[e.player]?.short||m[e.team].name
+    const what=tx(e.type==="goal"?"Goal":e.type==="sub"?"Substitution":e.type==="yellow"?"Yellow card":e.type==="red"?"Red card":"Shot")
+    const title=eventTime(e.min,extra)+" "+label+" · "+what
+    const content=<>
+      <i aria-hidden="true">{e.type==="goal"?"⚽":e.type==="red"?"🟥":e.type==="yellow"?"🟨":e.type==="sub"?"⇄":"◎"}</i>
+      <span className="list763">{i<0?title:event(e,extra)}</span>
+      {e.xg!=null&&<b>{tx("Watch again")} ›</b>}
+    </>
+    return <div key={i} className="point763" data-own={e.player==="you"} style={{borderInlineStartColor:m[e.team].color}}>
+      {e.xg!=null
+        ? <button title={title} aria-label={tx("Watch again")+" · "+title} aria-pressed={replay===i} onClick={()=>playRecorded(i)}>{content}</button>
+        : <div title={title} aria-label={title} role="group">{content}</div>}
+    </div>
   }
   return (
     <div className={live?"board31":"board31 results763"}>
@@ -788,27 +805,13 @@ export function Broadcast({
               <>
                 <h3>{tx("Big moments")}</h3>
                 {!moments.some(({e})=>e.xg!=null) && <p>{tx("No replay was recorded.")}</p>}
-                <div className="track763" style={{minHeight:height+44}} aria-label={tx("Match timeline")}>
-                  <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(timelineEnd,extra)}</span></div>
-                  {moments.map(({e,i,scorer},index)=>{
-                    const {point,left,lane}=positions[index]!
-                    const label=scorer||m.players[e.player]?.short||m[e.team].name
-                    const title=eventTime(e.min,extra)+" "+label+" · "+tx(e.type==="goal"?"Goal":e.type==="sub"?"Substitution":e.type==="yellow"?"Yellow card":e.type==="red"?"Red card":"Shot")
-                    const content=<>
-                      <span className="compact763" aria-hidden="true">
-                        <bdi>{eventTime(e.min,extra)} {e.type==="goal"?"⚽":e.type==="red"?"🟥":e.type==="yellow"?"🟨":e.type==="sub"?"⇄":"◉"} {e.xg!=null?"▶":""}</bdi>
-                        <span>{label}</span>
-                      </span>
-                      <span className="list763">{i<0?title:event(e,extra)}{e.xg!=null&&<b>{tx("Watch again")} ›</b>}</span>
-                    </>
-                    return <div key={i} className="point763" data-own={e.player==="you"} style={{left:left+"%",top:40+lane*64}}>
-                      <i aria-hidden="true" style={{left:((point-left)/18*100)+"%",height:lane*64+22,background:m[e.team].color}}/>
-                      {e.xg!=null
-                        ? <button title={title} aria-label={tx("Watch again")+" · "+title} aria-pressed={replay===i} onClick={()=>playRecorded(i)}>{content}</button>
-                        : <div title={title} aria-label={title} role="group">{content}</div>}
-                    </div>
-                  })}
+                <div className="line77" dir="ltr" aria-hidden="true">
+                  <span>0′</span>
+                  <div>{main77.map(({e,i})=><i key={i} data-goal={e.type==="goal"} data-own={e.player==="you"} style={{left:Math.min(100,100*Math.floor(e.min)/timelineEnd)+"%",background:m[e.team].color}}/>)}</div>
+                  <span>{eventTime(timelineEnd,extra)}</span>
                 </div>
+                <div className="track763" role="group" aria-label={tx("Match timeline")}>{main77.map(moment)}</div>
+                {!!cards77.length&&<details className="cards77"><summary>{ux("cards77")} ({cards77.length})</summary>{cards77.map(moment)}</details>}
                 {pens&&<p className="pens763">{tx("Full time")} · {tx("on penalties")} <bdi>{(m.own==="home"?pens:[pens[1],pens[0]]).join(" – ")}</bdi></p>}
               </>
             )}

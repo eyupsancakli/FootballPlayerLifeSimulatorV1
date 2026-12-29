@@ -344,14 +344,28 @@ try{
   await page.keyboard.press('Enter')
   await page.waitForSelector('.earned75',{timeout:12000})
   console.log('QA badge after reload')
-  for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
+  for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+3)+')')]){
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
-   if(selector.includes('nth-child(2)')){
+   if(selector.includes('nth-child(3)')){
      await page.waitForSelector('.trainingPanel')
      if(!await page.$('.trainingPanel > .trainingTabs:first-child'))throw Error('training tabs')
    }
-   if(selector.includes('nth-child(4)'))await contrast76('Life','main.vPage h2,main.vPage h3,main.vPage .life label,main.vPage .life small')
+   if(selector.includes('nth-child(3)')){
+     await page.evaluate(()=>document.querySelector('.vBar nav button').click())
+     await page.waitForSelector('.home77 .mail77')
+     await contrast76('Home','.home77 h3,.home77 li b,.home77 li span,.home77 li small,.home77 .week77 b,.home77 .week77 span,.home77 p')
+     for(const w of [320,390,760,761,1280]){
+       await size(w);await inspect('home77-'+w)
+       const rows=await page.evaluate(()=>new Set([...document.querySelectorAll('.vBar nav button')].map(b=>Math.round(b.getBoundingClientRect().top))).size)
+       if(rows!==1)throw Error('menu wraps '+w)
+     }
+     await size(390)
+     await page.evaluate(sel=>document.querySelector(sel).click(),selector)
+     await page.waitForSelector('.trainingPanel')
+     console.log('QA77 Home page, readability and one menu row')
+   }
+   if(selector.includes('nth-child(5)'))await contrast76('Life','main.vPage h2,main.vPage h3,main.vPage .life label,main.vPage .life small')
    if(selector==='.vSettings'){
      await contrast76('Settings','.settings35 h3,.settings35 nav button,.settings35 + button.primary')
      const sound=await page.evaluate(()=>{
@@ -398,7 +412,7 @@ try{
        if(!first.equals(second)){failures++;console.log('QA unstable settings screenshot',theme)}
      }
    }
-   await page.evaluate(()=>document.querySelector('.vBar nav button').click())
+   await page.evaluate(()=>document.querySelector('.vBar nav button:nth-child(2)').click())
    await page.waitForSelector('.vHome')
   }
   await size(390)
@@ -558,7 +572,7 @@ try{
   console.log('QA763 injured watch, skip, two warnings and single commit')
   await page.evaluate(()=>sessionStorage.clear())
   await enter48()
-  await page.$eval('.vBar nav button:nth-child(5)',b=>b.click())
+  await page.$eval('.vBar nav button:nth-child(6)',b=>b.click())
   await page.waitForSelector('.folders764')
   await page.$eval('.folders764 button:last-child',b=>b.click())
   await page.waitForSelector('.folders764 input[type=search]',{visible:true})
@@ -589,7 +603,7 @@ try{
   await page.evaluate(db48,g.encode(follow))
   await page.evaluate(()=>sessionStorage.clear())
   await enter48()
-  await page.$eval('.vBar nav button:nth-child(5)',b=>b.click())
+  await page.$eval('.vBar nav button:nth-child(6)',b=>b.click())
   await page.waitForSelector('.folders764')
   await page.$eval('.folders764 button:last-child',b=>b.click())
   await page.waitForSelector('.folders764 input[type=search]',{visible:true})
@@ -607,7 +621,7 @@ try{
   for(const [language,word] of [['tr','çoraplarını'],['de','Glückssocken'],['ar','جوارب']]){
     await page.evaluate(l=>{sessionStorage.clear();localStorage.setItem('xi.language',l)},language)
     await enter48()
-    await page.evaluate(()=>document.querySelector('.vBar nav button:nth-child(5)').click())
+    await page.evaluate(()=>document.querySelector('.vBar nav button:nth-child(6)').click())
     try{await page.waitForFunction(w=>document.body.innerText.includes(w),{timeout:8000},word)}catch{failures++;console.log('QA missing inbox',language,await page.evaluate(()=>document.body.innerText.slice(0,420)));continue}
     console.log('QA inbox visible',language)
   }
@@ -675,7 +689,7 @@ throw Error("Shootout example not found")
     await size(w)
     await inspect('report763-'+w)
     const display=await page.$eval('.point763 .list763',e=>getComputedStyle(e).display)
-    if((w<=800)!==(display!=='none'))throw Error('timeline view '+w)
+    if(display==='none')throw Error('timeline view '+w)
   }
   await size(390)
   await page.$eval('.point763 button',b=>b.click())

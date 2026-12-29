@@ -1,0 +1,51 @@
+/* Main menu: logo, label, menu and footer share the left edge;
+   language and career card share the right edge. */
+#start:has(.lobby72) {--edge:max(64px,calc((100% - 1180px)/2));padding-inline:var(--edge)}
+body #start:has(.lobby72)>div:first-child {width:100%;margin-inline:0}
+#start:has(.lobby72) .brand {margin-inline-start:0}
+#start:has(.lobby72) .guestLabel {margin-inline:0;align-self:flex-start}
+#start:has(.lobby72) footer {left:var(--edge);right:var(--edge)}
+#start:has(.lobby72) label.languageSwitch {inset-inline-end:var(--edge)}
+#start:has(.lobby72) .gameMenuAccess {inset-inline-end:calc(var(--edge) + 160px)}
+#start .lobby72 {width:100%;align-items:start;margin-block:26px auto}
+#start .lobby72 .menu button:hover {transform:none}
+#start .save72,#start .save72 :is(small,span,b) {font-family:Barlow,Arial,sans-serif}
+#start .save72 .stats72 b {font-family:"Barlow Condensed",sans-serif}
+#start .play72 small {display:block;font:500 15px Barlow,Arial,sans-serif}
+@media(max-width:800px){
+  #start:has(.lobby72) {--edge:16px}
+  #start .lobby72 {width:100%;margin:14px 0}
+  #start:has(.lobby72) footer {flex-wrap:wrap;gap:2px 14px}
+  #start:has(.lobby72) .gameMenuAccess {inset-inline-end:calc(var(--edge) + 158px)}
+}
+/* Home page inside a career */
+.home77 {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+.side77 {display:grid;gap:18px}
+body .vPage .home77 section {margin:0;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--tx);box-shadow:none}
+body .vPage .home77 h3 {font:700 24px/1.15 "Barlow Condensed",sans-serif;margin:0 0 12px;padding:0;border:0}
+.top77 {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top77 b {border:1px solid var(--line);background:var(--raise);border-radius:20px;padding:2px 12px;font-size:15px;font-weight:600}
+.home77 ul {list-style:none;margin:0;padding:0}
+.home77 li {border-top:1px solid var(--line)}
+body .vPage .home77 li button,body .vPage .week77 button {position:relative;display:grid;justify-content:stretch;justify-items:start;gap:3px;width:calc(100% + 20px);max-width:none;margin-inline:-10px;padding:14px 34px 14px 10px;background:none;border:0;border-radius:8px;box-shadow:none;color:var(--tx);text-align:start;font:500 17px/1.4 Barlow,Arial,sans-serif;cursor:pointer}
+html[data-theme=light] body .vPage .home77 :is(li,.week77) button:not(:hover) {background:transparent!important}
+html[dir=rtl] body .vPage .home77 :is(li,.week77) button {padding:14px 10px 14px 34px}
+body .vPage .home77 :is(li,.week77) button:hover {background:var(--raise)}
+.home77 button i {position:absolute;inset-inline-end:12px;top:50%;translate:0 -50%;font-style:normal;color:var(--teal);font-size:22px}
+html[dir=rtl] .home77 button i {scale:-1 1}
+.home77 li span {overflow-wrap:anywhere}
+.home77 li small {font-size:15px;color:var(--mut)}
+.home77 li small.due77 {color:#ffc658}
+html[data-theme=light] .home77 li small.due77 {color:#8a5200!important}
+.home77 .mail77>p {color:var(--mut);font-size:17px;margin:0 0 12px}
+.home77 .mail77>.vLink {min-height:44px;margin-top:4px}
+.next77>div {font:700 22px/1.2 "Barlow Condensed",sans-serif}
+.home77 .next77 p {margin:10px 0 0;font-size:16px;line-height:1.5;color:var(--mut)}
+body .vPage .week77 button {display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:50px;padding-block:8px;border-top:1px solid var(--line);border-radius:0}
+.week77 span {color:var(--mut)}
+.week77 b {text-align:end;font-weight:600}
+@media(max-width:860px){.home77 {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  body .vShell .vBar nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+  body .vShell .vBar nav button {font-size:14px;padding-inline:1px;line-height:1.1;overflow-wrap:normal}
+}

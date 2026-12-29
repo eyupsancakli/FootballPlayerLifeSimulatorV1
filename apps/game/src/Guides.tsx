@@ -9,6 +9,7 @@ import {
   type Guide,
 } from "./sitePaths.ts";
 import { siteText as t } from "./siteCopy.ts";
+import { headline } from "./newsCopy.ts";
 import { tx, localeTag } from "./language.ts";
 import "./guides.css";
 export const guides = {
@@ -35,7 +36,8 @@ const labels = [
 ];
 function guideLabel(i:number) { return articles[i] === "saveGuide" ? t("account") : tx(labels[i]!); }
 const versions = [
-  [buildNumber, "phase768Release", "firstSeason"],
+  [buildNumber, "phase770Release", "firstSeason"],
+  ["17.6.8", "phase768Release", "saveGuide"],
   ["17.6.7", "phase767Release", "firstSeason"],
   ["17.6.6", "phase766Release", "firstSeason"],
   ["17.6.5", "phase765Release", "firstSeason"],
@@ -177,12 +179,13 @@ export function Reading({ page, move }: { page: Guide; move?: Move }) {
         {versions.map(([version, text, link]) => (
           <article key={version}>
             <b dir="ltr">FPS27 / {version}</b>
-            <h3>
+            <h3>{headline(version)}</h3>
+            <p>{t(text)}</p>
+            <p>
               <Link to={link} move={move}>
                 {t(link)} ↗
               </Link>
-            </h3>
-            <p>{t(text)}</p>
+            </p>
           </article>
         ))}
       </div>
