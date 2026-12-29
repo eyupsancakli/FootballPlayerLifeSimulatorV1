@@ -52,11 +52,12 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
         rolldownOptions: { output: { entryFileNames: "render.mjs" } },
       },
     });
-    if(CF_PAGES_BRANCH==="test"){
+    if(publish || CF_PAGES_BRANCH==="test"){
       const {execFileSync:generate48}=await import("node:child_process")
- generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
-      const {rehearse}=await import("./rehearse768.mjs")
-      await rehearse(output,temp)
+      generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
+      const {rehearse,verifyPacks}=await import("./rehearse768.mjs")
+      if(publish)await verifyPacks(output)
+      else await rehearse(output,temp)
     }
     await import("./" + temp + "/render.mjs");
     const { preflight } = await import("./preflight.mjs");
@@ -69,7 +70,7 @@ if (CF_PAGES_BRANCH==="test") {
  const {execFileSync:generate48}=await import("node:child_process");
  generate48(process.execPath,["../../tests/priority76.mjs"],{stdio:"inherit",timeout:30000});
  for(const suite of ["choices767","results537","install1612"])
-   generate48(process.execPath,["../../tests/"+suite+".mjs","dist"].slice(0,suite==="install1612"?2:1),{stdio:"inherit",timeout:60000});
+   generate48(process.execPath,["../../tests/"+suite+".mjs",...(suite==="install1612"?["dist"]:[])],{stdio:"inherit",timeout:60000});
  const {execFileSync}=await import("node:child_process");
  const {mkdtemp,copyFile}=await import("node:fs/promises");
  const dir=await mkdtemp("/tmp/fps-check-");

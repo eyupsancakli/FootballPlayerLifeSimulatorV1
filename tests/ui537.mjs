@@ -4,6 +4,7 @@ import {resolve,sep,extname} from 'node:path'
 import {readFile} from 'node:fs/promises'
 import chromium from '@sparticuz/chromium'
 import puppeteer from 'puppeteer-core'
+const {buildNumber}=await import(resolve('src/release.ts'))
 const root=resolve(process.argv[2]||'dist')
 let disconnected=false
 const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
@@ -112,6 +113,8 @@ try{
  await inspect('guest')
  await page.$eval('.guestChoice button:enabled',el=>el.click())
  await page.waitForSelector('#start .menu button')
+ await page.waitForFunction(build=>document.querySelector('#start footer')?.textContent.includes(build),{},buildNumber)
+ console.log('QA768 version',lang,buildNumber)
  if(faults.size)throw Error('not exercised '+[...faults])
  if(lang==='es')console.log('QA recovered script, dictionary and invalid clubs')
  await inspect('menu')
@@ -305,7 +308,7 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
-  await page.waitForFunction(()=>document.querySelector('#start footer')?.textContent.includes('17.6.8'))
+  await page.waitForFunction(build=>document.querySelector('#start footer')?.textContent.includes(build),{},buildNumber)
   console.log('QA768 release after reload',lang)
   await size(1920)
   const offset76=await page.evaluate(()=>Math.abs(document.querySelector('#start .brand').getBoundingClientRect().left-document.querySelector('#start .menu').getBoundingClientRect().left))
@@ -687,6 +690,24 @@ throw Error("Shootout example not found")
   console.log('QA763 replay and tabs preserved save')
   await page.evaluate(db48,guest48)
   await enter48()
+  // Capture the Web Share payload locally without sending anything.
+  await page.$eval('.season73 summary',el=>{if(!el.parentElement.open)el.click()})
+  await page.waitForSelector('.card73 canvas')
+  await page.evaluate(()=>{
+    Object.defineProperties(navigator,{
+      canShare:{configurable:true,value:()=>true},
+      share:{configurable:true,value:async({files})=>{
+        const file=files[0],image=await createImageBitmap(file)
+        document.body.dataset.share768=[files.length,file.type,image.width,image.height].join('/')
+        image.close()
+      }}
+    })
+    document.querySelector('.card73 .bar73:last-child button:last-of-type').click()
+  })
+  await page.waitForFunction(()=>document.body.dataset.share768==='1/image/png/1080/540')
+  await page.evaluate(()=>{delete navigator.share;delete navigator.canShare})
+  if(guest48!==await page.evaluate(db48))throw Error('Sharing changed the career')
+  console.log('QA768 Web Share file captured locally, PNG 1080x540')
   await page.$eval('.vSettings',b=>b.click())
   await page.waitForSelector('#set35Career')
   await page.evaluate(()=>[...document.querySelectorAll('#set35Career button')].find(b=>b.textContent.includes('Save centre')).click())
@@ -698,6 +719,30 @@ throw Error("Shootout example not found")
   await checkDialog76()
   if(before76!==await page.evaluate(db48))throw Error('Checkpoint cancel changed the save')
   console.log('QA76 checkpoint restore centred, cancelled, unchanged')
+  await page.evaluate(()=>[...document.querySelectorAll('button.option')].find(b=>b.textContent.includes('Account & cloud saves')).click())
+  await page.waitForSelector('.guestCard .saveImport input')
+  await page.evaluate(()=>[...document.querySelectorAll('.guestCard button')].find(b=>b.textContent.includes('Export career')).click())
+  const original=g.decode(before76)
+  const file768=resolve(process.env.TMPDIR,'FPS27-'+original.year+'-'+original.games+'-'+original.seed+'.json')
+  const runtime=await import(resolve('src/careerRuntime.ts'))
+  let backup
+  for(let i=0;i<60&&!backup;i++){
+    try{backup=await readFile(file768,'utf8')}catch{await new Promise(r=>setTimeout(r,100))}
+  }
+  if(!backup||g.encode(runtime.restoreSave(backup))!==g.encode(original))throw Error('Export did not match guest')
+  const upload768=async()=>{
+    await (await page.$('.guestCard .saveImport input')).uploadFile(file768)
+    await page.waitForSelector('dialog.confirm76[open]')
+  }
+  await upload768()
+  await checkDialog76()
+  if(before76!==await page.evaluate(db48))throw Error('Import cancelled but save changed')
+  await upload768()
+  await page.click('dialog.confirm76 button:last-of-type')
+  await page.waitForSelector('.saveInfo',{visible:true})
+  const restored=g.decode(await page.evaluate(db48))
+  if(restored.seed!==original.seed||restored.today!==original.today||restored.id!==original.id)throw Error('Guest restore mismatch')
+  console.log('QA768 guest export, file contents, cancellation and confirmed import passed')
 
  }
  console.log('QA completed',lang,checks,failures)
