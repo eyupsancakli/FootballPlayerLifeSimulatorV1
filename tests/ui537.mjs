@@ -91,6 +91,21 @@ try{
  await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
  await page.waitForSelector('.pitchReplay');await page.waitForFunction(l=>localStorage.getItem('xi.language')===l,{},lang)
  await inspect('home')
+ if(lang==='ar'||lang==='en'){
+   for(const [width,height] of [[360,740],[390,844],[500,800],[760,400],[761,400],[1280,720],[1920,1080]]){
+     await page.setViewport({width,height,isMobile:width<1000,hasTouch:width<1000})
+     for(const theme of ['dark','light'])for(const contrast of ['normal','high'])for(const large of ['true','false']){
+       await page.evaluate(opts=>{
+         const d=document.documentElement
+         Object.assign(d.dataset,opts)
+         d.classList.toggle('highContrast',opts.contrast==='high')
+       },{theme,contrast,large})
+       await inspect(['home',width,theme,contrast,large].join('-'))
+     }
+   }
+   await page.evaluate(()=>{const d=document.documentElement;Object.assign(d.dataset,{theme:'dark',contrast:'normal',large:'false'});d.classList.remove('highContrast')})
+   console.log('QA768 home matrix',lang,56)
+ }
  await size(320);await inspect('smallHome');await size(390)
  await page.goto(host+'/play')
  await page.waitForSelector('.guestChoice button')
@@ -190,7 +205,7 @@ try{
       root.dataset.large='false'
     })
   }
-  for(const w of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+  for(const w of [360,390,500,760,761,1280,1920])for(const theme of ['dark','light']){
    await size(w)
    await page.evaluate(t=>{document.documentElement.dataset.theme=t},theme)
    await inspect('match rows '+w+theme)
@@ -290,6 +305,8 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
+  await page.waitForFunction(()=>document.querySelector('#start footer')?.textContent.includes('17.6.8'))
+  console.log('QA768 release after reload',lang)
   await size(1920)
   const offset76=await page.evaluate(()=>Math.abs(document.querySelector('#start .brand').getBoundingClientRect().left-document.querySelector('#start .menu').getBoundingClientRect().left))
   if(offset76>2)throw Error('menu alignment '+offset76)
@@ -360,7 +377,7 @@ try{
      })
      console.log('QA sound peaks',JSON.stringify(levels))
    }
-   for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+   for(const width of [360,390,500,760,761,1280,1920])for(const theme of ['dark','light']){
      await page.setViewport({width,height:width>600?720:800,isMobile:true,hasTouch:true,deviceScaleFactor:1})
      await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.scrollTo(0,0)},theme)
      await inspect(selector+width+theme)

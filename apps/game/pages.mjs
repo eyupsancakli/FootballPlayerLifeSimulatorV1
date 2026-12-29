@@ -52,6 +52,12 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
         rolldownOptions: { output: { entryFileNames: "render.mjs" } },
       },
     });
+    if(CF_PAGES_BRANCH==="test"){
+      const {execFileSync:generate48}=await import("node:child_process")
+ generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
+      const {rehearse}=await import("./rehearse768.mjs")
+      await rehearse(output,temp)
+    }
     await import("./" + temp + "/render.mjs");
     const { preflight } = await import("./preflight.mjs");
     preflight(output, process.env.CF_PAGES_BRANCH === "test");
@@ -62,7 +68,8 @@ if (!publish && (CF_PAGES_BRANCH === "main" ||
 if (CF_PAGES_BRANCH==="test") {
  const {execFileSync:generate48}=await import("node:child_process");
  generate48(process.execPath,["../../tests/priority76.mjs"],{stdio:"inherit",timeout:30000});
- generate48("python3",["packs48.py"],{env:{PATH:process.env.PATH,HOME:process.env.HOME,ASDF_DATA_DIR:process.env.ASDF_DATA_DIR,ASDF_DIR:process.env.ASDF_DIR,PYTHONNOUSERSITE:"1"},stdio:"inherit",timeout:720000});
+ for(const suite of ["choices767","results537","install1612"])
+   generate48(process.execPath,["../../tests/"+suite+".mjs","dist"].slice(0,suite==="install1612"?2:1),{stdio:"inherit",timeout:60000});
  const {execFileSync}=await import("node:child_process");
  const {mkdtemp,copyFile}=await import("node:fs/promises");
  const dir=await mkdtemp("/tmp/fps-check-");
@@ -70,6 +77,6 @@ if (CF_PAGES_BRANCH==="test") {
  const env={PATH:process.env.PATH,HOME:dir,TMPDIR:dir};
  execFileSync(process.execPath,[process.env.npm_execpath,"install","--ignore-scripts","--no-audit","--no-fund","--fetch-retries=1","puppeteer-core@24.12.1","@sparticuz/chromium@137.0.1"],{cwd:dir,env,stdio:"inherit",timeout:90000});
  await copyFile("../../tests/ui537.mjs",dir+"/check.mjs");
- execFileSync(process.execPath,[dir+"/check.mjs","dist"],{env,stdio:"inherit",timeout:150000});
+ execFileSync(process.execPath,[dir+"/check.mjs","dist"],{env,stdio:"inherit",timeout:240000});
  }finally{await rm(dir,{recursive:true,force:true})}
 }
