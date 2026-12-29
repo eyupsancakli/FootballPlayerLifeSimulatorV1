@@ -10,6 +10,11 @@ Team goal|Gol de tu equipo|But de ton équipe|Tor für dein Team|هدف فريق
 Opponent goal|Gol rival|But adverse|Gegentor|هدف الخصم|Gol avversario|Golo adversário|Rakibin golü
 Question {n} of {total}|Pregunta {n} de {total}|Question {n} sur {total}|Frage {n} von {total}|السؤال {n} من {total}|Domanda {n} di {total}|Pergunta {n} de {total}|Soru {n} / {total}
 Return to full fitness to be eligible.|Recupérate del todo para poder jugar.|Retrouve ta forme pour être sélectionné.|Du musst wieder ganz fit sein.|استعد لياقتك لتكون مؤهلاً.|Recupera la forma per la convocazione.|Recupera a forma para seres convocado.|Seçilmek için tamamen iyileşmelisin.
+Last visit|Última visita|Dernière visite|Letzter Besuch|آخر زيارة|Ultima visita|Última visita|Son ziyaret
+Waiting for you|Te espera|À suivre|Das wartet auf dich|بانتظارك|Ti aspetta|À tua espera|Seni bekleyenler
+Do not show again|No volver a mostrar|Ne plus afficher|Nicht mehr anzeigen|لا تعرض هذا مجددًا|Non mostrare più|Não voltar a mostrar|Bir daha gösterme
+Show welcome back for this career|Mostrar la bienvenida en esta carrera|Afficher le récapitulatif pour cette carrière|Rückblick für diese Karriere anzeigen|عرض ملخص العودة لهذه المسيرة|Mostra il riepilogo per questa carriera|Mostrar resumo nesta carreira|Bu kariyerde dönüş özetini göster
+Main menu|Menú principal|Menu principal|Hauptmenü|القائمة الرئيسية|Menu principale|Menu principal|Ana menü
 Needs you|Requiere tu atención|À traiter|Deine Aufgaben|يحتاج إلى اهتمامك|Richiede attenzione|Precisa de ti|Seni bekleyenler
 Your season|Tu temporada|Ta saison|Deine Saison|موسمك|La tua stagione|A tua época|Sezonun
 Your next matches|Tus próximos partidos|Tes prochains matchs|Deine nächsten Spiele|مبارياتك القادمة|Le tue prossime partite|Os teus próximos jogos|Sıradaki maçların

@@ -465,15 +465,31 @@ try{
   delete sample.sheet // recalculate selection after the training injury
   await page.evaluate(db48,g.encode(sample))
   await page.evaluate(()=>sessionStorage.clear())
-  const enter48=async()=>{
+  const enter48=async(recap=false)=>{
     await page.reload()
     await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
     if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
     await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
+    const key='fps73.guest.'+sample.id+'.'+sample.seed+'.welcome765'
+    if(recap)await page.evaluate(k=>localStorage.setItem(k,String(Date.now()-3*86400000)),key)
     await page.$eval('#start .save72 .play72',el=>el.click())
+    if(recap){
+      await page.waitForSelector('.welcome765 .continue765',{visible:true,timeout:35000})
+      const before=await page.evaluate(db48)
+      await page.evaluate(()=>{
+        const card=document.querySelector('.welcome765')
+        if(!card.innerText.includes('Calf strain')||!card.querySelector('aside')||card.querySelectorAll('li').length>3||
+          document.documentElement.scrollWidth>innerWidth+1)throw Error('Welcome recap content or width')
+        card.querySelector('input').click()
+      })
+      await page.click('.continue765')
+      await page.waitForSelector('.vHome')
+      if(before!==await page.evaluate(db48)||!await page.evaluate(k=>localStorage.getItem(k+'.off')==='1',key))throw Error('Welcome save or preference')
+      console.log('QA765 guest recap, opt-out, mobile width and unmodified save passed')
+    }
     await page.waitForSelector('.vHome',{timeout:35000})
   }
-  await enter48()
+  await enter48(true)
   await page.waitForSelector('.rehab31')
   console.log('QA recovery bar')
   await page.evaluate(()=>{

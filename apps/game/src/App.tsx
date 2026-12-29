@@ -9,6 +9,8 @@ import {Journal} from "./Journal.tsx"
 import {Guide74,Story74} from "./DebutPanel.tsx"
 import {read74,write74,key74} from "./debut74.ts"
 import {credit} from "./progress73.ts";
+import {Welcome765,useVisit765} from "./Welcome765.tsx"
+import {events765,moveVisit765,visitKey} from "./visits765.ts"
 import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
 import {askWorld} from "./worldBridge.ts";
@@ -327,6 +329,7 @@ export function Game({
       if (listing.owner !== owner || !Array.isArray(listing.slots))
         throw Error();
       await moveGuest(owner, entry);
+      moveVisit765(visitKey(GUEST,entry.slot),visitKey(owner,entry.slot));
       offer(undefined);
       setEntries([
         entry,
@@ -393,7 +396,7 @@ export function Game({
   const [week, recap] = useState<string[]>();
   const [impact, setImpact] = useState<string[]>([]);
   useEffect(() => {
-    if (!panel || !hub) return;
+    if (!panel || !hub || document.querySelector(".welcome765")) return;
     const key = (e: KeyboardEvent) => {
       if (
         e.key === "Escape" &&
@@ -424,6 +427,7 @@ export function Game({
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const welcome=useVisit765(visitKey(owner,s),hub&&!!s.career&&s.id!=="demo"&&!s.retired);
   const [checkpointTick, setCheckpoint] = useState(0);
   useEffect(() => {
     if (notice !== "Checkpoint saved.") return;
@@ -947,7 +951,7 @@ export function Game({
     );
   };
   useEffect(() => {
-    if (!hub || live || panel==="Player board") return;
+    if (!hub || live || document.querySelector(".welcome765") || panel==="Player board") return;
     function key(e: KeyboardEvent) {
       if (
         e.defaultPrevented ||
@@ -1131,7 +1135,23 @@ export function Game({
 
     </section>
   );
+  let card765:ReactNode=null;
+  if(welcome.days && !pendingView && !busy && saved && !worldError && !s.pending &&
+      (!panel || destinations.includes(panel))){
+    const rows=events765(s,id=>clubFor(id)?.name,tx)
+    const waiting=tasks.filter(a=>!["Personal life","Media","Manager"].includes(a.panel)).map(a=>tx(a.title))
+    if(needs)waiting.unshift(tx("To answer")+" · "+needs+(todayDue?" · "+tx("Answer today")+" "+todayDue:""))
+    if(!ended&&!calendarOnly&&fixture>=s.today&&(rival||clubs[opponent]))
+      waiting.push(tx("Next match")+" · "+displayDay(fixture)+" · "+(rival||clubs[opponent]))
+    if(rows.length || waiting.length)card765=<Welcome765 key={s.id} s={s} days={welcome.days} rows={rows}
+      waiting={waiting} motion={prefs.motion} disable={()=>welcome.toggle(true)}
+      resume={welcome.close} menu={()=>{welcome.close();home()}}/>
+  }
+  useEffect(()=>{
+    if(welcome.days&&!card765)welcome.close()
+  },[welcome.days,!!card765])
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
+  if(card765)return card765
   if(testBoard&&panel==="Player board") return <Suspense fallback={<p className="hint72" role="status">{tx("Loading…")}</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
     return (<>
@@ -1679,7 +1699,7 @@ export function Game({
                     ))}
                   </section>
                 )}
-                </div><section className="goals75">{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
+                </div><section className="goals75">{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} open={openPanel}/>}
                 {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
                 {!career && <p className="hint72">{ux("demoInfo")}</p>}
                 {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
@@ -1992,6 +2012,10 @@ export function Game({
                   }}
                 >
                   <>
+                    {career && s.id!=="demo" && <label className="line">
+                      {tx("Show welcome back for this career")}
+                      <input type="checkbox" checked={!welcome.off} onChange={e=>welcome.toggle(!e.target.checked)}/>
+                    </label>}
                     <label className="line">
                       {tx("High contrast")}
                       <input

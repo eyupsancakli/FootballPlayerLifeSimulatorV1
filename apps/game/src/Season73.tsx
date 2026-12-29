@@ -63,22 +63,15 @@ function Card({s,apps,goals,assists,unlocks}:{s:Slot;apps:number;goals:number;as
  <div className="bar73"><button onClick={()=>void send(false)}>{ux("png")}</button><button onClick={()=>void send(true)}>{ux("share")}</button><span role="status">{message}</span></div>
  </div>
 }
-export function Season73({s,owner,needs,open,others}:{others:Slot[];s:Slot;owner:string;needs:number;open:(x:string)=>void}){
+export function Season73({s,owner,open,others}:{others:Slot[];s:Slot;owner:string;open:(x:string)=>void}){
  const key=progressKey(owner,s)
- const [now,tick]=useState(Date.now),[welcome,dismiss]=useState(()=>{const last=readProgress(key).last;return !!last&&Date.now()-last>=1800000})
+ const [now,tick]=useState(Date.now)
  const [expanded,expand]=useState(false)
  useEffect(()=>{
- function visit(){try{localStorage.setItem(key,JSON.stringify({...readProgress(key),last:Date.now()}))}catch{}}
- visit()
- const timer=setInterval(()=>{tick(Date.now());if(!document.hidden)visit()},60000)
- function visible(){
-   if(document.hidden){visit();return}
-   const last=readProgress(key).last
-   if(last&&Date.now()-last>=1800000)dismiss(true)
-   tick(Date.now());visit()
- }
- document.addEventListener('visibilitychange',visible)
- return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visible);visit()}
+   const timer=setInterval(()=>tick(Date.now()),60000)
+   const visible=()=>{if(!document.hidden)tick(Date.now())}
+   document.addEventListener("visibilitychange",visible)
+   return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",visible)}
  },[key])
  const p=readProgress(key),periodNow=period(now),daily=p.day===periodNow.day,weekly=p.week===periodNow.week?p.total:0
  const apps=s.reports.filter(r=>r.detail?r.detail.off>r.detail.on:r.rating>0).length
@@ -87,10 +80,7 @@ export function Season73({s,owner,needs,open,others}:{others:Slot[];s:Slot;owner
  const unlocks=[true,p.blue,p.gold,apps>=25,!!p.coral,!!p.teal,!!p.rose]
  const [todayTask,weekTask]=targets(now)
  const dailyBonus=!!(daily&&p.bonusDay),weeklyBonus=!!(weekly&&p.bonusWeek)
- const r=s.reports[0]
  return <section className="season73">
- {welcome&&<div className="bar73"><b>{ux("welcome")}</b>{r&&<span>{tx('Last match')} · {displayDay(r.day)} · {r.home}–{r.away}</span>}
- <button onClick={()=>open(needs?'Inbox':'Fixtures')}>{needs?tx('Inbox')+' · '+needs:tx('Fixtures')} ›</button><button onClick={()=>dismiss(false)}>{tx('Done')}</button></div>}
  <details onToggle={e=>expand(e.currentTarget.open)}><summary>{ux("quests")} · {Number(daily)+Number(weekly>=3)+Number(dailyBonus)+Number(weeklyBonus)}/4　 {ux("cards")} ›</summary>
  {expanded&&<>
  <div className="grid73">
