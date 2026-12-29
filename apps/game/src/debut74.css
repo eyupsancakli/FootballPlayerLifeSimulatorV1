@@ -65,3 +65,5 @@ body .quick74 .actions .primary{min-height:48px}
 }
 
 html[data-theme] body .tasks74 b{color:#bcfa39!important}
+html[data-theme] body .live74 button{background:var(--lime)!important;color:var(--on)!important;border-radius:8px;padding:8px 18px}
+html[data-theme=light] body .live74 button{color:#fff!important}

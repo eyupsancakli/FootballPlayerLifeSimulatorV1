@@ -336,6 +336,15 @@ export function Broadcast({
     if (opts.on && v.current?.running) audio31("start", m.own === "home");
     refresh();
   }
+  // On a short window bring the whole pitch into view once, at kick-off.
+  useEffect(() => {
+    if (!live || !window.matchMedia("(min-width:761px)").matches) return;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => {
+      const below = (canvas.current?.getBoundingClientRect().bottom ?? 0) - window.innerHeight;
+      if (below > 8) window.scrollBy({ top: below, behavior: "instant" });
+    }));
+    return () => cancelAnimationFrame(id);
+  }, [live]);
   useEffect(() => {
     if (!canvas.current || (!live && (tab !== 0 || replay === undefined)))
       return;

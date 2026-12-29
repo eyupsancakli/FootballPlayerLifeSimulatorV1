@@ -112,7 +112,7 @@ class MatchViewer{
   this.gen=(function*(){yield me.wait(.35);yield*me.shot({...e,done:1});yield me.wait(.3);me.running=false;me.over=true;if(me.o.onReplayEnd)me.o.onReplayEnd()})();this.running=false;this.play()}
  destroy(){this.pause();this.gen=null;if(this.ro)this.ro.disconnect()}
  /* ---------- drawing ---------- */
- size(){const w=this.cv.parentNode.clientWidth||600;this.tall=w<560;const h=Math.round(this.tall?Math.min(w*1.36,(root.innerHeight||800)*.56):w*.655),d=Math.min(2,root.devicePixelRatio||1);if(this.cv.width!==w*d||this.cv.height!==h*d){this.cv.width=w*d;this.cv.height=h*d}this.cv.style.width=w+"px";this.cv.style.height=h+"px";this.w=w;this.h=h;this.d=d;
+ size(){const w=this.cv.parentNode.clientWidth||600;this.tall=w<560&&(root.innerWidth||0)<761;const h=Math.round(this.tall?Math.min(w*1.36,(root.innerHeight||800)*.56):w*.655),d=Math.min(2,root.devicePixelRatio||1);if(this.cv.width!==w*d||this.cv.height!==h*d){this.cv.width=w*d;this.cv.height=h*d}this.cv.style.width=w+"px";this.cv.style.height=h+"px";this.w=w;this.h=h;this.d=d;
   const L=this.tall?h:w,S=this.tall?w:h;this.k1=Math.min((L-8)/(W+5),(S-8)/(H+3));this.ox=(L-W*this.k1)/2;this.oy=(S-H*this.k1)/2}
  at(x,y){const a=this.ox+x*this.k1,b=this.oy+y*this.k1;return this.tall?[b,this.h-a]:[a,b]}
  draw(){const g=this.g,k=this.k1;g.setTransform(this.d,0,0,this.d,0,0);g.fillStyle="#0e3324";g.fillRect(0,0,this.w,this.h);
