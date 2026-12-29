@@ -1,6 +1,7 @@
 import { expansion } from "./ground.ts";
 import { identities, renameHistory } from "./identity33.ts";
 import {
+  rivalsEnabled,updateDuel766,
   cupGuests,
   migrateEurope,
   europeView,
@@ -218,6 +219,8 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
       seed: s.seed,
       years,
       next,
+      track766:rivalsEnabled&&!l.duel?.paused&&!s.retired,
+      opponent766:l.duel?.opponent,
       follows: l.follows,
       clubs: l.clubs,
     },
@@ -236,6 +239,8 @@ export async function connectWorld(s: Slot, owner: string, created = false) {
     seen: l.seen.slice(),
     honours: l.honours.slice(),
   };
+  if(rivalsEnabled&&!l.duel?.paused&&!s.retired&&Object.hasOwn(data,"opponent766"))
+    living.duel=updateDuel766(s,data.opponent766,f?.day===s.today);
   let state: Slot = { ...s, living, pools: data.pools };
   if (state.circuit?.europe && data.euroRoster)
     state.circuit = {

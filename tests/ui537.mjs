@@ -490,7 +490,26 @@ try{
     await page.waitForSelector('.vHome',{timeout:35000})
   }
   await enter48(true)
+  const rival766=g.activeRival(sample)
+  if(!rival766||rival766.id===sample.living.me||rival766.pos!==sample.career.bio.position||
+     Math.abs(rival766.age-g.ageOf(sample))>3)throw Error('Invalid personal rival')
+  const after766=await page.evaluate(db48)
+  if(g.activeRival(g.decode(after766))?.id!==rival766.id)throw Error('Rival changed on reload')
+  await page.$eval('.rivalLink766',b=>b.click())
+  await page.waitForSelector('.rival766 .lines766',{visible:true})
+  for(const w of [360,390,760,1280]){
+    await size(w)
+    await page.evaluate(name=>{
+      const table=document.querySelector('.rival766 .lines766')
+      if(!table.textContent.includes(name)||table.querySelectorAll('tbody tr').length!==4||
+        table.getBoundingClientRect().width>innerWidth+1)throw Error('Rival comparison layout')
+    },rival766.name)
+  }
+  await size(390)
+  await page.$eval('#close',b=>b.click())
   await page.waitForSelector('.rehab31')
+  if(after766!==await page.evaluate(db48))throw Error('Rival view changed the save')
+  console.log('QA766 same-position rival, age, stable ID, four comparison widths and unchanged save passed')
   console.log('QA recovery bar')
   await page.evaluate(()=>{
     const next=document.querySelector('button.go31')

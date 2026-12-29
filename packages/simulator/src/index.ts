@@ -1,3 +1,4 @@
+export * from "./rival766.ts";
 export * from "./academy.ts";
 export * from "./circuit.ts";
 export * from "./career.ts";

@@ -242,6 +242,7 @@ function dice(seed: number) {
   return () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
+import {activeRival,questionLoad766} from "./rival766.ts"
 function ask(s: Slot, t: Stories) {
   // Public attention fades towards recent performances, not a fixed celebrity level.
   // Settle only elapsed weeks, independent of how often the Inbox is opened.
@@ -289,6 +290,7 @@ function ask(s: Slot, t: Stories) {
     else if (breadth >= 350) count += x < 0.54 ? 1 : 2;
     else count += x < 0.12 ? 1 : x < 0.52 ? 2 : x < 0.88 ? 3 : 4;
   }
+  if(activeRival(s))count=Math.min(count,Math.max(0,3-questionLoad766(s)))
   const open =
     t.box.filter((x) => x.choice === undefined).length +
     Number(!!s.media?.pending) +

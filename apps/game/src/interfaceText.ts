@@ -15,6 +15,11 @@ Waiting for you|Te espera|À suivre|Das wartet auf dich|بانتظارك|Ti aspe
 Do not show again|No volver a mostrar|Ne plus afficher|Nicht mehr anzeigen|لا تعرض هذا مجددًا|Non mostrare più|Não voltar a mostrar|Bir daha gösterme
 Show welcome back for this career|Mostrar la bienvenida en esta carrera|Afficher le récapitulatif pour cette carrière|Rückblick für diese Karriere anzeigen|عرض ملخص العودة لهذه المسيرة|Mostra il riepilogo per questa carriera|Mostrar resumo nesta carreira|Bu kariyerde dönüş özetini göster
 Main menu|Menú principal|Menu principal|Hauptmenü|القائمة الرئيسية|Menu principale|Menu principal|Ana menü
+Your rival|Tu rival|Ton rival|Dein Rivale|منافسك|Il tuo rivale|O teu rival|Rakibin
+Personal rival|Rival personal|Rival personnel|Persönlicher Rivale|المنافس الشخصي|Rivale personale|Rival pessoal|Kişisel rakip
+Your rivalry|Vuestra rivalidad|Votre rivalité|Eure Rivalität|سجل المنافسة|La vostra rivalità|A vossa rivalidade|Rekabet geçmişi
+League matches only|Solo partidos de liga|Matchs de championnat uniquement|Nur Ligaspiele|مباريات الدوري فقط|Solo partite di campionato|Apenas jogos da liga|Yalnızca lig maçları
+League appearances will appear here.|Aquí aparecerán los partidos de liga.|Les matchs de championnat apparaîtront ici.|Hier erscheinen eure Ligaeinsätze.|ستظهر مشاركات الدوري هنا.|Qui vedrai le presenze in campionato.|Aqui verás os jogos disputados na liga.|Lig maçları burada görünecek.
 Needs you|Requiere tu atención|À traiter|Deine Aufgaben|يحتاج إلى اهتمامك|Richiede attenzione|Precisa de ti|Seni bekleyenler
 Your season|Tu temporada|Ta saison|Deine Saison|موسمك|La tua stagione|A tua época|Sezonun
 Your next matches|Tus próximos partidos|Tes prochains matchs|Deine nächsten Spiele|مبارياتك القادمة|Le tue prossime partite|Os teus próximos jogos|Sıradaki maçların

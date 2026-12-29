@@ -1,5 +1,6 @@
-import type { Slot } from "@fpls/simulator";
+import {rivalsEnabled,type Slot} from "@fpls/simulator";
 export const unread = (s: Slot) =>
+  (rivalsEnabled&&!s.living?.duel?.paused?s.living?.duel?.notes.filter(n=>!n.read).length??0:0)+
   Number(!s.read) +
   (s.media?.feed.filter(
     (m) => !m.read && !["Match report", "Final match"].includes(m.channel),
@@ -15,6 +16,8 @@ export function markMail(s: Slot, index: number | "all", read: boolean) {
   };
   return {
     ...s,
+    living:index==="all"&&rivalsEnabled&&s.living?.duel&&!s.living.duel.paused?
+      {...s.living,duel:{...s.living.duel,notes:s.living.duel.notes.map(n=>({...n,read}))}}:s.living,
     stories:
       index === "all" && s.stories
         ? { ...s.stories, box: s.stories.box.map((x) => ({ ...x, read })) }

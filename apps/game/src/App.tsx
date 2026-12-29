@@ -11,6 +11,8 @@ import {read74,write74,key74} from "./debut74.ts"
 import {credit} from "./progress73.ts";
 import {Welcome765,useVisit765} from "./Welcome765.tsx"
 import {events765,moveVisit765,visitKey} from "./visits765.ts"
+import {Rival766} from "./Rival766.tsx"
+import {activeRival,rivalsEnabled} from "@fpls/simulator"
 import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
 import {askWorld} from "./worldBridge.ts";
@@ -569,6 +571,7 @@ export function Game({
       (!hub ||
         worldError ||
         !next.living ||
+        (s.living?.duel?.paused && !next.living.duel?.paused) ||
         next.id !== s.id ||
         next.today !== s.today ||
         next.year !== s.year ||
@@ -1047,6 +1050,7 @@ export function Game({
     if (panel === "Personal life")
       setLifeTab(window.history.state?.view?.life34 ?? 0);
   }, [panel, serial]);
+  const opponent766=activeRival(s);
   const tasks = actions(s);
   const letters = pending31(s);
   const decision41 = choice35(s);
@@ -1585,6 +1589,9 @@ export function Game({
                         </small>
                       </button>
                     )}
+                    {opponent766&&!worldError&&<button className="rivalLink766" onClick={()=>openPanel("Your rival")}>
+                      {tx("Your rival")} › <small>{opponent766.name}</small>
+                    </button>}
                     {news > 0 && !needs && (
                       <button onClick={() => showMail(null)}>
                         {tx("Inbox")} · {news} {tx("Unread")} ›
@@ -1722,6 +1729,7 @@ export function Game({
             title={panel}
             close={close}
           >
+            {panel==="Your rival"&&<Rival766 s={s} open={openPanel} review={review}/>}
             {panel === "Account & cloud saves" && guest && (
               <div className="guestCard">
                 <strong>
@@ -2012,6 +2020,15 @@ export function Game({
                   }}
                 >
                   <>
+                    {rivalsEnabled&&s.living&&s.id!=="demo"&&<label className="line">
+                      {tx("Personal rival")}
+                      <input type="checkbox" disabled={busy} checked={!s.living.duel?.paused}
+                        onChange={e=>{
+                          const living=s.living!
+                          const duel=living.duel??{version:1 as const,year:s.year,since:s.today,notes:[]}
+                          void enter({...s,living:{...living,duel:{...duel,paused:!e.target.checked}},revision:s.revision+1},"Settings",false,true)
+                        }}/>
+                    </label>}
                     {career && s.id!=="demo" && <label className="line">
                       {tx("Show welcome back for this career")}
                       <input type="checkbox" checked={!welcome.off} onChange={e=>welcome.toggle(!e.target.checked)}/>

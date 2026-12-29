@@ -1,3 +1,6 @@
+import {headline766} from "./rivalText766.ts"
+import {Lines766} from "./Rival766.tsx"
+import {activeRival,rivalsEnabled} from "@fpls/simulator"
 import {ux} from "./ux.ts";
 import { Ground } from "./Ground.tsx";
 import { groundMail } from "./ground.ts";
@@ -170,6 +173,17 @@ export function Mail31({
     m?.b.label,
   ]);
   const rows: Row[] = [];
+  const duel=s.living?.duel
+  if(rivalsEnabled&&duel&&!duel.paused)for(const note of duel.notes){
+    rows.push({
+      id:"rival766."+note.day,day:note.day,from:tx("Your rival")+" · "+note.name,
+      group:"Career",text:headline766(note.id),unread:!note.read,
+      read:()=>save({...s,revision:s.revision+1,living:{...s.living!,duel:{...duel,
+        notes:duel.notes.map(x=>x===note?{...x,read:true}:x)}}}),
+      body:<><Lines766 mine={note.mine} his={note.his} you={tx("You")} name={note.name}/>
+        <button className="vLink" onClick={()=>open(activeRival(s)?.id===note.player?"Your rival":"Player/"+note.player)}>{tx("View")} ›</button></>
+    })
+  }
   for(const injury of s.medical??[]){
     const id="medical75."+injury.day
     if(!rows.some(row=>row.id===id))rows.push({id,from:tx("Medical"),day:injury.day,group:tx("Health"),text:tx(injury.name),need:false,body:<p>{tx(injury.name)} · {gameDay(injury.day,true)}</p>})
