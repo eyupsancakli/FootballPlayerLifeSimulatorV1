@@ -1,0 +1,115 @@
+/* The menu is rendered outside .vShell. Keep its illustrated cover dark
+   except in bright high contrast, where the entire card is paper white. */
+html[data-theme] body #start .save72 {
+  background:var(--card);color:var(--tx);border-color:var(--line)
+}
+html[data-theme] body #start .save72 :is(.stats72 small,.stats72 b,.next72,.next72 span,.next72 b),
+html[data-theme] body #start .save72>small {color:var(--tx);opacity:1}
+html[data-theme=light][data-contrast=high] body,
+html[data-theme=light][data-contrast=high] body :is(.vShell,.vPage,.settings35,.creator,#start .save72) {
+  --bg:#fff;--top:#fff;--card:#fff;--raise:#fff;--tx:#0b1420;--mut:#0b1420;
+  --line:#46586a;--soft:#46586a;--muted:var(--mut);--ice:var(--tx);--aqua:var(--teal)
+}
+html[data-theme=light][data-contrast=high] body :is(.vShell,.vPage,.settings35,.creator)
+  :is(section,article,fieldset,.line,.life,details,.metrics>div,.timebar),
+html[data-theme=light][data-contrast=high] body :is(dialog,#start .save72,#start .cover72) {
+  background:#fff!important;color:#0b1420!important;border-color:#46586a!important
+}
+html[data-theme=light][data-contrast=high] body #start .save72 .cover72 :is(h2,b,small,div) {
+  color:#0b1420!important;text-shadow:none
+}
+html[data-theme=light] body :is(.vPage,.vShell,.settings35) :disabled {opacity:1;color:#46586a}
+html[data-theme=light] body .pfSkill>div+div,
+html[data-theme=light] body :is(progress,meter) {background:#d5dce3!important;accent-color:#2e7d32;appearance:none;border:0}
+html[data-theme=light] body progress::-webkit-progress-bar {background:#d5dce3!important}
+html[data-theme=light] body progress::-webkit-progress-value {background:#2e7d32!important}
+html[data-theme=light] body progress::-moz-progress-bar {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-bar {background:#d5dce3!important;border:none}
+html[data-theme=light] body meter::-webkit-meter-optimum-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-suboptimum-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-webkit-meter-even-less-good-value {background:#2e7d32!important}
+html[data-theme=light] body meter::-moz-meter-bar {background:#2e7d32!important}
+html[data-theme=light] body .pfSkill>div+div i {background:#2e7d32!important}
+html[data-theme] body dialog.confirm76[open] {
+  position:fixed;inset:0;transform:none;margin:auto;box-sizing:border-box;
+  width:min(92vw,420px);height:fit-content;max-height:85dvh;overflow:auto;
+  padding:22px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--tx);text-align:center;overflow-wrap:anywhere
+}
+dialog.confirm76::backdrop {background:#030b16b8}
+html[data-theme] body dialog.confirm76[open] button {
+  min-height:44px;margin:4px;padding:10px 16px;border:1px solid var(--line);
+  background:var(--raise);color:var(--tx);border-radius:7px;white-space:normal
+}
+html[data-theme] body dialog.confirm76[open] button:first-of-type {background:#bcfb32;color:#0a1420}
+html[data-theme] body dialog.confirm76[open] button:focus-visible {outline:3px solid var(--teal);outline-offset:2px}
+.help76 summary {cursor:pointer;padding-block:12px}
+html[data-theme=light] body .rail:not(.split),
+html[data-theme=light] body .compareRow>div {background:#d5dce3!important}
+html[data-theme=light] body .rail:not(.split)>i,
+html[data-theme=light] body .compareRow>div>span {background:#2e7d32!important}
+/* Settings also opens as a menu dialog, outside the career shell. */
+html[data-theme=light] body .settings35 + button.primary {
+  background:#b4ee2e!important;color:#0b1420!important;
+}
+html[data-theme=light] body #start .save72 .cover72 {
+  background:#fff;color:#0b1420;border-bottom:1px solid var(--line)
+}
+html[data-theme=light] body #start .save72 .cover72 :is(h2,b,small,div) {
+  color:#0b1420;text-shadow:none
+}
+html[data-theme] body #hero3 .passport35 small.youth76 {display:block;overflow-wrap:anywhere}
+
+/* Shared panel surfaces and separators */
+html[data-theme] body .vPage :is(.life header,.life article,.life .grid35 section,.trainingPanel .ace,.trainingPanel .grid35 section,.trainingPanel .summary35>div,.intl article.result76),
+html[data-theme] body .settings35>div>section {
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  border-block-start:1px solid var(--line)!important;border-radius:0!important;
+  margin-block:0;padding:14px 4px;min-width:0
+}
+.experts76 { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px }
+.life .experts76 article {display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.life .experts76 article p {margin:0}
+.life .experts76 article button {margin-top:auto;width:100%;white-space:normal}
+@media(max-width:480px){.experts76{grid-template-columns:1fr}}
+html[data-theme] body #hero3 .passport35 :is(button.club35,button:not(.club35)) {
+  display:grid!important;grid-template-columns:minmax(0,1fr) 14px;
+  align-items:center;padding-inline:8px!important;width:100%;gap:3px
+}
+html[data-theme] body #hero3 .passport35 button::after {
+  grid-column:2;grid-row:1/4;align-self:center;justify-self:end
+}
+html[data-theme] body #hero3 .passport35 button>:is(small,b) {grid-column:1;min-width:0;overflow-wrap:anywhere}
+.nation76 {display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.skills76>div{display:grid;gap:4px;padding-block:5px;font-size:max(14px,1rem)}
+.skills76 progress{display:block;width:100%;height:9px;accent-color:var(--teal)}
+.skills76 progress+progress{accent-color:var(--acc)}
+@media(min-width:1100px){
+  body #start:has(.lobby72)>div:first-child {width:min(100%,1080px);margin-inline:auto}
+  body #start .brand {margin-left:0}
+  html[dir=ltr] body #start:has(.lobby72) .brand {justify-content:flex-start}
+  body #start:has(.plain72)>div:first-child {width:100%;margin-inline:auto}
+}
+html[data-theme=light] body .vShell .vBar nav button {
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important
+}
+html[data-theme=light] body .vShell .vBar nav button[aria-current=page] {
+  box-shadow:inset 0 -3px #23723f!important
+}
+html[data-theme] body main.vPage .asks button.blocked76:disabled {opacity:1!important;cursor:not-allowed}
+html[data-theme] body main.vPage .asks button.blocked76:disabled small {color:#9aa8b8!important;opacity:1!important}
+html[data-theme=light] body main.vPage .asks button.blocked76:disabled small {color:#5b6673!important}
+html[data-theme=light] body .vShell main.vPage .deadline76 {color:#b45309!important;font-weight:700}
+html[data-theme] body main.vPage .standing .place76 {display:block;line-height:1;font-weight:700}
+.intl .result76 h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.intl .intlNumbers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.intl .intlNumbers>div{min-width:0;overflow-wrap:anywhere}
+.intl select{width:100%;max-width:100%;min-height:44px}
+.vFixture:has(.venue72[data-backdrop=true][open]) {position:relative;isolation:isolate}
+body .vFixture .venue72[data-backdrop=true][open] figure {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;max-width:none!important;
+  height:100%;overflow:hidden;opacity:.22;border-radius:inherit
+}
+.vFixture .venue72[data-backdrop=true] figure img {height:100%!important;object-fit:cover}
+.vFixture .venue72[data-backdrop=true] figcaption {position:absolute;width:1px;height:1px;overflow:hidden}
+html[data-theme=light] body .vFixture .venue72[data-backdrop=true][open] figure {opacity:.12}

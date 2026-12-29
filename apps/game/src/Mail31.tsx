@@ -1,3 +1,6 @@
+import {headline766} from "./rivalText766.ts"
+import {Lines766} from "./Rival766.tsx"
+import {activeRival,rivalsEnabled} from "@fpls/simulator"
 import {ux} from "./ux.ts";
 import { Ground } from "./Ground.tsx";
 import { groundMail } from "./ground.ts";
@@ -26,6 +29,7 @@ import {
   seasonOver,
   installPack,
 } from "@fpls/simulator";
+import {message767} from "@fpls/simulator"
 import { tx, storyText, gameDay } from "./language.ts";
 import { Talk } from "./Manager.tsx";
 import { usePage } from "./Navigation.tsx";
@@ -170,6 +174,29 @@ export function Mail31({
     m?.b.label,
   ]);
   const rows: Row[] = [];
+  const result=message767(s)
+  if(result&&t)rows.push({
+    id:"choices767."+result.answered,day:result.day,from:tx("Head coach"),group:"Team",
+    text:tx(result.choice===0?"Those extra minutes":"Knowing when to rest"),unread:!result.read,
+    read:()=>save({...s,revision:s.revision+1,stories:{...t,training767:{...result,read:true}}}),
+    body:<div className="story767">
+      <div className="reaction31"><b>{tx("Your answer")} · {gameDay(result.answered,true)}</b>
+        <p>{tx(result.choice===0?"You stayed for extra training.":"You chose to rest.")}</p></div>
+      <p>{tx(result.choice===0?"You stayed after training when everyone else went home. That earned my trust.":"You told me your legs needed a break. Knowing when to stop is part of looking after yourself.")}</p>
+      <button className="vLink" onClick={()=>open("Training")}>{tx("Training")} ›</button>
+    </div>
+  })
+  const duel=s.living?.duel
+  if(rivalsEnabled&&duel&&!duel.paused)for(const note of duel.notes){
+    rows.push({
+      id:"rival766."+note.day,day:note.day,from:tx("Your rival")+" · "+note.name,
+      group:"Career",text:headline766(note.id),unread:!note.read,
+      read:()=>save({...s,revision:s.revision+1,living:{...s.living!,duel:{...duel,
+        notes:duel.notes.map(x=>x===note?{...x,read:true}:x)}}}),
+      body:<><Lines766 mine={note.mine} his={note.his} you={tx("You")} name={note.name}/>
+        <button className="vLink" onClick={()=>open(activeRival(s)?.id===note.player?"Your rival":"Player/"+note.player)}>{tx("View")} ›</button></>
+    })
+  }
   for(const injury of s.medical??[]){
     const id="medical75."+injury.day
     if(!rows.some(row=>row.id===id))rows.push({id,from:tx("Medical"),day:injury.day,group:tx("Health"),text:tx(injury.name),need:false,body:<p>{tx(injury.name)} · {gameDay(injury.day,true)}</p>})
@@ -277,7 +304,7 @@ export function Mail31({
             {context}
             {need ? (
               <>
-                {((x.day + x.id + s.seed) % 2 ? [1, 0] : [0, 1]).map((i) => (
+                <div className="answers764">{((x.day + x.id + s.seed) % 2 ? [1, 0] : [0, 1]).map((i) => (
                   <button
                     className="option"
                     disabled={busy}
@@ -291,8 +318,8 @@ export function Mail31({
                   >
                     {local(l.answers[i])}
                   </button>
-                ))}
-                <p>
+                ))}</div>
+                <p className="deadline76">
                   {x.due === s.today
                     ? tx("Answer today")
                     : tx("Answer by") + " " + gameDay(x.due)}{" "}
@@ -486,7 +513,8 @@ export function Mail31({
       Number(!!b.need) - Number(!!a.need) ||
       (a.need ? (a.due ?? Infinity) - (b.due ?? Infinity) : b.day - a.day),
   );
-  const q72=query.trim().toLocaleLowerCase();
+  const [listOnly, showList] = useState(false);
+  const q72=filter==="All" ? query.trim().toLocaleLowerCase() : "";
   const matches=rows.filter(x=>!q72||[x.from,x.text,tx(x.group)].some(v=>v.toLocaleLowerCase().includes(q72)))
   const pending = rows.filter((x) => x.need);
   const groups = buckets35(matches, s.today);
@@ -494,11 +522,13 @@ export function Mail31({
   const p35 = Math.max(0, Math.min(index, Math.ceil(list.length / 6) - 1));
   const current =
       rows.find((x) => x.id === active) ??
-      (wide && !response ? list[p35 * 6] : undefined),
+      ((wide || (filter==="To answer" && !listOnly)) && !response ? list[p35 * 6] : undefined),
     next =
       pending.find((x) => x !== current) ??
       rows.find((x) => x !== current && x.unread);
+  const focused=filter==="To answer" && !!current;
   function view(x: Row) {
+    showList(false);
     answered("");
     pick(x.id, !wide && !active ? "Inbox" : undefined);
     if (x.unread) x.read?.();
@@ -516,9 +546,7 @@ export function Mail31({
         </button>
       </div>
       {controls}
-      {(wide||!active)&&<input className="search72" type="search" aria-label={ux("search")} placeholder={ux("search")} value={query} onChange={e=>{search(e.target.value);page(0);fold(0);pick("");answered("")}}/>}
-      <div className={"inbox31 " + (active ? "reading31" : "")}>
-        <section>
+      <div className="folders764">
           <div className="tabs31">
             {["To answer", "All"].map((k) => (
               <button
@@ -527,6 +555,7 @@ export function Mail31({
                 onClick={() => {
                   answered("");
                   change(k);
+                  showList(false);
                   page(0);
                   fold(0);
                   pick("");
@@ -537,6 +566,10 @@ export function Mail31({
               </button>
             ))}
           </div>
+      {filter==="All" && (wide||!active)&&<input className="search72" type="search" aria-label={ux("search")} placeholder={ux("search")} value={query} onChange={e=>{search(e.target.value);page(0);fold(0);pick("");answered("")}}/>}
+      </div>
+      <div className={"inbox31 mail764 " + (active ? "reading31 " : "") + (focused ? "focused764" : "")}>
+        <section>
           {(filter === "To answer" || q72
             ? [""]
             : ["This week", "A week ago", "A month ago"]
@@ -559,7 +592,7 @@ export function Mail31({
               )}
               {(!label || i === folder) && (
                 <>
-                  {visible.map((x) => (
+                  {visible.filter(x=>!focused || x!==current).map((x) => (
                     <button
                       key={x.id}
                       disabled={busy}
@@ -575,7 +608,7 @@ export function Mail31({
                       </b>
                       <span>{x.text}</span>
                       {x.need && x.due && (
-                        <em>
+                        <em className="deadline76">
                           {x.due === s.today
                             ? tx("Answer today")
                             : tx("Answer by") + " " + gameDay(x.due)}
@@ -598,11 +631,12 @@ export function Mail31({
             </div>
           ))}
         </section>
-        <article>
+        <article key={current?.id} className={current?.need?"question764":undefined}>
           <button
             className="vLink listBack34"
             onClick={() => {
               answered("");
+              showList(true);
               pick("");
             }}
           >
@@ -610,6 +644,7 @@ export function Mail31({
           </button>
           {current ? (
             <>
+              {current.need && <strong>{tx("Question {n} of {total}").replace("{n}",String(pending.indexOf(current)+1)).replace("{total}",String(pending.length))}</strong>}
               <p>
                 {current.from} · {gameDay(current.day)}
               </p>

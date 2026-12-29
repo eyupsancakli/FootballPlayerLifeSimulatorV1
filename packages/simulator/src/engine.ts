@@ -1,3 +1,4 @@
+import {expire767} from "./choices767.ts"
 import {
   academyAction,
   school,
@@ -416,6 +417,10 @@ function calendarTo(s: Slot, today: number, active = true) {
   return { ...s, today, weeks, weekEnd };
 }
 export function step(s: Slot, cmd: Command, expectedRevision: number): Slot {
+  const next=stepCareer(s,cmd,expectedRevision)
+  return next===s?s:expire767(next)
+}
+function stepCareer(s: Slot, cmd: Command, expectedRevision: number): Slot {
   if (expectedRevision !== s.revision) return s;
   if (s.retired) {
     if (cmd.kind !== "legacy" || !canReturn(s)) return s;

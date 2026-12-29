@@ -24,6 +24,7 @@ import "./finance.css";
 const euro = new Intl.NumberFormat("en-IE", {
   style: "currency",
   currency: "EUR",
+  maximumFractionDigits: 0,
 });
 const cash = (c: number) => euro.format((c || 0) / 100);
 const pct = (n: number) => +(n * 100).toFixed(2) + "%";

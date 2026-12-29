@@ -1,3 +1,4 @@
+import { matchScale,eventTime } from "./match763.ts";
 import { usePage } from "./Navigation.tsx";
 import { Fixture35, Team35 } from "./Shared35.tsx";
 import { useForeground } from "./mobile.ts";
@@ -210,10 +211,12 @@ export function Review({
     if (r.fixture) list[r.opponent] = clubFor(r.fixture.rival)!.name;
     return list;
   }, [clubs, r]);
-  const [minute, tick] = useState(live ? 0 : 90),
+  const end=matchScale([...r.shots,...(r.detail?.events??[])].map(e=>e.minute))
+  const [reportTab,pickTab]=useState(0)
+  const [minute, tick] = useState(live ? 0 : end),
     [paused, pause] = useState(false),
     [rate, speed] = useState(1);
-  const done = minute >= 90;
+  const done = minute >= end;
   const highlights = useMemo(
     () =>
       [
@@ -225,20 +228,20 @@ export function Review({
   const upcoming = highlights.find((x) => x.minute > minute);
   useEffect(() => {
     if (!live) return;
-    if (minute === 90) cue("finish");
+    if (minute === end) cue("finish");
     else if (r.shots.some((x) => x.goal && x.minute === minute)) cue("goal");
   }, [minute, r, live]);
   useEffect(() => {
     if (!foreground || reading || paused || done) return;
     const timer = setTimeout(
-      () => tick((m) => Math.min(90, m + 1)),
+      () => tick((m) => Math.min(end, m + 1)),
       220 / rate,
     );
     return () => clearTimeout(timer);
   }, [foreground, reading, paused, done, rate, minute]);
   const shots = r.shots.filter((x) => x.minute <= minute);
   const sides = [shots.filter((x) => !x.away), shots.filter((x) => x.away)];
-  const goals = sides.map((a) => a.filter((x) => x.goal).length);
+  const goals = done ? [r.home,r.away] : sides.map((a) => a.filter((x) => x.goal).length);
   const mine = shots.filter((x) => x.role === "Goal").length,
     created = shots.filter((x) => x.role === "Assist").length;
   const d = r.detail;
@@ -273,18 +276,19 @@ export function Review({
       </div>
       <div className="duel">
         <div>
-          <Crest i={r.clubId} />
-          {names[0]}
+          <Team35 id={r.clubId??0} name={names[0]}/>
         </div>
         <div>
           <em aria-live="off">{done ? tx("Full time") : minute + "′"}</em>
           <strong aria-live="polite">{goals.join(" – ")}</strong>
         </div>
         <div>
-          <Crest i={r.fixture?.rival} />
-          {names[r.opponent]}
+          <Team35 id={r.fixture?.rival??0} name={names[r.opponent]}/>
         </div>
       </div>
+      {done&&<div className="scorers763">{sides.map((shots,i)=><span key={i}>
+        {shots.filter(x=>x.goal).map((shot,j)=><small key={j}>{shot.role==="Goal"?tx("You"):tx("Goal")} {eventTime(shot.minute)}</small>)}
+      </span>)}</div>}
       <div className="matchRibbon" aria-label={tx("Match timeline")}>
         {[false, true].map((side) => (
           <div key={String(side)}>
@@ -293,14 +297,14 @@ export function Review({
               .map((x, i) => (
                 <i
                   key={i}
-                  style={{ left: (x.minute / 90) * 100 + "%" }}
+                  style={{ left: (x.minute / end) * 100 + "%" }}
                   title={x.minute + "′ " + tx(x.goal ? "Goal" : x.role)}
                   className={x.goal ? "ball" : ""}
                 />
               ))}
           </div>
         ))}
-        <b style={{ left: (minute / 90) * 100 + "%" }} />
+        <b style={{ left: (minute / end) * 100 + "%" }} />
       </div>
       {done && r.fixture?.pens && (
         <div className="competition">
@@ -311,7 +315,7 @@ export function Review({
         </div>
       )}
       <div className="rail">
-        <i style={{ width: (minute / 90) * 100 + "%" }} />
+        <i style={{ width: (minute / end) * 100 + "%" }} />
       </div>
       {!done && (
         <div className="transport">
@@ -327,9 +331,12 @@ export function Review({
               {tx("Next highlight")}
             </button>
           )}
-          <button onClick={() => tick(90)}>{tx("Skip to result »")}</button>
+          <button onClick={() => tick(end)}>{tx("Skip to result »")}</button>
         </div>
       )}
+      {done&&<div className="tabs31">{["Overview","Statistics","Match timeline"].map((name,i)=>
+        <button key={name} aria-pressed={i===reportTab} onClick={()=>pickTab(i)}>{tx(name)}</button>)}</div>}
+      {(!done||reportTab===0)&&<>
       {d && (
         <div className="matchStatus">
           <b>{d.position}</b>{" "}
@@ -429,7 +436,9 @@ export function Review({
           )}
         </div>
       )}
-      <div className="reviewGrid">
+      </>}
+      {done&&reportTab!==1&&<p>{tx("No replay was recorded.")}</p>}
+      <div className="reviewGrid" data-view={done?reportTab:undefined}>
         <div>
           <h2>{tx("Team stats")}</h2>
           {["Possession", "Shots", "On target", "Saves"].map((l, i) => {
@@ -472,7 +481,7 @@ export function Review({
           <div className="events" tabIndex={0}>
             {events.map((x, i) => (
               <div key={i} className={"goal" in x && x.goal ? "scored" : ""}>
-                <em>{x.minute}′</em>
+                <em>{eventTime(x.minute)}</em>
                 <Crest i={x.away ? r.fixture?.rival : r.clubId} />
                 <span>
                   {"label" in x

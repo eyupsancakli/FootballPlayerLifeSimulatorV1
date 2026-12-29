@@ -1,3 +1,4 @@
+import {secondCountry} from "./status76.ts"
 import { Team35 } from "./Shared35.tsx";
 import { Flag, usePage } from "./Navigation.tsx";
 import { useState } from "react";
@@ -5,6 +6,7 @@ import {
   matchDate,
   clubFor,
   condition,
+  recoveryForArea,
   lifeOf,
   type Slot,
   type Command,
@@ -28,22 +30,22 @@ import {
   fixtureDay,
   ageOf,
 } from "@fpls/simulator";
-import { countryName } from "./language.ts";
+import { countryName, tx } from "./language.ts";
 import { displayDay } from "./calendar.ts";
 import { tr } from "./engineText.ts";
 import "./advanced.css";
 type Props = { s: Slot; send: (c: Command) => void; busy: boolean };
 const light = (v: number) =>
   v >= 60 ? "High concern" : v >= 35 ? "Monitor" : "Healthy";
-export function Physical({ s }: { s: Slot }) {
+export function Physical({ s, heading = true }: { s: Slot; heading?: boolean }) {
   const a = s.academy!;
   const areas = Object.entries(a.wear).sort((a, b) => b[1] - a[1]);
   const average = areas.reduce((n, x) => n + x[1], 0) / areas.length;
   return (
     <section className="ace">
-      <h4>
+      {heading && <h4>
         {tr("Medical outlook")} {s.retired ? "· 45" : ""}
-      </h4>
+      </h4>}
       {s.retired && (
         <p>
           {average < 25
@@ -55,11 +57,14 @@ export function Physical({ s }: { s: Slot }) {
         </p>
       )}
       <div className="aceGrid">
-        {areas.map(([k, v]) => (
-          <div key={k}>
-            {tr(k)} <b data-risk={light(v)}>{tr(light(v))}</b>
+        {areas.map(([k,v])=>{
+          const active=recoveryForArea(s,k)
+          return <div key={k}>
+            {tr(k)} <b data-risk={active?"High concern":light(v)}>{active
+              ? tx(active.state==="Injured"?"Injured, back on {date}":"Limited, fully fit on {date}").replace("{date}",displayDay(active.until))
+              : tr(light(v))}</b>
           </div>
-        ))}
+        })}
       </div>
     </section>
   );
@@ -82,8 +87,7 @@ export function School({
   const preset =
     Object.keys(presets).find(
       (k) =>
-        presets[k][0].join() === a.sessions.join() &&
-        presets[k][1] === a.intensity,
+        presets[k][0].join() === a.sessions.join(),
     ) ?? "Custom";
   const available = projectsFor(s),
     project = available.includes(choice) ? choice : available[0];
@@ -105,7 +109,7 @@ export function School({
           {[
             ["Energy", Math.round(s.energy) + "%"],
             ["Health", tr(condition(s))],
-            ["Played this week", a.minutes ? a.minutes + "′" : tr("Not yet")],
+            ["Last training week", a.minutes + "′"],
             ["Next match", seasonOver(s) ? "—" : displayDay(matchDate(s))],
           ].map(([k, v], i) => (
             <div key={k}>
@@ -554,6 +558,7 @@ export function Cups({ s, land }: { s: Slot; land: string }) {
 }
 export function Passport({ s, send, busy }: Props) {
   const c = s.circuit!,
+    second = secondCountry(c),
     book = capBook(s),
     [choice, pick] = useState("");
   const open =
@@ -563,8 +568,8 @@ export function Passport({ s, send, busy }: Props) {
   return (
     <details className="ace">
       <summary>
-        {tr("Second nationality")} · <Flag name={c.country} />
-        {countryName(c.country)} {c.captain ? "★" : ""}
+        {tr("Second nationality")} · {second ? <><Flag name={second} />{countryName(second)}</> : "—"}
+        {c.captain && <span> · {tx("National team")} {countryName(c.country)} ★</span>}
       </summary>
       <div className="aceBar">
         <span>

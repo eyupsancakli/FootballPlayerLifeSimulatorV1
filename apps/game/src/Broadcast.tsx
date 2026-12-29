@@ -1,6 +1,8 @@
 import {outcome75} from "./outcome75.ts"
 import {ux} from "./ux.ts"
 import { CupSummary } from "./Europe.tsx";
+import { celebration } from "./phase764.ts";
+import { matchScale,eventTime,lanes } from "./match763.ts";
 import { Team35 } from "./Shared35.tsx";
 import { getClub, crests } from "./identity33.ts";
 import "./match_viewer.js";
@@ -308,6 +310,7 @@ export function Broadcast({
     [paused, pause] = useState(false),
     [rate, speed] = useState(1),
     [full, mode] = useState(get("mode") === "full");
+  const [goal, showGoal] = useState<{title:string;minute:string;name:string;score:string;color:string}>();
   const [details72, stats72]=useState(false);
   const [replay, watch] = useState<number>();
   const [failed, fail] = useState(false),
@@ -335,6 +338,7 @@ export function Broadcast({
   useEffect(() => {
     if (!canvas.current || (!live && (tab !== 0 || replay === undefined)))
       return;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
     const key = checkpoint(s);
     let done = false,
       last = -1,
@@ -391,9 +395,24 @@ export function Broadcast({
               persist();
             }
           },
-          onEvent: refresh,
-          onSound: (k: string, x: any) =>
-            audio31(k, k === "goal" ? x === "home" : x),
+          goalBand: true,
+          onEvent: (e: Play, viewer: {score:{home:number;away:number}}) => {
+            refresh();
+            const band = celebration(e, m.own, live);
+            if (!active || !band) return;
+            clearTimeout(expiry);
+            showGoal({
+              title:band.title, minute:eventTime(e.min),
+              name:m.players[e.player]?.short || m[e.team].name,
+              score:viewer.score.home+" – "+viewer.score.away,
+              color:band.quiet ? "#69717c" : m[m.own].color,
+            });
+            expiry=setTimeout(()=>showGoal(undefined),band.ms);
+          },
+          onSound: (k: string, x: any) => {
+            if (k==="goal" && (!live || x!==m.own)) return;
+            audio31(k, k === "goal" ? x === "home" : x);
+          },
           onReplayEnd: () => audio31("stop"),
           onEnd: () => {
             if (active && live) {
@@ -429,6 +448,7 @@ export function Broadcast({
     window.addEventListener("pagehide", persist);
     return () => {
       active = false;
+      clearTimeout(expiry);
       persist();
       v.current?.destroy();
       v.current = null;
@@ -446,7 +466,7 @@ export function Broadcast({
   const goals = visible.filter((e) => e.type === "goal"),
     minute = live ? Math.floor(v.current?.clock ?? 0) : 90,
     d = r.detail!;
-  const event = (e: Play) => {
+  const event = (e: Play, extra = false) => {
     const actor = m.players[e.player]?.short || m[e.team].name;
     const text = (
       {
@@ -460,7 +480,7 @@ export function Broadcast({
     )[e.type];
     return (
       <span className="event34">
-        <b>{Math.floor(e.min)}′</b> <Crest i={m[e.team].clubId} />{" "}
+        <b>{eventTime(e.min, extra)}</b> <Crest i={m[e.team].clubId} />{" "}
         <span>
           {text ? tx(text).replace("{p}", actor) : actor + " · " + tx(e.type)}
           {e.assist && e.type === "goal"
@@ -518,7 +538,7 @@ export function Broadcast({
               : ""
             : r.rating
               ? r.rating.toFixed(1)
-              : ""}
+              : "—"}
         </strong>
       </h3>
       {live ? (
@@ -565,6 +585,11 @@ export function Broadcast({
   const recent74=visible.filter(e=>e.player==="you"||e.assist==="you").at(-1)
   const pitch = (
     <div className="pitch31">
+      {live && goal && <div role="status" className="goal764" key={goal.score} style={{backgroundColor:goal.color}}>
+        <div><span><strong>{tx(goal.title)}</strong><br/>{goal.name} · <bdi>{goal.minute}</bdi></span>
+          <bdi dir="ltr">{goal.score}</bdi>
+        </div>
+      </div>}
       {failed ? (
         <p>
           {tx("Pitch unavailable")} · {tx("Skip")}
@@ -583,7 +608,7 @@ export function Broadcast({
   }
   for(const e of chances.sort((a,b)=>(b.xg??0)-(a.xg??0)))if(selected.size<8)selected.add(e)
   const pens=r.fixture?.pens
-  const won=outcome75(r.home,r.away,pens)==="Won"
+  const won=pens ? pens[0]>pens[1] : outcome75(r.home,r.away,pens)==="Won"
   const winner=(won?m.own:m.own==="home"?"away":"home")
   const final75=r.fixture?.cup&&r.fixture.round==="Final"
   const cupFinal =
@@ -594,11 +619,27 @@ export function Broadcast({
             [x.h, x.a].includes(r.clubId),
         )
       : undefined;
+  const extra=!!cupFinal?.et
+  // Cup extra-time goals are recorded separately and have no viewer clips.
+  const lateGoals: {min:number;side:number;name?:string}[] = extra ?
+    (cupFinal?.goals??[]).filter((g:{min:number})=>g.min>90) : []
+  const moments:{e:Play;i:number;scorer?:string}[]=m.events.map((e,i)=>({e,i})).filter(({e})=>selected.has(e))
+  lateGoals.forEach((g,index)=>moments.push({
+    e:{min:g.min,half:3,team:g.side?"away":"home",type:"goal",player:""},
+    i:-index-1,scorer:g.name
+  }))
+  moments.sort((a,b)=>a.e.min-b.e.min)
+  const timelineEnd=matchScale([...m.events,...lateGoals].map(e=>e.min),extra)
+  const positions=lanes(moments.map(({e})=>e.min),timelineEnd)
+  const height=64*(1+Math.max(0,...positions.map(p=>p.lane)))
+  function playRecorded(i:number) {
+    audio31("start", m.own === "home")
+    if(replay===i)v.current?.replay(i)
+    else watch(i)
+    requestAnimationFrame(()=>canvas.current?.scrollIntoView({block:"center"}))
+  }
   return (
-    <div className="board31">
-      {!live && r.fixture?.tier === 0 && r.fixture.cup && (
-        <CupSummary s={s} report={r} />
-      )}
+    <div className={live?"board31":"board31 results763"}>
       {live&&<div className="live74"><strong>● {tx(paused?"Paused":ux("live74"))} · {minute}′</strong><span>{tx("Your match")} · {minute>d.on&&d.off>d.on?Math.max(3,Math.min(10,grade)).toFixed(1):"—"}</span><button onClick={finish}>{tx("Skip to the result")} ›</button></div>}
       {!live&&final75&&<h2 className="cup75">🏆 {tx("Cup winners")} · {m[winner].name}</h2>}
       <section className="score31">
@@ -617,7 +658,7 @@ export function Broadcast({
                 {live
                   ? minute + "′"
                   : cupFinal?.et
-                    ? "After extra time"
+                    ? tx("After extra time")
                     : tx("Full time")}{" "}
               </small>
             </strong>,
@@ -629,12 +670,12 @@ export function Broadcast({
         {!live&&pens&&<p className="cup75">{m[winner].name} {tx("won")} <bdi>{Math.max(...pens)}–{Math.min(...pens)}</bdi> {tx("on penalties")}</p>}
         {live ? (
           <div className="timeline31">
-            <div style={{ width: (minute / 90) * 100 + "%" }} />
+            <div style={{ width: Math.min(100,minute / 90 * 100) + "%" }} />
             {goals.map((e, i) => (
               <i
                 key={i}
                 style={{
-                  left: (e.min / 90) * 100 + "%",
+                  left: Math.min(100,e.min / 90 * 100) + "%",
                   background: m[e.team].color,
                   top: e.team === "home" ? -6 : 4,
                 }}
@@ -652,9 +693,11 @@ export function Broadcast({
                       {live
                         ? m.players[e.player]?.short
                         : link(m.players[e.player])}{" "}
-                      {e.min}′
+                      {eventTime(e.min,extra)}
                     </small>
                   ))}
+                {lateGoals.filter(g=>g.side===Number(side==="away")).map((g,i)=>
+                  <small key={"et"+i}>{g.name||m[side].name} {eventTime(g.min,true)}</small>)}
               </span>
             ))}
           </div>
@@ -680,7 +723,7 @@ export function Broadcast({
       )}
       {(live || tab === 0) && (
         <div className={live ? "pair31 watch31" : "overview34"}>{!live&&card}
-          <section>
+          <section className={live?undefined:"highlights763"}>
             {live
               ? <>{null}                <div className="tabs31 controls75">
                   <button
@@ -728,7 +771,7 @@ export function Broadcast({
 {pitch}</>
               : replay !== undefined && (
                   <div className="replay34"><h3>{tx("Watch again")}</h3>
-                    {pitch}<p>{m.events[replay]&&event(m.events[replay]!)}</p>
+                    {pitch}<p>{m.events[replay]&&event(m.events[replay]!,extra)}</p>
                     <button onClick={() => watch(undefined)}>
                       {tx("Close")}
                     </button>
@@ -744,27 +787,29 @@ export function Broadcast({
             ) : (
               <>
                 <h3>{tx("Big moments")}</h3>
-                {!selected.size&&<p>{tx("No big moments")}</p>}
-                {m.events.map((e,i)=>selected.has(e)&&(
-                      <div className="row31" key={i}>
-                        <span>{event(e)}</span>
-                        {e.xg!=null&&<button
-                          onClick={() => {
-                            audio31("start", m.own === "home");
-                            if (replay === i) v.current?.replay(i);
-                            else watch(i);
-                            requestAnimationFrame(() =>
-                              canvas.current?.scrollIntoView({
-                                block: "center",
-                              }),
-                            );
-                          }}
-                        >
-                          {tx("Watch again")}
-                        </button>}
-                      </div>
-                    ),
-                )}
+                {!moments.some(({e})=>e.xg!=null) && <p>{tx("No replay was recorded.")}</p>}
+                <div className="track763" style={{minHeight:height+44}} aria-label={tx("Match timeline")}>
+                  <div className="scale763" dir="ltr"><span>0′</span><span>{eventTime(timelineEnd,extra)}</span></div>
+                  {moments.map(({e,i,scorer},index)=>{
+                    const {point,left,lane}=positions[index]!
+                    const label=scorer||m.players[e.player]?.short||m[e.team].name
+                    const title=eventTime(e.min,extra)+" "+label+" · "+tx(e.type==="goal"?"Goal":e.type==="sub"?"Substitution":e.type==="yellow"?"Yellow card":e.type==="red"?"Red card":"Shot")
+                    const content=<>
+                      <span className="compact763" aria-hidden="true">
+                        <bdi>{eventTime(e.min,extra)} {e.type==="goal"?"⚽":e.type==="red"?"🟥":e.type==="yellow"?"🟨":e.type==="sub"?"⇄":"◉"} {e.xg!=null?"▶":""}</bdi>
+                        <span>{label}</span>
+                      </span>
+                      <span className="list763">{i<0?title:event(e,extra)}{e.xg!=null&&<b>{tx("Watch again")} ›</b>}</span>
+                    </>
+                    return <div key={i} className="point763" data-own={e.player==="you"} style={{left:left+"%",top:40+lane*64}}>
+                      <i aria-hidden="true" style={{left:((point-left)/18*100)+"%",height:lane*64+22,background:m[e.team].color}}/>
+                      {e.xg!=null
+                        ? <button title={title} aria-label={tx("Watch again")+" · "+title} aria-pressed={replay===i} onClick={()=>playRecorded(i)}>{content}</button>
+                        : <div title={title} aria-label={title} role="group">{content}</div>}
+                    </div>
+                  })}
+                </div>
+                {pens&&<p className="pens763">{tx("Full time")} · {tx("on penalties")} <bdi>{(m.own==="home"?pens:[pens[1],pens[0]]).join(" – ")}</bdi></p>}
               </>
             )}
           </section>
@@ -780,9 +825,9 @@ export function Broadcast({
                   )
                   .slice(0, 3)
                   .map(([id, p],rank) => (
-                    <div key={id} className={"row31"+(!rank?" leader72":"")}>
+                    <div key={id} className={"row31"+(id==="you"?" mine31":"")}>
                       <span>
-                        <Crest i={m[p.team].clubId} /> {link(p)}
+                        {rank===0 && <span aria-label={tx("Best players")}>★ </span>}<Crest i={m[p.team].clubId} /> {link(p)}
                       </span>
                       <b>{m.metrics[id]!.rating.toFixed(1)}</b>
                     </div>
@@ -960,6 +1005,9 @@ export function Broadcast({
             </small>
           </section>
         </div>
+      )}
+      {!live && r.fixture?.tier === 0 && r.fixture.cup && (
+        <CupSummary s={s} report={r} />
       )}
       {!live && tab === 3 && <Round s={s} r={r} />}
       <small>

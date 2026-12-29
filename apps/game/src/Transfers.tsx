@@ -153,6 +153,7 @@ export function Transfers({
                   return (
                     <button
                       key={r}
+                      className={reason ? "blocked76" : undefined}
                       disabled={busy || !!reason}
                       onClick={() => {
                         send({

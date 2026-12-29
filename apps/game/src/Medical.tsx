@@ -16,6 +16,7 @@ import {
   type Slot,
 } from "@fpls/simulator";
 import "./medical.css";
+import { recentMinutes } from "./minutes76.ts";
 
 export function Medical({
   s,
@@ -30,9 +31,7 @@ export function Medical({
     r = history[0],
     state = condition(s),
     active = r && state !== "Fit";
-  const minutes = s.reports
-    .filter((x) => x.day >= s.today - 6)
-    .reduce((sum, x) => sum + (x.detail ? x.detail.off - x.detail.on : 90), 0);
+  const minutes = recentMinutes(s);
   const fixtures = s.top ? schedule(s).upcoming.slice(0, 4) : [];
   const bio = s.career!.bio;
   return (
@@ -40,7 +39,7 @@ export function Medical({
       {s.academy && (
         <details open={!!active}>
           <summary>{tx("Medical outlook")}</summary>
-          <Physical s={s} />
+          <Physical s={s} heading={false} />
         </details>
       )}
       <article>
@@ -149,10 +148,12 @@ export function Medical({
         ) : (
           <p role="status">
             {r.weeks ? (
-              tr(rehabNames[r.plan ?? "Standard"])
+              r.plan && r.name !== "Overtraining"
+                ? tx("You chose {plan}.").replace("{plan}", tr(rehabNames[r.plan]))
+                : tr(rehabNames[r.plan ?? "Standard"])
             ) : (
               <>
-                {r.plan ?? "Standard"} plan · ×
+                {r.plan ? tx("You chose {plan}.").replace("{plan}", r.plan) : "Standard"} · ×
                 {protocols[r.plan ?? "Standard"].risk} injury risk during
                 limited clearance.
               </>
@@ -174,7 +175,6 @@ export function Medical({
           ))}
         </>
       )}
-      <h4>{tx("Fitness report")}</h4>
       {!s.academy && (
         <p>
           {bio.legs <= 20

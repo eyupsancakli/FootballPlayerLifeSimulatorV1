@@ -34,8 +34,7 @@ const euro = (locale: string) =>
   new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
-    notation: "compact",
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 0,
   });
 const currencies = new Map<string, Intl.NumberFormat>();
 function money(n: number) {
@@ -46,49 +45,15 @@ function money(n: number) {
 const year = (y: number) => y - 1 + "/" + String(y).slice(-2);
 const avg = (a: number[]) => (a[0] ? (a[4]! / a[0]).toFixed(2) : "–");
 const sum = (a: number[], b: number[]) => a.map((x, i) => x + b[i]!);
-function radar(a: number[], b?: number[]) {
-  const point = (v: number, i: number) => [
-    150 + Math.sin((i * Math.PI) / 3) * v,
-    130 - Math.cos((i * Math.PI) / 3) * v,
-  ];
-  const poly = (v: number[], color: string) => (
-    <polygon
-      key={color + v[0]}
-      points={v.map((x, i) => point(x, i).join(",")).join(" ")}
-      fill={color + "26"}
-      stroke={color}
-      strokeWidth="2"
-    />
-  );
-  return (
-    <svg viewBox="0 0 300 260" role="img" aria-label={tx("Skills")}>
-      {[20, 40, 60, 80].map((x) => poly(Array(6).fill(x), "#294456"))}
-      {poly(a, "#66ddcc")}
-      {b && poly(b, "#bfff35")}
-      {[
-        "Shooting",
-        "Technique",
-        "Passing",
-        "Defending",
-        "Strength",
-        "Speed",
-      ].map((k, i) => {
-        const [x, y] = point(114, i);
-        return (
-          <text
-            key={k}
-            x={x}
-            y={y}
-            fill="white"
-            textAnchor="middle"
-            fontSize="11"
-          >
-            {tx(k)}
-          </text>
-        );
-      })}
-    </svg>
-  );
+function skillBars(a: number[], b?: number[]) {
+  return <div className="skills76">
+    {["Shooting","Technique","Passing","Defending","Strength","Speed"].map((key,i) =>
+      <div key={key}>
+        <strong>{tx(key)}</strong>
+        <progress aria-label={tx(key)} max={80} value={a[i]} />
+        {b && <progress aria-label={tx("You")+" · "+tx(key)} max={80} value={b[i]} />}
+      </div>)}
+  </div>
 }
 function shape(s: number[]) {
   return [
@@ -303,6 +268,9 @@ export function Living({
       );
     const mine = disciplines.map((k) => s.career!.bio.attributes[k]!),
       skills = p.s.map((x: number) => (known ? x : Math.round(x / 2) * 2));
+    // AI profiles carry simulated lifetime caps only. Never assign them to a season.
+    const internationals = p.me ? s.international?.campaigns
+      .filter(c => c.year === s.year).flatMap(c => c.games).filter(g => g.minutes > 0) : undefined;
     const compare = tab === "Compare with you",
       a = sum(p.st, p.ct);
     return (
@@ -311,7 +279,7 @@ export function Living({
           <Crest i={p.c} shirt={p.pos} size={88} />
           <div>
             <h2>{p.n}</h2>
-            <Flag name={p.nat} /> {countryName(p.nat)} · {p.a} · {team(p.c)}
+            <span className="nation76"><Flag name={p.nat} /> {countryName(p.nat)}</span> · {p.a} · {team(p.c)}
             <br />
             {p.character} · {p.body.h} cm · {p.body.foot}{" "}
             {p.injured ? " · " + tx("Injured") : ""}
@@ -344,13 +312,19 @@ export function Living({
                   )
                   .join(" · "),
               )}
+              {!p.me && p.caps != null && line("National team", p.caps + " " + tx("Matches") + " · " + (p.cg ?? 0) + " " + tx("Goals"))}
               <small>{tx("Before 2026/27 · Simulated background")}</small>
             </section>
             <section>
               <h3>{tx("This season")}</h3>
               <div className="scroll32"><table className="stats47"><thead><tr>{["Competition","Matches","Goals","Assists","Rating"].map(t=><th key={t}>{tx(t)}</th>)}</tr></thead>
               <tbody>{[p.st,p.ct].map((row,i)=><tr key={i}><th>{tx(i?"Continental":"League")}</th><td>{row[0]}</td><td>{row[2]}</td><td>{row[3]}</td><td>{avg(row)}</td></tr>)}
-              <tr><th>{tx("National team")}</th><td>{p.caps||0}</td><td>{p.cg||0}</td><td>–</td><td>–</td></tr></tbody></table></div>
+              <tr><th>{tx("National team")}</th>{internationals ? <>
+                <td>{internationals.length}</td>
+                <td>{internationals.reduce((n,g)=>n+g.goals,0)}</td>
+                <td>{internationals.reduce((n,g)=>n+g.assists,0)}</td>
+                <td>{internationals.length ? (internationals.reduce((n,g)=>n+g.rating,0)/internationals.length).toFixed(2) : "–"}</td>
+              </> : <td colSpan={4}>{tx("No season data")}</td>}</tr></tbody></table></div>
               {p.pos==="GK"&&line("Clean sheets",String(p.st[5]??"—"))}
               {p.aw.length>0&&<h3>{tx("Prizes")}</h3>}
               {p.aw.map((x: any[], i: number) => (
@@ -410,7 +384,7 @@ export function Living({
             </section>
             <section>
               <h3>{tx(compare ? "Compare with you" : "Profile")}</h3>
-              {radar(shape(skills), compare ? shape(mine) : undefined)}
+              {skillBars(shape(skills), compare ? shape(mine) : undefined)}
               {compare ? (
                 <p>
                   {p.n} · <b className="key32">{tx("You")}</b>
@@ -1149,7 +1123,7 @@ export function Living({
                 )}
               </>
             )}
-            <button
+            {mode !== "Football world" && <button
               aria-expanded={showSearch || !!text}
               onClick={() => {
                 show(!showSearch && !text);
@@ -1157,9 +1131,9 @@ export function Living({
               }}
             >
               {tx(showSearch || text ? "Close" : "Search")}
-            </button>
+            </button>}
           </div>
-          {(showSearch || text) && (
+          {(mode === "Football world" || showSearch || text) && (
             <input
               type="search"
               aria-label={tx("Search a player or a club")}

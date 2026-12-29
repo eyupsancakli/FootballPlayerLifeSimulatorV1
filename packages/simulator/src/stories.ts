@@ -1,3 +1,4 @@
+import {enabled767,expire767,message767,trainingId767,validTraining767,type TrainingStory} from "./choices767.ts"
 import { fixtureDay } from "./calendar.ts";
 import type { Slot } from "./engine.ts";
 import { ageOf, trainingOf, weakest, overall } from "./training.ts";
@@ -47,6 +48,8 @@ export type Letter = {
   read?: boolean;
 };
 export type Stories = {
+  training767?: TrainingStory;
+  pause767?: boolean;
   interest?: number;
   traits: string[];
   festival: string;
@@ -77,7 +80,7 @@ export function identity31(
 export const pending31 = (s: Slot) =>
   s.stories?.box.filter((x) => x.choice === undefined) ?? [];
 export const unread31 = (s: Slot) =>
-  s.stories?.box.filter((x) => x.choice !== undefined && !x.read).length ?? 0;
+  Number(message767(s)?.read===false)+(s.stories?.box.filter((x) => x.choice !== undefined && !x.read).length ?? 0);
 let questions: Question[] = [],
   culture: Culture;
 const rules = new Map<number, ((who: Record<string, any>) => boolean)[]>();
@@ -242,6 +245,7 @@ function dice(seed: number) {
   return () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
+import {activeRival,questionLoad766} from "./rival766.ts"
 function ask(s: Slot, t: Stories) {
   // Public attention fades towards recent performances, not a fixed celebrity level.
   // Settle only elapsed weeks, independent of how often the Inbox is opened.
@@ -289,6 +293,11 @@ function ask(s: Slot, t: Stories) {
     else if (breadth >= 350) count += x < 0.54 ? 1 : 2;
     else count += x < 0.12 ? 1 : x < 0.52 ? 2 : x < 0.88 ? 3 : 4;
   }
+  // Reserve an ordinary question slot. Existing deadlines and sender cooldowns still apply.
+  const offer=enabled767(s)&&!t.training767&&!t.setup&&!t.asked[trainingId767]&&
+    s.today>=fixtureDay(2026,0)+7&&condition(s)==="Fit"&&!s.pending&&
+    !t.box.some(x=>x.choice===undefined&&x.due<=s.today+1)
+  if(activeRival(s)||offer||(enabled767(s)&&t.training767?.status==="waiting")||message767(s))count=Math.min(count,Math.max(0,3-questionLoad766(s)))
   const open =
     t.box.filter((x) => x.choice === undefined).length +
     Number(!!s.media?.pending) +
@@ -326,6 +335,7 @@ function ask(s: Slot, t: Stories) {
         if (
           elapsed < 21 ||
           elapsed > 120 ||
+          (enabled767(s)&&prior.id===trainingId767) ||
           prior.auto ||
           prior.choice === undefined ||
           prior.choice < 0 ||
@@ -365,7 +375,8 @@ function ask(s: Slot, t: Stories) {
         ? []
         : choices.filter((x) => !recentGroups.has(x.group)),
       varied = different.length ? different : choices,
-      q = varied[Math.floor(rand() * varied.length)]!,
+      normal = varied[Math.floor(rand() * varied.length)]!,
+      q = (!i&&offer&&!thread.length?all.find(item=>item.id===trainingId767):undefined)??normal,
       last = t.asked[q.id],
       v = last ? (last[1] + 1) % (q.variants.length + 1) : 0;
     t.box.unshift({
@@ -569,7 +580,7 @@ function decide(
               : 1.3
             : 0.8 + randScale(rng)) *
         (positive && auto ? 0.5 : 1);
-    if (pair === late)
+    if (pair === late && !(q.id===trainingId767 && enabled767(s) && !auto && !s.stories!.training767))
       s.stories!.later.push({
         day: s.today + 10 + Math.floor(rng() * 12),
         key,
@@ -605,13 +616,17 @@ export function storiesAfter(
   slot: Slot,
   answer?: { day: number; id: number; choice: number },
 ): Slot {
+  slot=expire767(slot)
   if (!slot.career || !slot.profile || !questions.length || slot.retired)
     return slot;
   const base = slot.stories ?? identity31(slot);
+  const story=base.training767
+  const due=enabled767(slot)&&story?.status==="waiting"&&slot.today>=story.due
+
   if (
     !answer &&
     slot.stories &&
-    slot.today < base.day + 7 &&
+    !due && slot.today < base.day + 7 &&
     !base.box.some((x) => x.choice === undefined && x.due < slot.today) &&
     !base.later.some((x) => x.day <= slot.today)
   )
@@ -634,6 +649,10 @@ export function storiesAfter(
     );
     if (!x || ![0, 1].includes(answer.choice)) return slot;
     decide(s, x, answer.choice, false);
+    if(enabled767(s)&&x.id===trainingId767&&!t.training767&&s.today<=x.day+5){
+      t.training767={version:1,id:trainingId767,sent:x.day,answered:s.today,club:s.career.active.id,
+        choice:answer.choice===0?0:1,due:s.today+84,expires:s.today+126,status:"waiting"}
+    }
     s.revision++;
   } else {
     for (const x of t.box)
@@ -656,6 +675,14 @@ export function storiesAfter(
         });
       }
     t.later = t.later.filter((x) => x.day > s.today);
+    // Resolve before filling optional slots. Only a manual choice starts this story.
+    if(due&&!s.pending&&condition(s)==="Fit"&&questionLoad766(s)<3&&
+       !t.box.some(x=>x.choice===undefined&&x.due<=s.today+1)&&
+       (!s.top||schedule(s).upcoming[0]?.day!==s.today)){
+      if(story.choice===0)modify(s,"trust",3)
+      else modify(s,"care",6)
+      t.training767={...story,status:"resolved",day:s.today,read:false}
+    }
     if (s.today !== s.media?.start35 && s.today >= t.day + 7) ask(s, t);
   }
   t.box = t.box.filter((x, i) => i < 45 || x.choice === undefined);
@@ -671,6 +698,7 @@ export function validStories(s: Slot) {
     s.profile &&
     s.career &&
     t &&
+    validTraining767(s) &&
     Array.isArray(t.traits) &&
     t.traits.length >= 1 &&
     t.traits.length <= 2 &&

@@ -1,6 +1,6 @@
 import { stream } from "./match.ts";
 import type { Slot } from "./engine.ts";
-import { clubFor } from "./start.ts";
+import { clubFor, money } from "./start.ts";
 import { personalPayment } from "./finance.ts";
 import type { MarketCommand } from "./market.ts";
 type Effect = Partial<
@@ -372,7 +372,7 @@ export function answerMedia(s: Slot, c: MediaCommand): Slot | undefined {
   if (p.key === "tactics" && c.yes) media.due = p.id + 2;
   const fee =
     p.key === "film" && c.yes ? Math.round(s.weeklyWage * 5 * 0.55) : 0;
-  if (fee) changes.push("€" + (fee / 100).toFixed(2) + " paid");
+  if (fee) changes.push(money(fee / 100) + " paid");
   const out = personalPayment(
     s,
     {

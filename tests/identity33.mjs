@@ -5,16 +5,18 @@ import { setup, device, fixtureToken } from "./cloud.mjs";
 import { createHash } from "node:crypto";
 const files = new URL("../apps/game/public/", import.meta.url);
 const db = JSON.parse(fs.readFileSync(new URL("clubs33.json", files)));
-for (const nick of [true, false]) {
+const dictionary = JSON.parse(fs.readFileSync(new URL("engineText33.json", files)));
+for (const hostname of ["test.footballplayersimulator.com", "localhost"]) {
   const ctx = {
     location: {
-      hostname: nick ? "test.footballplayersimulator.com" : "localhost",
+      hostname,
     },
     fetch: async (url) => ({
       ok: true,
-      json: async () => (url === "/clubs33.json" ? db : {}),
+      json: async () => (url === "/clubs33.json" ? db : url === "/engineText33.json" ? dictionary : {}),
     }),
     AbortSignal,
+    setTimeout,
   };
   ctx.window = ctx;
   vm.runInNewContext(
@@ -22,11 +24,13 @@ for (const nick of [true, false]) {
     ctx,
   );
   await ctx.identityReady;
+  assert.equal(ctx.fpsIdentity.mode, "safe", hostname);
+  assert.deepEqual(ctx.fpsIdentity.text["Weekly plan"], dictionary["Weekly plan"]);
   const C = ctx.ClubCrests,
     all = Object.values(ctx.fpsIdentity.index);
   assert.equal(all.length, 787);
   for (const c of all) {
-    assert.equal(c.name, nick ? ctx.fpsIdentity.base[c.id].name : c.safe_name);
+    assert.equal(c.name, c.safe_name);
     for (const svg of [C.svg(c), C.svg(c, { letters: true }), C.shirt(c, "GK")])
       assert(!/NaN|undefined|<script/.test(svg), c.name);
   }

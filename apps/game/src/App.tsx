@@ -9,6 +9,10 @@ import {Journal} from "./Journal.tsx"
 import {Guide74,Story74} from "./DebutPanel.tsx"
 import {read74,write74,key74} from "./debut74.ts"
 import {credit} from "./progress73.ts";
+import {Welcome765,useVisit765} from "./Welcome765.tsx"
+import {events765,moveVisit765,visitKey} from "./visits765.ts"
+import {Rival766} from "./Rival766.tsx"
+import {activeRival,rivalsEnabled,choicesEnabled767} from "@fpls/simulator"
 import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
 import {askWorld} from "./worldBridge.ts";
@@ -159,6 +163,12 @@ import {
 } from "./Broadcast.tsx";
 import "./ux72.css";
 import "./repair75.css";
+import "./priority76.css";
+import "./match763.css";
+import "./phase764.css";
+import {Final763} from "./Final763.tsx";
+import {Confirm76} from "./Confirm76.tsx";
+import {siteText} from "./siteCopy.ts";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
 import { storiesAfter, pending31, unread31 } from "@fpls/simulator";
 import { useMobileViewport } from "./mobile.ts";
@@ -256,7 +266,7 @@ function Venue72({slot,id,ready}:{slot:Slot;id:number;ready:boolean}){
   const [expanded,toggle]=useState(ready);
   const [venue,setVenue]=useState<{cap:number;std:string}|null>();
   useEffect(()=>{
-    if(!expanded||venue)return;
+    if(venue!==undefined)return;
     let active=true;
     askWorld({mode:"Club/"+id,club:id,player:0,own:slot.career?.active.id,
       day:slot.today,games:slot.games,year:slot.year,clubs:slot.living?.clubs??[],follows:slot.living?.follows??[]})
@@ -264,7 +274,7 @@ function Venue72({slot,id,ready}:{slot:Slot;id:number;ready:boolean}){
       .catch(()=>{if(active)setVenue(null)});
     return ()=>{active=false}
   },[expanded,id,slot]);
-  return <details open={expanded} className="venue72" onToggle={e=>toggle(e.currentTarget.open)}>
+  return <details open={expanded} className="venue72" data-backdrop={ready} onToggle={e=>toggle(e.currentTarget.open)}>
     <summary>{tx("Stadium")} · {venue?venue.std+" · "+venue.cap.toLocaleString():clubFor(id)?.name}</summary>
     <div className="stadium75">{expanded&&ready&&venue&&<b>{tx("Match day")} · {tx("Seats")} {venue.cap.toLocaleString()}</b>}</div>
     {expanded&&(venue?<Ground id={id} cap={venue.cap} name={venue.std}/>:<p role="status">{tx(venue===null?"No results":"Loading…")}</p>)}
@@ -321,6 +331,7 @@ export function Game({
       if (listing.owner !== owner || !Array.isArray(listing.slots))
         throw Error();
       await moveGuest(owner, entry);
+      moveVisit765(visitKey(GUEST,entry.slot),visitKey(owner,entry.slot));
       offer(undefined);
       setEntries([
         entry,
@@ -387,7 +398,7 @@ export function Game({
   const [week, recap] = useState<string[]>();
   const [impact, setImpact] = useState<string[]>([]);
   useEffect(() => {
-    if (!panel || !hub) return;
+    if (!panel || !hub || document.querySelector(".welcome765")) return;
     const key = (e: KeyboardEvent) => {
       if (
         e.key === "Escape" &&
@@ -418,6 +429,16 @@ export function Game({
   });
   const current = entries[0] ?? { slot: demo };
   const s = current.slot;
+  const welcome=useVisit765(visitKey(owner,s),hub&&!!s.career&&s.id!=="demo"&&!s.retired);
+  const [checkpointTick, setCheckpoint] = useState(0);
+  useEffect(() => {
+    if (notice !== "Checkpoint saved.") return;
+    const timer = window.setTimeout(() => notify(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice, checkpointTick]);
+  useEffect(() => {
+    notify(value => value === "Checkpoint saved." ? "" : value);
+  }, [panel, hub]);
   useEffect(()=>{confirm75(null)},[panel,s.revision,s.id])
   const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
@@ -495,11 +516,13 @@ export function Game({
     selection?.sheet?.status ?? (selection?.starting ? "Starting XI" : "Bench");
   const health = condition(s),
     issue = s.medical?.[0];
+  const lineup763 = status === "Starting XI" ? "You start today." :
+    status === "Bench" ? "You are on the bench." : status;
   const message =
-    health !== "Fit" && issue
+    health === "Injured" && issue
       ? tx(issue.name) + " · " + tx(health)
       : selection
-        ? tx(status) + ". " + tx(positionNames[assigned] ?? assigned) + "."
+        ? tx(lineup763) + (status==="Bench" || status==="Starting XI" ? " "+tx(positionNames[assigned] ?? assigned) : "") + (health==="Limited" ? " · "+tx(health) : "")
         : conversation(s)
           ? tx("The manager wants a word")
           : tx("Team news on matchday") + " · " + role;
@@ -548,6 +571,7 @@ export function Game({
       (!hub ||
         worldError ||
         !next.living ||
+        (s.living?.duel?.paused && !next.living.duel?.paused) ||
         next.id !== s.id ||
         next.today !== s.today ||
         next.year !== s.year ||
@@ -596,6 +620,7 @@ export function Game({
       if(boardEnabled && (created || (!guest && next.career && seasonOver(next) && !seasonOver(s))))void loadBoard().then(m=>m.record(owner,s,next,created)).catch(()=>{})
       if (created) playEvent(guest, "create", next);
       setSaved(true);
+      if (manual) setCheckpoint(n => n + 1);
       notify(
         manual
           ? "Checkpoint saved."
@@ -921,7 +946,6 @@ export function Game({
       );
     }
     if (!matchday) return advance();
-    if(health==="Injured") instant=true;
     if (!instant && s.top)
       audio31("start", !tie || tie.home === career?.active.id);
     dispatch(
@@ -930,7 +954,7 @@ export function Game({
     );
   };
   useEffect(() => {
-    if (!hub || live || panel==="Player board") return;
+    if (!hub || live || document.querySelector(".welcome765") || panel==="Player board") return;
     function key(e: KeyboardEvent) {
       if (
         e.defaultPrevented ||
@@ -968,7 +992,7 @@ export function Game({
                   : "Next season",
             )
           : matchday
-            ? tx("Watch the match")
+            ? tx(s.top?"Watch the match":"See the result")
             : smart && career
               ? fixture === s.today + 1 && !calendarOnly
                 ? displayDay(fixture) + " · " + tx("Match day")
@@ -1026,6 +1050,7 @@ export function Game({
     if (panel === "Personal life")
       setLifeTab(window.history.state?.view?.life34 ?? 0);
   }, [panel, serial]);
+  const opponent766=activeRival(s);
   const tasks = actions(s);
   const letters = pending31(s);
   const decision41 = choice35(s);
@@ -1111,20 +1136,37 @@ export function Game({
           </div>
         ))}
       </div>
-      {career && <div className="passport72"><Passport35 s={s} open={openPanel}/></div>}
+
     </section>
   );
+  let card765:ReactNode=null;
+  if(welcome.days && !pendingView && !busy && saved && !worldError && !s.pending &&
+      (!panel || destinations.includes(panel))){
+    const rows=events765(s,id=>clubFor(id)?.name,tx)
+    const waiting=tasks.filter(a=>!["Personal life","Media","Manager"].includes(a.panel)).map(a=>tx(a.title))
+    if(needs)waiting.unshift(tx("To answer")+" · "+needs+(todayDue?" · "+tx("Answer today")+" "+todayDue:""))
+    if(!ended&&!calendarOnly&&fixture>=s.today&&(rival||clubs[opponent]))
+      waiting.push(tx("Next match")+" · "+displayDay(fixture)+" · "+(rival||clubs[opponent]))
+    if(rows.length || waiting.length)card765=<Welcome765 key={s.id} s={s} days={welcome.days} rows={rows}
+      waiting={waiting} motion={prefs.motion} disable={()=>welcome.toggle(true)}
+      resume={welcome.close} menu={()=>{welcome.close();home()}}/>
+  }
+  useEffect(()=>{
+    if(welcome.days&&!card765)welcome.close()
+  },[welcome.days,!!card765])
   if (!entries.length) return <p role="status">{tx("Loading careers…")}</p>;
+  if(card765)return card765
   if(boardEnabled&&panel==="Player board") return <Suspense fallback={<p className="hint72" role="status">{tx("Loading…")}</p>}><PlayerBoard owner={owner} close={()=>hub?back():setPanel("")}/></Suspense>
   if (panel === "New career")
     return (<>
-      {replacement && <main className="replace72"><h2>{tx("Starting this career will replace your only guest save. Continue?")}</h2>
-      <p>{s.playerName} → {replacement.playerName}</p>
-      <button disabled={busy} onClick={()=>confirmReplacement(undefined)}>{tx("Cancel")}</button>
-      <button disabled={busy} className="primary" onClick={()=>{const next=replacement;confirmReplacement(undefined);void enter(upgrade(next),"",false,false,true)}}>{tx("Start new career")}</button></main>}
-      <div hidden={!!replacement}><Creator busy={busy} error={notice} seedText={seedText}
+      {replacement && <Confirm76 busy={busy} message="Starting this career will replace your only guest save. Continue?"
+        action="Start new career" cancel={()=>confirmReplacement(undefined)}
+        accept={()=>{confirmReplacement(undefined);void enter(upgrade(replacement),"",false,false,true)}}>
+        <p>{s.playerName} → {replacement.playerName}</p>
+      </Confirm76>}
+      <div><Creator busy={busy} error={notice} seedText={seedText}
         cancel={()=>{playEvent(guest,"cancel");home()}}
-        start={slot=>{if(guest&&!emptyGuest){confirmReplacement(slot);window.scrollTo(0,0)}else void enter(upgrade(slot),"",false,false,true)}}/></div>
+        start={slot=>{if(guest&&!emptyGuest){confirmReplacement(slot)}else void enter(upgrade(slot),"",false,false,true)}}/></div>
     </>)
   const guestOffer = candidate && (
     <div className="guestCard">
@@ -1205,8 +1247,10 @@ export function Game({
               <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
               <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>
             </div>}
-            {leaving75&&<div className="replace72"><p>{tx("Starting this career will replace your only guest save. Continue?")}</p><button onClick={()=>warn75(false)}>{tx("Cancel")}</button><button onClick={()=>{warn75(false);setPanel("New career")}}>{tx("Start new career")}</button></div>}
-            <div className="menu" inert={busy||leaving75}>
+            {leaving75&&<Confirm76 busy={busy} message="Starting this career will replace your only guest save. Continue?"
+              action="Start new career" cancel={()=>warn75(false)}
+              accept={()=>{warn75(false);setPanel("New career")}}/>}
+            <div className="menu" inert={busy}>
             <button
               onClick={() => {
                 if(guest && career && !emptyGuest){warn75(true);return}
@@ -1228,17 +1272,17 @@ export function Game({
                 guest && emptyGuest ? exit() : setPanel("Account & cloud saves")
               }
             >
-              <Icon i={4} />
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 7 0 0 1 16 0v2"/></svg>
               {guest ? tx("Sign in with Google") : tx("Account & cloud saves")}
             </button>
-            {boardEnabled&&<button onClick={()=>setPanel("Player board")}><Icon i={4}/>{ux("board")}</button>}
+            {boardEnabled&&<button onClick={()=>setPanel("Player board")}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>{ux("board")}</button>}
             <button onClick={() => setPanel("Settings")}>
               <Icon i={11} />
               {tx("Settings")}
             </button>
           </div>
           </div>
-          {notice && (
+          {notice && notice !== "Checkpoint saved." && (
             <div className="saveNotice" role="status">
               {tx(notice)}
             </div>
@@ -1252,7 +1296,7 @@ export function Game({
         </div>
       ) : (
         <>
-          <div className={live ? "vShell playing34" : panel?"vShell panel75":"vShell"}>
+          <div data-motion={prefs.motion} className={live ? "vShell playing34" : panel?"vShell panel75":"vShell"}>
             <a
               className="skip45"
               href="#content45"
@@ -1344,7 +1388,7 @@ export function Game({
                 Inbox offline · Retry
               </button>
             )}
-            {notice && (
+            {notice && panel !== "Save centre" && panel !== "Load career" && !(panel === "Account & cloud saves" && guest) && (
               <div className="saveNotice" role="status">
                 {tx(notice)}
               </div>
@@ -1366,7 +1410,7 @@ export function Game({
             )}
 
             {!panel && (
-              <main id="content45" tabIndex={-1} className="vHome">
+              <main id="content45" tabIndex={-1} className="vHome home763" data-match={matchday&&!pendingView}>
                 {!matchday &&
                   decision41 &&
                   decision41 <= (smart ? s.today + 1 : until) && (
@@ -1382,7 +1426,7 @@ export function Game({
                   )}
                 {identity}
                 <div className="vGrid">
-                  <section className="vFixture">
+                  <section className="vFixture" aria-label={tx(matchday?"Match day":"Next match")}>
                     <div className="vSplit">
                       <h3>
                         {ended
@@ -1500,19 +1544,19 @@ export function Game({
                       />
                     )}
                     {stadium&&s.living&&!worldError&&<Venue72 ready={matchday&&!pendingView} key={stadium.id+"."+matchday} slot={s} id={stadium.id}/>}
-                    {matchday && !pendingView && <button className="vLink" disabled={busy||jumping} onClick={()=>go(health==="Injured")}>{tx(health==="Injured"?"See the result":"Watch the match")} ›</button>}
-                    {matchday && !pendingView && (
+                    {matchday && !pendingView && <div className="actions763"><button className="vLink" disabled={busy||jumping} onClick={()=>go()}>{tx(s.top?"Watch the match":"See the result")} ›</button>
+                    {s.top && (
                       <button disabled={busy} onClick={() => go(true)}>
                         {tx("Only show the result")}
                       </button>
-                    )}
+                    )}</div>}
                     {pendingView && (
                       <button onClick={finish}>{tx("To the result")}</button>
                     )}
                   </section>
                   <section className="vTasks">
                     <h3>
-                      {ended ? tx("Next season") : needs || s.market?.offers.length ? ux("focus") : tx("Before the match")}
+                      {ended ? tx("Next season") : tx("Needs you")}
                     </h3>
                     {!!s.market?.offers.length && <button onClick={()=>openPanel("Transfers")}>{tx("Review offers")} · {s.market.offers.length} ›</button>}
                     {needs > 0 && (
@@ -1545,6 +1589,9 @@ export function Game({
                         </small>
                       </button>
                     )}
+                    {opponent766&&!worldError&&<button className="rivalLink766" onClick={()=>openPanel("Your rival")}>
+                      {tx("Your rival")} › <small>{opponent766.name}</small>
+                    </button>}
                     {news > 0 && !needs && (
                       <button onClick={() => showMail(null)}>
                         {tx("Inbox")} · {news} {tx("Unread")} ›
@@ -1552,20 +1599,8 @@ export function Game({
                       </button>
                     )}
                   </section>
-                  <div className="after75"><CupSummary s={s} />
-                {week && (
-                  <section className="recap31"><b>{tx("Since your last match")}</b>
-                    {week.map((line, i) => (
-                      <span key={i}>{line}</span>
-                    ))}
-                  </section>
-                )}
-                </div><section className="goals75"><h3>{tx("Goals")}</h3>{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} needs={needs} open={openPanel}/>}
-                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
-                {!career && <p className="hint72">{ux("demoInfo")}</p>}
-                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
                 <section className="targets34">
-                    <h3>{tx("Season targets")}</h3>
+                    <h3>{tx("Your season")}</h3>
                     {targets.map(([title, n, t]) => (
                       <div key={title} className="vTarget">
                         <div className="vSplit">
@@ -1587,7 +1622,7 @@ export function Game({
                         {tx("Career review")} ›
                       </button>
                     )}
-                  </section></section>
+                  </section>
                   <section className="table47">
                     <div className="vSplit">
                       <h3>
@@ -1601,6 +1636,7 @@ export function Game({
                         {tx("Full table")} ›
                       </button>
                     </div>
+                    {!ranked.some(r=>r.played>0) ? <p className="debut763">{tx("The table will appear after the first league match.")}</p> : <>
                     <div className="vTable homeTable34">
                       <span>#</span>
                       <span>{tx("Club")}</span>
@@ -1629,10 +1665,11 @@ export function Game({
                         <b>{r.p}</b>
                       </button>
                     ))}
+                  </>}
                   </section>
                   <section className="matches47">
                     <div className="vSplit">
-                      <h3>{tx("Your matches")}</h3>
+                      <h3>{tx(board?.upcoming.length?"Your next matches":"Your matches")}</h3>
                       <button
                         className="vLink"
                         onClick={() =>
@@ -1642,6 +1679,9 @@ export function Game({
                         {tx(recent.length ? "Results" : "Fixtures")} ›
                       </button>
                     </div>
+                    {board?.upcoming.slice(0, 3).map(f => (
+                      <Fixture35 key={f.day} day={f.day} open={()=>openPanel("Fixtures")} id={other(f,board.club.id)} away={f.home!==board.club.id}/>
+                    ))}
                     {!!recent.length && <div className="form72"><b>{ux("form")}</b>{s.reports.filter(r=>r.day>=fixtureDay(s.year,0)).slice(0,5).reverse().map(r=><button key={r.day} title={displayDay(r.day)} onClick={()=>review(r)}>{r.rating?r.rating.toFixed(1):"—"}</button>)}</div>}
                     {recent.length > 0 && <h4>{tx("Played")}</h4>}
                     {recent
@@ -1655,18 +1695,23 @@ export function Game({
                           open={() => review(r)}
                         />
                       ))}
-                    {!!board?.upcoming.length && <h4>{tx("Next")}</h4>}
-                    {board?.upcoming.slice(0, 5 - recent.length).map((f) => (
-                      <Fixture35
-                        key={f.day}
-                        day={f.day}
-                        id={other(f, board.club.id)}
-                        away={f.home !== board.club.id}
-                      />
-                    ))}
                     {recent.length>0&&<button className="vLink" onClick={()=>openPanel("Fixtures")}>{tx("All fixtures ›")}</button>}
                   </section>
                   
+                  <div className="after75"><CupSummary s={s} />
+                {week && (
+                  <section className="recap31"><b>{tx("Since your last match")}</b>
+                    {week.map((line, i) => (
+                      <span key={i}>{line}</span>
+                    ))}
+                  </section>
+                )}
+                </div><section className="goals75">{career&&s.id!=="demo"&&<Season73 others={entries.slice(1).map(e=>e.slot)} key={s.id} s={s} owner={owner} open={openPanel}/>}
+                {tour&&career&&s.academy&&!ended&&!s.retired&&!pendingView&&<Guide74 s={s} owner={owner} busy={busy||jumping} ready={matchday} play={()=>go()} hide={()=>{write74(key74(owner,s),"closed");showTour(false)}} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]})}}/>}
+                {!career && <p className="hint72">{ux("demoInfo")}</p>}
+                {career&&s.id!=="demo"&&!pendingView&&<Journal key={key74(owner,s)} s={s} owner={owner} review={review} busy={busy||jumping} open={openPanel} send={yes=>dispatch({kind:"respond",yes},"")}/> }
+                {career && <details className="passport72"><summary>{tx("Club")} · {tx("Nationality")}</summary><Passport35 s={s} open={openPanel}/></details>}
+                </section>
                 </div>
               </main>
             )}
@@ -1684,6 +1729,7 @@ export function Game({
             title={panel}
             close={close}
           >
+            {panel==="Your rival"&&<Rival766 s={s} open={openPanel} review={review}/>}
             {panel === "Account & cloud saves" && guest && (
               <div className="guestCard">
                 <strong>
@@ -1701,9 +1747,9 @@ export function Game({
                 </button>
                 <button onClick={download}>{tx("Export career ↓")}</button>
                 <ImportCareer busy={busy} restore={restore} />
-                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
-                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
-                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
+                {importSlot&&<Confirm76 busy={busy} message="Replace your guest progress with this save?"
+                  action="Continue" cancel={()=>askImport(undefined)}
+                  accept={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}/>}
                 {notice && <p role="status">{tx(notice)}</p>}
               </div>
             )}
@@ -1885,9 +1931,9 @@ export function Game({
                     </button>
                   )}
                 <ImportCareer busy={busy} restore={restore} />
-                {importSlot&&<div className="hint72"><b>{tx("Replace your guest progress with this save?")}</b>
-                  <button disabled={busy} onClick={()=>askImport(undefined)}>{tx("Cancel")}</button>
-                  <button disabled={busy} onClick={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}>{tx("Continue")}</button></div>}
+                {importSlot&&<Confirm76 busy={busy} message="Replace your guest progress with this save?"
+                  action="Continue" cancel={()=>askImport(undefined)}
+                  accept={()=>{void enter({...importSlot,id:s.id},"Save centre");askImport(undefined)}}/>}
               </>
             )}
             {panel === "Load career" &&
@@ -1974,6 +2020,24 @@ export function Game({
                   }}
                 >
                   <>
+                    {choicesEnabled767&&s.stories&&s.id!=="demo"&&<label className="line">
+                      {tx("Choices that come back")}
+                      <input type="checkbox" disabled={busy} checked={!s.stories.pause767}
+                        onChange={e=>void enter({...s,stories:{...s.stories!,pause767:!e.target.checked},revision:s.revision+1},"Settings",false,true)}/>
+                    </label>}
+                    {rivalsEnabled&&s.living&&s.id!=="demo"&&<label className="line">
+                      {tx("Personal rival")}
+                      <input type="checkbox" disabled={busy} checked={!s.living.duel?.paused}
+                        onChange={e=>{
+                          const living=s.living!
+                          const duel=living.duel??{version:1 as const,year:s.year,since:s.today,notes:[]}
+                          void enter({...s,living:{...living,duel:{...duel,paused:!e.target.checked}},revision:s.revision+1},"Settings",false,true)
+                        }}/>
+                    </label>}
+                    {career && s.id!=="demo" && <label className="line">
+                      {tx("Show welcome back for this career")}
+                      <input type="checkbox" checked={!welcome.off} onChange={e=>welcome.toggle(!e.target.checked)}/>
+                    </label>}
                     <label className="line">
                       {tx("High contrast")}
                       <input
@@ -2039,6 +2103,7 @@ export function Game({
                     <p>
                       {tx("Keyboard shortcut")} · Space → {tx("Continue")}
                     </p>
+                    <details className="help76"><summary>{siteText("how")}</summary><p>{siteText("match")}</p></details>
                     {hub && s.career && s.profile && <QuestionPreview s={s} />}
                   </Group35>
                   <Group35 title="Career">
@@ -2390,6 +2455,7 @@ export function Game({
                 />
               </>
             )}
+            {(panel==="Match centre" || panel==="Match report") && <Final763 key={String(result?.day)+panel} motion={!live&&prefs.motion}>
             {panel==="Match report"&&result&&<div className="fixture75">
               {result.fixture&&<strong>{result.fixture.cup&&result.fixture.tier!==0?tx("National cup")+" · ":""}{result.fixture.round.split(" · ").map(x=>tx(x)).join(" · ")}</strong>}
               {issue&&issue.day===result.day&&<section role="status">⚕ {tx(issue.name)} · {displayDay(dates(issue).back)} <button className="option" onClick={()=>openPanel("Medical")}>{tx("Open Medical")} ›</button></section>}
@@ -2430,7 +2496,7 @@ export function Game({
               ) : (
                 <button onClick={close}>{tx("Career")}</button>
               ))}{panel==="Match report"&&!live&&career&&result&&s.id!=="demo"&&<Story74 number={number} key={s.id+"."+result.day} s={s} r={result} owner={owner} busy={busy} focus={k=>{const a=s.academy;if(a&&k!==a.sessions[0])dispatch({kind:"academy",action:"plan",intensity:a.intensity,sessions:[k,...a.sessions.slice(1)]},"Match report")}}/>}
-            
+            </Final763>}
           </Modal>
         </ScreenBoundary>
       )}

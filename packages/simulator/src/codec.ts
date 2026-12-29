@@ -1,3 +1,4 @@
+import {validDuel766} from "./rival766.ts";
 import { validStories } from "./stories.ts";
 import { validAcademy } from "./academy.ts";
 import { validCircuit } from "./circuit.ts";
@@ -228,6 +229,7 @@ function validate(s: Slot) {
     const x = s.living;
     if (
       !s.career ||
+      !validDuel766(x.duel) ||
       !Array.isArray(x.years) ||
       !x.years.length ||
       x.years.length > 80 ||

@@ -4,6 +4,7 @@ import {resolve,sep,extname} from 'node:path'
 import {readFile} from 'node:fs/promises'
 import chromium from '@sparticuz/chromium'
 import puppeteer from 'puppeteer-core'
+const {buildNumber}=await import(resolve('src/release.ts'))
 const root=resolve(process.argv[2]||'dist')
 let disconnected=false
 const faults=new Set(['/identity33.js','/engineText33.json','/clubs33.json'])
@@ -45,17 +46,75 @@ try{
  checks++
  if(data.length){console.log('QA layout',lang,name,data.join(';'));failures++}
  }
+ // Check the actual rendered label and its nearest opaque surface.
+ const contrast76=async (name,selector)=>{
+  const result=await page.evaluate(selector=>{
+    const d=document.documentElement
+    const saved=[d.dataset.theme,d.dataset.contrast,d.classList.contains('highContrast'),d.dataset.large]
+    const rows=[]
+    const lum=c=>c.match(/[\d.]+/g).slice(0,3).reduce((a,v,i)=>{
+      const x=Number(v)/255
+      return a+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+    },0)
+    const elements=[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth && el.innerText.trim())
+    for(const theme of ['dark','light'])for(const contrast of ['normal','high']){
+      Object.assign(d.dataset,{theme,contrast})
+      d.classList.toggle('highContrast',contrast==='high')
+      const scores=[]
+      for(const el of elements){
+        let bg
+        for(let n=el;n;n=n.parentElement){
+          const style=getComputedStyle(n)
+          if(style.backgroundColor.startsWith('rgb(')){bg=style.backgroundColor;break}
+        }
+        if(!bg)continue
+        const color=getComputedStyle(el).color
+        const r=(lum(color)+.05)/(lum(bg)+.05)
+        scores.push([Math.max(r,1/r),el.innerText.trim().slice(0,22),color,bg])
+      }
+      scores.sort((a,b)=>a[0]-b[0])
+      rows.push([theme,contrast,scores.length,scores[0],scores.filter(x=>x[0]<4.5).slice(0,6)])
+    }
+    const nodes=[...document.querySelectorAll('button,h1,h2,h3,b,span,p,small,label,summary,strong,li')].filter(el=>el.offsetWidth && el.innerText.trim())
+    const sizes=()=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize))
+    d.dataset.large='false'
+    const normal=sizes()
+    d.dataset.large='true'
+    const reduced=sizes().flatMap((v,i)=>v<normal[i]?[nodes[i].innerText.slice(0,20)]:[])
+    d.dataset.theme=saved[0];d.dataset.contrast=saved[1];d.classList.toggle('highContrast',saved[2]);d.dataset.large=saved[3]
+    return {rows,reduced,count:nodes.length}
+  },selector)
+  console.log('QA76 contrast',name,JSON.stringify(result))
+  if(result.rows.some(r=>!r[2]||r[4].length)||result.reduced.length)throw Error('Readability '+name)
+ }
  const size=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1})
  await size(390)
  await page.goto(host+(lang==='en'?'/':'/'+lang+'/'))
  await page.waitForSelector('.pitchReplay');await page.waitForFunction(l=>localStorage.getItem('xi.language')===l,{},lang)
  await inspect('home')
+ if(lang==='ar'||lang==='en'){
+   for(const [width,height] of [[360,740],[390,844],[500,800],[760,400],[761,400],[1280,720],[1920,1080]]){
+     await page.setViewport({width,height,isMobile:width<1000,hasTouch:width<1000})
+     for(const theme of ['dark','light'])for(const contrast of ['normal','high'])for(const large of ['true','false']){
+       await page.evaluate(opts=>{
+         const d=document.documentElement
+         Object.assign(d.dataset,opts)
+         d.classList.toggle('highContrast',opts.contrast==='high')
+       },{theme,contrast,large})
+       await inspect(['home',width,theme,contrast,large].join('-'))
+     }
+   }
+   await page.evaluate(()=>{const d=document.documentElement;Object.assign(d.dataset,{theme:'dark',contrast:'normal',large:'false'});d.classList.remove('highContrast')})
+   console.log('QA768 home matrix',lang,56)
+ }
  await size(320);await inspect('smallHome');await size(390)
  await page.goto(host+'/play')
  await page.waitForSelector('.guestChoice button')
  await inspect('guest')
  await page.$eval('.guestChoice button:enabled',el=>el.click())
  await page.waitForSelector('#start .menu button')
+ await page.waitForFunction(build=>document.querySelector('#start footer')?.textContent.includes(build),{},buildNumber)
+ console.log('QA768 version',lang,buildNumber)
  if(faults.size)throw Error('not exercised '+[...faults])
  if(lang==='es')console.log('QA recovered script, dictionary and invalid clubs')
  await inspect('menu')
@@ -117,7 +176,39 @@ try{
   await page.waitForSelector('.season73 summary',{timeout:45000})
   console.log('QA career ready ms',Date.now()-started)
   await page.waitForSelector('.matches47 .fixture35 .club35')
-  for(const w of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+  const visible763=async match=>{
+    await size(390)
+    const snapshot=await page.evaluate(async match=>{
+      window.scrollTo({top:0,behavior:"instant"})
+      await document.fonts.ready
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const selectors=['.vTeams strong:last-child','.go31',...(match?['.actions763 button:first-child','.actions763 button:last-child']:['.debut763'])]
+      return selectors.map(sel=>{
+        const el=document.querySelector(sel)
+        if(!el)return [sel,-1,-1]
+        const rect=el.getBoundingClientRect()
+        return [sel,Math.round(rect.top),Math.round(rect.bottom)]
+      })
+    },match)
+    console.log("QA763 fold",JSON.stringify(snapshot))
+    if(snapshot.some(([sel,top,bottom])=>top<0||bottom<=top||(sel!=='.debut763'&&bottom>844)))throw Error('390 fold '+JSON.stringify(snapshot))
+  }
+  await visible763(false)
+  for(const w of [390,1280,1920]){
+    await size(w)
+    await page.evaluate(async()=>{
+      await document.fonts.ready
+      const root=document.documentElement
+      const els=[...document.querySelectorAll('#hero3 h1 button,.club35,.passport35 small')]
+      const sizes=()=>els.map(e=>parseFloat(getComputedStyle(e).fontSize))
+      root.dataset.large='false'
+      const normal=sizes()
+      root.dataset.large='true'
+      if(sizes().some((v,i)=>v<normal[i]))throw Error("Large reduced a name")
+      root.dataset.large='false'
+    })
+  }
+  for(const w of [360,390,500,760,761,1280,1920])for(const theme of ['dark','light']){
    await size(w)
    await page.evaluate(t=>{document.documentElement.dataset.theme=t},theme)
    await inspect('match rows '+w+theme)
@@ -132,6 +223,7 @@ try{
   await page.evaluate(()=>{document.documentElement.dataset.theme='dark'})
   await size(390)
   await page.waitForSelector('.guide74')
+  await contrast76('Career','#hero3 h1 button,#hero3 .metrics small,#hero3 .passport35 small')
  // Two real browser contexts sharing the same guest device store.
  const sibling=await browser.newPage()
  const resume48=async()=>{
@@ -191,6 +283,11 @@ try{
   console.log('QA first week badge, four panels')
   await page.click('.season73 summary')
   await page.waitForSelector('.card73 canvas')
+  await page.evaluate(()=>{
+    const bars=[...document.querySelectorAll('.season73 .grid73 progress')]
+    if(bars.length!==5||new Set(bars.map(b=>b.getAttribute("aria-label"))).size!==5||
+      bars.some(b=>b.parentElement.textContent.includes("✓")!==(b.value>=b.max)))throw Error("challenge state")
+  })
   await page.click('.rec15 summary')
   await page.waitForSelector('.rec15[open] select')
   await page.click('.cab7310:not(.rec15) summary')
@@ -200,7 +297,10 @@ try{
   await page.$eval('.guide74 .begin74',el=>el.click())
   await page.waitForSelector('.venue72[open] figure img',{timeout:15000})
   await page.waitForFunction(()=>document.querySelector('.venue72 figure img')?.naturalWidth>0)
+  await visible763(true)
   await inspect('matchday390')
+  if(!await page.$eval('.venue72 figure',e=>getComputedStyle(e).position==='absolute' && getComputedStyle(e).pointerEvents==='none'))throw Error('stadium in flow')
+
   console.log('QA matchday',await page.$eval('.stadium75',el=>el.innerText))
   await page.reload()
   await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:12000})
@@ -208,6 +308,38 @@ try{
   await page.waitForSelector('#start .play72',{timeout:12000})
   await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true})
   await inspect('reload')
+  await page.waitForFunction(build=>document.querySelector('#start footer')?.textContent.includes(build),{},buildNumber)
+  console.log('QA768 release after reload',lang)
+  await size(1920)
+  const offset76=await page.evaluate(()=>Math.abs(document.querySelector('#start .brand').getBoundingClientRect().left-document.querySelector('#start .menu').getBoundingClientRect().left))
+  if(offset76>2)throw Error('menu alignment '+offset76)
+  await size(390)
+  await contrast76('Menu','.save72 .stats72 small,.save72 .stats72 b,.save72>small,.next72 b')
+  await page.$eval('#start .menu button:last-child',b=>b.click())
+  await page.waitForSelector('dialog .settings35')
+  await contrast76('Settings dialog','.settings35 + button.primary,.settings35 h3,.settings35 nav button')
+  await page.click('#close')
+  await page.waitForSelector('dialog .settings35',{hidden:true})
+  // Only the disposable localhost guest is used here.
+  const checkDialog76=async()=>{
+    await page.waitForSelector('dialog.confirm76[open]')
+    for(const w of [390,1280,1920]){
+      await size(w)
+      await page.waitForFunction(()=>{
+        const e=document.querySelector('dialog.confirm76'), r=e.getBoundingClientRect()
+        return document.activeElement===e.querySelector('button') &&
+          Math.abs(r.x+r.width/2-innerWidth/2)<4 && Math.abs(r.y+r.height/2-innerHeight/2)<4
+      })
+    }
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('dialog.confirm76',{hidden:true})
+    await size(390)
+  }
+  await page.$eval('#start .menu button',b=>{b.focus();b.click()})
+  await checkDialog76()
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('#start .menu button'))
+  console.log('QA76 guest replacement centred, Cancel and Escape')
+
   await page.focus('#start .save72 .play72')
   await page.keyboard.press('Enter')
   await page.waitForSelector('.earned75',{timeout:12000})
@@ -215,7 +347,13 @@ try{
   for(const selector of ['.vSettings',...Array.from({length:4},(_,i)=>'.vBar nav button:nth-child('+(i+2)+')')]){
    await page.evaluate(sel=>document.querySelector(sel).click(),selector)
    await page.waitForSelector('main.vPage')
+   if(selector.includes('nth-child(2)')){
+     await page.waitForSelector('.trainingPanel')
+     if(!await page.$('.trainingPanel > .trainingTabs:first-child'))throw Error('training tabs')
+   }
+   if(selector.includes('nth-child(4)'))await contrast76('Life','main.vPage h2,main.vPage h3,main.vPage .life label,main.vPage .life small')
    if(selector==='.vSettings'){
+     await contrast76('Settings','.settings35 h3,.settings35 nav button,.settings35 + button.primary')
      const sound=await page.evaluate(()=>{
        const controls=document.querySelectorAll('.audio31 input')
        if(controls.length!==4)return false
@@ -242,7 +380,7 @@ try{
      })
      console.log('QA sound peaks',JSON.stringify(levels))
    }
-   for(const width of [360,390,500,1280,1920])for(const theme of ['dark','light']){
+   for(const width of [360,390,500,760,761,1280,1920])for(const theme of ['dark','light']){
      await page.setViewport({width,height:width>600?720:800,isMobile:true,hasTouch:true,deviceScaleFactor:1})
      await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.scrollTo(0,0)},theme)
      await inspect(selector+width+theme)
@@ -281,6 +419,11 @@ try{
     for(const theme of ['dark','light'])for(const large of ['false','true']){
      await page.evaluate(([theme,large])=>Object.assign(document.documentElement.dataset,{theme,large})&&null,[theme,large])
      await inspect('profile'+i+' '+width+theme+large)
+     if(i===1 && theme==="light" && width===390){
+       const bar=await page.$eval('.pfSkill i',el=>[getComputedStyle(el.parentElement).backgroundColor,getComputedStyle(el).backgroundColor])
+       if(bar.join('/')!=='rgb(213, 220, 227)/rgb(46, 125, 50)')throw Error('Light skill bar '+bar)
+       console.log('QA76 bright bars',large,bar.join('/'))
+     }
      if(i<2){
       const error=await page.evaluate(()=>{
        const rect=e=>e.getBoundingClientRect(),pitch=document.querySelector('.pfPitch'),field=rect(pitch),svg=rect(pitch.querySelector('svg'))
@@ -342,22 +485,125 @@ try{
   delete sample.sheet // recalculate selection after the training injury
   await page.evaluate(db48,g.encode(sample))
   await page.evaluate(()=>sessionStorage.clear())
-  const enter48=async()=>{
+  const enter48=async(recap=false)=>{
     await page.reload()
     await page.waitForSelector('.guestChoice button:enabled,#start .lobby72:not([inert]) .save72 .play72',{timeout:14000})
     if(await page.$('.guestChoice button'))await page.$eval('.guestChoice button:enabled',el=>el.click())
     await page.waitForSelector('#start .lobby72:not([inert]) .save72 .play72',{visible:true,timeout:14000})
+    const key='fps73.guest.'+sample.id+'.'+sample.seed+'.welcome765'
+    if(recap)await page.evaluate(k=>localStorage.setItem(k,String(Date.now()-3*86400000)),key)
     await page.$eval('#start .save72 .play72',el=>el.click())
+    if(recap){
+      await page.waitForSelector('.welcome765 .continue765',{visible:true,timeout:35000})
+      const before=await page.evaluate(db48)
+      await page.evaluate(()=>{
+        const card=document.querySelector('.welcome765')
+        if(!card.innerText.includes('Calf strain')||!card.querySelector('aside')||card.querySelectorAll('li').length>3||
+          document.documentElement.scrollWidth>innerWidth+1)throw Error('Welcome recap content or width')
+        card.querySelector('input').click()
+      })
+      await page.click('.continue765')
+      await page.waitForSelector('.vHome')
+      if(before!==await page.evaluate(db48)||!await page.evaluate(k=>localStorage.getItem(k+'.off')==='1',key))throw Error('Welcome save or preference')
+      console.log('QA765 guest recap, opt-out, mobile width and unmodified save passed')
+    }
     await page.waitForSelector('.vHome',{timeout:35000})
   }
-  await enter48()
+  await enter48(true)
+  const rival766=g.activeRival(sample)
+  if(!rival766||rival766.id===sample.living.me||rival766.pos!==sample.career.bio.position||
+     Math.abs(rival766.age-g.ageOf(sample))>3)throw Error('Invalid personal rival')
+  const after766=await page.evaluate(db48)
+  if(g.activeRival(g.decode(after766))?.id!==rival766.id)throw Error('Rival changed on reload')
+  await page.$eval('.rivalLink766',b=>b.click())
+  await page.waitForSelector('.rival766 .lines766',{visible:true})
+  for(const w of [360,390,760,1280]){
+    await size(w)
+    await page.evaluate(name=>{
+      const table=document.querySelector('.rival766 .lines766')
+      if(!table.textContent.includes(name)||table.querySelectorAll('tbody tr').length!==4||
+        table.getBoundingClientRect().width>innerWidth+1)throw Error('Rival comparison layout')
+    },rival766.name)
+  }
+  await size(390)
+  await page.$eval('#close',b=>b.click())
   await page.waitForSelector('.rehab31')
+  if(after766!==await page.evaluate(db48))throw Error('Rival view changed the save')
+  console.log('QA766 same-position rival, age, stable ID, four comparison widths and unchanged save passed')
   console.log('QA recovery bar')
-  await page.evaluate(()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Only show the result')).click())
+  await page.evaluate(()=>{
+    const next=document.querySelector('button.go31')
+    const [watch,result]=document.querySelectorAll('.actions763 button')
+    if(!next?.textContent.includes('Watch the match') || !watch?.textContent.includes('Watch the match') ||
+       !result?.textContent.includes('Only show the result'))throw Error('injured match actions disagree')
+    result.click()
+  })
   await page.waitForSelector('.deadline75')
   console.log('QA warning',await page.$eval('.deadline75',e=>[e.textContent,e.getBoundingClientRect().top,document.activeElement===e]))
   await page.waitForFunction(()=>{const e=document.querySelector('.deadline75'),r=e.getBoundingClientRect();return e.textContent.includes('1 question will')&&r.top>0&&r.bottom<innerHeight&&document.activeElement===e})
   console.log('QA injury visible and single question focused')
+  const injured763=await page.evaluate(db48)
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await page.$eval('.actions763 button',b=>b.click())
+  await page.waitForSelector('.deadline75')
+  if(injured763!==await page.evaluate(db48))throw Error('injury warning advanced the save')
+  await page.$eval('.deadline75 button:last-child',b=>b.click())
+  await page.waitForSelector('.live74 button',{timeout:15000})
+  const playing763=await page.evaluate(db48)
+  await page.$eval('.live74 button',b=>b.click())
+  await page.waitForSelector('.results763')
+  if(playing763!==await page.evaluate(db48)||playing763===injured763)throw Error('watch and skip save mismatch')
+  await page.evaluate(db48,injured763)
+  console.log('QA763 injured watch, skip, two warnings and single commit')
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await page.$eval('.vBar nav button:nth-child(5)',b=>b.click())
+  await page.waitForSelector('.folders764')
+  await page.$eval('.folders764 button:last-child',b=>b.click())
+  await page.waitForSelector('.folders764 input[type=search]',{visible:true})
+  await page.$eval('.folders764 button:first-child',b=>b.click())
+  await page.waitForSelector('.answers764 button:enabled',{visible:true,timeout:10000})
+  await page.evaluate(()=>{
+    const answers=[...document.querySelectorAll('.answers764 button')]
+    if(document.querySelector('.folders764 input')||answers.length!==2)throw Error('Question layout')
+    const [a,b]=answers.map(el=>el.getBoundingClientRect())
+    if(a.height<44||Math.abs(a.height-b.height)>1||Math.abs(a.width-b.width)>1)throw Error('Unequal answer sizes')
+    answers[0].click()
+  })
+  await page.waitForSelector('.mail764 .reaction31',{visible:true,timeout:10000})
+  const expected764=(sample.today+1+sample.seed)%2?1:0
+  const verify764=async()=>{
+    const slot=g.decode(await page.evaluate(db48))
+    if(slot.stories.box.find(x=>x.id===1)?.choice!==expected764)throw Error('Wrong saved answer')
+  }
+  await verify764()
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await verify764()
+  console.log('QA764 search isolation, equal answers, choice ID and reload passed')
+  const follow=g.decode(guest48)
+  follow.stories??=g.identity31(follow)
+  follow.stories.training767={version:1,id:1060,choice:0,sent:follow.today-84,answered:follow.today-84,
+    due:follow.today,expires:follow.today+42,status:"resolved",day:follow.today,read:false,club:follow.career.active.id}
+  await page.evaluate(db48,g.encode(follow))
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  await page.$eval('.vBar nav button:nth-child(5)',b=>b.click())
+  await page.waitForSelector('.folders764')
+  await page.$eval('.folders764 button:last-child',b=>b.click())
+  await page.waitForSelector('.folders764 input[type=search]',{visible:true})
+  await page.type('.folders764 input[type=search]','Those extra minutes')
+  await page.waitForSelector('.letter31',{visible:true})
+  await page.$eval('.letter31',b=>b.click())
+  await page.waitForSelector('.story767',{visible:true})
+  if(!await page.$eval('.story767',el=>el.innerText.includes('earned my trust')))throw Error('Missing coach response')
+  await new Promise(resolve=>setTimeout(resolve,500))
+  await page.evaluate(()=>sessionStorage.clear())
+  await enter48()
+  if(!g.decode(await page.evaluate(db48)).stories.training767?.read)throw Error('Missing follow-up read flag')
+  console.log('QA767 coach follow-up, inbox search and read status after reload passed')
+  await page.evaluate(db48,injured763)
   for(const [language,word] of [['tr','çoraplarını'],['de','Glückssocken'],['ar','جوارب']]){
     await page.evaluate(l=>{sessionStorage.clear();localStorage.setItem('xi.language',l)},language)
     await enter48()
@@ -423,7 +669,80 @@ throw Error("Shootout example not found")
   })
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('p.cup75')).some(p=>p.textContent.includes('6–5')&&p.textContent.includes('on penalties')))
   console.log('QA shootout win and report 6-5')
+  await page.waitForSelector('.point763 button',{timeout:5000})
+  const saved763=await page.evaluate(db48)
+  for(const w of [320,390,768,1280,1920]){
+    await size(w)
+    await inspect('report763-'+w)
+    const display=await page.$eval('.point763 .list763',e=>getComputedStyle(e).display)
+    if((w<=800)!==(display!=='none'))throw Error('timeline view '+w)
+  }
+  await size(390)
+  await page.$eval('.point763 button',b=>b.click())
+  await page.waitForSelector('.replay34 canvas',{visible:true,timeout:5000})
+  await page.$eval('.replay34 button',b=>b.click())
+  for(const index of [1,2,3,0]){
+    await page.$$eval('.results763 > .tabs31 button',(buttons,index)=>buttons[index].click(),index)
+    await page.waitForSelector('.results763 > .tabs31 button:nth-child('+(index+1)+')[aria-pressed=true]')
+    await inspect('report763-tab'+index)
+  }
+  if(saved763!==await page.evaluate(db48))throw Error('replay changed guest save')
+  console.log('QA763 replay and tabs preserved save')
   await page.evaluate(db48,guest48)
+  await enter48()
+  // Capture the Web Share payload locally without sending anything.
+  await page.$eval('.season73 summary',el=>{if(!el.parentElement.open)el.click()})
+  await page.waitForSelector('.card73 canvas')
+  await page.evaluate(()=>{
+    Object.defineProperties(navigator,{
+      canShare:{configurable:true,value:()=>true},
+      share:{configurable:true,value:async({files})=>{
+        const file=files[0],image=await createImageBitmap(file)
+        document.body.dataset.share768=[files.length,file.type,image.width,image.height].join('/')
+        image.close()
+      }}
+    })
+    document.querySelector('.card73 .bar73:last-child button:last-of-type').click()
+  })
+  await page.waitForFunction(()=>document.body.dataset.share768==='1/image/png/1080/540')
+  await page.evaluate(()=>{delete navigator.share;delete navigator.canShare})
+  if(guest48!==await page.evaluate(db48))throw Error('Sharing changed the career')
+  console.log('QA768 Web Share file captured locally, PNG 1080x540')
+  await page.$eval('.vSettings',b=>b.click())
+  await page.waitForSelector('#set35Career')
+  await page.evaluate(()=>[...document.querySelectorAll('#set35Career button')].find(b=>b.textContent.includes('Save centre')).click())
+  await page.waitForSelector('.saveInfo')
+  await page.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save checkpoint').click())
+  await page.waitForFunction(()=>[...document.querySelectorAll('button.option:enabled')].some(b=>b.textContent.trim().startsWith('Checkpoint')))
+  const before76=await page.evaluate(db48)
+  await page.evaluate(()=>[...document.querySelectorAll('button.option')].find(b=>b.textContent.trim().startsWith('Checkpoint')).click())
+  await checkDialog76()
+  if(before76!==await page.evaluate(db48))throw Error('Checkpoint cancel changed the save')
+  console.log('QA76 checkpoint restore centred, cancelled, unchanged')
+  await page.evaluate(()=>[...document.querySelectorAll('button.option')].find(b=>b.textContent.includes('Account & cloud saves')).click())
+  await page.waitForSelector('.guestCard .saveImport input')
+  await page.evaluate(()=>[...document.querySelectorAll('.guestCard button')].find(b=>b.textContent.includes('Export career')).click())
+  const original=g.decode(before76)
+  const file768=resolve(process.env.TMPDIR,'FPS27-'+original.year+'-'+original.games+'-'+original.seed+'.json')
+  const runtime=await import(resolve('src/careerRuntime.ts'))
+  let backup
+  for(let i=0;i<60&&!backup;i++){
+    try{backup=await readFile(file768,'utf8')}catch{await new Promise(r=>setTimeout(r,100))}
+  }
+  if(!backup||g.encode(runtime.restoreSave(backup))!==g.encode(original))throw Error('Export did not match guest')
+  const upload768=async()=>{
+    await (await page.$('.guestCard .saveImport input')).uploadFile(file768)
+    await page.waitForSelector('dialog.confirm76[open]')
+  }
+  await upload768()
+  await checkDialog76()
+  if(before76!==await page.evaluate(db48))throw Error('Import cancelled but save changed')
+  await upload768()
+  await page.click('dialog.confirm76 button:last-of-type')
+  await page.waitForSelector('.saveInfo',{visible:true})
+  const restored=g.decode(await page.evaluate(db48))
+  if(restored.seed!==original.seed||restored.today!==original.today||restored.id!==original.id)throw Error('Guest restore mismatch')
+  console.log('QA768 guest export, file contents, cancellation and confirmed import passed')
 
  }
  console.log('QA completed',lang,checks,failures)

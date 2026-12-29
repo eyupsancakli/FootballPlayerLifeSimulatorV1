@@ -1,6 +1,53 @@
 // English, Spanish, French, German, Arabic, Italian, Portuguese, Turkish.
 const rows =
-  `Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
+  `Continue|Continuar|Continuer|Weiter|متابعة|Continua|Continuar|Devam
+Injured, back on {date}|Lesionado, regreso el {date}|Blessé, retour le {date}|Verletzt, zurück am {date}|مصاب، العودة في {date}|Infortunato, rientro il {date}|Lesionado, regresso a {date}|Sakat, dönüş tarihi {date}
+Limited, fully fit on {date}|Limitado, recuperación completa el {date}|Reprise limitée, retour complet le {date}|Eingeschränkt, wieder fit am {date}|مشاركة محدودة، التعافي الكامل في {date}|Impiego limitato, recupero completo il {date}|Participação limitada, recuperação total a {date}|Sınırlı süre, tam iyileşme {date}
+{n} time point|{n} punto de tiempo|{n} point de temps|{n} Zeitpunkt|{n} نقطة وقت|{n} punto tempo|{n} ponto de tempo|{n} zaman puanı
+{n} time points|{n} puntos de tiempo|{n} points de temps|{n} Zeitpunkte|{n} نقاط وقت|{n} punti tempo|{n} pontos de tempo|{n} zaman puanı
+Your goal|Tu gol|Ton but|Dein Tor|هدفك|Il tuo gol|O teu golo|Senin golün
+Team goal|Gol de tu equipo|But de ton équipe|Tor für dein Team|هدف فريقك|Gol della tua squadra|Golo da tua equipa|Takımının golü
+Opponent goal|Gol rival|But adverse|Gegentor|هدف الخصم|Gol avversario|Golo adversário|Rakibin golü
+Question {n} of {total}|Pregunta {n} de {total}|Question {n} sur {total}|Frage {n} von {total}|السؤال {n} من {total}|Domanda {n} di {total}|Pergunta {n} de {total}|Soru {n} / {total}
+Return to full fitness to be eligible.|Recupérate del todo para poder jugar.|Retrouve ta forme pour être sélectionné.|Du musst wieder ganz fit sein.|استعد لياقتك لتكون مؤهلاً.|Recupera la forma per la convocazione.|Recupera a forma para seres convocado.|Seçilmek için tamamen iyileşmelisin.
+Last visit|Última visita|Dernière visite|Letzter Besuch|آخر زيارة|Ultima visita|Última visita|Son ziyaret
+Waiting for you|Te espera|À suivre|Das wartet auf dich|بانتظارك|Ti aspetta|À tua espera|Seni bekleyenler
+Do not show again|No volver a mostrar|Ne plus afficher|Nicht mehr anzeigen|لا تعرض هذا مجددًا|Non mostrare più|Não voltar a mostrar|Bir daha gösterme
+Show welcome back for this career|Mostrar la bienvenida en esta carrera|Afficher le récapitulatif pour cette carrière|Rückblick für diese Karriere anzeigen|عرض ملخص العودة لهذه المسيرة|Mostra il riepilogo per questa carriera|Mostrar resumo nesta carreira|Bu kariyerde dönüş özetini göster
+Main menu|Menú principal|Menu principal|Hauptmenü|القائمة الرئيسية|Menu principale|Menu principal|Ana menü
+Your rival|Tu rival|Ton rival|Dein Rivale|منافسك|Il tuo rivale|O teu rival|Rakibin
+Personal rival|Rival personal|Rival personnel|Persönlicher Rivale|المنافس الشخصي|Rivale personale|Rival pessoal|Kişisel rakip
+Your rivalry|Vuestra rivalidad|Votre rivalité|Eure Rivalität|سجل المنافسة|La vostra rivalità|A vossa rivalidade|Rekabet geçmişi
+League matches only|Solo partidos de liga|Matchs de championnat uniquement|Nur Ligaspiele|مباريات الدوري فقط|Solo partite di campionato|Apenas jogos da liga|Yalnızca lig maçları
+League appearances will appear here.|Aquí aparecerán los partidos de liga.|Les matchs de championnat apparaîtront ici.|Hier erscheinen eure Ligaeinsätze.|ستظهر مشاركات الدوري هنا.|Qui vedrai le presenze in campionato.|Aqui verás os jogos disputados na liga.|Lig maçları burada görünecek.
+Head coach|Entrenador principal|Entraîneur principal|Cheftrainer|المدرب الرئيسي|Allenatore|Treinador principal|Teknik direktör
+Choices that come back|Decisiones con eco|Les choix qui ont une suite|Entscheidungen mit Folgen|قرارات لها تبعات|Scelte che ritornano|Decisões com consequências|İz bırakan kararlar
+Those extra minutes|Esos minutos extra|Ces minutes de plus|Die Extraminuten|تلك الدقائق الإضافية|Quei minuti in più|Aqueles minutos extra|O fazladan dakikalar
+Knowing when to rest|Saber cuándo descansar|Savoir quand se reposer|Zeit für eine Pause|متى تحتاج إلى الراحة|Sapere quando riposare|Saber quando descansar|Ne zaman dinleneceğini bilmek
+You stayed for extra training.|Te quedaste a entrenar más.|Tu as prolongé ton entraînement.|Du bist zum Zusatztraining geblieben.|بقيت للتدريب الإضافي.|Hai continuato ad allenarti.|Ficaste para treinar mais.|Ek idmana kaldın.
+You chose to rest.|Elegiste descansar.|Tu as choisi de te reposer.|Du hast dich für eine Pause entschieden.|اخترت الراحة.|Hai scelto di riposare.|Escolheste descansar.|Dinlenmeyi seçtin.
+You stayed after training when everyone else went home. That earned my trust.|Te quedaste a entrenar cuando los demás se fueron a casa. Así te ganaste mi confianza.|Tu as continué à travailler quand les autres sont rentrés. Tu as gagné ma confiance.|Du bist nach dem Training geblieben, als alle anderen nach Hause gingen. Damit hast du mein Vertrauen gewonnen.|بقيت بعد التدريب حين عاد الجميع إلى بيوتهم. هكذا كسبت ثقتي.|Hai continuato ad allenarti quando gli altri sono tornati a casa. Così hai conquistato la mia fiducia.|Ficaste a treinar quando os outros foram para casa. Assim ganhaste a minha confiança.|Herkes evine giderken sen idmanda kaldın. Böylece güvenimi kazandın.
+You told me your legs needed a break. Knowing when to stop is part of looking after yourself.|Me dijiste que tus piernas necesitaban descanso. Saber cuándo parar es parte de cuidarte.|Tu m’as dit que tes jambes avaient besoin de repos. Prendre soin de toi, c’est aussi savoir t’arrêter.|Du hast gesagt, deine Beine brauchen eine Pause. Auf dich zu achten heißt auch, rechtzeitig aufzuhören.|قلت لي إن ساقيك تحتاجان إلى الراحة. معرفة متى تتوقف جزء من العناية بنفسك.|Mi hai detto che le gambe avevano bisogno di riposo. Prendersi cura di sé significa anche sapere quando fermarsi.|Disseste que as tuas pernas precisavam de descanso. Saber quando parar faz parte de cuidar de ti.|Bacaklarının dinlenmeye ihtiyacı olduğunu söylemiştin. Ne zaman duracağını bilmek de kendine iyi bakmanın bir parçası.
+Needs you|Requiere tu atención|À traiter|Deine Aufgaben|يحتاج إلى اهتمامك|Richiede attenzione|Precisa de ti|Seni bekleyenler
+Your season|Tu temporada|Ta saison|Deine Saison|موسمك|La tua stagione|A tua época|Sezonun
+Your next matches|Tus próximos partidos|Tes prochains matchs|Deine nächsten Spiele|مبارياتك القادمة|Le tue prossime partite|Os teus próximos jogos|Sıradaki maçların
+The table will appear after the first league match.|La tabla aparecerá tras el primer partido de liga.|Le classement apparaîtra après le premier match de championnat.|Die Tabelle erscheint nach dem ersten Ligaspiel.|سيظهر الترتيب بعد أول مباراة في الدوري.|La classifica apparirà dopo la prima partita di campionato.|A classificação aparece após o primeiro jogo da liga.|İlk lig maçından sonra puan durumu burada görünecek.
+You start today.|Hoy eres titular.|Tu es titulaire aujourd’hui.|Du startest heute.|ستبدأ اليوم أساسيًا.|Oggi sei titolare.|Hoje és titular.|Bugün ilk 11’desin.
+You are on the bench.|Estás en el banquillo.|Tu es sur le banc.|Du sitzt auf der Bank.|أنت على مقاعد البدلاء.|Sei in panchina.|Estás no banco.|Yedeklerdesin.
+No replay was recorded.|No se grabó la repetición.|Aucun ralenti enregistré.|Keine Wiederholung aufgezeichnet.|لم يُسجَّل أي مقطع للإعادة.|Nessun replay registrato.|Não foi gravada nenhuma repetição.|Tekrar kaydı yok.
+What do you want to work on next?|¿Qué quieres entrenar ahora?|Que veux-tu travailler ensuite ?|Was möchtest du als Nächstes trainieren?|ما الذي تريد التدرب عليه الآن؟|Su cosa vuoi lavorare ora?|O que queres treinar a seguir?|Sırada neye çalışmak istersin?
+After extra time|Tras la prórroga|Après prolongation|Nach Verlängerung|بعد الوقت الإضافي|Dopo i supplementari|Após prolongamento|Uzatmalar sonunda
+Last 7 days|Últimos 7 días|7 derniers jours|Letzte 7 Tage|آخر 7 أيام|Ultimi 7 giorni|Últimos 7 dias|Son 7 gün
+Recovery plan|Plan de recuperación|Programme de récupération|Reha-Plan|خطة التعافي|Piano di recupero|Plano de recuperação|İyileşme planı
+Match reports|Informes de partidos|Rapports de match|Spielberichte|تقارير المباريات|Resoconti delle partite|Relatórios de jogos|Maç raporları
+See the result|Ver el resultado|Voir le résultat|Ergebnis ansehen|عرض النتيجة|Vedi il risultato|Ver resultado|Sonucu gör
+Account and privacy|Cuenta y privacidad|Compte et confidentialité|Konto und Datenschutz|الحساب والخصوصية|Account e privacy|Conta e privacidade|Hesap ve gizlilik
+Account|Cuenta|Compte|Konto|الحساب|Account|Conta|Hesap
+Last training week|Última semana de entrenamiento|Dernière semaine d’entraînement|Letzte Trainingswoche|آخر أسبوع تدريب مكتمل|Ultima settimana di allenamento|Última semana de treino|Son antrenman haftası
+The coach is watching you.|El entrenador te sigue.|Le sélectionneur te suit.|Der Trainer beobachtet dich.|المدرب يتابعك.|Il tecnico ti segue.|O treinador acompanha-te.|Teknik direktör seni takip ediyor.
+You chose {plan}.|Elegiste {plan}.|Tu as choisi {plan}.|Du hast {plan} gewählt.|اخترت {plan}.|Hai scelto {plan}.|Escolheste {plan}.|Seçtiğin plan · {plan}.
+No season data|Sin datos de temporada|Aucune donnée pour cette saison|Keine Saisondaten|لا توجد بيانات للموسم|Dati stagionali non disponibili|Sem dados da época|Sezon verisi yok
+Free agent|Agente libre|Joueur libre|Vereinslos|لاعب حر|Svincolato|Jogador livre|Serbest oyuncu
 Young Player of the Season|Jugador joven de la temporada|Jeune joueur de la saison|Nachwuchsspieler der Saison|أفضل لاعب شاب في الموسم|Giovane della stagione|Jovem da época|Sezonun genç oyuncusu
 Club appearances|Partidos con clubes|Matchs en club|Vereinsspiele|مباريات النادي|Presenze nei club|Jogos por clubes|Kulüp maçları
 Tactical fit|Encaje táctico|Compatibilité tactique|Taktische Eignung|الملاءمة التكتيكية|Compatibilità tattica|Adequação tática|Taktik uyumu

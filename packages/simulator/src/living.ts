@@ -18,6 +18,7 @@ export type WorldYear = {
   level: number;
 };
 export type Living = {
+  duel?: import("./rival766.ts").Duel766;
   years: WorldYear[];
   people: Record<number, [string, string]>;
   follows: number[];

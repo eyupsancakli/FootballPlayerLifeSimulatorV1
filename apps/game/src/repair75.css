@@ -31,8 +31,8 @@ html[data-theme] body :is(.vPage,.vHome) .euLine>span{flex:1}
 .history75{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-top:1px solid var(--line);padding-block:12px}.history75>:nth-child(2){grid-column:span 4}.history75 small{display:block}
 html[data-theme=light] body main.vPage :is(.bank,.bank section,.bank article,.mediaDesk,.mediaDesk section,.mediaDesk article,.transferDesk article,.intl section){background:var(--card)!important;color:var(--tx)!important}
 html[data-theme=light] body main.vPage :is(.bank,.mediaDesk,.transferDesk) :is(small,label,p,span,.cashLine){color:var(--tx)!important}
-html[data-theme] body .creator .invalid75{display:none}.creator input:invalid{border-color:#e35d68}
-html[data-theme] body .creator input:invalid+.invalid75{display:block;color:#ff8890}
+html[data-theme] body .creator .invalid75{display:none}.creator input:invalid:not(:placeholder-shown){border-color:#e35d68}
+html[data-theme] body .creator input:invalid:not(:placeholder-shown)+.invalid75{display:block;color:#ff8890}
 html[dir=rtl] :is(.logo,.score31 .row31,.pfNumbers b,.metrics b,.result35,.vTarget b,.timeline31){direction:ltr;unicode-bidi:isolate}
 html[data-theme] body .deadline75{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;position:sticky;top:0;z-index:20;background:var(--card)}
 html[data-theme] body .deadline75 button{padding:10px;min-height:44px;color:var(--acc)}

@@ -230,7 +230,34 @@ function cupsUntil(a, limit) {
     w.cursor33 = end + 1;
   }
 }
-function run(a, final) {
+// Inspect the existing world without consuming any random draws or changing team selection.
+function choose766(a,old) {
+  const home=w.clubs[a.club], prior=old&&w.p[old.id];
+  if(old&&!prior&&!archive[old.id]&&!w.gone.some(x=>x.id===old.id))return {missing:old};
+  const far=p=>{
+    const c=w.clubs[p.c];
+    return !!home && !!c && home.d!==c.d && Math.abs(home.lv-c.lv)>=3;
+  };
+  const gap=prior&&far(prior)?old.gap??a.day:undefined;
+  if(prior&&(gap===undefined||a.day-gap<365))
+    return {p:prior,gap,games:old.games.filter(g=>g.day<=a.day)};
+  let best,score=Infinity;
+  for(const p of w.p){
+    if(!p||p.me||!p.c||p.id===old?.id||World.PO[p.pos]!==a.pos||Math.abs(p.a-a.age)>3||far(p))continue;
+    const c=w.clubs[p.c];
+    const value=(p.c===a.club?0:c.c===home?.c&&c.d===home?.d?3:6)+Math.abs(p.r-(user?.r??a.level))+Math.abs(p.a-a.age)*.6;
+    if(value<score){score=value;best=p}
+  }
+  return best?{p:best,games:[]}:undefined;
+}
+function snapshot766(track){
+  if(!track)return;
+  if(track.missing)return track.missing;
+  const {p,gap,games}=track, [apps,,goals,assists,sum]=p.st;
+  return {id:p.id,name:p.n,club:p.c||0,age:p.a,pos:World.PO[p.pos],gap,games,
+    stats:[apps,goals,assists,apps?Number((sum/apps).toFixed(2)):0]};
+}
+function run(a, final, track) {
   const until = a.day * DAY;
   const reports = new Map(a.games.map((g) => [g.day, g]));
   // Fixed ordering across weekly, daily and match-to-match advancement.
@@ -239,6 +266,8 @@ function run(a, final) {
     const time = day * DAY;
     if (time > until) break;
     cupsUntil(a, day);
+    const rival=track?.p;
+    const before=rival&&(rival.c===h||rival.c===v)?rival.st.slice():null;
     if (h === a.club || v === a.club) {
       const g = reports.get(day);
       if (!g) break;
@@ -267,6 +296,11 @@ function run(a, final) {
       w.note(c.c + c.d, h, v, x, y);
       w.side(c, b.lv, x, y, false);
       w.side(b, c.lv, y, x, false);
+    }
+    if(before&&rival.st[0]>before[0]&&!track.games.some(g=>g.day===day)){
+      track.games.push({day,club:rival.c,against:rival.c===h?v:h,goals:rival.st[2]-before[2],assists:rival.st[3]-before[3]});
+      track.games.sort((a,b)=>a.day-b.day);
+      track.games=track.games.slice(-6);
     }
     at++;
   }
@@ -388,6 +422,7 @@ async function sync(m) {
         c.city = v[1];
         if (v[2]) c.std = v[2];
       }
+  let track766;
   for (const row of years) {
     if (row.year < w.year) continue;
     if (!fixtures || row.year !== a.year || row.end) {
@@ -400,7 +435,8 @@ async function sync(m) {
       fixtures = data.fixtures;
       cups = data.cups;
     }
-    run(row, row.year < a.year || row.end);
+    if(m.track766&&row.year===a.year)track766=choose766(a,m.opponent766);
+    run(row, row.year < a.year || row.end,track766);
     if (row.year < a.year) {
       const next = years.find((x) => x.year === row.year + 1);
       const t = new Set(next.top);
@@ -502,6 +538,7 @@ async function sync(m) {
         }),
     );
   return {
+    opponent766:snapshot766(track766),
     ground: w.seasonEnd ? w.report.ground : undefined,
     euroRoster,
     pools,

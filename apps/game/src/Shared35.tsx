@@ -1,3 +1,4 @@
+import {youthTeam} from "./status76.ts"
 import {outcome75} from "./outcome75.ts"
 import {
   createContext,
@@ -83,7 +84,7 @@ export function Fixture35({
           <span>{r.rating ? r.rating.toFixed(1) : tx("Did not play")}</span> ›
         </button>
       ) : (
-        <strong>15:00</strong>
+        open ? <button className="vLink" onClick={open}>{tx("Fixtures")} ›</button> : <strong>15:00</strong>
       )}
     </div>
   );
@@ -103,6 +104,7 @@ export function Passport35({
   const visit = useContext(Clubs35);
   if (!home) return null;
   const appearances = caps(s, "Senior").apps;
+  const youth = youthTeam(s.international?.campaigns??[],home);
   const alternate =
     c?.second && c.second!==home && !c.switched && !c.retired && capBook(s).allowed
       ? c.second
@@ -147,9 +149,10 @@ export function Passport35({
           <Flag name={home} />
           <span>{countryName(home)}</span>
         </b>
-        <small>
+        <small className={youth && !c?.retired ? "youth76" : undefined}>
           {c?.retired
             ? tx("Retired")
+            : youth ? countryName(youth)+" U21"
             : !appearances
               ? tx("Not in the national team yet")
               : tx("National team") + " · " + appearances + " " + tx("Matches")}

@@ -59,6 +59,17 @@ export function condition(s: Slot, day = s.today) {
   const { back, full } = dates(record);
   return day < back ? "Injured" : day < full ? "Limited" : "Fit";
 }
+// Match the current record to the same body area used by academy wear.
+export function recoveryForArea(s: Slot, area: string) {
+  const injury=s.medical?.[0]
+  if (!injury || s.today<injury.day) return
+  const body=INJURIES[injury.name]?.area ?? (injury.name==="Hamstring tear" ? "Hamstring" : undefined)
+  if(body!==area) return
+  const state=condition(s)
+  if(state==="Fit") return
+  const {back,full}=dates(injury)
+  return {state,until:state==="Injured"?back:full}
+}
 export function risk(s: Slot, day = s.today) {
   const b = s.career?.bio;
   if (s.academy && b) {

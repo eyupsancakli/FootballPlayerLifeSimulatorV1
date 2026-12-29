@@ -1,0 +1,16 @@
+.rival766 {max-width:780px;margin:auto;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+.clubs766 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.clubs766>div {display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 4px;background:#819aad12;border-radius:12px}
+.rival766 button.vLink {display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;min-height:44px;max-width:100%;font-size:16px;white-space:normal;overflow-wrap:anywhere}
+.clubs766 button.vLink:first-child {font-weight:750;font-size:19px}
+.rival766>p {text-align:center}
+body table.lines766 {width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:16px;margin-block:16px}
+.lines766 caption {padding-block:8px;font-weight:600}
+body table.lines766 :is(td,th) {text-align:center;white-space:normal;overflow-wrap:anywhere;padding:10px 4px;border-block-end:1px solid #839bad55}
+.lines766 tbody td {font-size:20px;font-variant-numeric:tabular-nums}
+.lines766 [data-lead=true] {background:#80c94e25;font-weight:800;box-shadow:inset 0 -3px #7cb948}
+.date766 {border-top:1px solid #839bad66;padding-block:12px;display:grid;grid-template-columns:30% 1fr;gap:8px}
+.date766>div {grid-column:2}
+.date766>div>div {font-size:16px}
+.date766 button {margin-inline-start:8px}
+@media(max-width:540px){.date766{display:block}.date766>div{margin-top:8px}.clubs766 button.vLink:first-child{font-size:17px}}

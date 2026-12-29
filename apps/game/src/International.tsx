@@ -15,7 +15,6 @@ import {
   honours,
   stageLabel,
   records,
-  selection,
   tournament,
   campaignDay,
   awardStandards,
@@ -52,7 +51,7 @@ export function International({
   const stats = records(s),
     bar = awardStandards(s, s.today);
   const pending =
-    s.top && next && c.year === s.year && !s.retired && !seasonOver(s);
+    s.top && next && c.year === s.year && !s.retired && !s.circuit?.retired && !seasonOver(s);
   const league = s.reports
     .slice(0, s.games)
     .filter((r) => !r.fixture?.cup && r.rating > 0);
@@ -63,7 +62,7 @@ export function International({
   const last = c.games.length;
   const upcoming = next ? campaignDay(current, last) : 0;
   return (
-    <div className="intl">
+    <div className="intl nation764">
       {!awards && s.circuit && (
         <section tabIndex={-1} id="eligibility35">
           <h3>{tx("Who can you play for?")}</h3>
@@ -83,12 +82,12 @@ export function International({
                   </span>
                   <b>
                     {tx(
-                      s.circuit!.retired
+                      s.circuit!.retired || s.retired
                         ? "Retired"
                         : !i
                           ? "Your team"
                           : capBook(s).allowed && !s.circuit!.switched
-                            ? s.international?.campaigns[0]?.year === s.year
+                            ? seasonOver(s) || s.international?.campaigns[0]?.year === s.year
                               ? "Next season"
                               : "Possible"
                             : "Not possible",
@@ -141,7 +140,7 @@ export function International({
         <>
           {s.circuit && send && <Passport s={s} send={send} busy={!!busy} />}
           <select
-            aria-label="International season"
+            aria-label={tx("Season")}
             value={year}
             onChange={(e) => change(Number(e.target.value))}
           >
@@ -163,15 +162,13 @@ export function International({
             {pending && upcoming > s.today ? (
               <>
                 <h4>
-                  {stageLabel(c, last)} · {next}
+                  {tx("Next match")} · {stageLabel(c, last)} · {countryName(next)}
                 </h4>
                 <b>{displayDay(upcoming, true)}</b>
                 <p>
                   {condition(s) !== "Fit"
-                    ? "Return to full fitness to be eligible."
-                    : "Estimated call-up chance today · " +
-                      Math.round(selection(s).chance * 100) +
-                      "%"}
+                    ? tx("Return to full fitness to be eligible.")
+                    : tx("The coach is watching you.")}
                 </p>
                 <small>
                   {c.title ? (
@@ -228,18 +225,18 @@ export function International({
               </>
             )}
           </article>
-          <h4>Match reports</h4>
+          <h4>{tx("Match reports")}</h4>
           {!last && <p>No results recorded for this campaign.</p>}
           {c.games
             .map((g, i) => (
-              <article key={g.day}>
+              <article className="result76" key={g.day}>
                 <small>
                   {displayDay(g.day, true)} · {stageLabel(c, i)}
                 </small>
                 <h4>
                   <Flag name={country} />
-                  {country} {g.for}–{g.against} <Flag name={g.opponent} />
-                  {g.opponent}
+                  {countryName(country)} {g.for}–{g.against} <Flag name={g.opponent} />
+                  {countryName(g.opponent)}
                   {g.pens ? " (" + g.pens.join("–") + " pens)" : ""}
                 </h4>
                 <b>{g.role}</b>
