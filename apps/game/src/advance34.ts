@@ -5,10 +5,8 @@ import {
   draw,
   matchDate,
   seasonOver,
-  pending31,
   storiesAfter,
   step,
-  conversation,
   type Slot,
 } from "@fpls/simulator";
 
@@ -28,6 +26,7 @@ export function choice35(s: Slot) {
   const day = campaignDay(c, c.games.length);
   return day > s.today ? day : undefined;
 }
+// Continue never stops for a question. It waits in the inbox.
 export function stop34(a: Slot, b: Slot) {
   const date = new Date(b.today * 86400000);
   return (
@@ -40,17 +39,11 @@ export function stop34(a: Slot, b: Slot) {
     b.retired ||
     !!b.pending ||
     (date.getUTCDate() === 1 && [0, 6].includes(date.getUTCMonth())) ||
-    pending31(b).some((x) => x.day === b.today || x.due === b.today) ||
     b.medical?.[0]?.day === b.today ||
     (b.market?.offers ?? []).some(
       (x) => !a.market?.offers.some((y) => y.id === x.id),
     ) ||
     (b.balance < 0 && a.balance !== b.balance) ||
-    (b.media?.pending != null && b.media.pending !== a.media?.pending) ||
-    (b.life?.pending != null && b.life.pending !== a.life?.pending) ||
-    ((b.academy?.question ?? -1) >= 0 &&
-      b.academy?.question !== a.academy?.question) ||
-    (b.career && !b.sheet && !!conversation(b) && !conversation(a)) ||
     b.circuit?.games[0]?.day === b.today
   );
 }

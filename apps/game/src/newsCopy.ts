@@ -1,6 +1,7 @@
 import { currentLanguage } from "./language.ts";
 // One headline for each release: en|es|fr|de|ar|it|pt|tr
 const headlines: Record<string, string> = {
+  "17.7.1": "Questions are optional|Las preguntas son opcionales|Les questions sont facultatives|Fragen sind freiwillig|الأسئلة اختيارية|Le domande sono facoltative|As perguntas são opcionais|Sorular isteğe bağlı",
   "17.7.0": "A Home page for your career|Una página de inicio para tu carrera|Une page d’accueil pour ta carrière|Eine Startseite für deine Karriere|صفحة رئيسية لمسيرتك|Una pagina Home per la tua carriera|Uma página inicial para a tua carreira|Kariyerin için bir ana sayfa",
   "17.6.8": "Saves you can trust|Partidas guardadas más seguras|Des sauvegardes plus sûres|Spielstände, auf die du dich verlassen kannst|حفظ يمكنك الوثوق به|Salvataggi più sicuri|Jogos guardados mais seguros|Güvenebileceğin kayıtlar",
   "17.6.7": "Your coach remembers|Tu entrenador se acuerda|Ton coach s’en souvient|Dein Trainer erinnert sich|مدربك يتذكر|Il tuo allenatore si ricorda|O teu treinador lembra-se|Antrenörün unutmuyor",

@@ -371,7 +371,6 @@ export function Game({
   const [entries, setEntries] = useState<Entry[]>([]);
   const [stale,conflict75]=useState(false)
   const [leaving75,warn75]=useState(false)
-  const [skip75,confirm75]=useState<boolean|null>(null)
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -442,7 +441,6 @@ export function Game({
   useEffect(() => {
     notify(value => value === "Checkpoint saved." ? "" : value);
   }, [panel, hub]);
-  useEffect(()=>{confirm75(null)},[panel,s.revision,s.id])
   const sync = useCloudSync(owner, s, saved, offline);
   const emptyGuest = guest && s.id === "demo";
   const [importSlot, askImport]=useState<Slot>();
@@ -883,12 +881,6 @@ export function Game({
   const season = s.year + " / " + String(s.year + 1).slice(-2);
   const until = useMemo(()=>nextStop47(s,Math.min(fixture,deadline(s,speed))),[s,fixture,speed])
   const finished47=useMemo(()=>ended&&career?finish47(s):null,[ended,s,career])
-  useEffect(()=>{
-    if(skip75===null)return
-    const box=document.querySelector<HTMLElement>(".deadline75")
-    box?.focus({preventScroll:true})
-    box?.scrollIntoView({block:"center"})
-  },[skip75])
   const talkDue = !!career && ended && ageOf(s) >= 30;
   const advance = () =>
     s.retired || talkDue
@@ -919,12 +911,8 @@ export function Game({
     setResult(currentReport);
     setPanel("Match report");
   };
-  const go = (instant = false,confirmed=false) => {
-    if(!live&&!pendingView&&!ended&&expiring&&!confirmed){
-      confirm75(instant)
-      document.querySelector(".deadline75")?.scrollIntoView({block:"center"})
-      return
-    }
+  // Questions are optional. An unanswered one is settled by its default on the deadline.
+  const go = (instant = false) => {
     if (lock.current || performance.now() - lastClick.current < 500) return;
     lastClick.current = performance.now();
     if (live) return finish();
@@ -1067,9 +1055,6 @@ export function Game({
       .length;
   const news = unread(s) + unread31(s);
   const count = needs;
-  const expiring = letters.filter(
-    (x) => matchday ? x.due<=s.today : x.due < until,
-  ).length;
   const todayDue=letters.filter(x=>x.due<=s.today).length;
   const section =
     window.history.state?.area ??
@@ -1382,7 +1367,6 @@ export function Game({
                 </button>
               </div>
             </div>
-            {skip75!==null&&<section role="alert" tabIndex={-1} className="deadline75"><b>{expiring} {tx(expiring===1?"question will be decided without you.":"questions will be decided without you.")}</b> <button onClick={()=>{confirm75(null);openPanel("Inbox")}}>{tx("Answer now")}</button> <button onClick={()=>{confirm75(null);go(skip75,true)}}>{tx("Continue")}</button></section>}
             {worldError && (
               <button onClick={() => void enter(s, panel)}>
                 Football world offline · Retry
