@@ -99,6 +99,7 @@ export function Character31({
   );
 }
 type Props = {
+  league?: number;
   s: Slot;
   busy: boolean;
   coach: string;
@@ -117,6 +118,7 @@ export function Mail31({
   review,
   open,
   mark,
+  league = 30,
 }: Props) {
   const [query, search] = useState("");
   const [folder, fold] = usePage("bucket35", 0),
@@ -448,7 +450,7 @@ export function Mail31({
       tx("Head coach"),
       "Team",
       tx("The manager wants a word"),
-      <Talk s={s} busy={busy} send={(yes) => act({ kind: "respond", yes })} />,
+      <Talk s={s} league={league} busy={busy} send={(yes) => act({ kind: "respond", yes })} />,
     );
   if (
     s.today !== s.media?.start35 &&

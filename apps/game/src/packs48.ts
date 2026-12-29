@@ -1,8 +1,18 @@
+import manual from "../manual48.json"
 type Dictionary = Record<string,string>
 const packs=new Map<string,(text:string)=>string|undefined>()
 const jobs=new Map<string,Promise<void>>()
-export const bundled48=(language:string)=>["tr","de","ar"].includes(language)
-export const lookup48=(lang:string,text:string)=>packs.get(lang)?.(text)
+export const bundled48=(language:string)=>language==="tr"
+// German and Arabic use the hand-written lines, then the browser's own translator
+// or English, like Spanish and French. The generated sentences were too often wrong.
+const hand=(index:number)=>compile48(Object.fromEntries(Object.entries(manual as Record<string,string[]>).map(([k,row])=>[k,row[index]!])))
+const written:Record<string,(text:string)=>string|undefined>={de:hand(1),ar:hand(2)}
+// "Paint it it it": a word three times in a row is a failed translation.
+export const broken48=(text:string)=>/(?:^|[^\p{L}])(\p{L}{2,})(?:[\s,]+\1){2}(?!\p{L})/iu.test(text)
+export function lookup48(lang:string,text:string){
+  const value=(written[lang]??packs.get(lang))?.(text)
+  return value&&(!broken48(value)||broken48(text))?value:undefined
+}
 export function compile48(data:Dictionary){
   const templates=Object.entries(data).filter(([k])=>k.includes("{")).map(([k,value])=>{
     const pieces=k.split(/\{\w+\}/)

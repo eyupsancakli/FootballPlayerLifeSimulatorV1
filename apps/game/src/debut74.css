@@ -63,3 +63,5 @@ body .quick74 .actions .primary{min-height:48px}
  .quick74 .poster74{display:none}
  .quick74 .bench aside .portrait{max-height:125px}
 }
+
+html[data-theme] body .tasks74 b{color:#bcfa39!important}

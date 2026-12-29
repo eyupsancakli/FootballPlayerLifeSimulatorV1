@@ -14,3 +14,5 @@ body table.lines766 :is(td,th) {text-align:center;white-space:normal;overflow-wr
 .date766>div>div {font-size:16px}
 .date766 button {margin-inline-start:8px}
 @media(max-width:540px){.date766{display:block}.date766>div{margin-top:8px}.clubs766 button.vLink:first-child{font-size:17px}}
+
+.line766{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px}

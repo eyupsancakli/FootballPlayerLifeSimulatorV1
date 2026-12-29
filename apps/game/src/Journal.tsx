@@ -43,7 +43,7 @@ export function Journal({s,owner,review,send,busy,open}:Props){
  <p>{tx("Manager")} · {tx(teamPlan(s))}　 {ux("form75")} · {mean(recent)}</p>
  {s.staff?.note&&<p>{tx(s.staff.note)}</p>}
  {!ended&&<>{condition(s)!=="Fit"||s.energy<65?<p>{ux("rest75")}</p>:<p>{ux("work75")} <b>{skills.join(" · ")}</b></p>}
- {talk&&<Talk s={s} busy={busy} send={send}/>}
+ {talk&&<Talk league={board?.fixtures.filter(f=>!f.cup).length??30} s={s} busy={busy} send={send}/>}
  <button onClick={()=>open("Training")}>{tx("Training")} ›</button></>}
  </div>}
  {tab===1&&<div className="jbody">

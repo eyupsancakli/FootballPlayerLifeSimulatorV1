@@ -65,7 +65,7 @@ import {
 } from "./careerRuntime.ts";
 import { ImportCareer, SaveStatus, useOffline } from "./SaveControls.tsx";
 import { AccountPanel, backupGuest, request } from "./Account.tsx";
-import { objectives } from "./targets.ts";
+import { covered77, coveredObjectives } from "./targets.ts";
 import { Directory, Analytics } from "./Hub.tsx";
 import { cue, usePreferences } from "./preferences.ts";
 import { tx } from "./language.ts";
@@ -502,10 +502,12 @@ export function Game({
   const firstRank = board
     ? Math.min(Math.max(0, board.rank - 3), Math.max(0, ranked.length - 5))
     : 0;
-  const goal = objectives(
+  const league77 = board?.fixtures.filter((f) => !f.cup).length ?? 30;
+  const goal = coveredObjectives(
     position,
-    board?.fixtures.filter((f) => !f.cup).length ?? 30,
+    league77,
     s.profile ? ageOf(s) : 22,
+    ...covered77(s),
   );
   const role = tx(positionNames[position]);
   const selection = useMemo(
@@ -525,7 +527,7 @@ export function Game({
     health === "Injured" && issue
       ? tx(issue.name) + " · " + tx(health)
       : selection
-        ? tx(lineup763) + (status==="Bench" || status==="Starting XI" ? " "+tx(positionNames[assigned] ?? assigned) : "") + (health==="Limited" ? " · "+tx(health) : "")
+        ? tx(lineup763) + ((status==="Bench" || status==="Starting XI") && assigned !== position ? " "+ux("pos77").replace("{p}",tx(positionNames[assigned] ?? assigned)) : "") + (health==="Limited" ? " · "+tx(health) : "")
         : conversation(s)
           ? tx("The manager wants a word")
           : tx("Team news on matchday") + " · " + role;
@@ -1515,9 +1517,11 @@ export function Game({
                           ? s.retired?tx("Playing career ended."):finished47?.awards.map(a=>tx(a.title)).join(" · ")
                           : calendarOnly
                             ? tx("Season ends")
-                            : message}{" "}
-                        {health === "Fit" && selection?.sheet?.reason}
+                            : message}
                       </div>
+                      {!ended && !calendarOnly && health === "Fit" && selection?.sheet?.reason && (
+                        <p className="why77">{selection.sheet.reason}</p>
+                      )}
                       {issue && health !== "Fit" && (
                         <button
                           className="vLink"
@@ -1790,6 +1794,7 @@ export function Game({
               <Mail31
                 s={s}
                 coach={coach}
+                league={league77}
                 save={(next) => void enter(next, "Inbox")}
                 send={(cmd) => dispatch(cmd, "Inbox")}
 

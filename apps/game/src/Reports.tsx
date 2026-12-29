@@ -1,3 +1,4 @@
+import {why77} from "./why77.ts"
 import { matchScale,eventTime } from "./match763.ts";
 import { usePage } from "./Navigation.tsx";
 import { Fixture35, Team35 } from "./Shared35.tsx";
@@ -401,7 +402,7 @@ export function Review({
             </p>
           )}
           <em>{tx("Manager review")}</em> ·{" "}
-          {d?.reason ??
+          {(d && done ? why77(d, r.goals, r.assists) : undefined) ?? d?.reason ??
             (mine >= 2
               ? "Clinical finishing. Keep attacking the space behind the defence."
               : mine

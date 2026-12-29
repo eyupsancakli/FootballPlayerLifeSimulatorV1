@@ -500,7 +500,8 @@ dialog[aria-label="Results"] {
   display: grid;
   gap: 8px;
   padding: 14px;
-  background: #0d1722;
+  background: var(--raise);
+  color: var(--tx);
   border-radius: 10px;
   margin: 12px 0;
   overflow-wrap: anywhere;

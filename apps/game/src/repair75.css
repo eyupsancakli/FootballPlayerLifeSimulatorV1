@@ -25,6 +25,7 @@ html[data-theme] body main.vPage .story74>div:first-child :is(h2,p,small,b){colo
 .cup75{text-align:center;color:var(--acc);padding:16px}.fixture75{padding-block:10px}
 html[data-theme] body main.vPage .overview34{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
 html[data-theme] body main.vPage .controls75 button:first-child{background:var(--lime);color:var(--on);font-weight:bold}
+html[data-theme=light] body main.vPage .controls75 button:first-child{color:#fff!important}
 html[data-theme] body main.vPage .replay34{width:100%;max-width:none}
 html[data-theme] body :is(.vPage,.vHome) .euLine{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:start}
 html[data-theme] body :is(.vPage,.vHome) .euLine>span{flex:1}

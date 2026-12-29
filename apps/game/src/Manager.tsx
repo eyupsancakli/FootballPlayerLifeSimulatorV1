@@ -1,9 +1,12 @@
 import { Flag, usePage } from "./Navigation.tsx";
 import { displayDay } from "./calendar.ts";
 import { tx } from "./language.ts";
+import { ux } from "./ux.ts";
+import { covered77, coveredObjectives } from "./targets.ts";
 import { condition } from "@fpls/simulator";
 
 import {
+  ageOf,
   assessment,
   tacticalFit,
   teamPlan,
@@ -269,10 +272,12 @@ export function Manager({
 }
 
 export function Talk({
+  league,
   s,
   busy,
   send,
 }: {
+  league: number;
   s: Slot;
   busy: boolean;
   send: (yes: boolean) => void;
@@ -280,6 +285,11 @@ export function Talk({
   const question = conversation(s),
     b = s.career!.bio;
   if (!question) return null;
+  const target = (accept: boolean) =>
+    coveredObjectives(b.position, league, ageOf(s), ...covered77(s, accept));
+  const now = target(false),
+    then = target(true);
+  const same = now.goals === then.goals && now.assists === then.assists;
   return (
     <div className="managerTalk">
       {question === "minutes" ? (
@@ -302,6 +312,17 @@ export function Talk({
             {positionNames[alternative[b.position]!]!.toLowerCase()} for our
             next five eligible fixtures?”
           </p>
+          <p>{ux(same ? "same77" : "swap77")}</p>
+          {!same && (
+            <ul>
+              {(["goals", "assists"] as const).filter((k) => now[k] !== then[k]).map((k) => (
+                <li key={k}>
+                  {tx(k === "goals" ? "Goals" : "Assists")}{" "}
+                  <bdi>{now[k]} → <b>{then[k]}</b></bdi>
+                </li>
+              ))}
+            </ul>
+          )}
           <button disabled={busy} onClick={() => send(true)}>
             {tx("Accept the role")}
           </button>

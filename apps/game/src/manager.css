@@ -2,18 +2,18 @@ dialog:has(.managerPanel) {
   width: min(720px, 96vw);
   max-height: 93dvh;
   padding: 20px;
-  background: #101d2b;
+  background: var(--card);
 }
 .managerPanel {
   font-size: 14px;
   line-height: 1.45;
 }
 .managerPanel p {
-  color: #d5e5f1;
+  color: var(--tx);
   margin: 10px 0;
 }
 .managerPanel small {
-  color: #a7c3d6;
+  color: var(--mut);
   font-size: 12px;
   display: block;
 }
@@ -22,13 +22,15 @@ dialog:has(.managerPanel) {
 }
 .managerBanner,
 .managerTalk {
-  background: linear-gradient(115deg, #183d46, #162c43);
+  background: var(--raise);
+  color: var(--tx);
+  border: 1px solid var(--line);
   border-radius: 10px;
   margin: 12px 0;
   padding: 16px;
 }
 .managerBanner h3 {
-  color: var(--lime);
+  color: var(--acc);
   font: 26px head;
   margin: 4px 0;
 }
@@ -47,8 +49,8 @@ dialog:has(.managerPanel) {
 .managerTalk button,
 .managerTrain {
   padding: 10px 6px;
-  border: 1px solid #ffffff1f;
-  background: #1b3247;
+  border: 1px solid var(--line);
+  background: var(--card);
   border-radius: 7px;
   justify-content: center;
 }
@@ -59,7 +61,8 @@ dialog:has(.managerPanel) {
 }
 .managerMetrics {
   grid-template-columns: repeat(4, 1fr);
-  background: #192d40;
+  background: var(--raise);
+  color: var(--tx);
   padding: 12px 6px;
   border-radius: 8px;
   text-align: center;
@@ -79,7 +82,7 @@ dialog:has(.managerPanel) {
   align-items: center;
   width: 100%;
   padding: 10px 5px;
-  border-bottom: 1px solid #ffffff17;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   gap: 8px;
   grid-template-columns: 34px 1fr 36px;
@@ -101,7 +104,7 @@ dialog:has(.managerPanel) {
   width: 100%;
   margin-top: 10px;
   text-align: left;
-  color: var(--lime);
+  color: var(--acc);
 }
 .managerTalk button {
   display: block;
