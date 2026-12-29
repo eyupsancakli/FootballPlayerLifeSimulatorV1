@@ -1,3 +1,4 @@
+import { ux } from "./ux.ts";
 import {flags47} from "./flags47.ts"
 import { countryCode } from "./language.ts";
 import {
@@ -11,7 +12,7 @@ import {
 import { tx, countryName } from "./language.ts";
 import flags from "./flagMap.ts";
 export const labelOf = (name: string) =>
-  /^(Club|Player)\//.test(name)
+  name === "Home" ? ux("home77") : /^(Club|Player)\//.test(name)
     ? tx(name.split("/")[0]!)
     : tx(
         (
@@ -132,7 +133,7 @@ export function useNavigation(
         p,
         from: panel,
         view: {},
-        area: ["League", "Training", "Personal life", "Inbox"].includes(p)
+        area: ["Home", "League", "Training", "Personal life", "Inbox"].includes(p)
           ? p
           : /^(Club|Player)\/|^(Settings|Account & cloud saves|Load career|Save centre)$/.test(
                 p,

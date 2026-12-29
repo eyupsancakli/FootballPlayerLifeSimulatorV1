@@ -9,6 +9,7 @@ import { choice35 } from "./advance34.ts";
 import { Pager35 } from "./Shared35.tsx";
 import { buckets35 } from "./buckets35.ts";
 import { useStoryLanguage } from "./StoryLanguage.tsx";
+import { takeLetter77 } from "./Home77.tsx";
 import { clubFor, catalogue, identity31, ageOf, roles } from "@fpls/simulator";
 import { countries } from "./countries.ts";
 import { useState, useEffect } from "react";
@@ -122,7 +123,8 @@ export function Mail31({
     [index, page] = usePage("mailPage35", 0);
   const t = s.stories;
   const [ready, loaded] = useState(false),
-    [active, pick] = usePage<string>("letter", ""),
+    [asked77] = useState(takeLetter77),
+    [active, pick] = usePage<string>("letter", asked77),
     [filter, change] = usePage<string>(
       "folder",
       s.today === s.media?.start35 || choice35(s) === s.today + 1

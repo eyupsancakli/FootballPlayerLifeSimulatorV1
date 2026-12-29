@@ -167,7 +167,9 @@ import "./priority76.css";
 import "./match763.css";
 import "./phase764.css";
 import {Final763} from "./Final763.tsx";
-import {Confirm76} from "./Confirm76.tsx";
+import {Confirm76} from "./Confirm76.tsx"
+import {Home77,openLetter77} from "./Home77.tsx"
+import "./home77.css";
 import {siteText} from "./siteCopy.ts";
 import { Mail31, prepareLetters, QuestionPreview } from "./Mail31.tsx";
 import { storiesAfter, pending31, unread31 } from "@fpls/simulator";
@@ -213,6 +215,7 @@ function Modal({
         className={"vPage" + (title === "Match centre" ? " live34" : "")}
       >
         {![
+          "Home",
           "Training",
           "League",
           "Personal life",
@@ -448,7 +451,7 @@ export function Game({
   const [replacement, confirmReplacement] = useState<Slot>();
   const [tour, showTour] = useState(false);
   const resumeKey = "fps72.page."+s.id;
-  const destinations = ["Training","League","Personal life","Inbox","Fixtures","Career stats","Career review","Transfers","International","Player details"];
+  const destinations = ["Home","Training","League","Personal life","Inbox","Fixtures","Career stats","Career review","Transfers","International","Player details"];
   function resumePage(){
     if(!s.career || s.retired || s.pending || watching(s)) return "";
     try {
@@ -1079,8 +1082,8 @@ export function Game({
         ? "League"
         : ["Personal life", "Media", "Finances", "Transfers"].includes(panel)
           ? "Personal life"
-          : panel === "Inbox"
-            ? "Inbox"
+          : panel === "Inbox" || panel === "Home"
+            ? panel
             : "");
   const recent = s.reports
     .filter((r) => r.day >= fixtureDay(s.year, 0))
@@ -1244,8 +1247,8 @@ export function Game({
               </div>
               <div className="stats72">{[currentOverall75(s),Math.round(s.energy)+"%",s.goals,average(s.ratings)].map((x,i)=><div key={i}><b>{x}</b><small>{tx(["Overall","Energy","Goals","Rating"][i]!)}</small></div>)}</div>
               {!calendarOnly && !ended && <div className="next72"><Crest i={tie&&board?other(tie,board.club.id):0} size={34}/><span>{tx("Next match")} · {displayDay(fixture)}<br/><b>{rival??clubs[opponent]}</b></span></div>}
-              <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} › {resumePage() && <small>{labelOf(resumePage())}</small>}</button>
-              <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(ui.lang):""}</small>
+              <button className="play72" onClick={()=>enter(s,resumePage())}>{tx("Continue career")} ›{resumePage() && <small>{labelOf(resumePage())}</small>}</button>
+              <small><SaveStatus busy={busy} saved={saved} offline={offline}/>{sync.status} {current.stamp?new Date(current.stamp).toLocaleString(localeTag(),{dateStyle:"medium",timeStyle:"short"}):""}</small>
             </div>}
             {leaving75&&<Confirm76 busy={busy} message="Starting this career will replace your only guest save. Continue?"
               action="Start new career" cancel={()=>warn75(false)}
@@ -1317,7 +1320,7 @@ export function Game({
                   FPS <i>27</i>
                 </button>
                 <nav aria-label={tx("Career")}>
-                  {["", "Training", "League", "Personal life", "Inbox"].map(
+                  {["Home", "", "Training", "League", "Personal life", "Inbox"].map(
                     (name) => (
                       <button
                         key={name}
@@ -1763,6 +1766,26 @@ export function Game({
               />
             )}
             {panel === "All sections" && <Directory s={s} open={openPanel} />}
+            {panel === "Home" && (
+              <Home77
+                s={s}
+                ready={pack===true}
+                needs={needs}
+                others={tasks.filter(a=>["Personal life","Media","Manager"].includes(a.panel)).map(a=>a.title)}
+                open={openPanel}
+                letter={id=>{openLetter77(id);openPanel("Inbox")}}
+                next={!ended&&!calendarOnly&&fixture>=s.today?<>
+                  <h3>{matchday?tx("Match day"):tx("Next match")}</h3>
+                  <div><Team35 size={44} id={tie&&career?other(tie,career.active.id):0} name={rival??clubs[opponent]}/></div>
+                  <p>{displayDay(fixture)}, 15:00{tie&&<><br/>{competitionName(tie)}, {tx(tie.away===career?.active.id?"Away":"Home")}</>}</p>
+                </>:undefined}
+                week={[
+                  {label:tx("Training"),panel:"Training",value:s.academy?tr(s.academy.sessions[0]!):tx(trainingOf(s).focus)},
+                  {label:tx("Health"),panel:"Medical",value:tx(health)},
+                  ...(!ended&&board?[{label:tx("League"),panel:"League",value:"#"+board.rank}]:[]),
+                ]}
+              />
+            )}
             {panel === "Inbox" && (
               <Mail31
                 s={s}
