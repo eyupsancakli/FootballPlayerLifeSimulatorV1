@@ -20,6 +20,7 @@ Personal rival|Rival personal|Rival personnel|Persönlicher Rivale|المناف�
 Your rivalry|Vuestra rivalidad|Votre rivalité|Eure Rivalität|سجل المنافسة|La vostra rivalità|A vossa rivalidade|Rekabet geçmişi
 League matches only|Solo partidos de liga|Matchs de championnat uniquement|Nur Ligaspiele|مباريات الدوري فقط|Solo partite di campionato|Apenas jogos da liga|Yalnızca lig maçları
 League appearances will appear here.|Aquí aparecerán los partidos de liga.|Les matchs de championnat apparaîtront ici.|Hier erscheinen eure Ligaeinsätze.|ستظهر مشاركات الدوري هنا.|Qui vedrai le presenze in campionato.|Aqui verás os jogos disputados na liga.|Lig maçları burada görünecek.
+Head coach|Entrenador principal|Entraîneur principal|Cheftrainer|المدرب الرئيسي|Allenatore|Treinador principal|Teknik direktör
 Choices that come back|Decisiones con eco|Les choix qui ont une suite|Entscheidungen mit Folgen|قرارات لها تبعات|Scelte che ritornano|Decisões com consequências|İz bırakan kararlar
 Those extra minutes|Esos minutos extra|Ces minutes de plus|Die Extraminuten|تلك الدقائق الإضافية|Quei minuti in più|Aqueles minutos extra|O fazladan dakikalar
 Knowing when to rest|Saber cuándo descansar|Savoir quand se reposer|Zeit für eine Pause|متى تحتاج إلى الراحة|Sapere quando riposare|Saber quando descansar|Ne zaman dinleneceğini bilmek

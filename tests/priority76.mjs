@@ -148,3 +148,14 @@ for(const lang of Object.keys(languages)){
  if(lang!=="en")for(const key of ["Last visit","Waiting for you","Do not show again","Show welcome back for this career"])assert.notEqual(tx(key),key)
 }
 console.log("PASS 17.6.5 24h boundary, repeat visits, legacy, guest move, slots, event order and translations")
+for(const lang of Object.keys(languages)){
+  setLanguage(lang)
+  assert.ok(siteText("phase767Release"))
+  if(lang!=="en")for(const key of ["Head coach","Choices that come back","Those extra minutes","Knowing when to rest",
+    "You stayed for extra training.","You chose to rest.","You stayed after training when everyone else went home. That earned my trust.",
+    "You told me your legs needed a break. Knowing when to stop is part of looking after yourself."]){
+    assert.ok(tx(key).trim())
+    assert.notEqual(tx(key),key)
+  }
+}
+console.log("PASS 17.6.7 coach, settings and both follow-ups in eight languages")

@@ -297,7 +297,7 @@ function ask(s: Slot, t: Stories) {
   const offer=enabled767(s)&&!t.training767&&!t.setup&&!t.asked[trainingId767]&&
     s.today>=fixtureDay(2026,0)+7&&condition(s)==="Fit"&&!s.pending&&
     !t.box.some(x=>x.choice===undefined&&x.due<=s.today+1)
-  if(activeRival(s)||offer||message767(s))count=Math.min(count,Math.max(0,3-questionLoad766(s)))
+  if(activeRival(s)||offer||(enabled767(s)&&t.training767?.status==="waiting")||message767(s))count=Math.min(count,Math.max(0,3-questionLoad766(s)))
   const open =
     t.box.filter((x) => x.choice === undefined).length +
     Number(!!s.media?.pending) +
