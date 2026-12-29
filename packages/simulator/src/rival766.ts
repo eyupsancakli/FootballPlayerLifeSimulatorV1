@@ -1,3 +1,4 @@
+import {message767} from "./choices767.ts"
 import type {Slot} from "./engine.ts"
 
 // This switch only controls display and scheduling. Existing saves retain the record.
@@ -23,7 +24,8 @@ export function league766(s:Slot):LeagueLine{
 }
 
 export function questionLoad766(s:Slot){
-  return (s.stories?.box.filter(x=>x.day>s.today-7&&x.day<=s.today&&x.choice!==-1).length??0)
+  return Number((message767(s)?.day??0)>s.today-7)
+    +(s.stories?.box.filter(x=>x.day>s.today-7&&x.day<=s.today&&x.choice!==-1).length??0)
     +Number(!!s.media?.pending)+Number(s.life?.pending!==undefined)+Number((s.academy?.question??-1)>=0)
     +(s.living?.duel?.notes.filter(n=>n.day>s.today-7&&n.day<=s.today).length??0)
 }
@@ -36,7 +38,7 @@ export function updateDuel766(s:Slot,opponent?:Opponent766,beforeKickoff=false):
   if(!old&&!opponent)return
   const notes=old?.notes??[]
   const next:Duel766={version:1,year:s.year,since:old?.since??s.today,notes,opponent}
-  if(beforeKickoff||!opponent||!s.stories||s.pending||s.today<=next.since||questionLoad766(s)>=3||
+  if(beforeKickoff||message767(s)?.day===s.today||!opponent||!s.stories||s.pending||s.today<=next.since||questionLoad766(s)>=3||
      s.stories.box.some(x=>x.choice===undefined&&x.due<=s.today+1))return next
   const sent=notes.filter(x=>x.year===s.year)
   const start=Date.UTC(s.year,6,1)/86400000

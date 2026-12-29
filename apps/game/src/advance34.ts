@@ -31,6 +31,7 @@ export function choice35(s: Slot) {
 export function stop34(a: Slot, b: Slot) {
   const date = new Date(b.today * 86400000);
   return (
+    (b.stories?.training767?.status==="resolved"&&a.stories?.training767?.status==="waiting") ||
     choice35(b) === b.today + 1 ||
     b.today <= a.today ||
     b.year !== a.year ||

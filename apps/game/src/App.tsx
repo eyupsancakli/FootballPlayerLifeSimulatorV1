@@ -12,7 +12,7 @@ import {credit} from "./progress73.ts";
 import {Welcome765,useVisit765} from "./Welcome765.tsx"
 import {events765,moveVisit765,visitKey} from "./visits765.ts"
 import {Rival766} from "./Rival766.tsx"
-import {activeRival,rivalsEnabled} from "@fpls/simulator"
+import {activeRival,rivalsEnabled,choicesEnabled767} from "@fpls/simulator"
 import {Season73} from "./Season73.tsx";
 import {ux} from "./ux.ts";
 import {askWorld} from "./worldBridge.ts";
@@ -2020,6 +2020,11 @@ export function Game({
                   }}
                 >
                   <>
+                    {choicesEnabled767&&s.stories&&s.id!=="demo"&&<label className="line">
+                      {tx("Choices that come back")}
+                      <input type="checkbox" disabled={busy} checked={!s.stories.pause767}
+                        onChange={e=>void enter({...s,stories:{...s.stories!,pause767:!e.target.checked},revision:s.revision+1},"Settings",false,true)}/>
+                    </label>}
                     {rivalsEnabled&&s.living&&s.id!=="demo"&&<label className="line">
                       {tx("Personal rival")}
                       <input type="checkbox" disabled={busy} checked={!s.living.duel?.paused}

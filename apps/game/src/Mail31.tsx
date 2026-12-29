@@ -29,6 +29,7 @@ import {
   seasonOver,
   installPack,
 } from "@fpls/simulator";
+import {message767} from "@fpls/simulator"
 import { tx, storyText, gameDay } from "./language.ts";
 import { Talk } from "./Manager.tsx";
 import { usePage } from "./Navigation.tsx";
@@ -173,6 +174,18 @@ export function Mail31({
     m?.b.label,
   ]);
   const rows: Row[] = [];
+  const result=message767(s)
+  if(result&&t)rows.push({
+    id:"choices767."+result.answered,day:result.day,from:tx("Head coach"),group:"Team",
+    text:tx(result.choice===0?"Those extra minutes":"Knowing when to rest"),unread:!result.read,
+    read:()=>save({...s,revision:s.revision+1,stories:{...t,training767:{...result,read:true}}}),
+    body:<div className="story767">
+      <div className="reaction31"><b>{tx("Your answer")} · {gameDay(result.answered,true)}</b>
+        <p>{tx(result.choice===0?"You stayed for extra training.":"You chose to rest.")}</p></div>
+      <p>{tx(result.choice===0?"You stayed after training when everyone else went home. That earned my trust.":"You told me your legs needed a break. Knowing when to stop is part of looking after yourself.")}</p>
+      <button className="vLink" onClick={()=>open("Training")}>{tx("Training")} ›</button>
+    </div>
+  })
   const duel=s.living?.duel
   if(rivalsEnabled&&duel&&!duel.paused)for(const note of duel.notes){
     rows.push({
