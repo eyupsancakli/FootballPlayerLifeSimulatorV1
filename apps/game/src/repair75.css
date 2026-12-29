@@ -35,8 +35,6 @@ html[data-theme=light] body main.vPage :is(.bank,.mediaDesk,.transferDesk) :is(s
 html[data-theme] body .creator .invalid75{display:none}.creator input:invalid:not(:placeholder-shown){border-color:#e35d68}
 html[data-theme] body .creator input:invalid:not(:placeholder-shown)+.invalid75{display:block;color:#ff8890}
 html[dir=rtl] :is(.logo,.score31 .row31,.pfNumbers b,.metrics b,.result35,.vTarget b,.timeline31){direction:ltr;unicode-bidi:isolate}
-html[data-theme] body .deadline75{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;position:sticky;top:0;z-index:20;background:var(--card)}
-html[data-theme] body .deadline75 button{padding:10px;min-height:44px;color:var(--acc)}
 @media(max-width:760px){
 html[data-theme] body main.vPage .settings35{grid-template-columns:1fr;display:grid}
 html[data-theme] body main.vPage .settings35>nav{flex-flow:row wrap!important}
@@ -71,7 +69,6 @@ html[data-theme] body .matches47 .fixture35>:last-child{grid-area:2/2}
 html[data-theme] body .vHome .recap31{display:grid!important;grid-template-columns:1fr;gap:6px;font-size:1rem;line-height:1.45}
 html[data-theme] body .vHome .recap31 span,.summary47{display:block;font-size:1rem;white-space:normal}
 html[data-theme] body .vHome .summary47{margin-top:8px}
-html[data-theme] body .deadline75{scroll-margin-block:96px;position:relative;top:auto;border:2px solid var(--acc)}
 html[data-theme] body .leave47{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:1000;width:min(92vw,400px);background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center;box-shadow:0 12px 60px #0008;max-height:85dvh;overflow:auto}
 html[data-theme] body .leave47 button,html[data-theme] body main.vPage .pf75 .pfTools button{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--raise);color:var(--tx);margin:2px}
 html[data-theme] body .leave47 button:first-of-type{background:#bcfb32;color:#0a1420}
