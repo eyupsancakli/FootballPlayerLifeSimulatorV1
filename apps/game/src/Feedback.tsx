@@ -507,22 +507,3 @@ export function Admin({reportsOnly=false}={}) {
   );
 }
 
-export function ReviewLink() {
-  const [allowed, set] = useState(false);
-  useEffect(() => {
-    let active = true;
-    api("reviewer", {})
-      .then((value) => {
-        if (active) set(value.admin === true);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-  return allowed ? (
-    <a href={location.hostname==="test.footballplayersimulator.com"?"/admin/":"/admin-reports"} target="_blank" rel="noopener noreferrer">
-      Admin dashboard ↗
-    </a>
-  ) : null;
-}

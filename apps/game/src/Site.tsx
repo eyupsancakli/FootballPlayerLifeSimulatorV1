@@ -3,7 +3,7 @@ import {ux} from "./ux.ts";
 import { Consent } from "./Consent.tsx";
 import "./traffic.css";
 import { Reading, Shelf } from "./Guides.tsx";
-import { Admin, Feedback, ReviewLink } from "./Feedback.tsx";
+import { Admin, Feedback } from "./Feedback.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LanguageMenu, useLanguage } from "./LanguageMenu.tsx";
 import { tx } from "./language.ts";
@@ -575,7 +575,6 @@ export function GameMenu({
               )}
               <LanguageMenu settings />
               <Consent embedded />
-              <ReviewLink />
               <button
                 onClick={() => {
                   show("report");
